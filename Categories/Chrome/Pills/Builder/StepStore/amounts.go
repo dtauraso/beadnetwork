@@ -42,6 +42,21 @@ func (a Amount) Presses() int {
 	return n
 }
 
+func (a Amount) After(presses int) Links.Ints {
+	var out Links.Ints
+	for _, k := range []string{Links.KPhi, Links.KTheta, Links.KR} {
+		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
+		v := min(abs(d), max(0, presses)*inc)
+		if d < 0 {
+			v = -v
+		}
+		*out.At(k) = v
+	}
+	return out
+}
+
+func abs(v int) int { return max(v, -v) }
+
 func AmountsDir(stepDir string) string { return filepath.Join(stepDir, DirAmounts) }
 
 func amountDir(stepDir string, e Edge) string {

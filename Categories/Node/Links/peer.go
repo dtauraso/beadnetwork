@@ -23,7 +23,6 @@ type Peer struct {
 
 	in       *Link
 	inRef    Turn
-	play     Play
 	senderAt Vec3
 	sent     *OutLink
 
@@ -82,7 +81,7 @@ func (p *Peer) Pos() Vec3 { return p.Frame.At(*p.At) }
 
 func (p *Peer) outVec(to string) Vec3 {
 	if o, ok := p.outs[to]; ok {
-		return p.Frame.LinkVec(o.Link, o.Play, RefTurn(*p.Ref))
+		return p.Frame.LinkVec(o.Link, RefTurn(*p.Ref))
 	}
 	return Vec3{}
 }
@@ -119,7 +118,7 @@ func (p *Peer) Ready() bool {
 	return true
 }
 
-func (p *Peer) vecOf() Vec3 { return p.Frame.LinkVec(*p.in, p.play, p.inRef) }
+func (p *Peer) vecOf() Vec3 { return p.Frame.LinkVec(*p.in, p.inRef) }
 
 func (p *Peer) toEnd() Vec3 { return p.senderAt.Add(p.vecOf()).Sub(p.Pos()) }
 
@@ -137,8 +136,6 @@ func (p *Peer) Handle(msg any) []Envelope {
 	switch m := msg.(type) {
 	case Amount:
 		return p.amount(m)
-	case PlayPart:
-		return p.playPart(m)
 	case OutLink:
 		p.outLink(m)
 	case StepAll:

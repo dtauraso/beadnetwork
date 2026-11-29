@@ -36,11 +36,6 @@ type Link struct {
 	Delta    Sum
 }
 
-type Play struct {
-	D    Ints
-	Part float64
-}
-
 const (
 	KPhi   = "phi"
 	KTheta = "theta"
@@ -70,11 +65,9 @@ func ShownS(s int) int { return max(1, s) }
 
 func (l *Link) SetS(s int) { l.Delta.Rescale(s) }
 
-func (d Sum) Drawn(pl Play) (int, Angles) {
-	p, mv := d.per(), pl.D
-	f := float64(p)
-	back := func(mv int) float64 { return float64(mv) * (pl.Part - 1) }
-	return p, Angles{Phi: float64(d.Phi) + back(mv.Phi)*f, Theta: float64(d.Theta) + back(mv.Theta)*f, R: float64(d.R)/f + back(mv.R)}
+func (d Sum) Drawn() (int, Angles) {
+	p := d.per()
+	return p, Angles{Phi: float64(d.Phi), Theta: float64(d.Theta), R: float64(d.R) / float64(p)}
 }
 
 func (a *Ints) At(k string) *int {

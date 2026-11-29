@@ -12,7 +12,6 @@ type InCell struct {
 
 type OutCell struct {
 	Link       Link
-	Play       Play
 	Sum        Angles
 	Start, End Vec3
 	Steps      int
@@ -34,7 +33,6 @@ type NodeGeom struct {
 
 type OutLink struct {
 	Link Link
-	Play Play
 	At   Place
 }
 
@@ -75,8 +73,8 @@ func (p *Peer) Snap() []Envelope {
 		if l.Delta.S != p.S {
 			l.SetS(p.S)
 		}
-		n.In = &InCell{Link: *l, Sum: p.Frame.Sum(*l, p.play, p.inRef)}
-		m := OutLink{Link: *l, Play: p.play, At: *p.At}
+		n.In = &InCell{Link: *l, Sum: p.Frame.Sum(*l, p.inRef)}
+		m := OutLink{Link: *l, At: *p.At}
 		if p.sent == nil || *p.sent != m {
 			p.sent = &m
 			out = append(out, Envelope{To: l.From, Msg: m})
@@ -88,7 +86,7 @@ func (p *Peer) Snap() []Envelope {
 			o.Link = Link{From: p.ID, To: to}
 		}
 		o.Start = n.Pos
-		o.Sum = p.Frame.Sum(o.Link, o.Play, RefTurn(*p.Ref))
+		o.Sum = p.Frame.Sum(o.Link, RefTurn(*p.Ref))
 		if p.geom.LineSteps != nil {
 			o.Steps = p.geom.LineSteps(o.End.Sub(o.Start).Length())
 		}
@@ -100,6 +98,6 @@ func (p *Peer) Snap() []Envelope {
 
 func (p *Peer) outLink(m OutLink) {
 	o := p.outs[m.Link.To]
-	o.Link, o.Play, o.End = m.Link, m.Play, p.Frame.At(m.At)
+	o.Link, o.End = m.Link, p.Frame.At(m.At)
 	p.outs[m.Link.To] = o
 }

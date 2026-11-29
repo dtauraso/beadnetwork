@@ -86,9 +86,10 @@ const (
 )
 
 type Play struct {
-	Path []int
-	K, N int
-	At   int64
+	Path        []int
+	Before      [][]int
+	K, N, Scale int
+	At          int64
 }
 
 func (m Model) presses(p []int) int {
@@ -101,12 +102,10 @@ func (m Model) presses(p []int) int {
 
 func (m Model) PlayPresses(step int) int { return m.presses(m.stepPath(step)) }
 
-func (m Model) playParts(p []int, press, of int) []Links.Envelope {
-	var out []Links.Envelope
-	for _, e := range m.activeAt(p) {
-		out = append(out, Links.Envelope{To: e.To, Msg: Links.PlayPart{From: e.From, Press: press, Of: of}})
-	}
-	return out
+func (m *Model) playTo(p *Play, presses int) []Links.Envelope {
+	return m.sends(func(e Edge) Links.Ints {
+		return m.sumOver(p.Before, e).Add(m.amountAt(p.Path, e).After(presses))
+	})
 }
 
 func (m Model) Playing(step int) bool {
@@ -133,21 +132,12 @@ func (m Model) scaleAt(p []int) int {
 func (m *Model) startRun(p []int, now int64) []Links.Envelope {
 	before := m.upTo(p, false)
 	before = slices.DeleteFunc(before, func(l []int) bool { return slices.Equal(l, p) })
-	out := m.sends(func(e Edge) Links.Ints { return m.sumOver(before, e) })
-	for _, e := range m.activeAt(p) {
-		edge := Edge{From: e.From, To: e.To}
-		d := m.amountAt(p, edge).D
-		if d.Zero() {
-			continue
-		}
-		out = append(out, Links.Envelope{To: e.To, Msg: Links.Amount{From: e.From, D: d, Play: true}})
-		m.Sent[edge] = m.Sent[edge].Add(d)
-	}
 	if level := StepStore.LevelOf(p[:len(p)-1]); level == m.Level {
 		m.ShownStep, m.StepClosed = p[len(p)-1], false
 	}
-	m.Play = &Play{Path: slices.Clone(p), N: max(1, m.presses(p)*m.scaleAt(p)), At: now + 2}
-	return out
+	scale := m.scaleAt(p)
+	m.Play = &Play{Path: slices.Clone(p), Before: before, N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
+	return m.playTo(m.Play, 0)
 }
 
 func (m *Model) StartPlay(step int, now int64) []Links.Envelope {

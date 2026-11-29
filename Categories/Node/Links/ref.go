@@ -41,8 +41,8 @@ func (r Turn) Unrotate(v Vec3) Vec3 {
 	return Vec3{X: x*cb + v.Z*sb, Y: y, Z: v.Z*cb - x*sb}
 }
 
-func (f Frame) LinkVec(l Link, pl Play, ref Turn) Vec3 {
-	p, d := l.Delta.Drawn(pl)
+func (f Frame) LinkVec(l Link, ref Turn) Vec3 {
+	p, d := l.Delta.Drawn()
 	return ref.Rotate(f.Vec(p, d))
 }
 

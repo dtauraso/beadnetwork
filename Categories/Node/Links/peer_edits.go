@@ -26,7 +26,7 @@ func (p *Peer) connect(m Connect) []Envelope {
 	}
 	p.heard[m.From] = p.round
 	p.senderAt = p.Frame.At(m.At)
-	p.in, p.inRef, p.play, p.sent = NewLink(m.From, p.ID), Turn{}, Play{}, nil
+	p.in, p.inRef, p.sent = NewLink(m.From, p.ID), Turn{}, nil
 	p.in.SetS(p.S)
 	p.Changed.Link = true
 	return []Envelope{{To: m.From, Msg: Linked{From: p.ID}}}

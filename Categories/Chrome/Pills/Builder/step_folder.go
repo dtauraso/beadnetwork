@@ -63,7 +63,7 @@ func (m *Model) StopPlay() (end []Links.Envelope, was bool) {
 		return nil, folder
 	}
 	m.Play = nil
-	return m.playParts(p.Path, p.N, p.N), true
+	return m.playTo(p, p.N), true
 }
 
 func (m *Model) PlayTick(now int64) ([]Links.Envelope, bool) {
@@ -72,10 +72,10 @@ func (m *Model) PlayTick(now int64) ([]Links.Envelope, bool) {
 		return nil, false
 	}
 	p.At = now + 1
-	edits := m.playParts(p.Path, p.K, p.N)
+	p.K++
+	edits := m.playTo(p, p.K/max(1, p.Scale))
 	if p.K >= p.N {
 		m.Play = nil
 	}
-	p.K++
 	return edits, true
 }

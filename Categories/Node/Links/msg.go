@@ -17,12 +17,6 @@ const KBoth = "both"
 type Amount struct {
 	From string
 	D    Ints
-	Play bool
-}
-
-type PlayPart struct {
-	From      string
-	Press, Of int
 }
 
 type SetS struct{ V int }
