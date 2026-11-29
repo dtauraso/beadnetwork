@@ -11,7 +11,7 @@
 <main>
 
 <h1>Two structures: links and the UI: The whole picture</h1>
-<nav class="tabs"><a href="index.html">The diagram</a><a href="changes.html">What changes in main</a><a href="code.html" aria-current="page">What the code does</a><a href="code-edits.html">Edited: one link in</a></nav>
+<nav class="tabs"><a href="index.html">The diagram</a><a href="changes.html">What changes in main</a><a href="code.html" aria-current="page">What the code does</a></nav>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -26,19 +26,19 @@
 
 <h2>What the code does</h2>
 <figure>
-<svg viewBox="0 0 530 870" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, and Sent per link; it sends a node Sync differences and plays; the node holds each link in, the play in progress and its place; it writes node.bin, which the UI reads back, tells the sender how to draw the edge, and is drawn through Frame">
+<svg viewBox="0 0 530 870" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, and Sent per link; it sends a node amounts and plays; the node holds its one link in, the play in progress and its place, the sender's place plus the delta sum; it writes node.bin, which the UI reads back, tells the sender how to draw the edge, and is drawn through Frame">
   <rect class="ui-box" x="10" y="10" width="490" height="240" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
-  <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc, picked</text>
+  <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc</text>
   <rect class="plain-box" x="24" y="118" width="462" height="58" rx="5"/><text class="title" x="36" y="140">parent step</text><text class="small" x="36" y="162">inner steps only</text>
   <rect class="plain-box" x="24" y="188" width="462" height="50" rx="5"/><text class="title" x="36" y="210">Sent</text><text class="small" x="36" y="228">per link, in memory</text>
 
-  <path class="arrow-ui" d="M120,250 L120,320"/><text class="small" x="132" y="290" style="fill: var(--ui)">Sync</text>
+  <path class="arrow-ui" d="M120,250 L120,320"/><text class="small" x="132" y="290" style="fill: var(--ui)">Amount</text>
   <path class="arrow-ui" d="M340,250 L340,320"/><text class="small" x="352" y="290" style="fill: var(--ui)">▶ play</text>
 
   <rect class="link-box" x="10" y="320" width="490" height="240" rx="8"/><text class="title" x="24" y="344" style="fill: var(--link)">node goroutine</text>
-  <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">link in</text><text class="small" x="36" y="402">From, To, Δ sum, picked</text>
+  <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">its one link in</text><text class="small" x="36" y="402">From, To, Δ sum: one variable, in, not a list</text>
   <rect class="plain-box" x="24" y="428" width="462" height="58" rx="5"/><text class="title" x="36" y="450">plays</text><text class="small" x="36" y="472">step in progress, not saved</text>
-  <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">set by the picked link</text>
+  <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">the sender's place + the Δ sum</text>
 
   <path class="tick" d="M40,560 L40,820"/>
   <path class="arrow" d="M40,660 L80,660"/>
@@ -50,38 +50,37 @@
 
   <path class="arrow dash" d="M490,660 L518,660 L518,77 L506,77"/><text class="small" x="510" y="600" text-anchor="end">read back</text><text class="small" x="510" y="618" text-anchor="end">for cards</text>
 </svg>
-<figcaption>The UI owns the amounts; a node owns its links' Δ sums and its place. Each box is drawn out below.</figcaption>
+<figcaption>Nothing is picked. A node has one link in, and its place is that link's sum.</figcaption>
 </figure>
 
 <h2>On disk</h2>
 <figure>
-<svg viewBox="0 0 530 470" role="img" aria-label="A scene folder: each top step holds its own nodes folder, where each node writes node.bin, and a tree of inner steps, where each leaf step holds the amounts the UI writes">
+<svg viewBox="0 0 530 450" role="img" aria-label="A scene folder: each top step holds its own nodes folder, where each node writes node.bin, and a tree of inner steps, where each leaf step holds the amounts the UI writes; there is no picked.bin">
   <text class="mono" x="20" y="30">topology-alpha/</text>
   <text class="mono" x="40" y="58">steps/1/</text><text class="small" x="160" y="58">a top step: its own network</text>
   <text class="mono" x="60" y="90" style="fill: var(--link)">nodes/1/node.bin</text>
   <text class="mono" x="60" y="112" style="fill: var(--link)">nodes/2/node.bin</text>
-  <text class="small" x="80" y="134" style="fill: var(--link)">node writes: place, ref, links in</text>
+  <text class="small" x="80" y="134" style="fill: var(--link)">node writes: place, ref, its link in</text>
   <text class="mono" x="60" y="168">steps/1/</text><text class="small" x="160" y="168">step 1 — a leaf</text>
   <text class="mono" x="80" y="196" style="fill: var(--ui)">amounts/1To2/</text>
   <text class="mono" x="100" y="218" style="fill: var(--ui)">phi theta r .bin</text><text class="small" x="300" y="218" style="fill: var(--ui)">the amount</text>
   <text class="mono" x="100" y="240" style="fill: var(--ui)">inc-*.bin</text><text class="small" x="300" y="240" style="fill: var(--ui)">steps per press</text>
-  <text class="mono" x="100" y="262" style="fill: var(--ui)">picked.bin</text><text class="small" x="300" y="262" style="fill: var(--ui)">picked</text>
-  <text class="mono" x="80" y="290" style="fill: var(--ui)">name.bin</text>
-  <text class="mono" x="80" y="312" style="fill: var(--ui)">lock-*.bin</text>
-  <text class="mono" x="80" y="334" style="fill: var(--ui)">play-scale.bin</text><text class="small" x="300" y="334" style="fill: var(--ui)">×N</text>
-  <text class="mono" x="60" y="368">steps/2/</text><text class="small" x="160" y="368">step 2 — a parent: only steps/</text>
-  <text class="mono" x="80" y="396" style="fill: var(--ui)">steps/1/amounts/…</text><text class="small" x="300" y="396">step 2.1 — a leaf</text>
-  <text class="mono" x="40" y="440">steps/2/ …</text><text class="small" x="160" y="440">the next top step, same shape</text>
+  <text class="mono" x="80" y="268" style="fill: var(--ui)">name.bin</text>
+  <text class="mono" x="80" y="290" style="fill: var(--ui)">lock-*.bin</text>
+  <text class="mono" x="80" y="312" style="fill: var(--ui)">play-scale.bin</text><text class="small" x="300" y="312" style="fill: var(--ui)">×N</text>
+  <text class="mono" x="60" y="346">steps/2/</text><text class="small" x="160" y="346">step 2 — a parent: only steps/</text>
+  <text class="mono" x="80" y="374" style="fill: var(--ui)">steps/1/amounts/…</text><text class="small" x="300" y="374">step 2.1 — a leaf</text>
+  <text class="mono" x="40" y="418">steps/2/ …</text><text class="small" x="160" y="418">the next top step, same shape</text>
 </svg>
-<figcaption>Orange is written by the UI, blue by a node's goroutine. No file is written by both.</figcaption>
+<figcaption>Orange is written by the UI, blue by a node's goroutine. There is no picked.bin; an old one is deleted the next time its amount or link is written.</figcaption>
 </figure>
 
-<h2>Sync: what a link is sent</h2>
+<h2>What a link is sent</h2>
 <figure>
-<svg viewBox="0 0 530 410" role="img" aria-label="Worked example: leaves 1.1 (+2, picked), 1.2 (+1, picked), 1.3 (+4, unpicked). Showing 1.2, want is 3; 2 was sent, so +1 is sent.">
-  <rect class="plain-box" x="20" y="20" width="300" height="70" rx="5"/><text class="title" x="36" y="48">step 1.1</text><text class="small" x="36" y="72">Δφ +2, picked</text>
-  <rect class="plain-box" x="20" y="104" width="300" height="70" rx="5" style="stroke: var(--ui); stroke-width: 2"/><text class="title" x="36" y="132">step 1.2 — shown</text><text class="small" x="36" y="156">Δφ +1, picked</text>
-  <rect class="plain-box" x="20" y="188" width="300" height="70" rx="5"/><text class="title" x="36" y="216">step 1.3</text><text class="small" x="36" y="240">Δφ +4, unpicked</text>
+<svg viewBox="0 0 530 410" role="img" aria-label="Worked example: leaves 1.1 (+2), 1.2 (+1), 1.3 (+4). Showing 1.2, want is 3; 2 was sent, so +1 is sent.">
+  <rect class="plain-box" x="20" y="20" width="300" height="70" rx="5"/><text class="title" x="36" y="48">step 1.1</text><text class="small" x="36" y="72">Δφ +2</text>
+  <rect class="plain-box" x="20" y="104" width="300" height="70" rx="5" style="stroke: var(--ui); stroke-width: 2"/><text class="title" x="36" y="132">step 1.2 — shown</text><text class="small" x="36" y="156">Δφ +1</text>
+  <rect class="plain-box" x="20" y="188" width="300" height="70" rx="5"/><text class="title" x="36" y="216">step 1.3</text><text class="small" x="36" y="240">Δφ +4</text>
   <path class="tick" d="M330,20 L340,20 L340,174 L330,174"/><text class="small" x="352" y="94">up to the</text><text class="small" x="352" y="112">shown step</text>
   <text class="small" x="352" y="218">after it:</text><text class="small" x="352" y="236">not counted</text>
   <path class="arrow" d="M170,258 L170,290"/>
@@ -90,54 +89,39 @@
   <text class="mono" x="36" y="346">Sent = 2   (sent while 1.1 was shown)</text>
   <text class="mono" x="36" y="372" style="fill: var(--ui)">send Amount{D: +1}, then Sent = 3</text>
 </svg>
-<figcaption>The UI sends a link only the difference. Showing 1.1 again would send −1. An unpicked amount is not counted.</figcaption>
+<figcaption>Every amount up to the shown step counts. The UI sends only the difference.</figcaption>
 </figure>
 
 <figure>
-<svg viewBox="0 0 530 470" role="img" aria-label="The messages Sync sends one node whose link from A changed, top to bottom: unpick every link, then pick A, the amount, unpick A, then pick the shown step's picked link">
+<svg viewBox="0 0 530 300" role="img" aria-label="The messages: the UI sends node B one Amount for its link from A; B adds it to the delta sum and places itself at A's place plus the vector, then tells its neighbours with Moved. When A moves, A's Moved carries A's place, and B follows.">
   <text class="title" x="60" y="30" text-anchor="middle" style="fill: var(--ui)">UI</text>
   <text class="title" x="290" y="30" text-anchor="middle" style="fill: var(--link)">node B</text>
   <text class="title" x="470" y="30" text-anchor="middle">sender A</text>
-  <path class="tick dash" d="M60,42 L60,450 M290,42 L290,450 M470,42 L470,450"/>
-  <path class="arrow-ui" d="M60,70 L284,70"/><text class="mono" x="70" y="62">Unpick all into B</text>
-  <text class="small" x="300" y="88">picked = false</text>
-  <path class="arrow-ui" d="M60,130 L284,130"/><text class="mono" x="70" y="122">PickReq{A}</text>
-  <text class="small" x="300" y="148">picked; drawn now = base</text>
-  <path class="arrow-ui" d="M60,190 L284,190"/><text class="mono" x="70" y="182">Amount{A, D}</text>
-  <text class="small" x="300" y="208">Δ sum += D × S</text>
-  <text class="small" x="300" y="226">B moves by the change</text>
-  <path class="arrow" d="M290,250 L464,250"/><text class="mono" x="300" y="270">Moved{B, by}</text>
-  <path class="arrow-ui" d="M60,310 L284,310"/><text class="mono" x="70" y="302">Unpick{A}</text>
-  <path class="arrow-ui" d="M60,370 L284,370"/><text class="mono" x="70" y="362">PickReq{shown}</text>
-  <text class="small" x="300" y="388">the shown leaf's pick</text><text class="small" x="300" y="406">places B from now on</text>
-  <text class="small" x="20" y="440">a node with nothing changed is sent nothing</text>
+  <path class="tick dash" d="M60,42 L60,280 M290,42 L290,280 M470,42 L470,280"/>
+  <path class="arrow-ui" d="M60,80 L284,80"/><text class="mono" x="70" y="72">Amount{A, D}</text>
+  <text class="small" x="300" y="98">Δ sum += D × S</text>
+  <text class="small" x="300" y="116">place = A's place + vector</text>
+  <path class="arrow-link" d="M290,150 L464,150"/><text class="mono" x="300" y="142">Moved{B's place}</text>
+  <text class="small" x="300" y="168">A redraws its out edge</text>
+  <path class="arrow" d="M470,220 L296,220"/><text class="mono" x="320" y="212">Moved{A's place}</text>
+  <text class="small" x="300" y="240">B keeps A's place and follows</text>
+  <text class="small" x="20" y="272">the UI sends one Amount per changed link; nothing else</text>
 </svg>
-<figcaption>Each changed amount is sent picked, so it moves its node, then the pick goes back to what the shown step says.</figcaption>
+<figcaption>B keeps its sender's last place, from the seed, A's Put or A's Moved, so the place it adds the vector to is always one A sent.</figcaption>
 </figure>
 
-<h2>Picked and unpicked</h2>
+<h2>One link in</h2>
 <figure>
-<svg viewBox="0 0 420 540" role="img" aria-label="Top, picked: B sits at A's place plus the link's vector and follows A when A moves. Bottom, unpicked: A moves, the arrow moves with A, B stays, so the arrow's tip comes loose from B.">
-  <text class="title" x="20" y="28" style="fill: var(--link)">picked</text>
-  <circle cx="70" cy="190" r="14" class="plain-box"/><text x="70" y="195" text-anchor="middle">A</text>
-  <path class="arrow-link" d="M84,182 L246,96"/><text class="small" x="120" y="122">the link's vector</text>
-  <circle cx="260" cy="88" r="14" class="plain-box"/><text x="260" y="93" text-anchor="middle">B</text>
-  <circle cx="170" cy="230" r="14" class="plain-box dash"/><text x="170" y="235" text-anchor="middle" class="small">A</text>
-  <path class="arrow dash" d="M90,200 L150,224"/>
-  <circle cx="360" cy="128" r="14" class="plain-box dash"/><text x="360" y="133" text-anchor="middle" class="small">B</text>
-  <path class="arrow dash" d="M276,96 L346,122"/>
-  <text class="small" x="20" y="262">A moves: Moved → B moves the same</text>
-  <path class="tick" d="M10,280 L410,280"/>
-  <text class="title" x="20" y="308">unpicked</text>
-  <circle cx="70" cy="470" r="14" class="plain-box dash"/><text x="70" y="475" text-anchor="middle" class="small">A</text>
-  <circle cx="260" cy="368" r="14" class="plain-box"/><text x="260" y="373" text-anchor="middle">B</text>
-  <circle cx="170" cy="510" r="14" class="plain-box"/><text x="170" y="515" text-anchor="middle">A</text>
-  <path class="arrow-link" d="M184,502 L346,416"/>
-  <path class="arrow dash" d="M90,480 L150,504"/>
-  <text class="small" x="280" y="358">B stays</text><text class="small" x="352" y="446">tip loose</text>
-  <text class="small" x="210" y="534">A moves; B does not</text>
+<svg viewBox="0 0 420 300" role="img" aria-label="A has no link in and stays where it is. B's one link in is from A. A has two links out, to B and to C; each of B and C has one link in.">
+  <circle cx="70" cy="200" r="14" class="plain-box"/><text x="70" y="205" text-anchor="middle">A</text>
+  <text class="small" x="70" y="236" text-anchor="middle">no link in: stays</text>
+  <path class="arrow-link" d="M84,192 L246,106"/><text class="small" x="100" y="132">B's one link in</text>
+  <circle cx="260" cy="98" r="14" class="plain-box"/><text x="260" y="103" text-anchor="middle">B</text>
+  <circle cx="370" cy="230" r="14" class="plain-box"/><text x="370" y="235" text-anchor="middle">C</text>
+  <path class="arrow-link" d="M84,202 L354,229"/><text class="small" x="220" y="236">C's one link in</text>
+  <text class="small" x="20" y="276">out: any number · in: one, held as one variable</text>
 </svg>
-<figcaption>A node has at most one picked link in. That link alone decides where the node is; every other link is only drawn.</figcaption>
+<figcaption>One link in per node places any arrangement: each node's place is the sum along its one chain back to a node with none. A seed with two links into one node panics at load; a Connect from another node replaces the link B holds.</figcaption>
 </figure>
 
 <h2>A play</h2>
@@ -154,12 +138,12 @@
   <text class="small" x="20" y="496">N = most presses in the step × its ×N</text>
   <text class="small" x="20" y="518">at k = N the play is cleared</text>
 </svg>
-<figcaption>The saved Δ sum is final from the first message; only the drawing walks there. An unpicked link has no play: it jumps straight to the new Δ sum.</figcaption>
+<figcaption>The saved Δ sum is final from the first message; only the drawing walks there. Every link plays.</figcaption>
 </figure>
 
 <h2>From an amount to the screen</h2>
 <figure>
-<svg viewBox="0 0 530 470" role="img" aria-label="Top to bottom: an amount in whole steps is multiplied by S into the delta sum's ticks; 12 times S ticks make one turn for phi and theta, r is divided by S and scaled by rho; Cart makes a vector, and the sender's ref turns it">
+<svg viewBox="0 0 530 410" role="img" aria-label="Top to bottom: an amount in whole steps is multiplied by S into the delta sum's ticks; 12 times S ticks make one turn for phi and theta, r is divided by S and scaled by rho; Cart makes a vector, and the sender's ref turns it">
   <rect class="ui-box" x="20" y="10" width="300" height="60" rx="6"/><text class="title" x="36" y="36">amount D</text><text class="small" x="36" y="58">whole steps</text>
   <path class="arrow" d="M170,70 L170,110"/><text class="small" x="182" y="95">× S</text>
   <rect class="link-box" x="20" y="110" width="300" height="60" rx="6"/><text class="title" x="36" y="136">Δ sum</text><text class="small" x="36" y="158">ticks, S per step</text>
@@ -170,12 +154,12 @@
   <path class="tick" d="M330,10 L340,10 L340,170 L330,170"/><text class="small" x="352" y="86">whole numbers</text>
   <path class="tick" d="M330,210 L340,210 L340,390 L330,390"/><text class="small" x="352" y="296">floats, only</text><text class="small" x="352" y="314">to draw</text>
 </svg>
-<figcaption>S only multiplies: a press is S ticks, so changing S rescales the Δ sum rather than dividing it.</figcaption>
+<figcaption>Unchanged: S only multiplies, so changing S rescales the Δ sum rather than dividing it.</figcaption>
 </figure>
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 880" role="img" aria-label="Code map, top to bottom: UI files send picks, amounts, plays and refs to the Links files, which write node.bin and rows; older scenes are read by the old_ files">
+<svg viewBox="0 0 530 880" role="img" aria-label="Code map, top to bottom: UI files send amounts, plays and refs to the Links files; a node holds its one link in as one variable; the Links files write node.bin and rows; older scenes are read by the old_ files">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <text class="mono" x="24" y="66">StepStore/amounts.go</text><text class="small" x="250" y="66">amount files</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
@@ -184,18 +168,17 @@
   <text class="mono" x="24" y="186">step_folder.go</text><text class="small" x="250" y="186">runFolder, PlayTick</text>
   <text class="mono" x="24" y="216">LinksBoard/network.go</text><text class="small" x="250" y="216">nodes card: ref Δφ, Δθ</text>
 
-  <path class="arrow-ui" d="M50,236 L50,306"/><text class="small" x="58" y="276" style="fill: var(--ui)">picks</text>
-  <path class="arrow-ui" d="M170,236 L170,306"/><text class="small" x="178" y="276" style="fill: var(--ui)">Amount</text>
-  <path class="arrow-ui" d="M290,236 L290,306"/><text class="small" x="298" y="276" style="fill: var(--ui)">PlayPart</text>
+  <path class="arrow-ui" d="M110,236 L110,306"/><text class="small" x="118" y="276" style="fill: var(--ui)">Amount</text>
+  <path class="arrow-ui" d="M260,236 L260,306"/><text class="small" x="268" y="276" style="fill: var(--ui)">PlayPart</text>
   <path class="arrow-ui" d="M410,236 L410,306"/><text class="small" x="418" y="276" style="fill: var(--ui)">SetRef</text>
 
   <rect class="link-box" x="10" y="306" width="500" height="256" rx="8"/><text class="title" x="24" y="330" style="fill: var(--link)">Node/Links</text>
-  <text class="mono" x="24" y="362">peer_edits.go</text><text class="small" x="250" y="362">pickReq, unpick</text>
+  <text class="mono" x="24" y="362">peer_edits.go</text><text class="small" x="250" y="362">connect: in = the new link</text>
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
   <text class="mono" x="24" y="422">amount.go</text><text class="small" x="250" y="422">playPart; Peer.plays</text>
-  <text class="mono" x="24" y="452">peer_moves.go, peer.go</text><text class="small" x="250" y="452">shift, moved, toEnd</text>
+  <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; place = sender + vector</text>
   <text class="mono" x="24" y="482">ref.go</text><text class="small" x="250" y="482">setRef, Frame.LinkVec</text>
-  <text class="mono" x="24" y="512">link.go</text><text class="small" x="250" y="512">Link, Sum, Sum.Drawn</text>
+  <text class="mono" x="24" y="512">link.go</text><text class="small" x="250" y="512">Link{From, To, Delta}</text>
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
   <path class="arrow" d="M170,562 L170,612"/><text class="small" x="182" y="592">writes</text>
@@ -206,9 +189,9 @@
   <rect class="plain-box" x="10" y="742" width="500" height="100" rx="5"/><text class="title" x="24" y="766">older scenes, read and converted</text>
   <text class="mono" x="24" y="794">old_grid.go</text><text class="mono" x="150" y="794">old_start.go</text><text class="mono" x="290" y="794">link_files.go</text>
   <text class="small" x="24" y="820">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
-  <text class="small" x="10" y="870">The link's shape is checked by check-no-divide-by-s.sh.</text>
+  <text class="small" x="10" y="870">Gone: Picked, PickReq, Unpick, PickSet, picked.bin, the dashed edge.</text>
 </svg>
-<figcaption>Orange arrows are the messages the UI sends a node about links.</figcaption>
+<figcaption>Orange arrows are the only messages the UI sends a node about links.</figcaption>
 </figure>
 
 </main>
