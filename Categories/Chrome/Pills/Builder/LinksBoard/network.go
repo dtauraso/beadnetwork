@@ -18,6 +18,11 @@ func network(l *Board.Laid, r Rect, sy float32, n Fill.Net, menus *[]placed) flo
 		graph(l, clip, Rect{X: x + cpad, Y: c.cy, W: w - 2*cpad, H: gh}, n)
 		c.cy += gh + Board.Gap
 		y = c.close()
+		c = openFitCard(l, clip, x, y, w, "nodes", "each node's reference Δφ and Δθ, which turn every link out of it")
+		for _, nd := range n.Nodes {
+			c.lead(nd.ID, []fitItem{c.stepper("φ", nd.Phi), c.stepper("θ", nd.Theta)})
+		}
+		y = c.close()
 	}
 	if len(n.IDs) > 1 {
 		c := openFitCard(l, clip, x, y, w, "links", "each node, then the nodes it feeds · click one to unlink")

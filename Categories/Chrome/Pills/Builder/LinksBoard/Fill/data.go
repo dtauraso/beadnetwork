@@ -132,8 +132,9 @@ type Net struct {
 }
 
 type NetNode struct {
-	ID   string
-	X, Y float32
+	ID         string
+	X, Y       float32
+	Phi, Theta Board.Stepper
 }
 
 type NetField struct {

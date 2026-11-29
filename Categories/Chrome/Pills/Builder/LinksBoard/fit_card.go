@@ -125,6 +125,15 @@ func (c *fitCard) faded(ch Board.Chip) fitItem {
 	return it
 }
 
+func (c *fitCard) stepper(name string, s Board.Stepper) fitItem {
+	nw := Board.W(name, Board.SmallPx) + 3
+	h := Board.RowH()
+	return fitItem{w: nw + Board.SegW(s), draw: func(x, y float32) {
+		c.l.Text(x, y, h, c.clip, name, Board.SmallPx, Board.Mute, false, Board.Left)
+		c.l.Stepper(x+nw, y, c.clip, s)
+	}}
+}
+
 func (c *fitCard) field(name string, f Board.Field) fitItem {
 	nw := Board.W(name, Board.SmallPx) + 3
 	h := Board.RowH()

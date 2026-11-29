@@ -19,7 +19,10 @@ func netData(m Model) *Fill.Net {
 	n := &Fill.Net{IDs: m.Nodes}
 	for _, id := range m.Nodes {
 		c := m.Frame.At(m.Node(id).At)
-		n.Nodes = append(n.Nodes, Fill.NetNode{ID: id, X: float32(c.X), Y: float32(c.Y)})
+		ref := m.Node(id).Ref
+		n.Nodes = append(n.Nodes, Fill.NetNode{ID: id, X: float32(c.X), Y: float32(c.Y),
+			Phi:   stepper(itoa(ref.Phi), Act{Op: OpNodeRef, Node: id, K: Links.KPhi}, true),
+			Theta: stepper(itoa(ref.Theta), Act{Op: OpNodeRef, Node: id, K: Links.KTheta}, true)})
 		var row []Fill.NetCell
 		for _, to := range m.Nodes {
 			l, has := m.Link(id, to)
