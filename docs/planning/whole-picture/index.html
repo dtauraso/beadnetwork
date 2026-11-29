@@ -25,6 +25,7 @@
 </svg>
 
 
+<div class="new-note"><b>Changed for one link in:</b> the red lines in box 1, “A link”, and the caption. The picked and unpicked lines are gone; a node has one link in, and that link places it.</div>
 <h2>The whole picture</h2>
 <figure>
 <svg class="roomy" viewBox="0 0 850 1306" role="img" aria-label="The UI holds a tree of steps and sends amounts to the links; a link is drawn at its delta sum and puts its node at the sender's place plus that vector; a node has one link in; the links are drawn by Frame">
@@ -40,13 +41,13 @@
   <rect class="link-box" x="10" y="800" width="830" height="322" rx="8"/><text class="title" x="26" y="840" style="fill: var(--link)">1. A link</text>
   <rect class="plain-box" x="26" y="862" width="798" height="88" rx="5"/><text x="42" y="900">Δ sum</text><text class="small" x="42" y="934">φ, θ ticks, r: the amounts the UI sent, added</text>
   <text class="small" x="26" y="990">drawn at the Δ sum, turned by the sender's ref</text>
-  <text class="small" x="26" y="1026">puts its node at the sender's place + that vector</text>
-  <text class="small" x="26" y="1062">a node has one link in, so one link</text><text class="small" x="26" y="1096">places it and the arrow never comes loose</text>
+  <text class="small new" x="26" y="1026">puts its node at the sender's place + that vector</text>
+  <text class="small new" x="26" y="1062">a node has one link in, so one link</text><text class="small new" x="26" y="1096">places it and the arrow never comes loose</text>
   <path class="arrow" d="M425,1122 L425,1160"/>
   <rect class="screen-box" x="10" y="1160" width="830" height="136" rx="8"/><text class="title" x="26" y="1200" style="fill: var(--screen)">Frame → screen</text>
   <text class="small" x="26" y="1238">integers → vector, then turned by the ref</text><text class="small" x="26" y="1272">kept as it is today</text>
 </svg>
-<figcaption>Two structures. The UI owns a tree of steps, a leaf step owns its amounts and sends them; a link owns its Δ sum and decides where its node is, since a node has only one.</figcaption>
+<figcaption class="new">Two structures. The UI owns a tree of steps, a leaf step owns its amounts and sends them; a link owns its Δ sum and decides where its node is, since a node has only one.</figcaption>
 </figure>
 </main>
 </body>

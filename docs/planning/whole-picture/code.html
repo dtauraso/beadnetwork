@@ -24,6 +24,7 @@
   </defs>
 </svg>
 
+<div class="new-note"><b>Changed for one link in:</b> everything in red. Look at the “its one link in” box, the picked.bin caption, the Moved arrows in the messages figure, the whole “One link in” figure, the play caption, and the code map's peer_edits.go, peer.go, link.go and “Gone” lines. The “Edited: one link in” tab is gone; this tab is the landed code.</div>
 <h2>What the code does</h2>
 <figure>
 <svg viewBox="0 0 530 870" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, and Sent per link; it sends a node amounts and plays; the node holds its one link in, the play in progress and its place, the sender's place plus the delta sum; it writes node.bin, which the UI reads back, tells the sender how to draw the edge, and is drawn through Frame">
@@ -36,7 +37,7 @@
   <path class="arrow-ui" d="M340,250 L340,320"/><text class="small" x="352" y="290" style="fill: var(--ui)">▶ play</text>
 
   <rect class="link-box" x="10" y="320" width="490" height="240" rx="8"/><text class="title" x="24" y="344" style="fill: var(--link)">node goroutine</text>
-  <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">its one link in</text><text class="small" x="36" y="402">From, To, Δ sum: one variable, in, not a list</text>
+  <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">its one link in</text><text class="small new" x="36" y="402">From, To, Δ sum: one variable, in, not a list</text>
   <rect class="plain-box" x="24" y="428" width="462" height="58" rx="5"/><text class="title" x="36" y="450">plays</text><text class="small" x="36" y="472">step in progress, not saved</text>
   <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">the sender's place + the Δ sum</text>
 
@@ -50,7 +51,7 @@
 
   <path class="arrow dash" d="M490,660 L518,660 L518,77 L506,77"/><text class="small" x="510" y="600" text-anchor="end">read back</text><text class="small" x="510" y="618" text-anchor="end">for cards</text>
 </svg>
-<figcaption>Nothing is picked. A node has one link in, and its place is that link's sum.</figcaption>
+<figcaption class="new">Nothing is picked. A node has one link in, and its place is that link's sum.</figcaption>
 </figure>
 
 <h2>On disk</h2>
@@ -72,7 +73,7 @@
   <text class="mono" x="80" y="374" style="fill: var(--ui)">steps/1/amounts/…</text><text class="small" x="300" y="374">step 2.1 — a leaf</text>
   <text class="mono" x="40" y="418">steps/2/ …</text><text class="small" x="160" y="418">the next top step, same shape</text>
 </svg>
-<figcaption>Orange is written by the UI, blue by a node's goroutine. There is no picked.bin; an old one is deleted the next time its amount or link is written.</figcaption>
+<figcaption class="new">Orange is written by the UI, blue by a node's goroutine. There is no picked.bin; an old one is deleted the next time its amount or link is written.</figcaption>
 </figure>
 
 <h2>What a link is sent</h2>
@@ -101,27 +102,27 @@
   <path class="arrow-ui" d="M60,80 L284,80"/><text class="mono" x="70" y="72">Amount{A, D}</text>
   <text class="small" x="300" y="98">Δ sum += D × S</text>
   <text class="small" x="300" y="116">place = A's place + vector</text>
-  <path class="arrow-link" d="M290,150 L464,150"/><text class="mono" x="300" y="142">Moved{B's place}</text>
-  <text class="small" x="300" y="168">A redraws its out edge</text>
-  <path class="arrow" d="M470,220 L296,220"/><text class="mono" x="320" y="212">Moved{A's place}</text>
-  <text class="small" x="300" y="240">B keeps A's place and follows</text>
+  <path class="arrow-link new-line" d="M290,150 L464,150"/><text class="mono new" x="300" y="142">Moved{B's place}</text>
+  <text class="small new" x="300" y="168">A redraws its out edge</text>
+  <path class="arrow new-line" d="M470,220 L296,220"/><text class="mono new" x="320" y="212">Moved{A's place}</text>
+  <text class="small new" x="300" y="240">B keeps A's place and follows</text>
   <text class="small" x="20" y="272">the UI sends one Amount per changed link; nothing else</text>
 </svg>
-<figcaption>B keeps its sender's last place, from the seed, A's Put or A's Moved, so the place it adds the vector to is always one A sent.</figcaption>
+<figcaption class="new">B keeps its sender's last place, from the seed, A's Put or A's Moved, so the place it adds the vector to is always one A sent.</figcaption>
 </figure>
 
 <h2>One link in</h2>
 <figure>
 <svg viewBox="0 0 420 300" role="img" aria-label="A has no link in and stays where it is. B's one link in is from A. A has two links out, to B and to C; each of B and C has one link in.">
   <circle cx="70" cy="200" r="14" class="plain-box"/><text x="70" y="205" text-anchor="middle">A</text>
-  <text class="small" x="70" y="236" text-anchor="middle">no link in: stays</text>
+  <text class="small new" x="70" y="236" text-anchor="middle">no link in: stays</text>
   <path class="arrow-link" d="M84,192 L246,106"/><text class="small" x="100" y="132">B's one link in</text>
   <circle cx="260" cy="98" r="14" class="plain-box"/><text x="260" y="103" text-anchor="middle">B</text>
   <circle cx="370" cy="230" r="14" class="plain-box"/><text x="370" y="235" text-anchor="middle">C</text>
-  <path class="arrow-link" d="M84,202 L354,229"/><text class="small" x="220" y="236">C's one link in</text>
-  <text class="small" x="20" y="276">out: any number · in: one, held as one variable</text>
+  <path class="arrow-link new-line" d="M84,202 L354,229"/><text class="small new" x="220" y="236">C's one link in</text>
+  <text class="small new" x="20" y="276">out: any number · in: one, held as one variable</text>
 </svg>
-<figcaption>One link in per node places any arrangement: each node's place is the sum along its one chain back to a node with none. A seed with two links into one node panics at load; a Connect from another node replaces the link B holds.</figcaption>
+<figcaption class="new">One link in per node places any arrangement: each node's place is the sum along its one chain back to a node with none. A seed with two links into one node panics at load; a Connect from another node replaces the link B holds.</figcaption>
 </figure>
 
 <h2>A play</h2>
@@ -138,7 +139,7 @@
   <text class="small" x="20" y="496">N = most presses in the step × its ×N</text>
   <text class="small" x="20" y="518">at k = N the play is cleared</text>
 </svg>
-<figcaption>The saved Δ sum is final from the first message; only the drawing walks there. Every link plays.</figcaption>
+<figcaption class="new">The saved Δ sum is final from the first message; only the drawing walks there. Every link plays.</figcaption>
 </figure>
 
 <h2>From an amount to the screen</h2>
@@ -173,12 +174,12 @@
   <path class="arrow-ui" d="M410,236 L410,306"/><text class="small" x="418" y="276" style="fill: var(--ui)">SetRef</text>
 
   <rect class="link-box" x="10" y="306" width="500" height="256" rx="8"/><text class="title" x="24" y="330" style="fill: var(--link)">Node/Links</text>
-  <text class="mono" x="24" y="362">peer_edits.go</text><text class="small" x="250" y="362">connect: in = the new link</text>
+  <text class="mono" x="24" y="362">peer_edits.go</text><text class="small new" x="250" y="362">connect: in = the new link</text>
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
   <text class="mono" x="24" y="422">amount.go</text><text class="small" x="250" y="422">playPart; Peer.plays</text>
-  <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; place = sender + vector</text>
+  <text class="mono" x="24" y="452">peer.go</text><text class="small new" x="250" y="452">in *Link; place = sender + vector</text>
   <text class="mono" x="24" y="482">ref.go</text><text class="small" x="250" y="482">setRef, Frame.LinkVec</text>
-  <text class="mono" x="24" y="512">link.go</text><text class="small" x="250" y="512">Link{From, To, Delta}</text>
+  <text class="mono" x="24" y="512">link.go</text><text class="small new" x="250" y="512">Link{From, To, Delta}</text>
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
   <path class="arrow" d="M170,562 L170,612"/><text class="small" x="182" y="592">writes</text>
@@ -189,7 +190,7 @@
   <rect class="plain-box" x="10" y="742" width="500" height="100" rx="5"/><text class="title" x="24" y="766">older scenes, read and converted</text>
   <text class="mono" x="24" y="794">old_grid.go</text><text class="mono" x="150" y="794">old_start.go</text><text class="mono" x="290" y="794">link_files.go</text>
   <text class="small" x="24" y="820">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
-  <text class="small" x="10" y="870">Gone: Picked, PickReq, Unpick, PickSet, picked.bin, the dashed edge.</text>
+  <text class="small new" x="10" y="870">Gone: Picked, PickReq, Unpick, PickSet, picked.bin, the dashed edge.</text>
 </svg>
 <figcaption>Orange arrows are the only messages the UI sends a node about links.</figcaption>
 </figure>
