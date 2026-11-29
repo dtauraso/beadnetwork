@@ -5,51 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Removing remeasure</title>
-<style>
-  :root {
-    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #c9c6bd;
-    --link: #2f6db3; --link-bg: #e8f0fa; --gone: #b3412f; --gone-bg: #fbe9e5;
-    --screen: #3d7a3d; --screen-bg: #e7f2e5; --card: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1b1b1a; --fg: #e9e7e1; --muted: #9b998f; --line: #4a4843;
-      --link: #79a9e6; --link-bg: #1f2a38; --gone: #e58a78; --gone-bg: #3a201b;
-      --screen: #86c086; --screen-bg: #1e2e1e; --card: #232321;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
-  h1 { font-size: 26px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 44px 0 10px; }
-  p.lede { color: var(--muted); margin: 0 0 28px; } code { font: 13px ui-monospace, Menlo, monospace; }
-  figure { margin: 18px 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
-  figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; }
-  svg { display: block; width: 100%; height: auto; }
-  svg text { fill: var(--fg); font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  svg .small { font-size: 11.5px; fill: var(--muted); } svg .title { font-weight: 600; font-size: 14px; }
-  svg .mono { font: 12px ui-monospace, Menlo, monospace; fill: var(--fg); }
-  svg .gone-t { fill: var(--gone); } svg .link-t { fill: var(--link); }
-  .link-box { fill: var(--link-bg); stroke: var(--link); stroke-width: 1.5; }
-  .gone-box { fill: var(--gone-bg); stroke: var(--gone); stroke-width: 1.5; stroke-dasharray: 5 4; }
-  .screen-box { fill: var(--screen-bg); stroke: var(--screen); stroke-width: 1.5; }
-  .plain-box { fill: var(--card); stroke: var(--line); stroke-width: 1; }
-  .node { fill: var(--card); stroke: var(--fg); stroke-width: 1.5; } .ghost { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .arrow { stroke: var(--fg); stroke-width: 1.5; fill: none; marker-end: url(#head); }
-  .arrow-link { stroke: var(--link); stroke-width: 2; fill: none; marker-end: url(#head-link); }
-  .arrow-gone { stroke: var(--gone); stroke-width: 1.5; fill: none; marker-end: url(#head-gone); stroke-dasharray: 5 4; }
-  .gap { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; }
-  .gone { color: var(--gone); font-weight: 600; } .stays { color: var(--screen); font-weight: 600; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
 
 <h1>Removing remeasure</h1>
-<p class="lede">Drawn from <code>main</code> at 80ac23aa7. What <code>Peer.remeasure</code> does, the six places that call it, the network once it is gone, and the order to remove it in. Blue is a link's numbers, red dashed is what goes.</p>
+<p class="lede">Drawn from <code>main</code> at 80ac23aa7. Remeasure is every place a link's numbers are taken from where the nodes are, and everything that exists only to serve that. All of it goes. Blue is a link's numbers, red dashed is what goes, green is what stays.</p>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -61,7 +23,7 @@
 
 <h2>1. What remeasure does</h2>
 <figure>
-<svg viewBox="0 0 760 300" role="img" aria-label="Node A moves while its link to B is unpicked. Today B re-cuts the link's numbers from the new gap so the arrow ends at B. After, the numbers stay, and the arrow keeps its shape from A's new place.">
+<svg viewBox="0 0 760 300" role="img" aria-label="Node A moves while its link to B is unpicked. Today B re-cuts the link's numbers from the new gap so the arrow ends at B. After, the numbers stay, and the arrow keeps its shape from A's new place, detached from B.">
   <rect class="plain-box" x="10" y="10" width="360" height="280" rx="8"/>
   <text class="title" x="26" y="36">today</text>
   <text class="small" x="26" y="54">A moves; the link A→B is unpicked</text>
@@ -82,115 +44,159 @@
   <circle class="node" cx="670" cy="110" r="16"/><text x="665" y="115">B</text>
   <path class="gap" d="M464,210 L656,120"/>
   <path class="arrow-link" d="M544,230 L736,140"/>
-  <path class="gap" d="M736,140 L684,116"/>
   <text class="small link-t" x="560" y="232">Start, Δ unchanged</text>
-  <text class="small" x="406" y="276">the numbers stay; the arrow keeps its shape from A</text>
+  <text class="small" x="406" y="276">the numbers stay; the arrow is detached from B</text>
 </svg>
-<figcaption>An unpicked link is drawn from its sender as <code>ref.Rotate(Start + Δ)</code> (<code>Frame.LinkVec</code>, <code>ref.go:44</code>). Remeasure re-cuts <code>Start</code> so that vector equals the real gap. Without it the link is drawn from its own numbers, and its tip ends where those numbers say, which need not be B.</figcaption>
+<figcaption>A link is drawn from its sender as <code>ref.Rotate(Start + Δ)</code> (<code>Frame.LinkVec</code>, <code>ref.go:44</code>). Remeasure re-cuts <code>Start</code> so that vector equals the real gap. Without it, only a link whose receiver is moved to its tip stays attached.</figcaption>
 </figure>
 
-<h2>2. Who calls it, and what it writes</h2>
+<h2>2. The remeasure system</h2>
 <figure>
-<svg viewBox="0 0 760 420" role="img" aria-label="Six callers feed remeasure: a sender's ref turned, a pick, an edit to a link's start, a step shown without walking, a neighbour moved, and a node moved by a picked link. Remeasure re-cuts Start, may flip the theta pair, rewrites the origin and refits totals, and resets the drawn vector. All of it goes.">
-  <text class="title" x="10" y="24">callers on main</text>
+<svg viewBox="0 0 760 560" role="img" aria-label="Seven places take a link's numbers from node positions: a move with a picked link, a start edit, a step shown without walking, a neighbour's move, a ref turn, a pick, and a new link. They feed one rule, numbers from positions. Serving it: the sender's place kept per link, the theta pair flip, the origin rewrite, the rebase after a rewrite, and four message fields. All of it goes.">
+  <text class="title" x="10" y="22">where numbers are taken from positions</text>
   <g>
-    <rect class="plain-box" x="10" y="40" width="250" height="46" rx="6"/>
-    <text x="22" y="60">sender's ref turned</text><text class="mono" x="22" y="77">refSet · ref.go:81</text>
-    <rect class="plain-box" x="10" y="98" width="250" height="46" rx="6"/>
-    <text x="22" y="118">link picked</text><text class="mono" x="22" y="135">pickReq · peer_edits.go:22</text>
-    <rect class="plain-box" x="10" y="156" width="250" height="46" rx="6"/>
-    <text x="22" y="176">start / origin edited (turnedBy)</text><text class="mono" x="22" y="193">sat · peer_moves.go:111</text>
-    <rect class="plain-box" x="10" y="214" width="250" height="46" rx="6"/>
-    <text x="22" y="234">step shown, not walking</text><text class="mono" x="22" y="251">jumped · peer_moves.go:131</text>
-    <rect class="plain-box" x="10" y="272" width="250" height="46" rx="6"/>
-    <text x="22" y="292">neighbour moved, link unpicked</text><text class="mono" x="22" y="309">moved · peer_moves.go:150</text>
-    <rect class="plain-box" x="10" y="330" width="250" height="46" rx="6"/>
-    <text x="22" y="350">moved by a picked link</text><text class="mono" x="22" y="367">moveBy · peer_moves.go:179</text>
+    <rect class="gone-box" x="10" y="34" width="270" height="44" rx="6"/>
+    <text x="22" y="53">a node moved by a picked link</text><text class="mono" x="22" y="70">moveBy loop · peer_moves.go:179</text>
+    <rect class="gone-box" x="10" y="86" width="270" height="44" rx="6"/>
+    <text x="22" y="105">a start or origin edit</text><text class="mono" x="22" y="122">sat loop · peer_moves.go:111</text>
+    <rect class="gone-box" x="10" y="138" width="270" height="44" rx="6"/>
+    <text x="22" y="157">a step shown, not walking</text><text class="mono" x="22" y="174">jumped loop · peer_moves.go:131</text>
+    <rect class="gone-box" x="10" y="190" width="270" height="44" rx="6"/>
+    <text x="22" y="209">a neighbour moved</text><text class="mono" x="22" y="226">moved · peer_moves.go:150</text>
+    <rect class="gone-box" x="10" y="242" width="270" height="44" rx="6"/>
+    <text x="22" y="261">a sender's ref turned</text><text class="mono" x="22" y="278">refSet · ref.go:81</text>
+    <rect class="gone-box" x="10" y="294" width="270" height="44" rx="6"/>
+    <text x="22" y="313">a link picked</text><text class="mono" x="22" y="330">pickReq · peer_edits.go:22</text>
+    <rect class="gone-box" x="10" y="346" width="270" height="44" rx="6"/>
+    <text x="22" y="365">a link made</text><text class="mono" x="22" y="382">connect · peer_edits.go:74</text>
   </g>
-  <path class="arrow-gone" d="M260,63 C300,63 300,200 330,205"/>
-  <path class="arrow-gone" d="M260,121 C295,121 300,205 330,208"/>
-  <path class="arrow-gone" d="M260,179 L330,210"/>
-  <path class="arrow-gone" d="M260,237 L330,213"/>
-  <path class="arrow-gone" d="M260,295 C295,295 300,220 330,216"/>
-  <path class="arrow-gone" d="M260,353 C300,353 300,222 330,219"/>
+  <path class="arrow-gone" d="M280,56 C320,56 320,200 352,206"/>
+  <path class="arrow-gone" d="M280,108 C315,108 320,206 352,209"/>
+  <path class="arrow-gone" d="M280,160 L352,212"/>
+  <path class="arrow-gone" d="M280,212 L352,215"/>
+  <path class="arrow-gone" d="M280,264 L352,218"/>
+  <path class="arrow-gone" d="M280,316 C315,316 320,224 352,221"/>
+  <path class="arrow-gone" d="M280,368 C320,368 320,230 352,224"/>
 
-  <rect class="gone-box" x="334" y="180" width="130" height="60" rx="8"/>
-  <text class="title gone-t" x="348" y="206">remeasure</text><text class="mono" x="348" y="226">ref.go:99</text>
-  <path class="arrow-gone" d="M464,210 L500,210"/>
+  <rect class="gone-box" x="356" y="180" width="150" height="72" rx="8"/>
+  <text class="title gone-t" x="370" y="206">numbers from</text>
+  <text class="title gone-t" x="370" y="224">positions</text>
+  <text class="mono" x="370" y="243">Cut(Measure(gap))</text>
 
-  <rect class="gone-box" x="504" y="40" width="246" height="336" rx="8"/>
-  <text class="title gone-t" x="518" y="64">what it writes</text>
-  <text x="518" y="94">gap from places[from]</text><text class="small" x="518" y="110">the sender's last heard place</text>
-  <text x="518" y="140">Start re-cut</text><text class="small" x="518" y="156">Link.Remeasure → Measure → Cut</text>
-  <text x="518" y="186">θ pair flipped</text><text class="small" x="518" y="202">keepTheta, Link.known / knownTheta</text>
-  <text x="518" y="232">origin rewritten</text><text class="small" x="518" y="248">setOrigin → fitTotals: base and totals</text>
-  <text x="518" y="278">drawn[from] reset</text><text class="small" x="518" y="294">so the next shift sees no change</text>
-  <text x="518" y="324">touched(from)</text><text class="small" x="518" y="340">the link is written again</text>
+  <rect class="gone-box" x="530" y="34" width="220" height="356" rx="8"/>
+  <text class="title gone-t" x="544" y="58">what only it uses</text>
+  <text x="544" y="86">remeasure</text><text class="mono" x="544" y="102">ref.go:99</text>
+  <text x="544" y="128">Link.Remeasure</text><text class="mono" x="544" y="144">link.go:231</text>
+  <text x="544" y="170">places</text><text class="mono" x="544" y="186">peer.go:39, 57, 61</text>
+  <text x="544" y="212">keepTheta, otherPair,</text><text x="544" y="228">thetaPressed</text><text class="mono" x="544" y="244">frame.go:132–153</text>
+  <text x="544" y="270">known, knownTheta</text><text class="mono" x="544" y="286">link.go:93–94</text>
+  <text x="544" y="312">rebase after a rewrite</text><text class="mono" x="544" y="328">ref.go:82, peer_edits.go:23,</text><text class="mono" x="544" y="344">peer_moves.go:151</text>
+  <text x="544" y="370">setOrigin from remeasure</text>
+  <path class="arrow-gone" d="M506,216 L528,216"/>
+
+  <text class="title" x="10" y="430">fields that carry it between nodes</text>
+  <rect class="gone-box" x="10" y="442" width="740" height="104" rx="8"/>
+  <text class="mono" x="26" y="468">Moved.At</text><text class="small" x="160" y="468">a sender's place, stored in places</text>
+  <text class="mono" x="26" y="490">Moved.Measure</text><text class="small" x="160" y="490">"I remeasured; remeasure, don't follow"</text>
+  <text class="mono" x="26" y="512">Moved.KeepPicked</text><text class="small" x="160" y="512">"keep picked links out of the remeasure"</text>
+  <text class="mono" x="26" y="534">Moved.Jump</text><text class="small" x="160" y="534">"unpicked: remeasure; picked: ignore"</text>
+  <text class="mono" x="430" y="468">Put.P</text><text class="small" x="510" y="468">a place, stored in places</text>
+  <text class="mono" x="430" y="490">msg.go:44–57</text>
 </svg>
-<figcaption>Every caller reaches the same function, and every write it makes exists only to keep an unpicked link's numbers equal to the gap. None of it is an edit you made.</figcaption>
+<figcaption>Seven entry points, one rule, and everything the rule needs. The <code>Measure</code>, <code>KeepPicked</code> and <code>Jump</code> flags exist only to say who remeasures and who follows, so they go with it.</figcaption>
 </figure>
 
-<h2>3. The network without it</h2>
+<h2>3. What a node does without it</h2>
 <figure>
-<svg viewBox="0 0 760 300" role="img" aria-label="After: a link's numbers change only from an edit or a run step. A node moves only along picked links: a picked link's change moves its receiver, which tells its neighbours, and each neighbour holding a picked link from it moves by the same amount. An unpicked link's receiver records nothing.">
-  <rect class="plain-box" x="10" y="10" width="200" height="120" rx="8"/>
-  <text class="title" x="24" y="36">what changes numbers</text>
-  <text x="24" y="62">edit Start, Δ, increment</text>
-  <text x="24" y="84">a run's step</text>
-  <text class="small" x="24" y="112">nothing else</text>
-  <path class="arrow" d="M210,70 L262,70"/>
-  <rect class="link-box" x="266" y="40" width="180" height="60" rx="8"/>
-  <text class="title link-t" x="280" y="66">link numbers</text><text class="mono" x="280" y="86">Start + Δ</text>
+<svg viewBox="0 0 760 420" role="img" aria-label="Four cases after the removal. A moves: B, holding a picked link from A, follows and stays attached; C, holding an unpicked link, stays and its arrow detaches. A link is picked: nothing moves. A start edit moves B: D, holding a picked link from B, follows; E, unpicked, detaches. A new link starts from NewLink's default numbers, drawn from its sender.">
+  <rect class="plain-box" x="10" y="10" width="365" height="195" rx="8"/>
+  <text class="title" x="24" y="34">A moves</text><text class="small" x="90" y="34">moveBy sends Moved{By}</text>
+  <circle class="ghost" cx="60" cy="150" r="14"/>
+  <circle class="node" cx="110" cy="170" r="14"/><text x="106" y="175">A</text>
+  <circle class="ghost" cx="200" cy="80" r="14"/>
+  <circle class="node" cx="250" cy="100" r="14"/><text x="246" y="105">B</text>
+  <path class="arrow-link" d="M120,160 L240,110"/><text class="small stay-t" x="150" y="118">picked: B follows</text>
+  <circle class="node" cx="330" cy="160" r="14"/><text x="325" y="165">C</text>
+  <path class="arrow-link" d="M124,172 L300,182"/><text class="small gone-t" x="190" y="196">unpicked: detached</text>
+  <path class="gap" d="M74,152 L316,160"/>
 
-  <path class="arrow" d="M446,70 L498,70"/><text class="small" x="452" y="62">if picked</text>
-  <rect class="screen-box" x="502" y="40" width="248" height="60" rx="8"/>
-  <text class="title" x="516" y="66">receiver moves: moveBy</text><text class="small" x="516" y="86">to sender + the link's vector</text>
-  <path class="arrow" d="M626,100 L626,150"/><text class="small" x="634" y="130">Moved{By}</text>
+  <rect class="plain-box" x="385" y="10" width="365" height="195" rx="8"/>
+  <text class="title" x="399" y="34">a link is picked</text><text class="small" x="510" y="34">pickReq</text>
+  <circle class="node" cx="440" cy="160" r="14"/><text x="436" y="165">A</text>
+  <circle class="node" cx="640" cy="80" r="14"/><text x="636" y="85">B</text>
+  <path class="arrow-link" d="M452,152 L600,110"/>
+  <text class="small" x="470" y="186">Picked = true, rebase; nothing moves</text>
+  <text class="small" x="470" y="200">the arrow stays where its numbers put it</text>
 
-  <rect class="plain-box" x="390" y="154" width="360" height="130" rx="8"/>
-  <text class="title" x="404" y="178">each neighbour, on Moved</text>
-  <text x="404" y="204">holds a picked link from the mover →</text>
-  <text x="420" y="222">moveBy(By), and tells its own neighbours</text>
-  <text x="404" y="250">holds an unpicked link →</text>
-  <text x="420" y="268">nothing; the arrow redraws from the new place</text>
+  <rect class="plain-box" x="10" y="215" width="365" height="195" rx="8"/>
+  <text class="title" x="24" y="239">a start edit moves B</text><text class="small" x="170" y="239">turnedBy → Moved{By}</text>
+  <circle class="node" cx="60" cy="350" r="14"/><text x="56" y="355">A</text>
+  <circle class="ghost" cx="150" cy="300" r="14"/>
+  <circle class="node" cx="180" cy="330" r="14"/><text x="176" y="335">B</text>
+  <path class="arrow-link" d="M72,346 L166,332"/>
+  <circle class="ghost" cx="270" cy="280" r="14"/>
+  <circle class="node" cx="300" cy="310" r="14"/><text x="296" y="315">D</text>
+  <path class="arrow-link" d="M194,328 L286,312"/><text class="small stay-t" x="210" y="300">picked: D follows</text>
+  <circle class="node" cx="320" cy="380" r="14"/><text x="315" y="385">E</text>
+  <path class="arrow-link" d="M192,340 L280,392"/><text class="small gone-t" x="196" y="404">unpicked: detached</text>
 
-  <path class="arrow" d="M446,80 C470,80 470,120 446,120 L330,120 L330,154"/><text class="small" x="340" y="146">if unpicked</text>
-  <rect class="plain-box" x="10" y="160" width="350" height="64" rx="8"/>
-  <text x="24" y="184">no node moves</text>
-  <text class="small" x="24" y="204">the arrow is drawn from the sender with the new numbers</text>
+  <rect class="plain-box" x="385" y="215" width="365" height="195" rx="8"/>
+  <text class="title" x="399" y="239">a link is made</text><text class="small" x="500" y="239">connect</text>
+  <circle class="node" cx="440" cy="360" r="14"/><text x="436" y="365">A</text>
+  <circle class="node" cx="680" cy="290" r="14"/><text x="676" y="295">B</text>
+  <path class="arrow-link" d="M452,352 L530,320"/>
+  <text class="small link-t" x="540" y="318">NewLink: φ 0, θ 0, r 2</text>
+  <text class="small" x="470" y="396">numbers from NewLink (link.go:105), not from A and B</text>
 </svg>
-<figcaption>Two rules replace remeasure: numbers change only when you change them, and a move travels only along picked links. The <code>Measure</code> and <code>KeepPicked</code> flags on <code>Moved</code> existed to stop a move from reaching a neighbour that had remeasured instead; with nothing remeasured, a picked link's receiver always follows.</figcaption>
+<figcaption>What is left: numbers change only from an edit or a run step; a node moves only through <code>moveBy</code> along picked links; with <code>Measure</code> and <code>Jump</code> gone, a receiver holding a picked link from the mover always follows. A step shown still sends <code>Moved</code> where it does today, with <code>By</code> zero, because <code>Ready</code> (<code>peer.go:127</code>) waits to hear each neighbour's round.</figcaption>
 </figure>
 
-<h2>4. What each place becomes</h2>
-<table>
-<tr><th>Where</th><th>Today</th><th>After</th></tr>
-<tr><td><code>refSet</code> ref.go:73</td><td>unpicked: remeasure, rebase</td><td>unpicked: <code>touched</code> only, so the arrow redraws turned. Picked branch unchanged.</td></tr>
-<tr><td><code>pickReq</code> peer_edits.go:11</td><td>remeasure so picking moves nothing</td><td>the receiver moves to the sender + the link's vector, one <code>moveBy</code>. Picking a link puts its node where the link says.</td></tr>
-<tr><td><code>sat</code> / <code>turnedBy</code> peer_moves.go:95</td><td>remeasures every other unpicked in-link, sends <code>Moved{Measure}</code></td><td><code>turnedBy</code> calls <code>moveBy</code>; <code>sat</code> and its <code>keep</code>, <code>keepPicked</code>, <code>measure</code> arguments go.</td></tr>
-<tr><td><code>jumped</code> peer_moves.go:125</td><td>remeasures unpicked links, then <code>announce</code></td><td>the loop goes; the step-show path calls <code>announce</code> directly, so <code>jumped</code> goes.</td></tr>
-<tr><td><code>moved</code> peer_moves.go:137</td><td>picked and not measured: follow; else remeasure</td><td>picked: <code>moveBy(m.By)</code>; unpicked: nothing. <code>m.Jump</code> on a picked link still returns nil.</td></tr>
-<tr><td><code>moveBy</code> peer_moves.go:172</td><td>remeasures every unpicked in-link</td><td>the loop goes.</td></tr>
-<tr><td><code>connect</code> peer_edits.go:66</td><td>measures a new link once from the sender's place</td><td><span class="stays">stays</span>: a new link has no numbers until it is measured, and <code>Measure</code> stays for it and for <code>frame.go:92</code>.</td></tr>
-</table>
+<h2>4. Where they are</h2>
+<p>All in <code>Categories/Node/Links/</code>, lines on main at 80ac23aa7.</p>
 
-<table>
-<tr><th>Deleted</th><th>Why it can go</th></tr>
-<tr><td class="gone"><code>Peer.remeasure</code>, <code>Link.Remeasure</code></td><td>no callers left</td></tr>
-<tr><td class="gone"><code>keepTheta</code>, <code>Link.known</code>, <code>knownTheta</code></td><td>only remeasure flips the θ pair; <code>otherPair</code> and <code>thetaPressed</code> have no other caller and go with it</td></tr>
-<tr><td class="gone"><code>Peer.places</code>, <code>Moved.At</code>, <code>Put.P</code></td><td>read only by remeasure; <code>recover</code> stays, without the place it stored</td></tr>
-<tr><td class="gone"><code>Moved.Measure</code>, <code>Moved.KeepPicked</code>, <code>movedTo</code>'s flags</td><td>a picked link's receiver always follows</td></tr>
-<tr><td class="gone"><code>sat</code>, <code>jumped</code></td><td>folded into <code>moveBy</code> and <code>announce</code></td></tr>
-</table>
+<h3>Deleted whole</h3>
+<ul class="where">
+<li><code>ref.go:99–112</code> <span class="gone">Peer.remeasure</span></li>
+<li><code>ref.go:97</code> <span class="gone">gapOf</span>: every caller is a remeasure call</li>
+<li><code>link.go:231–233</code> <span class="gone">Link.Remeasure</span></li>
+<li><code>link.go:93–94</code> <span class="gone">known, knownTheta</span></li>
+<li><code>frame.go:132–136</code> <span class="gone">Start.otherPair</span></li>
+<li><code>frame.go:137–145</code> <span class="gone">Grid.thetaPressed</span></li>
+<li><code>frame.go:146–154</code> <span class="gone">Peer.keepTheta</span></li>
+<li><code>peer.go:39, 57, 61</code> <span class="gone">places</span>: field, make, seed</li>
+<li><code>msg.go:46</code> <span class="gone">Put.P</span>, and its sends at <code>peer_edits.go:31</code>, <code>peer_moves.go:78</code></li>
+<li><code>msg.go:53–56</code> <span class="gone">Moved.At, KeepPicked, Measure, Jump</span></li>
+<li><code>peer_moves.go:125–135</code> <span class="gone">jumped</span>; its call at <code>grid_peer.go:193</code> sends a zero <code>Moved</code> instead</li>
+</ul>
 
-<h2>5. Order and check</h2>
-<table>
-<tr><th>#</th><th>Step</th></tr>
-<tr><td>1</td><td>One commit: the six call sites as in the table, then the deletions; <code>go build</code> names anything still reading a deleted field.</td></tr>
-<tr><td>2</td><td><code>bash scripts/stop-checks.sh</code> prints nothing.</td></tr>
-<tr><td>3</td><td>In the editor, on a scratch copy of topology-phi-theta: drag a node with an unpicked in-link, and the link's numbers in the Links pill do not change. Turn a sender's ref, and the arrow turns with it while the numbers stay. Pick a link, and its node jumps to the link's tip. Edit a picked link's start, and its node and every node hanging from it by picked links move together.</td></tr>
-</table>
-<p>What you will see that you do not see today: an unpicked arrow whose tip is not at its node. That is the link showing its own numbers.</p>
+<h3>Lines cut out of a function that stays</h3>
+<ul class="where">
+<li><code>ref.go:80–84</code> refSet: the unpicked branch's remeasure and rebase; it calls <code>touched</code> so the arrow redraws turned</li>
+<li><code>ref.go:89–95</code> announce: <code>At</code> and <code>Jump</code> out of the <code>Moved</code> it sends</li>
+<li><code>peer_edits.go:22–23</code> pickReq: remeasure; <code>rebase</code> stays only if picking must reset the drawn baseline for <code>shift</code></li>
+<li><code>peer_edits.go:74</code> connect: <code>Cut(Measure(…))</code>; the link keeps <code>NewLink</code>'s numbers</li>
+<li><code>peer_moves.go:90</code> recover: <code>places[m.From] = m.P</code></li>
+<li><code>peer_moves.go:107–115</code> sat: the loop and the <code>keep</code>, <code>keepPicked</code>, <code>measure</code> arguments; it sets <code>Place</code> and calls <code>movedTo(by)</code></li>
+<li><code>peer_moves.go:117–123</code> movedTo: the flag arguments and <code>At</code>; callers at <code>peer_moves.go:64, 92, 114, 184</code></li>
+<li><code>peer_moves.go:139</code> moved: <code>places[m.ID] = m.At</code></li>
+<li><code>peer_moves.go:144–152</code> moved: the <code>Jump</code> check, the flag check, the remeasure and rebase; a picked link calls <code>moveBy(m.By)</code>, an unpicked one returns nil</li>
+<li><code>peer_moves.go:176–181</code> moveBy: the remeasure loop</li>
+</ul>
+
+<h3>Stays</h3>
+<ul class="where">
+<li><code>link.go:195</code> <span class="stays">Measure</span>: still used by <code>Frame.Sum</code> (<code>frame.go:90–93</code>), which reads the link's own vector, not where nodes are</li>
+<li><code>peer_moves.go:155–185</code> <span class="stays">shift, rebase, moveBy</span>: how a picked link places its node</li>
+<li><code>peer_moves.go:97</code>, <code>peer_moves.go:192</code>, <code>grid_peer.go:48</code> <span class="stays">rebase</span> after a picked move, a refit and a load</li>
+<li><code>peer.go:32, 127–137</code> <span class="stays">heard, Ready</span>: still fed by each <code>Moved</code>'s <code>Round</code></li>
+</ul>
+
+<h2>5. Check</h2>
+<ul class="where">
+<li><code>bash scripts/stop-checks.sh</code> prints nothing</li>
+<li><code>grep -rn 'remeasure\|Remeasure\|places\|keepTheta\|KeepPicked\|Jump\|knownTheta' Categories/Node/Links</code> finds nothing</li>
+<li>in the editor, on a scratch copy of a scene: move a node, and only the receivers of its picked links follow; every unpicked arrow into or out of it detaches</li>
+</ul>
 
 </main>
 </body>
