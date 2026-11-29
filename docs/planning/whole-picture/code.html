@@ -1,0 +1,97 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The whole picture: what the code does</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<h1>Two structures: links and the UI: The whole picture</h1>
+<nav class="tabs"><a href="index.html">The diagram</a><a href="changes.html">What changes in main</a><a href="code.html" aria-current="page">What the code does</a></nav>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>What the code does</h2>
+<p>The code on <code>task/whole-picture</code> as it runs now: what each side stores, what crosses between them, and what a node does with what it is sent.</p>
+
+<figure>
+<svg class="roomy" viewBox="0 0 850 1560" role="img" aria-label="The UI stores each leaf step's amounts in the step's folder and sends a link the difference between what it should hold and what was already sent; the node adds that to the link's delta sum, and a picked link moves the node to the sender's place plus the link's vector; the node writes node.bin and tells the sender how to draw the edge">
+  <rect class="ui-box" x="10" y="10" width="830" height="560" rx="8"/><text class="title" x="26" y="50" style="fill: var(--ui)">The UI (Links pill)</text>
+  <rect class="plain-box" x="26" y="72" width="798" height="200" rx="5"/><text class="title" x="42" y="110">a leaf step's folder: steps/N/…/amounts/&lt;from&gt;To&lt;to&gt;/</text>
+  <text class="small" x="42" y="146">phi.bin, theta.bin, r.bin: the amount, whole steps</text>
+  <text class="small" x="42" y="180">inc-phi, inc-theta, inc-r: steps per press</text>
+  <text class="small" x="42" y="214">picked.bin: picked while this step is shown</text>
+  <text class="small" x="42" y="248">and in the step: its locks, its play scale ×N</text>
+  <rect class="plain-box" x="26" y="288" width="798" height="98" rx="5"/><text class="title" x="42" y="326">a parent step's folder</text>
+  <text class="small" x="42" y="360">only its inner steps; a press on it is refused</text>
+  <rect class="plain-box" x="26" y="402" width="798" height="148" rx="5"/><text class="title" x="42" y="440">Sent, kept in memory per link</text>
+  <text class="small" x="42" y="476">the amounts already sent to that link</text>
+  <text class="small" x="42" y="510">want = picked amounts of every leaf up to the shown step</text>
+  <text class="small" x="42" y="540">send want − Sent, then Sent = want</text>
+
+  <path class="arrow-ui" d="M300,570 L300,700"/>
+  <text class="small" x="314" y="610" style="fill: var(--ui)">Sync: pick, Amount{D}, unpick;</text>
+  <text class="small" x="314" y="642" style="fill: var(--ui)">then pick the shown step's link</text>
+  <path class="arrow-ui" d="M620,570 L620,700"/>
+  <text class="small" x="634" y="610" style="fill: var(--ui)">▶ play: Amount{D, Play},</text>
+  <text class="small" x="634" y="642" style="fill: var(--ui)">PlayPart per tick</text>
+
+  <rect class="link-box" x="10" y="700" width="830" height="560" rx="8"/><text class="title" x="26" y="740" style="fill: var(--link)">A node (Links.Peer), one goroutine</text>
+  <rect class="plain-box" x="26" y="762" width="798" height="132" rx="5"/><text class="title" x="42" y="800">each link into it: From, To, Δ sum, picked</text>
+  <text class="small" x="42" y="836">Δ sum: φ, θ, r in ticks, S ticks per step</text>
+  <text class="small" x="42" y="870">an Amount adds D × S to it</text>
+  <rect class="plain-box" x="26" y="910" width="798" height="98" rx="5"/><text class="title" x="42" y="948">plays: the step in progress, per link</text>
+  <text class="small" x="42" y="982">D and how far through; never saved</text>
+  <text class="small" x="26" y="1048">drawn at the Δ sum, turned by the sender's ref</text>
+  <text class="small" x="26" y="1084">picked: the node moves to the sender's place + that vector,</text>
+  <text class="small" x="26" y="1116">and tells its neighbours it moved</text>
+  <text class="small" x="26" y="1152">unpicked: the node stays where it is</text>
+  <text class="small" x="26" y="1188">a play draws the link part of the way back,</text>
+  <text class="small" x="26" y="1220">reaching the new Δ sum on the last press</text>
+
+  <path class="arrow" d="M200,1260 L200,1330"/><text class="small" x="214" y="1302">writes</text>
+  <path class="arrow" d="M620,1260 L620,1330"/><text class="small" x="634" y="1302">OutLink to the sender</text>
+  <rect class="plain-box" x="10" y="1330" width="400" height="108" rx="8"/><text class="title" x="26" y="1368">nodes/&lt;id&gt;/node.bin</text>
+  <text class="small" x="26" y="1402">its place, ref, links in, read</text><text class="small" x="26" y="1428">back by the UI to draw cards</text>
+  <rect class="plain-box" x="440" y="1330" width="400" height="108" rx="8"/><text class="title" x="456" y="1368">the sender</text>
+  <text class="small" x="456" y="1402">draws its out edge from the</text><text class="small" x="456" y="1428">link and its play</text>
+
+  <rect class="screen-box" x="10" y="1460" width="830" height="90" rx="8"/><text class="title" x="26" y="1498" style="fill: var(--screen)">Frame → screen</text>
+  <text class="small" x="26" y="1532">ticks → vector (Frame.Vec, Cart), turned by the ref</text>
+</svg>
+<figcaption>The UI owns the amounts and sends only differences; a node owns its links' Δ sums, adds what it is sent, and a picked link places the node.</figcaption>
+</figure>
+
+<h2>Where each part is</h2>
+<table>
+<tr><th>Part</th><th>Code</th></tr>
+<tr><td>A leaf step's amounts on disk</td><td><code>StepStore/amounts.go</code> (<code>ReadAmounts</code>, <code>WriteAmount</code>, <code>RemoveAmount</code>); the UI keeps them in <code>Model.Amts</code>, by step path</td></tr>
+<tr><td>A parent holds no amounts</td><td><code>IsParent</code>, <code>refuseStep</code> (<code>step_amounts.go</code>, <code>amount_edits.go</code>)</td></tr>
+<tr><td>Pressing or typing an amount</td><td><code>AmountEdit</code>, <code>headEdit</code>, <code>incEdit</code> (<code>amount_edits.go</code>); Δr is refused when r would go below 0 or the link's node has more than one link in</td></tr>
+<tr><td>What a link should hold, and sending the difference</td><td><code>target</code>, <code>sumOver</code>, <code>sends</code>, <code>Sync</code> (<code>step_amounts.go</code>), with <code>Model.Sent</code></td></tr>
+<tr><td>Playing a step, or every leaf under a parent</td><td><code>startRun</code>, <code>playParts</code> (<code>step_heads.go</code>); <code>runFolder</code>, <code>NextFolderStep</code>, <code>PlayTick</code>, <code>StopPlay</code> (<code>step_folder.go</code>)</td></tr>
+<tr><td>The link</td><td><code>Link{From, To, Delta Sum, Picked}</code>, <code>Sum</code> (<code>Links/link.go</code>); its shape is checked by <code>check-no-divide-by-s.sh</code></td></tr>
+<tr><td>An amount arriving</td><td><code>amount</code>, <code>playPart</code> (<code>Links/amount.go</code>); the play in progress is <code>Peer.plays</code></td></tr>
+<tr><td>Picking and the node's place</td><td><code>pickReq</code>, <code>unpick</code> (<code>peer_edits.go</code>); <code>shift</code>, <code>moved</code>, <code>turnedBy</code> (<code>peer_moves.go</code>); <code>toEnd</code> (<code>peer.go</code>)</td></tr>
+<tr><td>Drawing a link</td><td><code>Sum.Drawn</code>, <code>Frame.LinkVec</code> (<code>link.go</code>, <code>ref.go</code>)</td></tr>
+<tr><td>node.bin and the sender's edge</td><td><code>Snap</code>, <code>outLink</code> (<code>Links/node.go</code>); <code>writeNode</code> (<code>PhiTheta/node_file.go</code>); rows in <code>Store/grid_rows.go</code>, read by <code>colsOf</code> (<code>Store/rows_file.go</code>)</td></tr>
+<tr><td>A node's reference Δφ, Δθ</td><td>the Network view's nodes card (<code>LinksBoard/network.go</code>); <code>setRef</code>, <code>refSet</code> (<code>Links/ref.go</code>)</td></tr>
+<tr><td>Older saved scenes</td><td>read and converted: <code>old_grid.go</code>, <code>old_start.go</code>, <code>readSum</code> (<code>link_files.go</code>); <code>scripts/migrate-grids</code> moves a grid's amounts into the steps; loading a scene that still holds <code>grid.bin</code> is refused (<code>Startup/load.go</code>)</td></tr>
+</table>
+
+</main>
+</body>
+</html>
