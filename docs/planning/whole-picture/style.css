@@ -34,4 +34,4 @@
   nav.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; margin-bottom: -1px; }
   nav.tabs a:hover { color: var(--fg); }
   nav.tabs a[aria-current="page"] { color: var(--fg); background: var(--card); border-color: var(--line); font-weight: 600; }
-  svg.roomy text { font-size: 18px; } svg.roomy .small { font-size: 16px; } svg.roomy .title { font-size: 20px; }
+  svg.roomy text { font-size: 26px; } svg.roomy .small { font-size: 24px; } svg.roomy .title { font-size: 28px; }

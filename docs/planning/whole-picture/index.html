@@ -27,24 +27,25 @@
 
 <h2>The whole picture</h2>
 <figure>
-<svg class="roomy" viewBox="0 0 850 1050" role="img" aria-label="The UI holds a tree of steps and sends amounts to the links; a link is drawn at START plus its delta sum, a picked link puts its node at the sender's place plus that vector, an unpicked one leaves its node where it is; the links are drawn by Frame">
-  <rect class="ui-box" x="10" y="10" width="830" height="520" rx="8"/><text class="title" x="26" y="42" style="fill: var(--ui)">2. The UI</text><text class="small" x="26" y="70">holds a tree of steps; creates, reads, updates, deletes steps and their amounts</text>
-  <rect class="plain-box" x="26" y="90" width="798" height="224" rx="5"/><text class="title" x="40" y="120">step 1</text><text class="small" x="40" y="146">parent: holds steps, no amounts</text>
-  <rect class="plain-box" x="42" y="162" width="766" height="64" rx="5"/><text class="title" x="58" y="190">step 1.1</text><text class="small" x="58" y="214">its amounts, sent; a dial per amount, from 0</text>
-  <rect class="plain-box" x="42" y="236" width="766" height="64" rx="5"/><text class="title" x="58" y="264">step 1.2</text><text class="small" x="58" y="288">its amounts, sent; a dial per amount, from 0</text>
-  <rect class="plain-box" x="26" y="328" width="798" height="150" rx="5"/><text class="title" x="40" y="358">step 2</text><text class="small" x="40" y="384">parent: holds steps, no amounts</text>
-  <rect class="plain-box" x="42" y="400" width="766" height="64" rx="5"/><text class="title" x="58" y="428">step 2.1</text><text class="small" x="58" y="452">its amounts, sent; a dial per amount, from 0</text>
-  <text class="small" x="40" y="510">… more steps, nested as deep as needed</text>
-  <path class="arrow-ui" d="M760,464 L760,600"/><text class="small" x="748" y="560" text-anchor="end" style="fill: var(--ui)">an amount changed or</text><text class="small" x="748" y="584" text-anchor="end" style="fill: var(--ui)">deleted, or a run's step</text>
-  <rect class="link-box" x="10" y="600" width="830" height="300" rx="8"/><text class="title" x="26" y="632" style="fill: var(--link)">1. A link</text>
-  <rect class="plain-box" x="26" y="650" width="798" height="70" rx="5"/><text x="40" y="678">START</text><text class="small" x="40" y="704">φ, θ ticks, r</text>
-  <rect class="plain-box" x="26" y="730" width="798" height="70" rx="5"/><text x="40" y="758">Δ sum</text><text class="small" x="40" y="784">φ, θ ticks, r: the amounts the UI sent, added</text>
-  <text class="small" x="26" y="830">drawn at START + Δ sum, turned by the sender's ref</text>
-  <text class="small" x="26" y="856">picked: puts its node at the sender's place + that vector</text>
-  <text class="small" x="26" y="882">unpicked: leaves its node where it is, so the arrow can come loose</text>
-  <path class="arrow" d="M425,900 L425,930"/>
-  <rect class="screen-box" x="10" y="930" width="830" height="110" rx="8"/><text class="title" x="26" y="962" style="fill: var(--screen)">Frame → screen</text>
-  <text class="small" x="26" y="990">integers → vector, then turned by the ref</text><text class="small" x="26" y="1016">kept as it is today</text>
+<svg class="roomy" viewBox="0 0 850 1406" role="img" aria-label="The UI holds a tree of steps and sends amounts to the links; a link is drawn at START plus its delta sum, a picked link puts its node at the sender's place plus that vector, an unpicked one leaves its node where it is; the links are drawn by Frame">
+  <rect class="ui-box" x="10" y="10" width="830" height="690" rx="8"/><text class="title" x="26" y="50" style="fill: var(--ui)">2. The UI</text>
+  <text class="small" x="26" y="86">holds a tree of steps; creates, reads, updates,</text><text class="small" x="26" y="116">deletes steps and their amounts</text>
+  <rect class="plain-box" x="26" y="136" width="798" height="288" rx="5"/><text class="title" x="42" y="176">step 1</text><text class="small" x="42" y="210">parent: holds steps, no amounts</text>
+  <rect class="plain-box" x="42" y="228" width="766" height="84" rx="5"/><text class="title" x="60" y="266">step 1.1</text><text class="small" x="60" y="300">its amounts, sent; a dial per amount, from 0</text>
+  <rect class="plain-box" x="42" y="322" width="766" height="84" rx="5"/><text class="title" x="60" y="360">step 1.2</text><text class="small" x="60" y="394">its amounts, sent; a dial per amount, from 0</text>
+  <rect class="plain-box" x="26" y="440" width="798" height="194" rx="5"/><text class="title" x="42" y="480">step 2</text><text class="small" x="42" y="514">parent: holds steps, no amounts</text>
+  <rect class="plain-box" x="42" y="532" width="766" height="84" rx="5"/><text class="title" x="60" y="570">step 2.1</text><text class="small" x="60" y="604">its amounts, sent; a dial per amount, from 0</text>
+  <text class="small" x="42" y="676">… more steps, nested as deep as needed</text>
+  <path class="arrow-ui" d="M760,616 L760,800"/><text class="small" x="746" y="744" text-anchor="end" style="fill: var(--ui)">an amount changed or</text><text class="small" x="746" y="776" text-anchor="end" style="fill: var(--ui)">deleted, or a run's step</text>
+  <rect class="link-box" x="10" y="800" width="830" height="422" rx="8"/><text class="title" x="26" y="840" style="fill: var(--link)">1. A link</text>
+  <rect class="plain-box" x="26" y="862" width="798" height="88" rx="5"/><text x="42" y="900">START</text><text class="small" x="42" y="934">φ, θ ticks, r</text>
+  <rect class="plain-box" x="26" y="962" width="798" height="88" rx="5"/><text x="42" y="1000">Δ sum</text><text class="small" x="42" y="1034">φ, θ ticks, r: the amounts the UI sent, added</text>
+  <text class="small" x="26" y="1090">drawn at START + Δ sum, turned by the sender's ref</text>
+  <text class="small" x="26" y="1126">picked: puts its node at the sender's place + that vector</text>
+  <text class="small" x="26" y="1162">unpicked: leaves its node where it is,</text><text class="small" x="26" y="1196">so the arrow can come loose</text>
+  <path class="arrow" d="M425,1222 L425,1260"/>
+  <rect class="screen-box" x="10" y="1260" width="830" height="136" rx="8"/><text class="title" x="26" y="1300" style="fill: var(--screen)">Frame → screen</text>
+  <text class="small" x="26" y="1338">integers → vector, then turned by the ref</text><text class="small" x="26" y="1372">kept as it is today</text>
 </svg>
 <figcaption>Two structures. The UI owns a tree of steps, a leaf step owns its amounts and sends them; a link owns its START and Δ sum, and a picked link decides where its node is.</figcaption>
 </figure>
