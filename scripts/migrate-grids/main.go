@@ -57,7 +57,7 @@ func migrate(path string) error {
 			l := in.Link
 			d := g.Old[ci][l.From].D
 			a := Links.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
-			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: l.Increment, Picked: l.Picked}); err != nil {
+			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: g.Old[ci][l.From].Inc, Picked: l.Picked}); err != nil {
 				return err
 			}
 			if l.Picked && slices.Compare(p, at(shown.Step)) <= 0 {

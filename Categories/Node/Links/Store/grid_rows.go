@@ -45,19 +45,10 @@ func b2i(b bool) int64 {
 }
 
 var linkRows = []row[Links.Link]{
-	intRow("order", func(l *Links.Link) *int { return &l.Order }),
 	intRow("s", func(l *Links.Link) *int { return &l.Delta.S }),
 	intRow(RowDeltaPhi, func(l *Links.Link) *int { return &l.Delta.Phi }),
 	intRow("θ Δ tick", func(l *Links.Link) *int { return &l.Delta.Theta }),
 	intRow(RowDeltaR, func(l *Links.Link) *int { return &l.Delta.R }),
-	intRow("φ way", func(l *Links.Link) *int { return &l.Way.Phi }),
-	intRow("θ way", func(l *Links.Link) *int { return &l.Way.Theta }),
-	intRow("φ nΔ", func(l *Links.Link) *int { return &l.Increment.Phi }),
-	intRow("θ nΔ", func(l *Links.Link) *int { return &l.Increment.Theta }),
-	intRow("r nΔ", func(l *Links.Link) *int { return &l.Increment.R }),
-	intRow("φ lock", func(l *Links.Link) *int { return &l.Lock.Phi }),
-	intRow("θ lock", func(l *Links.Link) *int { return &l.Lock.Theta }),
-	intRow("r lock", func(l *Links.Link) *int { return &l.Lock.R }),
 	boolRow("picked", func(l *Links.Link) *bool { return &l.Picked }),
 }
 

@@ -41,8 +41,8 @@ func (r Turn) Unrotate(v Vec3) Vec3 {
 	return Vec3{X: x*cb + v.Z*sb, Y: y, Z: v.Z*cb - x*sb}
 }
 
-func (f Frame) LinkVec(l Link, ref Turn) Vec3 {
-	p, d := l.Drawn()
+func (f Frame) LinkVec(l Link, pl Play, ref Turn) Vec3 {
+	p, d := l.Delta.Drawn(pl)
 	return ref.Rotate(f.Vec(p, d))
 }
 
@@ -81,7 +81,7 @@ func (p *Peer) refSet(m RefSet) []Envelope {
 	if !l.Picked {
 		return nil
 	}
-	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(p.Frame.LinkVec(*l, was))))
+	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(p.Frame.LinkVec(*l, p.plays[m.From], was))))
 }
 
 func (p *Peer) RefOf(id string) Turn {

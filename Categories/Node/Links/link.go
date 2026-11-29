@@ -32,18 +32,15 @@ type Ref struct{ Phi, Theta, S int }
 type Lock struct{ Phi, Theta, R int }
 
 type Link struct {
-	From, To  string
-	Delta     Sum
-	Moving    Ints
-	Increment Ints
-	Lock      Lock
-	Way       Ways
-	Picked    bool
-	Order     int
-	Part      float64
+	From, To string
+	Delta    Sum
+	Picked   bool
 }
 
-const NewLinkOrder = 1 << 20
+type Play struct {
+	D    Ints
+	Part float64
+}
 
 const (
 	KPhi   = "phi"
@@ -52,7 +49,7 @@ const (
 )
 
 func NewLink(from, to string) *Link {
-	return &Link{From: from, To: to, Delta: Sum{R: 2, S: 1}, Increment: Ints{Phi: 1, Theta: 1, R: 1, S: 1}}
+	return &Link{From: from, To: to, Delta: Sum{R: 2, S: 1}}
 }
 
 func (l *Link) Name() string { return l.From + "→" + l.To }
@@ -72,15 +69,12 @@ func (l *Link) Dir() Angles {
 
 func ShownS(s int) int { return max(1, s) }
 
-func (l *Link) SetS(s int) {
-	l.Delta.Rescale(s)
-	l.Increment.S = s
-}
+func (l *Link) SetS(s int) { l.Delta.Rescale(s) }
 
-func (l *Link) Drawn() (int, Angles) {
-	p, d, mv := l.Delta.per(), l.Delta, l.Moving
+func (d Sum) Drawn(pl Play) (int, Angles) {
+	p, mv := d.per(), pl.D
 	f := float64(p)
-	back := func(mv int) float64 { return float64(mv) * (l.Part - 1) }
+	back := func(mv int) float64 { return float64(mv) * (pl.Part - 1) }
 	return p, Angles{Phi: float64(d.Phi) + back(mv.Phi)*f, Theta: float64(d.Theta) + back(mv.Theta)*f, R: float64(d.R)/f + back(mv.R)}
 }
 

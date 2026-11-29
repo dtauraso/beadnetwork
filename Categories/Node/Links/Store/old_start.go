@@ -11,6 +11,7 @@ type OldStart struct {
 type OldLink struct {
 	Start OldStart
 	D     Links.Ints
+	Inc   Links.Ints
 }
 
 func (g OldGrid) ShownOld() map[string]OldLink {
@@ -59,6 +60,9 @@ var oldLinkRows = []row[OldLink]{
 	intRow("φ Δ", func(o *OldLink) *int { return &o.D.Phi }),
 	intRow("θ Δ", func(o *OldLink) *int { return &o.D.Theta }),
 	intRow("r Δ", func(o *OldLink) *int { return &o.D.R }),
+	intRow("φ nΔ", func(o *OldLink) *int { return &o.Inc.Phi }),
+	intRow("θ nΔ", func(o *OldLink) *int { return &o.Inc.Theta }),
+	intRow("r nΔ", func(o *OldLink) *int { return &o.Inc.R }),
 }
 
 func oldLinkOf(vs map[string]GridRow, i int) OldLink {
@@ -70,6 +74,6 @@ func oldLinkOf(vs map[string]GridRow, i int) OldLink {
 		o.Start.Phi = Links.LegacyTicks(at(vs, rowPhiOld, i).F, o.Start.S)
 		o.Start.Theta = Links.LegacyTicks(at(vs, rowThetaOld, i).F, o.Start.S)
 	}
-	o.D.S = o.Start.S
+	o.D.S, o.Inc.S = o.Start.S, o.Start.S
 	return o
 }

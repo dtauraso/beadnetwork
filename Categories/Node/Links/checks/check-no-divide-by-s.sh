@@ -17,10 +17,8 @@ if not re.search(r'^type Ints struct\{ Phi, Theta, R, S int \}$', src, re.M):
     hits.append(f"{link}: Ints is not `struct{{ Phi, Theta, R, S int }}` — Δ and increment numbers are whole")
 if not re.search(r'^type Ref struct\{ Phi, Theta, S int \}$', src, re.M):
     hits.append(f"{link}: Ref is not `struct{{ Phi, Theta, S int }}` — the reference Δφ and Δθ are whole")
-if not re.search(r'^\s+Increment\s+Ints$', src, re.M):
-    hits.append(f"{link}: Link.Increment is not Ints")
-if not re.search(r'^\s+Delta\s+Sum$', src, re.M):
-    hits.append(f"{link}: Link.Delta is not Sum")
+if not re.search(r'^type Link struct \{\n\tFrom, To string\n\tDelta    Sum\n\tPicked   bool\n\}$', src, re.M):
+    hits.append(f"{link}: Link is not From, To, Delta Sum and Picked — a link is its Δ sum alone; increments and locks live on the step, play state on the peer")
 if not re.search(r'^type Sum struct\{ Phi, Theta, R, S int \}$', src, re.M):
     hits.append(f"{link}: Sum is not `struct{{ Phi, Theta, R, S int }}` — the Δ sum holds whole ticks, S per step, for φ, θ and r")
 

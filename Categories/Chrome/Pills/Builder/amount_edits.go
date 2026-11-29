@@ -9,7 +9,7 @@ import (
 
 type StepLink struct {
 	Links.Link
-	D Links.Ints
+	D, Inc Links.Ints
 }
 
 func (m Model) stepLink(e StepEdge) (StepLink, bool) {
@@ -21,8 +21,8 @@ func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	if !ok {
 		return StepLink{}, false
 	}
-	l.Increment, l.Picked = a.Inc, a.Picked
-	return StepLink{Link: l, D: a.D}, true
+	l.Picked = a.Picked
+	return StepLink{Link: l, D: a.D, Inc: a.Inc}, true
 }
 
 func (m Model) baseR(l Links.Link) int {
@@ -119,10 +119,7 @@ func incEdit(a *Amount, k string, sign int, typed *float64, name string) string 
 	return ""
 }
 
-func way(l Links.Link, all Links.Lock, k string) int {
-	if v := *l.Lock.At(k); v != 0 {
-		return v
-	}
+func way(all Links.Lock, k string) int {
 	if v := *all.At(k); v != 0 {
 		return v
 	}
@@ -162,9 +159,9 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 		default:
 			switch k {
 			case Links.KBoth:
-				a.Step(Links.KPhi, sign*way(l, locks, Links.KPhi))
-				a.Step(Links.KTheta, sign*way(l, locks, Links.KTheta))
-				stepR(sign * way(l, locks, Links.KR))
+				a.Step(Links.KPhi, sign*way(locks, Links.KPhi))
+				a.Step(Links.KTheta, sign*way(locks, Links.KTheta))
+				stepR(sign * way(locks, Links.KR))
 			case Links.KR:
 				stepR(sign)
 			default:

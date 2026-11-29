@@ -87,9 +87,9 @@ func (f Frame) Vec(s int, t Angles) Vec3 {
 	return f.cart(s, t.R, Wrap(s, t.Phi), Wrap(s, t.Theta))
 }
 
-func (f Frame) Sum(l Link, ref Turn) Angles {
+func (f Frame) Sum(l Link, pl Play, ref Turn) Angles {
 	d, a := l.Dir(), ref.In(1)
-	return Measure(f, Angles{Phi: d.Phi + a.Phi, Theta: d.Theta + a.Theta}, Vec3{}, f.LinkVec(l, ref))
+	return Measure(f, Angles{Phi: d.Phi + a.Phi, Theta: d.Theta + a.Theta}, Vec3{}, f.LinkVec(l, pl, ref))
 }
 
 func Normalized(l Link, s int) Link {
@@ -104,31 +104,4 @@ func (f Frame) cart(s int, r, phi, theta float64) Vec3 {
 		v.Z = -v.Z
 	}
 	return v
-}
-
-type Ways struct{ Phi, Theta int }
-
-const (
-	WayNone = 0
-	WayCW   = 1
-	WayCCW  = -1
-)
-
-func signOf(v int) int {
-	switch {
-	case v > 0:
-		return 1
-	case v < 0:
-		return -1
-	}
-	return 0
-}
-
-func (l *Link) MarkWays(d Ints) {
-	if s := signOf(d.Phi); s != WayNone {
-		l.Way.Phi = s
-	}
-	if s := signOf(d.Theta); s != WayNone {
-		l.Way.Theta = s
-	}
 }

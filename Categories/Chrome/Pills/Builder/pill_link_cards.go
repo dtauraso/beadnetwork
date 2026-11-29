@@ -75,6 +75,6 @@ type axis struct{ label, k string }
 
 func (a axis) delta(s StepLink) int { return *s.D.At(a.k) }
 
-func (a axis) times(s StepLink) int { return *s.Increment.At(a.k) }
+func (a axis) times(s StepLink) int { return *s.Inc.At(a.k) }
 
 var axes = []axis{{"φ", Links.KPhi}, {"θ", Links.KTheta}, {"r", Links.KR}}

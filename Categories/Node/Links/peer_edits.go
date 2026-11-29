@@ -63,7 +63,6 @@ func (p *Peer) connect(m Connect) []Envelope {
 	p.heard[m.From] = p.round
 	p.senderAt[m.From] = p.Frame.At(m.At)
 	l := NewLink(m.From, p.ID)
-	l.Order = NewLinkOrder
 	l.SetS(p.S)
 	p.own[m.From] = l
 	p.drawn[m.From] = p.vecOf(l)

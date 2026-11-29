@@ -36,6 +36,7 @@ type Peer struct {
 	outs      map[string]OutCell
 	node      Node
 	drawn     map[string]Vec3
+	plays     map[string]Play
 	senderAt  map[string]Vec3
 
 	Changed Changes
@@ -54,7 +55,7 @@ func NewPeer(id string, seed Seed) *Peer {
 	at, ref := seed.Places[id], seed.Refs[id]
 	p := &Peer{ID: id, S: ShownS(seed.S), At: &at, Ref: &ref, Frame: seed.Frame, placed: true,
 		own: map[string]*Link{}, out: map[string]bool{}, outPicked: map[string]bool{}, heard: map[string]int{}, drawn: map[string]Vec3{}}
-	p.refs, p.senderAt = map[string]Turn{}, map[string]Vec3{}
+	p.refs, p.senderAt, p.plays = map[string]Turn{}, map[string]Vec3{}, map[string]Play{}
 	p.sent, p.outs = map[string]OutLink{}, map[string]OutCell{}
 	p.Ref.S = p.S
 	for n, at := range seed.Places {
@@ -96,7 +97,7 @@ func (p *Peer) Pos() Vec3 { return p.Frame.At(*p.At) }
 
 func (p *Peer) outVec(to string) Vec3 {
 	if o, ok := p.outs[to]; ok {
-		return p.Frame.LinkVec(o.Link, RefTurn(*p.Ref))
+		return p.Frame.LinkVec(o.Link, o.Play, RefTurn(*p.Ref))
 	}
 	return Vec3{}
 }
@@ -133,7 +134,7 @@ func (p *Peer) Ready() bool {
 	return true
 }
 
-func (p *Peer) vecOf(l *Link) Vec3 { return p.Frame.LinkVec(*l, p.refs[l.From]) }
+func (p *Peer) vecOf(l *Link) Vec3 { return p.Frame.LinkVec(*l, p.plays[l.From], p.refs[l.From]) }
 
 func (p *Peer) toEnd(l *Link, d Vec3) Vec3 {
 	if at, ok := p.senderAt[l.From]; ok {

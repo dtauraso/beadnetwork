@@ -41,7 +41,7 @@ const (
 	fileSumROld       = "delta-r-sum.bin"
 )
 
-var oldLinkFiles = []string{FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld}
+var oldLinkFiles = []string{FileOrder, FileIncPhi, FileIncTheta, FileIncR, FileIncS, FileLockPhi, FileLockTheta, FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld}
 
 func BaseLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirLinks) }
 
@@ -84,18 +84,11 @@ func readLinksIn(linksDir, to string) ([]Links.Link, error) {
 			continue
 		}
 		dir := filepath.Join(linksDir, e.Name())
-		l := Links.Link{To: to, Increment: Links.Ints{Phi: 1, Theta: 1, R: 1}}
+		l := Links.Link{To: to}
 		if !ReadIfExists(filepath.Join(dir, FileSource), &l.From) {
 			continue
 		}
-		ReadIfExists(filepath.Join(dir, FileOrder), &l.Order)
-		ReadIfExists(filepath.Join(dir, FileIncPhi), &l.Increment.Phi)
-		ReadIfExists(filepath.Join(dir, FileIncTheta), &l.Increment.Theta)
-		ReadIfExists(filepath.Join(dir, FileIncR), &l.Increment.R)
-		ReadIfExists(filepath.Join(dir, FileLockPhi), &l.Lock.Phi)
-		ReadIfExists(filepath.Join(dir, FileLockTheta), &l.Lock.Theta)
 		ReadIfExists(filepath.Join(dir, FilePicked), &l.Picked)
-		ReadIfExists(filepath.Join(dir, FileIncS), &l.Increment.S)
 		l.Delta = readSum(dir)
 		mustBeCounts(dir, l)
 		all = append(all, l)
@@ -133,18 +126,15 @@ func readSum(dir string) Links.Sum {
 
 func mustBeCounts(dir string, l Links.Link) {
 	const most = 1 << 40
-	for _, v := range []int{l.Increment.Phi, l.Increment.Theta, l.Increment.R, l.Delta.S, l.Increment.S} {
+	for _, v := range []int{l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S} {
 		if v > most || v < -most {
-			panic(fmt.Sprintf("Store.readLinksIn: %s holds %d in a Δ, nΔ or s file, which is a float64 read as an int64 — Δ and nΔ are whole numbers stored as int64, so this file was written before they were, or by something writing floats into them", dir, v))
+			panic(fmt.Sprintf("Store.readLinksIn: %s holds %d in a Δ or s file, which is a float64 read as an int64 — Δ is whole ticks stored as int64, so this file was written before it was, or by something writing floats into it", dir, v))
 		}
 	}
 }
 
 func SortLinks(ls []Links.Link) {
 	sort.SliceStable(ls, func(i, j int) bool {
-		if ls[i].Order != ls[j].Order {
-			return ls[i].Order < ls[j].Order
-		}
 		if ls[i].From != ls[j].From {
 			return ls[i].From < ls[j].From
 		}
@@ -176,12 +166,10 @@ func writeLinksIn(linksDir string, links []Links.Link) error {
 		keep[name] = true
 		dir := filepath.Join(linksDir, name)
 		for file, v := range map[string]any{
-			FileSource: l.From, FileOrder: l.Order,
+			FileSource: l.From,
 			FileSumPhi: l.Delta.Phi, FileSumTheta: l.Delta.Theta, FileSumR: l.Delta.R,
-			FileIncPhi: l.Increment.Phi, FileIncTheta: l.Increment.Theta, FileIncR: l.Increment.R,
-			FileLockPhi: l.Lock.Phi, FileLockTheta: l.Lock.Theta,
 			FilePicked: l.Picked,
-			FileDeltaS: l.Delta.S, FileIncS: l.Increment.S,
+			FileDeltaS: l.Delta.S,
 		} {
 			if err := WriteAtomicIfChanged(filepath.Join(dir, file), v); err != nil {
 				return err
