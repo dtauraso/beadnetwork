@@ -32,13 +32,17 @@ func receiver(d *ast.FuncDecl) string {
 	return ""
 }
 
-func dumpSource(dir string) int {
-	files, err := filepath.Glob(filepath.Join(dir, "*.go"))
-	if err != nil || len(files) == 0 {
-		fmt.Fprintf(os.Stderr, "readscene -source: no Go files in %q\n", dir)
-		return 1
+func dumpSource(dirs []string) int {
+	var files []string
+	for _, dir := range dirs {
+		got, err := filepath.Glob(filepath.Join(dir, "*.go"))
+		if err != nil || len(got) == 0 {
+			fmt.Fprintf(os.Stderr, "readscene -source: no Go files in %q\n", dir)
+			return 1
+		}
+		sort.Strings(got)
+		files = append(files, got...)
 	}
-	sort.Strings(files)
 	fset := token.NewFileSet()
 	all := []jsonFunc{}
 	for _, path := range files {

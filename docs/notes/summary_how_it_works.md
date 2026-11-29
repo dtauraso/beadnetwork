@@ -17,8 +17,8 @@ Angles are counted in ticks: a whole turn is 12 × s ticks, where s is the node'
 scale. Integers are the main control numbers, so a rotation is a count of steps rather
 than an arbitrary decimal value. Each press moves Δ by the link's whole-number increment.
 
-- **To read it:** `link.go`, `Link.Step`: a step adds sign × increment to one whole-number
-  Δ, and nothing else.
+- **To read it:** `Categories/Chrome/Pills/Builder/StepStore/amounts.go`, `Amount.Step`: a
+  step adds sign × increment to one whole-number Δ, and nothing else.
 
 ## Two angles
 
@@ -46,9 +46,9 @@ Going the other way, global places are turned back into local links:
 - When one link is edited on its own, that link places its node, and every other link at
   the node is remeasured, selected or not.
 
-- **To read it:** `peer_moves.go`, `Peer.take`: the end node goes to the other node's
-  place plus the link; `Peer.sat` and `Peer.moved`: the other links are remeasured
-  (`link.go`, `Link.Remeasure`).
+- **To read it:** `peer_moves.go`, `Peer.recover`: the end node goes to the other node's
+  place plus the link; `Peer.moved`: the other links are remeasured
+  (`link.go`, `Measure`).
 
 ## The network
 
@@ -75,8 +75,8 @@ Each node checks its own links' changes:
   - `peer_moves.go`, `Peer.stepAll`, `Peer.tell` and `Peer.recover`: step, send the
     place, place from it.
   - `peer.go`, `Peer.Ready`: shown once every neighbour is heard.
-  - `peer_moves.go`, `Peer.stepR`, and `grid_edit.go`, `editLink`: a length below zero is
-    refused.
+  - `Categories/Chrome/Pills/Builder/amount_edits.go`, `Model.headEdit`: a length below
+    zero is refused.
   - `peer_edits.go`, `Peer.pickReq`: selecting a second link moves the selection.
   - `Categories/Chrome/Pills/Builder/model.go`, `ManyIn` and `FixedR`, and
     `peer_moves.go`, `Peer.stepAll`: the lengths that stay fixed.
@@ -117,7 +117,8 @@ link's start, Δ, increment and whether it is selected. `go run ./scripts/readsc
 the same link code the editor runs, and prints each before and after in that form, so a
 step can be checked without the editor. Nothing on disk changes.
 
-The rules are what the editor's Go does, in `Categories/Node/Links/`. They are not taken
+The rules are what the editor's Go does: the link in `Categories/Node/Link/`, the node in
+`Categories/Node/Links/`, and the step amounts in `Categories/Chrome/Pills/Builder/`. They are not taken
 from any checker. `scripts/readscene/rules-check/index.html` checks them with JavaScript of
 its own, written from these words and not ported from the Go, and names under each rule
 the Go function that does it.
