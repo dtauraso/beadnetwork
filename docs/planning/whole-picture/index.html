@@ -171,7 +171,7 @@
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 850" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the Links files; a node holds its one link in as one variable; the Links files write node.bin and rows; older scenes are read by the old_ files">
+<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files hold the link's data and turn its delta sum into a vector and arcs; the node writes node.bin and rows; older scenes are read by the old_ files">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <text class="mono" x="24" y="66">StepStore/amounts.go</text><text class="small" x="250" y="66">amount files</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
@@ -183,26 +183,32 @@
   <path class="arrow-ui" d="M110,236 L110,306"/><text class="small" x="118" y="276" style="fill: var(--ui)">Amount</text>
   <path class="arrow-ui" d="M410,236 L410,306"/><text class="small" x="418" y="276" style="fill: var(--ui)">SetRef</text>
 
-  <rect class="link-box" x="10" y="306" width="500" height="286" rx="8"/><text class="title" x="24" y="330" style="fill: var(--link)">Node/Links</text>
+  <rect class="link-box" x="10" y="306" width="500" height="256" rx="8"/><text class="title" x="24" y="330" style="fill: var(--link)">Node/Links: the node</text>
   <text class="mono" x="24" y="362">peer_edits.go</text><text class="small" x="250" y="362">connect: in = the new link</text>
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
   <text class="mono" x="24" y="422">msg.go</text><text class="small" x="250" y="422">Amount{From, D}: the only angle change</text>
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
   <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">Put, Moved: keep sender's place</text>
-  <text class="mono" x="24" y="512">ref.go</text><text class="small" x="250" y="512">setRef, Frame.LinkVec</text>
-  <text class="mono" x="24" y="542">link.go</text><text class="small" x="250" y="542">Link{From, To, Delta}</text>
-  <text class="mono" x="24" y="572">node.go</text><text class="small" x="250" y="572">Snap, outLink</text>
+  <text class="mono" x="24" y="512">ref.go</text><text class="small" x="250" y="512">setRef: the node's ref</text>
+  <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
-  <path class="arrow" d="M170,592 L170,632"/><text class="small" x="182" y="616">writes</text>
-  <rect class="plain-box" x="10" y="632" width="500" height="90" rx="5"/><text class="title" x="24" y="656">node.bin and its rows</text>
-  <text class="mono" x="24" y="682">PhiTheta/node_file.go</text>
-  <text class="mono" x="24" y="704">Store/grid_rows.go</text><text class="mono" x="250" y="704">Store/rows_file.go, col.go</text>
+  <path class="arrow" d="M270,562 L270,612"/><text class="small" x="278" y="592">holds one: in *Link</text>
+  <rect class="plain-box" x="40" y="612" width="470" height="176" rx="6"/><text class="title" x="54" y="636">Node/Links: the link</text>
+  <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">Link{From, To, Delta}; Sum, Ints</text>
+  <text class="mono" x="54" y="698">frame.go</text><text class="small" x="250" y="698">Sum(link, ref): Δ sum → angles</text>
+  <text class="mono" x="54" y="728">ref.go</text><text class="small" x="250" y="728">Turn, LinkVec: the link's vector</text>
+  <text class="mono" x="54" y="758">arc_path.go</text><text class="small" x="250" y="758">Arcs: the link drawn as arcs</text>
 
-  <rect class="plain-box" x="10" y="742" width="500" height="96" rx="5"/><text class="title" x="24" y="766">older scenes, read and converted</text>
-  <text class="mono" x="24" y="794">old_grid.go</text><text class="mono" x="150" y="794">old_start.go</text><text class="mono" x="290" y="794">link_files.go</text>
-  <text class="small" x="24" y="820">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
+  <path class="arrow" d="M22,562 L22,828"/><text class="small" x="28" y="596">writes</text>
+  <rect class="plain-box" x="10" y="828" width="500" height="90" rx="5"/><text class="title" x="24" y="852">node.bin and its rows</text>
+  <text class="mono" x="24" y="878">PhiTheta/node_file.go</text>
+  <text class="mono" x="24" y="900">Store/grid_rows.go</text><text class="mono" x="250" y="900">Store/rows_file.go, col.go</text>
+
+  <rect class="plain-box" x="10" y="938" width="500" height="96" rx="5"/><text class="title" x="24" y="962">older scenes, read and converted</text>
+  <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
+  <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
-<figcaption>Orange arrows are the messages the UI sends a node about links.</figcaption>
+<figcaption>Orange arrows are the messages the UI sends a node about links. The node and the link share the Node/Links directory: the node files take messages and move the node; the link files are the link's data and the math that turns its Δ sum into a vector and arcs.</figcaption>
 </figure>
 
 </main>
