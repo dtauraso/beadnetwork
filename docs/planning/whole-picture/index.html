@@ -36,7 +36,7 @@
 
   <rect class="link-box" x="10" y="320" width="490" height="240" rx="8"/><text class="title" x="24" y="344" style="fill: var(--link)">node goroutine</text>
   <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">its one link in</text><text class="small" x="36" y="402">in *Link: From, To, Δ sum</text>
-  <rect class="plain-box" x="24" y="428" width="462" height="58" rx="5"/><text class="title" x="36" y="450">plays</text><text class="small" x="36" y="472">step in progress, not saved</text>
+  <rect class="plain-box" x="24" y="428" width="462" height="58" rx="5"/><text class="title" x="36" y="450">play</text><text class="small" x="36" y="472">its link in's step in progress, not saved</text>
   <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">the sender's place + the Δ sum</text>
 
   <path class="tick" d="M40,560 L40,820"/>
@@ -128,7 +128,7 @@
 <figure>
 <svg viewBox="0 0 530 540" role="img" aria-label="Top to bottom: Amount with Play makes the delta sum take the whole step at once while the link is drawn back by the step; each PlayPart k of N draws it at k over N; at N the play is cleared">
   <text class="mono" x="20" y="30" style="fill: var(--ui)">Amount{D, Play}</text>
-  <text class="small" x="20" y="52">Δ sum takes all of D now; plays[A] = {D, part 0}</text>
+  <text class="small" x="20" y="52">Δ sum takes all of D now; play = {D, part 0}</text>
   <path class="tick" d="M120,80 L120,430"/>
   <path class="tick" d="M112,80 L128,80 M112,150 L128,150 M112,220 L128,220 M112,290 L128,290 M112,360 L128,360 M112,430 L128,430"/>
   <text class="small" x="100" y="85" text-anchor="end">k = 0</text><text class="small" x="100" y="155" text-anchor="end">1</text><text class="small" x="100" y="225" text-anchor="end">2</text><text class="small" x="100" y="295" text-anchor="end">…</text><text class="small" x="100" y="365" text-anchor="end">N−1</text><text class="small" x="100" y="435" text-anchor="end">N</text>
@@ -175,7 +175,7 @@
   <rect class="link-box" x="10" y="306" width="500" height="286" rx="8"/><text class="title" x="24" y="330" style="fill: var(--link)">Node/Links</text>
   <text class="mono" x="24" y="362">peer_edits.go</text><text class="small" x="250" y="362">connect: in = the new link</text>
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
-  <text class="mono" x="24" y="422">amount.go</text><text class="small" x="250" y="422">playPart; Peer.plays</text>
+  <text class="mono" x="24" y="422">amount.go</text><text class="small" x="250" y="422">playPart; Peer.play</text>
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
   <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">Put, Moved: keep sender's place</text>
   <text class="mono" x="24" y="512">ref.go</text><text class="small" x="250" y="512">setRef, Frame.LinkVec</text>
