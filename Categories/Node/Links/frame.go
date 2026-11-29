@@ -128,27 +128,3 @@ func signOf(v int) int {
 func (l *Link) MarkWays() {
 	l.Way = Ways{Phi: signOf(l.Delta.Phi), Theta: signOf(l.Delta.Theta)}
 }
-
-func (s *Start) otherPair() {
-	per := s.per()
-	s.Tick = Ticks{Phi: WrapTicks(per, -s.Tick.Phi), Theta: WrapTicks(per, s.Tick.Theta+TurnTicks*per/2)}
-}
-
-func (g Grid) thetaPressed(from string) bool {
-	for _, c := range g.Cols {
-		if in, ok := c.InFrom(from); ok && in.Link.Way.Theta != WayNone {
-			return true
-		}
-	}
-	return false
-}
-
-func (p *Peer) keepTheta(from string, l *Link) {
-	if p.grid.thetaPressed(from) {
-		return
-	}
-	d := float64(l.Start.Tick.Theta)/float64(TurnTicks*l.Start.per()) - l.knownTheta
-	if d -= math.Round(d); math.Abs(d) >= 0.25 {
-		l.Start.otherPair()
-	}
-}

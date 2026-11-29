@@ -43,16 +43,11 @@ type Linked struct {
 
 type Put struct {
 	From  string
-	P     Vec3
 	Round int
 }
 
 type Moved struct {
-	ID         string
-	By         Vec3
-	At         Vec3
-	KeepPicked bool
-	Measure    bool
-	Jump       bool
-	Round      int
+	ID    string
+	By    Vec3
+	Round int
 }
