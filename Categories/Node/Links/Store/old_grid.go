@@ -34,7 +34,7 @@ func gridVersionOf(path string) int {
 func IsOneColGrid(path string) bool { return gridVersionOf(path) == oneColGridVersion }
 
 type OldBase struct {
-	Origin Links.Start
+	Origin OldStart
 	Total  Links.Ints
 }
 
@@ -42,6 +42,7 @@ type OldGrid struct {
 	ID, Level string
 	Shown     int
 	Cols      []Col
+	Old       []map[string]OldLink
 	Base      map[string]OldBase
 }
 
@@ -160,12 +161,13 @@ func ReadOldGrid(path string) (OldGrid, bool, error) {
 	for from, old := range legacyBase(h.Base) {
 		b := g.Base[from]
 		b.Origin.S = 100
-		b.Origin.Tick = Links.Ticks{Phi: Links.LegacyTicks(old[0], 100), Theta: Links.LegacyTicks(old[1], 100)}
+		b.Origin.Phi, b.Origin.Theta = Links.LegacyTicks(old[0], 100), Links.LegacyTicks(old[1], 100)
 		g.Base[from] = b
 	}
 	if err := colsOf(h.ID, rows, g.Cols); err != nil {
 		return g, false, fmt.Errorf("Store.ReadOldGrid: %s %w", path, err)
 	}
+	g.Old = oldLinksOf(rows, len(g.Cols))
 	if h.Ver < gapOriginsVersion {
 		gapOrigins(g)
 	}
@@ -173,13 +175,13 @@ func ReadOldGrid(path string) (OldGrid, bool, error) {
 }
 
 func gapOrigins(g OldGrid) {
-	shown := g.ShownCol()
+	shown, old := g.ShownCol(), g.ShownOld()
 	for from, b := range g.Base {
 		in, ok := shown.InFrom(from)
 		if !ok || in.Link.Picked {
 			continue
 		}
-		b.Origin.Less(b.Total.Add(in.Link.Delta))
+		b.Origin.Less(b.Total.Add(old[from].D))
 		g.Base[from] = b
 	}
 }

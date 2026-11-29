@@ -70,7 +70,7 @@ func (p *Peer) Snap() []Envelope {
 	var out []Envelope
 	for _, from := range p.order {
 		l := p.own[from]
-		if l.Start.S != p.S {
+		if l.Delta.S != p.S {
 			l.SetS(p.S)
 		}
 		n.In = append(n.In, InCell{Link: *l, Sum: p.Frame.Sum(*l, p.refs[from])})

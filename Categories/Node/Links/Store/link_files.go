@@ -35,7 +35,12 @@ const (
 	FileOnePhi        = "one-phi.bin"
 	FileOneTheta      = "one-theta.bin"
 	FileOneR          = "one-r.bin"
+	FileSumPhi        = "delta-phi-tick.bin"
+	FileSumTheta      = "delta-theta-tick.bin"
+	FileSumR          = "delta-r-sum.bin"
 )
+
+var oldLinkFiles = []string{FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR}
 
 func BaseLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirLinks) }
 
@@ -83,23 +88,14 @@ func readLinksIn(linksDir, to string) ([]Links.Link, error) {
 			continue
 		}
 		ReadIfExists(filepath.Join(dir, FileOrder), &l.Order)
-		ReadIfExists(filepath.Join(dir, FileStartR), &l.Start.R)
-		ReadIfExists(filepath.Join(dir, FileDeltaPhi), &l.Delta.Phi)
-		ReadIfExists(filepath.Join(dir, FileDeltaTheta), &l.Delta.Theta)
-		ReadIfExists(filepath.Join(dir, FileDeltaR), &l.Delta.R)
 		ReadIfExists(filepath.Join(dir, FileIncPhi), &l.Increment.Phi)
 		ReadIfExists(filepath.Join(dir, FileIncTheta), &l.Increment.Theta)
 		ReadIfExists(filepath.Join(dir, FileIncR), &l.Increment.R)
 		ReadIfExists(filepath.Join(dir, FileLockPhi), &l.Lock.Phi)
 		ReadIfExists(filepath.Join(dir, FileLockTheta), &l.Lock.Theta)
 		ReadIfExists(filepath.Join(dir, FilePicked), &l.Picked)
-		ReadIfExists(filepath.Join(dir, FileStartS), &l.Start.S)
-		ReadIfExists(filepath.Join(dir, FileDeltaS), &l.Delta.S)
 		ReadIfExists(filepath.Join(dir, FileIncS), &l.Increment.S)
-		ReadIfExists(filepath.Join(dir, FileOnePhi), &l.Start.One.Phi)
-		ReadIfExists(filepath.Join(dir, FileOneTheta), &l.Start.One.Theta)
-		ReadIfExists(filepath.Join(dir, FileOneR), &l.Start.One.R)
-		readStartTicks(dir, &l.Start)
+		l.Delta = readSum(dir)
 		mustBeCounts(dir, l)
 		all = append(all, l)
 	}
@@ -107,19 +103,32 @@ func readLinksIn(linksDir, to string) ([]Links.Link, error) {
 	return all, nil
 }
 
-func readStartTicks(dir string, s *Links.Start) {
-	if ReadIfExists(filepath.Join(dir, FileStartPhi), &s.Tick.Phi) && ReadIfExists(filepath.Join(dir, FileStartTheta), &s.Tick.Theta) {
-		return
+func readSum(dir string) Links.Sum {
+	var d Links.Sum
+	ReadIfExists(filepath.Join(dir, FileDeltaS), &d.S)
+	if ReadIfExists(filepath.Join(dir, FileSumPhi), &d.Phi) {
+		ReadIfExists(filepath.Join(dir, FileSumTheta), &d.Theta)
+		ReadIfExists(filepath.Join(dir, FileSumR), &d.R)
+		return d
 	}
-	var phi, theta float64
-	ReadIfExists(filepath.Join(dir, fileStartPhiOld), &phi)
-	ReadIfExists(filepath.Join(dir, fileStartThetaOld), &theta)
-	s.Tick = Links.Ticks{Phi: Links.LegacyTicks(phi, s.S), Theta: Links.LegacyTicks(theta, s.S)}
+	var o OldLink
+	ReadIfExists(filepath.Join(dir, FileStartR), &o.Start.R)
+	ReadIfExists(filepath.Join(dir, FileStartS), &o.Start.S)
+	ReadIfExists(filepath.Join(dir, FileDeltaPhi), &o.D.Phi)
+	ReadIfExists(filepath.Join(dir, FileDeltaTheta), &o.D.Theta)
+	ReadIfExists(filepath.Join(dir, FileDeltaR), &o.D.R)
+	if !ReadIfExists(filepath.Join(dir, FileStartPhi), &o.Start.Phi) || !ReadIfExists(filepath.Join(dir, FileStartTheta), &o.Start.Theta) {
+		var phi, theta float64
+		ReadIfExists(filepath.Join(dir, fileStartPhiOld), &phi)
+		ReadIfExists(filepath.Join(dir, fileStartThetaOld), &theta)
+		o.Start.Phi, o.Start.Theta = Links.LegacyTicks(phi, o.Start.S), Links.LegacyTicks(theta, o.Start.S)
+	}
+	return o.Sum()
 }
 
 func mustBeCounts(dir string, l Links.Link) {
 	const most = 1 << 40
-	for _, v := range []int{l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Increment.Phi, l.Increment.Theta, l.Increment.R, l.Start.S, l.Delta.S, l.Increment.S, l.Start.One.Phi, l.Start.One.Theta, l.Start.One.R} {
+	for _, v := range []int{l.Increment.Phi, l.Increment.Theta, l.Increment.R, l.Delta.S, l.Increment.S} {
 		if v > most || v < -most {
 			panic(fmt.Sprintf("Store.readLinksIn: %s holds %d in a Δ, nΔ or s file, which is a float64 read as an int64 — Δ and nΔ are whole numbers stored as int64, so this file was written before they were, or by something writing floats into them", dir, v))
 		}
@@ -163,15 +172,18 @@ func writeLinksIn(linksDir string, links []Links.Link) error {
 		dir := filepath.Join(linksDir, name)
 		for file, v := range map[string]any{
 			FileSource: l.From, FileOrder: l.Order,
-			FileStartPhi: l.Start.Tick.Phi, FileStartTheta: l.Start.Tick.Theta, FileStartR: l.Start.R,
-			FileDeltaPhi: l.Delta.Phi, FileDeltaTheta: l.Delta.Theta, FileDeltaR: l.Delta.R,
+			FileSumPhi: l.Delta.Phi, FileSumTheta: l.Delta.Theta, FileSumR: l.Delta.R,
 			FileIncPhi: l.Increment.Phi, FileIncTheta: l.Increment.Theta, FileIncR: l.Increment.R,
 			FileLockPhi: l.Lock.Phi, FileLockTheta: l.Lock.Theta,
 			FilePicked: l.Picked,
-			FileStartS: l.Start.S, FileDeltaS: l.Delta.S, FileIncS: l.Increment.S,
-			FileOnePhi: l.Start.One.Phi, FileOneTheta: l.Start.One.Theta, FileOneR: l.Start.One.R,
+			FileDeltaS: l.Delta.S, FileIncS: l.Increment.S,
 		} {
 			if err := WriteAtomicIfChanged(filepath.Join(dir, file), v); err != nil {
+				return err
+			}
+		}
+		for _, file := range oldLinkFiles {
+			if err := os.Remove(filepath.Join(dir, file)); err != nil && !os.IsNotExist(err) {
 				return err
 			}
 		}

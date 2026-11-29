@@ -30,7 +30,6 @@ const (
 	OpAllLockCycle = "all-lock-cycle"
 	OpAllLocks     = "all-locks"
 	OpAllInc       = "all-increment"
-	OpAllOne       = "all-one"
 )
 
 const (

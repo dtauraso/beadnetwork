@@ -53,7 +53,6 @@ type Model struct {
 	NetworkOpen bool
 	NewOpen     bool
 	New         NewNode
-	StartOpen   bool
 	TreeSY      float32
 	TreeW       float32
 	splitX0     float32
@@ -113,8 +112,7 @@ func (m *Model) Take(r Links.Report) {
 	for _, in := range r.Node.In {
 		e := Edge{From: in.Link.From, To: r.ID}
 		if _, ok := m.Sent[e]; !ok {
-			d := in.Link.Delta
-			m.Sent[e] = Links.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
+			m.Sent[e], _ = m.target(e)
 		}
 	}
 	if m.Rounds == nil {

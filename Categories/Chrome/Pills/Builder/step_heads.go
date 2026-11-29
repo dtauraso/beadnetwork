@@ -33,7 +33,7 @@ func (m Model) stepActive(step int) []StepEdge {
 }
 
 func IsStepHead(a Act) bool {
-	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllOne || a.Op == OpAllScale || a.Op == OpAllPlay)
+	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllScale || a.Op == OpAllPlay)
 }
 
 func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) {
@@ -57,7 +57,7 @@ func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) 
 	case OpAllScale:
 		st.Scale = max(1, st.PlayScale()+sign)
 		return "", nil, nil
-	case OpAllInc, OpAllOne:
+	case OpAllInc:
 		return m.headEdit(a.I, a.Op, a.K, sign, Links.Lock{})
 	case OpAllLock:
 		way, on := st.At(a.K)

@@ -45,17 +45,18 @@ func migrate(path string) error {
 	at := func(step int) []int { return append(slices.Clone(level), step) }
 	shown := g.ShownCol()
 	sums := map[string]Links.Ints{}
-	for _, c := range g.Cols {
+	for ci, c := range g.Cols {
 		p := at(c.Step)
 		if !isLeaf(p) {
 			for _, in := range c.In {
-				fmt.Printf("migrate-grids: %s: step %s holds inner steps, so %s→%s's amount %+v there is dropped\n", path, StepStore.PathKey(p), in.Link.From, g.ID, in.Link.Delta)
+				fmt.Printf("migrate-grids: %s: step %s holds inner steps, so %s→%s's amount %+v there is dropped\n", path, StepStore.PathKey(p), in.Link.From, g.ID, g.Old[ci][in.Link.From].D)
 			}
 			continue
 		}
 		for _, in := range c.In {
 			l := in.Link
-			a := Links.Ints{Phi: l.Delta.Phi, Theta: l.Delta.Theta, R: l.Delta.R}
+			d := g.Old[ci][l.From].D
+			a := Links.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
 			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: l.Increment, Picked: l.Picked}); err != nil {
 				return err
 			}
@@ -65,13 +66,14 @@ func migrate(path string) error {
 		}
 	}
 	n := Links.Node{ID: g.ID, Ref: shown.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label, Out: shown.Out}
+	old := g.ShownOld()
 	for _, in := range shown.In {
 		l, b := in.Link, g.Base[in.Link.From]
-		d0 := b.Total.Add(l.Delta)
+		d0 := b.Total.Add(old[l.From].D)
 		sum := sums[l.From]
-		l.Start = b.Origin
-		l.Start.Less(sum.Sub(d0))
-		l.Delta = Links.Ints{Phi: sum.Phi, Theta: sum.Theta, R: sum.R, S: l.Delta.S}
+		start := b.Origin
+		start.Less(sum.Sub(d0))
+		l.Delta = Store.OldLink{Start: start, D: sum}.Sum()
 		l.Picked = false
 		in.Link = l
 		n.In = append(n.In, in)
@@ -88,13 +90,7 @@ func oneCol(path, nodeDir string) error {
 		return err
 	}
 	for i := range n.In {
-		l := &n.In[i].Link
-		if !l.Delta.Zero() {
-			fmt.Printf("migrate-grids: %s: %s→%s's Δ %+v has no step to hold it, so it moves into START and the Δ sum starts at 0\n", path, l.From, n.ID, l.Delta)
-		}
-		l.Start.Less(Links.Ints{}.Sub(l.Delta))
-		l.Delta = Links.Ints{S: l.Delta.S}
-		l.Picked = false
+		n.In[i].Link.Picked = false
 	}
 	return done(path, nodeDir, n)
 }

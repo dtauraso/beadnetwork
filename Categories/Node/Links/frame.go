@@ -93,7 +93,6 @@ func (f Frame) Sum(l Link, ref Turn) Angles {
 }
 
 func Normalized(l Link, s int) Link {
-	l.Start.Signed()
 	l.SetS(s)
 	return l
 }
@@ -125,11 +124,11 @@ func signOf(v int) int {
 	return 0
 }
 
-func (l *Link) MarkWays() {
-	if s := signOf(l.Delta.Phi); s != WayNone {
+func (l *Link) MarkWays(d Ints) {
+	if s := signOf(d.Phi); s != WayNone {
 		l.Way.Phi = s
 	}
-	if s := signOf(l.Delta.Theta); s != WayNone {
+	if s := signOf(d.Theta); s != WayNone {
 		l.Way.Theta = s
 	}
 }

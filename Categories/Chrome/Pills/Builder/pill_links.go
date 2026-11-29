@@ -10,9 +10,7 @@ import (
 const LinksLabel = "Links"
 
 const (
-	OpLinkStart = "link-start"
 	OpLinkPress = "link-press"
-	OpLinkOne   = "link-one"
 	OpStepShow  = "step-show"
 	OpNetFold   = "network-fold"
 	OpMenu      = "menu"

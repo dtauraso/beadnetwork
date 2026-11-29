@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# PLACEMENT: Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | Δ, increment and the reference are whole numbers (Ints, Ref) and s only multiplies: no float Δ/increment/reference, no division by s
+# PLACEMENT: Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks plus r (Sum), and s only multiplies: no float increment/reference, no division by s
 
 set -euo pipefail
 
@@ -17,9 +17,12 @@ if not re.search(r'^type Ints struct\{ Phi, Theta, R, S int \}$', src, re.M):
     hits.append(f"{link}: Ints is not `struct{{ Phi, Theta, R, S int }}` — Δ and increment numbers are whole")
 if not re.search(r'^type Ref struct\{ Phi, Theta, S int \}$', src, re.M):
     hits.append(f"{link}: Ref is not `struct{{ Phi, Theta, S int }}` — the reference Δφ and Δθ are whole")
-for field in ("Delta", "Increment"):
-    if not re.search(rf'^\s+{field}\s+Ints$', src, re.M):
-        hits.append(f"{link}: Link.{field} is not Ints")
+if not re.search(r'^\s+Increment\s+Ints$', src, re.M):
+    hits.append(f"{link}: Link.Increment is not Ints")
+if not re.search(r'^\s+Delta\s+Sum$', src, re.M):
+    hits.append(f"{link}: Link.Delta is not Sum")
+if not re.search(r'^type Sum struct \{\n\tPhi, Theta int\n\tR +float64\n\tS +int\n\}$', src, re.M):
+    hits.append(f"{link}: Sum is not `{{ Phi, Theta int; R float64; S int }}` — the Δ sum holds whole ticks (S per step) and r")
 
 divide = re.compile(r'/\s*(float64\()?\s*(s|S|[\w.]*\.S|ShownS\([^)]*\)|ScaleOf\([^)]*\)|SOf\([^)]*\))\b\)?')
 for root in ("Categories/Node/Links", "Categories/Chrome/Pills/Builder", "Categories/Scene/Dispatch"):

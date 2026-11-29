@@ -95,11 +95,6 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 	if a.Op != Builder.OpToastClose {
 		md.UI.Builder.Pressed = a
 	}
-	if Builder.IsStartEdit(a) {
-		e := md.UI.Builder.StartEdit(a, sign, typed)
-		md.send(ctx, []Links.Envelope{e})
-		return
-	}
 	if Builder.IsAmountEdit(a) {
 		m := &md.UI.Builder
 		refused, err := m.AmountEdit(a, sign, typed)
@@ -149,8 +144,6 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		}
 		md.UI.Builder.NewOpen = false
 		md.UI.Builder.FramePop, md.UI.Builder.FrameDraft = false, nil
-	case Builder.OpStartFold:
-		md.UI.Builder.StartOpen = !md.UI.Builder.StartOpen
 	case Pills.OpOverlay, Pills.OpOverlayBoth:
 		applyOverlayAct(md, a)
 	}

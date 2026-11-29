@@ -7,33 +7,31 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
-func (m Model) stepLink(e StepEdge) (Links.Link, bool) {
+type StepLink struct {
+	Links.Link
+	D Links.Ints
+}
+
+func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	l, ok := m.Link(e.From, e.To)
 	if !ok {
-		return Links.Link{}, false
+		return StepLink{}, false
 	}
 	a, ok := m.AmountOf(e.Step, Edge{From: e.From, To: e.To})
 	if !ok {
-		return Links.Link{}, false
+		return StepLink{}, false
 	}
-	l.Delta, l.Increment, l.Picked = a.D, a.Inc, a.Picked
-	return l, true
+	l.Increment, l.Picked = a.Inc, a.Picked
+	return StepLink{Link: l, D: a.D}, true
 }
 
-var editOps = map[string]string{
-	OpLinkStart: Links.EditStart, OpLinkOne: Links.EditOne,
+func (m Model) baseR(l Links.Link) float64 {
+	return l.Delta.R - float64(m.Sent[Edge{From: l.From, To: l.To}].R)
 }
-
-func IsStartEdit(a Act) bool { return a.I == startPart && (a.Op == OpLinkStart || a.Op == OpLinkOne) }
 
 func IsAmountEdit(a Act) bool {
 	return a.I > 0 && (a.Op == OpLinkPress || a.Op == OpIncrement || a.Op == OpStepPick)
 }
-
-const (
-	startPart   = -1
-	OpStartFold = "start-fold"
-)
 
 type HeadEdit = Links.Envelope
 
@@ -70,7 +68,7 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 		cur.Step(a.K, sign)
 		if a.K == Links.KR {
 			l, _ := m.Link(e.From, e.To)
-			if end := l.Start.R + float64(m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R); end < 0 {
+			if end := m.baseR(l) + float64(m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R); end < 0 {
 				cur.D.R += int(math.Ceil(-end - 1e-9))
 			}
 		}
@@ -146,16 +144,13 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 			switch {
 			case m.FixedR(l):
 				refused = fmt.Sprintf("%s Δr: a node it joins has more than one incoming link, so no radius it is part of can change; Δr stays at %v", name, a.D.R)
-			case l.Start.R+float64(m.Through(step, edge).R+sign*a.Inc.R) < 0:
+			case m.baseR(l)+float64(m.Through(step, edge).R+sign*a.Inc.R) < 0:
 				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
 			default:
 				a.Step(Links.KR, sign)
 			}
 		}
 		switch op {
-		case OpAllOne:
-			out = append(out, Links.Envelope{To: e.To, Msg: Links.StartEdit{From: e.From, Op: Links.EditOne, K: k, Sign: sign}})
-			continue
 		case OpAllInc:
 			if r := incEdit(&a, k, sign, nil, name); r != "" {
 				refused = r
@@ -178,12 +173,4 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 	}
 	m.ShownStep, m.StepClosed = step, false
 	return refused, out, nil
-}
-
-func (m *Model) StartEdit(a Act, sign int, typed *float64) Links.Envelope {
-	e := Links.StartEdit{From: a.Node, Op: editOps[a.Op], K: a.K, Sign: sign}
-	if typed != nil {
-		e.Typed, e.IsTyped = *typed, true
-	}
-	return Links.Envelope{To: a.To, Msg: e}
 }

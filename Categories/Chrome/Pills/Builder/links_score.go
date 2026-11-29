@@ -19,18 +19,18 @@ func signed(n int) string {
 	return strings.Replace(strconv.Itoa(n), "-", "−", 1)
 }
 
-func dialOf(l Links.Link) Sheet.Dial {
-	if l.Delta.Phi == 0 && l.Delta.Theta != 0 {
-		return axisDial(l, Links.KTheta)
+func dialOf(d Links.Ints) Sheet.Dial {
+	if d.Phi == 0 && d.Theta != 0 {
+		return axisDial(d, Links.KTheta)
 	}
-	return axisDial(l, Links.KPhi)
+	return axisDial(d, Links.KPhi)
 }
 
-func axisDial(l Links.Link, k string) Sheet.Dial {
+func axisDial(d Links.Ints, k string) Sheet.Dial {
 	if k == Links.KTheta {
-		return Sheet.Dial{Axis: Sheet.DialTheta, Turn: float32(l.Delta.Theta)}
+		return Sheet.Dial{Axis: Sheet.DialTheta, Turn: float32(d.Theta)}
 	}
-	return Sheet.Dial{Axis: Sheet.DialPhi, Turn: float32(l.Delta.Phi)}
+	return Sheet.Dial{Axis: Sheet.DialPhi, Turn: float32(d.Phi)}
 }
 
 func boardDial(d Sheet.Dial) Board.Dial {
@@ -54,7 +54,7 @@ func lockOf(m Model, step int, a axis) Fill.Lock {
 }
 
 func boardCols(m Model) []Fill.Column {
-	out := []Fill.Column{m.startCol()}
+	var out []Fill.Column
 	for _, n := range m.Numbers() {
 		out = append(out, m.stepCol(n))
 	}
@@ -100,11 +100,7 @@ func (m Model) stepCol(n int) Fill.Column {
 func (m Model) nodeOf(step int, id string, links []Links.Link) Fill.Node {
 	var n Fill.Node
 	for _, l := range links {
-		if step == startPart {
-			n.Links = append(n.Links, m.startLink(id, l))
-		} else {
-			n.Links = append(n.Links, m.linkOf(step, l))
-		}
+		n.Links = append(n.Links, m.linkOf(step, l))
 	}
 	return n
 }
@@ -115,7 +111,7 @@ func (m Model) linkOf(step int, l Links.Link) Fill.Link {
 	e := StepEdge{step, l.From, l.To}
 	sl, ok := m.stepLink(e)
 	lk := Fill.Link{Label: l.From + " → " + l.To, Picked: ok && sl.Picked, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
-		Dial: boardDial(dialOf(sl)), Sum: notTurned, Hot: m.hot(l)}
+		Dial: boardDial(dialOf(sl.D)), Sum: notTurned, Hot: m.hot(l)}
 	if !ok {
 		return lk
 	}
@@ -139,36 +135,6 @@ func (m Model) linkOf(step int, l Links.Link) Fill.Link {
 	lk.Sum = notTurned
 	if len(parts) > 0 {
 		lk.Sum = strings.Join(parts, " ")
-	}
-	return lk
-}
-
-func (m Model) startCol() Fill.Column {
-	c := Fill.Column{Label: "START", Short: "S", Sub: "where each link begins", Open: m.StartOpen, Fold: Act{Op: OpStartFold}}
-	if !c.Open {
-		return c
-	}
-	for _, id := range m.Nodes {
-		if links := m.linksTo(id); len(links) > 0 {
-			c.Nodes = append(c.Nodes, m.nodeOf(startPart, id, links))
-		}
-	}
-	return c
-}
-
-func (m Model) startLink(id string, l Links.Link) Fill.Link {
-	e := StepEdge{startPart, l.From, l.To}
-	o := l.Start
-	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: startPart},
-		Dial: Board.Dial{Axis: Board.Phi, Start: float32(o.Tick.Phi)}, Sum: "φ" + itoa(o.Tick.Phi) + " θ" + itoa(o.Tick.Theta) + " r" + tenths(o.R),
-		Hot: m.hot(l)}
-	shown := m.StepShown()
-	if sl, ok := m.stepLink(StepEdge{shown, l.From, l.To}); ok {
-		lk.Picked, lk.Pick = sl.Picked, Act{Op: OpStepPick, Node: l.From, To: l.To, I: shown}
-	}
-	if lk.Open {
-		lk.Card = m.startBoardCard(id, l)
-		m.scrollCard(lk.Card, e)
 	}
 	return lk
 }

@@ -114,7 +114,7 @@ func (ly *linkLayer) fit(want int) error {
 	changed := false
 	for i := range ly.links {
 		l := &ly.links[i]
-		if l.Start.S != want {
+		if l.Delta.S != want {
 			l.SetS(want)
 			changed = true
 		}

@@ -46,21 +46,15 @@ func b2i(b bool) int64 {
 
 var linkRows = []row[Links.Link]{
 	intRow("order", func(l *Links.Link) *int { return &l.Order }),
-	intRow(RowPhiTick, func(l *Links.Link) *int { return &l.Start.Tick.Phi }),
-	intRow(RowThetaTick, func(l *Links.Link) *int { return &l.Start.Tick.Theta }),
-	floatRow("r start", func(l *Links.Link) *float64 { return &l.Start.R }),
-	intRow("s", func(l *Links.Link) *int { return &l.Start.S }),
-	intRow("φ Δ", func(l *Links.Link) *int { return &l.Delta.Phi }),
-	intRow("θ Δ", func(l *Links.Link) *int { return &l.Delta.Theta }),
-	intRow("r Δ", func(l *Links.Link) *int { return &l.Delta.R }),
+	intRow("s", func(l *Links.Link) *int { return &l.Delta.S }),
+	intRow(RowDeltaPhi, func(l *Links.Link) *int { return &l.Delta.Phi }),
+	intRow("θ Δ tick", func(l *Links.Link) *int { return &l.Delta.Theta }),
+	floatRow("r Δ sum", func(l *Links.Link) *float64 { return &l.Delta.R }),
 	intRow("φ way", func(l *Links.Link) *int { return &l.Way.Phi }),
 	intRow("θ way", func(l *Links.Link) *int { return &l.Way.Theta }),
 	intRow("φ nΔ", func(l *Links.Link) *int { return &l.Increment.Phi }),
 	intRow("θ nΔ", func(l *Links.Link) *int { return &l.Increment.Theta }),
 	intRow("r nΔ", func(l *Links.Link) *int { return &l.Increment.R }),
-	intRow("φ 1", func(l *Links.Link) *int { return &l.Start.One.Phi }),
-	intRow("θ 1", func(l *Links.Link) *int { return &l.Start.One.Theta }),
-	intRow("r 1", func(l *Links.Link) *int { return &l.Start.One.R }),
 	intRow("φ lock", func(l *Links.Link) *int { return &l.Lock.Phi }),
 	intRow("θ lock", func(l *Links.Link) *int { return &l.Lock.Theta }),
 	intRow("r lock", func(l *Links.Link) *int { return &l.Lock.R }),
@@ -68,6 +62,7 @@ var linkRows = []row[Links.Link]{
 }
 
 const (
+	RowDeltaPhi  = "φ Δ tick"
 	RowPhiTick   = "φ start tick"
 	RowThetaTick = "θ start tick"
 	rowPhiOld    = "φ start"
@@ -75,13 +70,10 @@ const (
 )
 
 var baseRows = []row[OldBase]{
-	intRow(RowPhiTick, func(b *OldBase) *int { return &b.Origin.Tick.Phi }),
-	intRow(RowThetaTick, func(b *OldBase) *int { return &b.Origin.Tick.Theta }),
+	intRow(RowPhiTick, func(b *OldBase) *int { return &b.Origin.Phi }),
+	intRow(RowThetaTick, func(b *OldBase) *int { return &b.Origin.Theta }),
 	intRow("s", func(b *OldBase) *int { return &b.Origin.S }),
 	floatRow("r start", func(b *OldBase) *float64 { return &b.Origin.R }),
-	intRow("φ 1", func(b *OldBase) *int { return &b.Origin.One.Phi }),
-	intRow("θ 1", func(b *OldBase) *int { return &b.Origin.One.Theta }),
-	intRow("r 1", func(b *OldBase) *int { return &b.Origin.One.R }),
 	intRow("φ Δ total", func(b *OldBase) *int { return &b.Total.Phi }),
 	intRow("θ Δ total", func(b *OldBase) *int { return &b.Total.Theta }),
 	intRow("r Δ total", func(b *OldBase) *int { return &b.Total.R }),

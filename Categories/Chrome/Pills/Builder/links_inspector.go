@@ -17,12 +17,12 @@ func stepper(value string, a Act, typed bool) Board.Stepper {
 	return s
 }
 
-func (m Model) stepCard(step int, l Links.Link) *Fill.Card {
+func (m Model) stepCard(step int, l StepLink) *Fill.Card {
 	c := m.turnCard(step, l)
 	if !l.Picked {
 		c.Note = "Not picked in this step, so it does not turn. These are the turns it would make; click the row to pick it and change them."
 		for i := range c.Rows {
-			for _, s := range []*Board.Stepper{&c.Rows[i].Start, &c.Rows[i].A, &c.Rows[i].B} {
+			for _, s := range []*Board.Stepper{&c.Rows[i].A, &c.Rows[i].B} {
 				s.Field, s.DownDim, s.UpDim = Board.Field{}, true, true
 			}
 		}
@@ -30,18 +30,18 @@ func (m Model) stepCard(step int, l Links.Link) *Fill.Card {
 	return c
 }
 
-func (m Model) turnCard(step int, l Links.Link) *Fill.Card {
-	c := &Fill.Card{Heads: [3]string{"this step turns", "one press", "ends at"}, StartHead: "starts at", Foot: "“starts at” is shared by every step of this sequence."}
+func (m Model) turnCard(step int, l StepLink) *Fill.Card {
+	c := &Fill.Card{Heads: [3]string{"this step turns", "one press", "ends at"}}
 	act := func(op, k string) Act { return Act{Op: op, Node: l.From, To: l.To, K: k, I: step} }
 	through := m.Through(step, Edge{From: l.From, To: l.To})
 	for _, a := range axes {
 		press := act(OpLinkPress, a.k)
-		r := Fill.CardRow{Axis: a.label, Start: stepper(a.at(l), Act{Op: OpLinkStart, Node: l.From, To: l.To, K: a.k, I: startPart}, true), A: stepper(signed(a.delta(l)), press, false), B: stepper(itoa(a.times(l)), act(OpIncrement, a.k), true), Total: itoa(*through.At(a.k))}
+		r := Fill.CardRow{Axis: a.label, A: stepper(signed(a.delta(l)), press, false), B: stepper(itoa(a.times(l)), act(OpIncrement, a.k), true), Total: itoa(*through.At(a.k))}
 		r.A.Faded = a.delta(l) == 0
 		if a.k == Links.KR {
 			m.rRow(c, &r, l, through)
 		} else {
-			d := boardDial(axisDial(l, a.k))
+			d := boardDial(axisDial(l.D, a.k))
 			d.Inc = float32(a.times(l))
 			r.Dial = &d
 		}
@@ -50,44 +50,18 @@ func (m Model) turnCard(step int, l Links.Link) *Fill.Card {
 	return c
 }
 
-func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l Links.Link, through Links.Ints) {
-	start, end := l.Start.R+float64(through.R-l.Delta.R), l.Start.R+float64(through.R)
-	fixed := m.FixedR(l)
+func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Links.Ints) {
+	base := m.baseR(l.Link)
+	start, end := base+float64(through.R-l.D.R), base+float64(through.R)
+	fixed := m.FixedR(l.Link)
 	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end) * 1.25), Fixed: fixed}
 	atZero := end < 1e-9
 	r.A.DownDim, r.A.UpDim = fixed || atZero, fixed
 	if fixed {
-		r.Why = "r fixed: " + m.fixedShort(l)
+		r.Why = "r fixed: " + m.fixedShort(l.Link)
 	} else if atZero {
 		c.Foot = "r is at 0, the closest it can go. " + c.Foot
 	}
-}
-
-func (m Model) startBoardCard(id string, l Links.Link) *Fill.Card {
-	c := &Fill.Card{Heads: [3]string{"start", "1", l.From + "'s reference"}, OneHead: "one press"}
-	act := func(op, k string) Act { return Act{Op: op, Node: l.From, To: l.To, K: k, I: startPart} }
-	shown := m.StepShown()
-	sl, hasStep := m.stepLink(StepEdge{shown, l.From, l.To})
-	ref := m.Node(l.From).Ref
-	turn := func(k string, v int) Board.Stepper {
-		return stepper(itoa(v), Act{Op: OpNodeRef, Node: l.From, K: k}, true)
-	}
-	for _, a := range axes {
-		r := Fill.CardRow{Axis: a.label, A: stepper(a.at(l), act(OpLinkStart, a.k), true), B: stepper(itoa(a.one(l)), act(OpLinkOne, a.k), false)}
-		if hasStep {
-			r.One = stepper(itoa(a.times(sl)), Act{Op: OpIncrement, Node: l.From, To: l.To, K: a.k, I: shown}, true)
-		}
-		switch a.k {
-		case Links.KPhi:
-			r.Dial = &Board.Dial{Axis: Board.Phi, Start: float32(l.Start.Tick.Phi)}
-			r.C = turn(Links.KPhi, ref.Phi)
-		case Links.KTheta:
-			r.Dial = &Board.Dial{Axis: Board.Theta, Start: float32(l.Start.Tick.Theta)}
-			r.C = turn(Links.KTheta, ref.Theta)
-		}
-		c.Rows = append(c.Rows, r)
-	}
-	return c
 }
 
 func (m Model) fixedShort(l Links.Link) string {

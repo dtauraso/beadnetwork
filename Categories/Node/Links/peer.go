@@ -71,7 +71,6 @@ func NewPeer(id string, seed Seed) *Peer {
 		switch {
 		case l.To == id:
 			c := l
-			c.Start.Signed()
 			c.SetS(p.S)
 			p.own[l.From] = &c
 			p.order = append(p.order, l.From)
@@ -169,8 +168,6 @@ func (p *Peer) Handle(msg any) []Envelope {
 		return p.amount(m)
 	case PlayPart:
 		return p.playPart(m)
-	case StartEdit:
-		return p.startEdit(m)
 	case OutLink:
 		p.outLink(m)
 	case StepAll:

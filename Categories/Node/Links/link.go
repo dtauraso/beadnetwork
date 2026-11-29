@@ -2,74 +2,32 @@ package Links
 
 import "math"
 
-type Start struct {
-	Tick Ticks
-	R    float64
-	S    int
-	One  Ones
-}
-
-type Ticks struct{ Phi, Theta int }
-
 type Angles struct{ Phi, Theta, R float64 }
 
-func (s Start) per() int { return max(1, s.S) }
-
-func (s Start) Angles() Angles {
-	f := float64(s.per())
-	return Angles{Phi: float64(s.Tick.Phi) / f, Theta: float64(s.Tick.Theta) / f, R: s.R}
+type Sum struct {
+	Phi, Theta int
+	R          float64
+	S          int
 }
 
-func (s *Start) Cut(a Angles) {
-	f := float64(s.per())
-	cut := func(v float64) int { return WrapTicks(s.per(), int(math.Trunc(Wrap(1, v)*f))) }
-	s.Tick, s.R = Ticks{cut(a.Phi), cut(a.Theta)}, a.R
+func (d Sum) per() int { return max(1, d.S) }
+
+func (d Sum) Angles() Angles {
+	f := float64(d.per())
+	return Angles{Phi: float64(d.Phi) / f, Theta: float64(d.Theta) / f, R: d.R}
 }
 
-func (s *Start) Rescale(to int) {
-	from, to := s.per(), max(1, to)
-	s.Tick = Ticks{s.Tick.Phi * to / from, s.Tick.Theta * to / from}
-	s.S = to
+func (d Sum) Add(a Ints) Sum {
+	p := d.per()
+	return Sum{Phi: d.Phi + a.Phi*p, Theta: d.Theta + a.Theta*p, R: d.R + float64(a.R), S: d.S}
 }
 
-func (s *Start) tickOf(k string) *int {
-	if k == KTheta {
-		return &s.Tick.Theta
-	}
-	return &s.Tick.Phi
-}
-
-func (s *Start) Turn(k string, presses int) {
-	t := s.tickOf(k)
-	*t = WrapTicks(s.per(), *t+presses*s.per())
-}
-
-func (s *Start) SetTick(k string, n int) { *s.tickOf(k) = WrapTicks(s.per(), n) }
-
-func (s *Start) Signed() {
-	s.Tick = Ticks{signedTicks(s.per(), s.Tick.Phi), signedTicks(s.per(), s.Tick.Theta)}
-}
-
-func signedTicks(s, v int) int {
-	if v < 0 {
-		return WrapTicks(s, TurnTicks*s/2-v)
-	}
-	return WrapTicks(s, v)
+func (d *Sum) Rescale(to int) {
+	from, to := d.per(), max(1, to)
+	d.Phi, d.Theta, d.S = d.Phi*to/from, d.Theta*to/from, to
 }
 
 func LegacyTicks(v float64, s int) int { return int(math.Round(v * float64(max(1, s)))) }
-
-type Ones struct{ Phi, Theta, R int }
-
-func (o *Ones) At(k string) *int {
-	if k == KR {
-		return &o.R
-	}
-	if k == KTheta {
-		return &o.Theta
-	}
-	return &o.Phi
-}
 
 type Ints struct{ Phi, Theta, R, S int }
 
@@ -79,8 +37,7 @@ type Lock struct{ Phi, Theta, R int }
 
 type Link struct {
 	From, To  string
-	Start     Start
-	Delta     Ints
+	Delta     Sum
 	Moving    Ints
 	Increment Ints
 	Lock      Lock
@@ -99,18 +56,10 @@ const (
 )
 
 func NewLink(from, to string) *Link {
-	return &Link{From: from, To: to, Start: Start{R: 2, S: 1}, Delta: Ints{S: 1}, Increment: Ints{Phi: 1, Theta: 1, R: 1, S: 1}}
+	return &Link{From: from, To: to, Delta: Sum{R: 2, S: 1}, Increment: Ints{Phi: 1, Theta: 1, R: 1, S: 1}}
 }
 
 func (l *Link) Name() string { return l.From + "→" + l.To }
-
-func (l *Link) Sum() Ints { return l.Delta }
-
-func (s *Start) Less(d Ints) {
-	s.Turn(KPhi, -d.Phi)
-	s.Turn(KTheta, -d.Theta)
-	s.R -= float64(d.R)
-}
 
 func (a Ints) Add(b Ints) Ints {
 	return Ints{Phi: a.Phi + b.Phi, Theta: a.Theta + b.Theta, R: a.R + b.R, S: a.S}
@@ -121,47 +70,22 @@ func (a Ints) Sub(b Ints) Ints { return a.Add(Ints{Phi: -b.Phi, Theta: -b.Theta,
 func (a Ints) Zero() bool { return a.Phi == 0 && a.Theta == 0 && a.R == 0 }
 
 func (l *Link) Dir() Angles {
-	at, d := l.Start.Angles(), l.Sum()
-	return Angles{Phi: Wrap(1, at.Phi+float64(d.Phi)), Theta: Wrap(1, at.Theta+float64(d.Theta)), R: at.R + float64(d.R)}
-}
-
-func (l *Link) OneCarry(k string, sign int) int {
-	o := *l.Start.One.At(k) + sign
-	if o >= ShownS(l.Start.S) {
-		return 1
-	}
-	if o < 0 {
-		return -1
-	}
-	return 0
-}
-
-func (l *Link) StepOne(k string, sign int) {
-	carry := l.OneCarry(k, sign)
-	o := l.Start.One.At(k)
-	*o += sign - carry*ShownS(l.Start.S)
-	if carry == 0 {
-		return
-	}
-	if k == KR {
-		l.Start.R += float64(carry)
-		return
-	}
-	l.Start.Turn(k, carry)
+	d := l.Delta.Angles()
+	return Angles{Phi: Wrap(1, d.Phi), Theta: Wrap(1, d.Theta), R: d.R}
 }
 
 func ShownS(s int) int { return max(1, s) }
 
 func (l *Link) SetS(s int) {
-	l.Start.Rescale(s)
-	l.Delta.S, l.Increment.S = s, s
+	l.Delta.Rescale(s)
+	l.Increment.S = s
 }
 
 func (l *Link) Drawn() (int, Angles) {
-	p, d, mv := l.Start.per(), l.Delta, l.Moving
+	p, d, mv := l.Delta.per(), l.Delta, l.Moving
 	f := float64(p)
-	at := func(d, mv int) float64 { return float64(d-mv) + float64(mv)*l.Part }
-	return p, Angles{Phi: float64(l.Start.Tick.Phi) + at(d.Phi, mv.Phi)*f, Theta: float64(l.Start.Tick.Theta) + at(d.Theta, mv.Theta)*f, R: l.Start.R + at(d.R, mv.R)}
+	back := func(mv int) float64 { return float64(mv) * (l.Part - 1) }
+	return p, Angles{Phi: float64(d.Phi) + back(mv.Phi)*f, Theta: float64(d.Theta) + back(mv.Theta)*f, R: d.R + back(mv.R)}
 }
 
 func (a *Ints) At(k string) *int {
