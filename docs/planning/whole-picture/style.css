@@ -34,11 +34,4 @@
   nav.tabs a { padding: 8px 14px; color: var(--muted); text-decoration: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; margin-bottom: -1px; }
   nav.tabs a:hover { color: var(--fg); }
   nav.tabs a[aria-current="page"] { color: var(--fg); background: var(--card); border-color: var(--line); font-weight: 600; }
-  :root { --new: #c0392b; --new-bg: #fbe9e7; }
-  @media (prefers-color-scheme: dark) { :root { --new: #ff7b6b; --new-bg: #3a1f1c; } }
-  svg text.new { fill: var(--new) !important; font-weight: 600; } svg .new-line { stroke: var(--new) !important; stroke-width: 2.5; }
-  figcaption.new { color: var(--new); border-left: 3px solid var(--new); padding-left: 8px; }
-  tr.new td { background: var(--new-bg); } tr.new td:first-child { border-left: 3px solid var(--new); }
-  .new-note { border: 1px solid var(--new); background: var(--new-bg); border-radius: 6px; padding: 10px 14px; margin: 0 0 20px; font-size: 14px; }
-  .new-note b { color: var(--new); }
   svg.roomy text { font-size: 26px; } svg.roomy .small { font-size: 24px; } svg.roomy .title { font-size: 28px; }
