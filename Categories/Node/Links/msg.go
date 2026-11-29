@@ -43,11 +43,13 @@ type Linked struct {
 
 type Put struct {
 	From  string
+	At    Vec3
 	Round int
 }
 
 type Moved struct {
 	ID    string
 	By    Vec3
+	At    Vec3
 	Round int
 }

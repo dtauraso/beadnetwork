@@ -27,7 +27,7 @@ func (p *Peer) pickSet(m PickSet) []Envelope {
 	was := p.outPicked[m.From]
 	p.outPicked[m.From] = m.On
 	if m.On && !was && p.placed {
-		return []Envelope{{To: m.From, Msg: Put{From: p.ID, Round: p.round}}}
+		return []Envelope{{To: m.From, Msg: Put{From: p.ID, At: p.Pos(), Round: p.round}}}
 	}
 	return nil
 }
@@ -67,6 +67,7 @@ func (p *Peer) connect(m Connect) []Envelope {
 		return nil
 	}
 	p.heard[m.From] = p.round
+	p.senderAt[m.From] = p.Frame.At(m.At)
 	l := NewLink(m.From, p.ID)
 	l.Order = NewLinkOrder
 	l.SetS(p.S)

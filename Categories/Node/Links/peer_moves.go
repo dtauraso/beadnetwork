@@ -75,13 +75,14 @@ func (p *Peer) tell() []Envelope {
 	var out []Envelope
 	for _, to := range p.neighbours() {
 		if p.outPicked[to] {
-			out = append(out, Envelope{To: to, Msg: Put{From: p.ID, Round: p.round}})
+			out = append(out, Envelope{To: to, Msg: Put{From: p.ID, At: p.Pos(), Round: p.round}})
 		}
 	}
 	return out
 }
 
 func (p *Peer) recover(m Put) []Envelope {
+	p.senderAt[m.From] = m.At
 	l, ok := p.own[m.From]
 	if p.placed || !ok || !l.Picked {
 		return nil
@@ -111,26 +112,28 @@ func (p *Peer) sat(by Vec3) []Envelope {
 func (p *Peer) movedTo(by Vec3) []Envelope {
 	var out []Envelope
 	for _, id := range p.neighbours() {
-		out = append(out, Envelope{To: id, Msg: Moved{ID: p.ID, By: by, Round: p.round}})
+		out = append(out, Envelope{To: id, Msg: Moved{ID: p.ID, By: by, At: p.Pos(), Round: p.round}})
 	}
 	return out
 }
 
 func (p *Peer) moved(m Moved) []Envelope {
 	p.heard[m.ID] = max(p.heard[m.ID], m.Round)
+	p.senderAt[m.ID] = m.At
 	l, ok := p.own[m.ID]
 	if !ok || !l.Picked {
 		return nil
 	}
-	return p.moveBy(m.By)
+	return p.moveBy(p.toEnd(l, m.By))
 }
 
 func (p *Peer) shift() []Envelope {
 	var d Vec3
 	for _, from := range p.order {
-		v := p.vecOf(p.own[from])
-		if old, ok := p.drawn[from]; ok && p.own[from].Picked {
-			d = d.Add(v.Sub(old))
+		l := p.own[from]
+		v := p.vecOf(l)
+		if old, ok := p.drawn[from]; ok && l.Picked {
+			d = p.toEnd(l, d.Add(v.Sub(old)))
 		}
 		p.drawn[from] = v
 	}
@@ -138,8 +141,9 @@ func (p *Peer) shift() []Envelope {
 }
 
 func (p *Peer) rebase() {
-	clear(p.drawn)
-	p.shift()
+	for _, from := range p.order {
+		p.drawn[from] = p.vecOf(p.own[from])
+	}
 }
 
 func (p *Peer) moveBy(d Vec3) []Envelope {

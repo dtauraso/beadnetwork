@@ -81,7 +81,7 @@ func (p *Peer) refSet(m RefSet) []Envelope {
 	if !l.Picked {
 		return nil
 	}
-	return p.turnedBy(p.vecOf(l).Sub(p.Frame.LinkVec(*l, was)))
+	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(p.Frame.LinkVec(*l, was))))
 }
 
 func (p *Peer) RefOf(id string) Turn {
