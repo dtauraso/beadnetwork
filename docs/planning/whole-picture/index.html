@@ -134,11 +134,11 @@
   <text class="small" x="100" y="85" text-anchor="end">k = 0</text><text class="small" x="100" y="155" text-anchor="end">1</text><text class="small" x="100" y="225" text-anchor="end">2</text><text class="small" x="100" y="295" text-anchor="end">…</text><text class="small" x="100" y="365" text-anchor="end">N−1</text><text class="small" x="100" y="435" text-anchor="end">N</text>
   <text class="small" x="140" y="85">old Δ sum</text><text class="small" x="140" y="435">new Δ sum</text>
   <path class="arrow-link" d="M150,100 Q260,255 150,414"/><text class="small" x="230" y="250" style="fill: var(--link)">drawn at Δ sum + (k/N − 1) × D</text>
-  <text class="mono" x="20" y="470" style="fill: var(--ui)">PlayPart{k, Of: N}</text><text class="small" x="190" y="470">one per tick; the node moves with it</text>
+  <text class="mono" x="20" y="470" style="fill: var(--ui)">PlayPart{k, Of: N}</text><text class="small" x="190" y="470">one per tick; this node moves, nodes it links to stay put</text>
   <text class="small" x="20" y="496">N = most presses in the step × its ×N</text>
   <text class="small" x="20" y="518">at k = N the play is cleared</text>
 </svg>
-<figcaption>The saved Δ sum is final from the first message; only the drawing walks there.</figcaption>
+<figcaption>The saved Δ sum is final from the first message; only the drawing walks there. Each Amount and PlayPart moves only the node whose link it changes; its Moved tells the nodes it links to, which record its place and do not move.</figcaption>
 </figure>
 
 <h2>From an amount to the screen</h2>
