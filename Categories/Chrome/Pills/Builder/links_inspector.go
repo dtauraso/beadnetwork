@@ -1,8 +1,6 @@
 package Builder
 
 import (
-	"strconv"
-
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -18,16 +16,7 @@ func stepper(value string, a Act, typed bool) Board.Stepper {
 }
 
 func (m Model) stepCard(step int, l StepLink) *Fill.Card {
-	c := m.turnCard(step, l)
-	if !l.Picked {
-		c.Note = "Not picked in this step, so it does not turn. These are the turns it would make; click the row to pick it and change them."
-		for i := range c.Rows {
-			for _, s := range []*Board.Stepper{&c.Rows[i].A, &c.Rows[i].B} {
-				s.Field, s.DownDim, s.UpDim = Board.Field{}, true, true
-			}
-		}
-	}
-	return c
+	return m.turnCard(step, l)
 }
 
 func (m Model) turnCard(step int, l StepLink) *Fill.Card {
@@ -52,22 +41,10 @@ func (m Model) turnCard(step int, l StepLink) *Fill.Card {
 
 func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Links.Ints) {
 	start, end := m.rAfter(l.Link, through.R-l.D.R), m.rAfter(l.Link, through.R)
-	fixed := m.FixedR(l.Link)
-	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end)) * 1.25, Fixed: fixed}
+	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end)) * 1.25}
 	atZero := end <= 0
-	r.A.DownDim, r.A.UpDim = fixed || atZero, fixed
-	if fixed {
-		r.Why = "r fixed: " + m.fixedShort(l.Link)
-	} else if atZero {
+	r.A.DownDim = atZero
+	if atZero {
 		c.Foot = "r is at 0, the closest it can go. " + c.Foot
 	}
-}
-
-func (m Model) fixedShort(l Links.Link) string {
-	for _, id := range m.ManyIn() {
-		if id == l.From || id == l.To {
-			return "node " + id + " has " + strconv.Itoa(len(m.linksTo(id))) + " links in"
-		}
-	}
-	return ""
 }

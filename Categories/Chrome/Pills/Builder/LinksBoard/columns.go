@@ -126,7 +126,7 @@ func (k *col) headRow(c Fill.Column) {
 	case c.Progress != "":
 		l.Text(x, y, headH, k.clip, c.Progress, 12, Board.Warn, false, Board.Left)
 	case c.Head != nil:
-		label := "press all " + c.Head.Picked + ":"
+		label := "press all " + c.Head.Links + ":"
 		f := flow{x0: x, right: k.x + k.w - cpad, x: x, y: y + 4, h: btnH + 2, gap: 6}
 		if c.Head.Play.Cycle.Op != "" {
 			px, py := f.at(lockW(c.Head.Play))

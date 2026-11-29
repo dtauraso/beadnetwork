@@ -10,7 +10,7 @@ const (
 	arrowShaftRadiusFrac = 0.035
 	arrowHeadLenFrac     = 0.22
 	arrowHeadRadiusFrac  = 0.09
-	pickedWiden          = 1.5
+	startWiden           = 1.5
 )
 
 const ArrowRingDiskTheta = 0
@@ -60,7 +60,6 @@ const (
 	ArrowTilt       uint8 = 0
 	ArrowReceived   uint8 = 1
 	ArrowStart      uint8 = 2
-	ArrowStartStill uint8 = 3
 	ArrowRef        uint8 = 4
 )
 
@@ -88,7 +87,7 @@ func arrowAlong(center, axis Vec3, length, size float64, kind uint8) TiltArrow {
 
 	widen := 1.0
 	if kind == ArrowStart {
-		widen = pickedWiden
+		widen = startWiden
 	}
 	headLen := min(size*arrowHeadLenFrac, length)
 	shaftLen := length - headLen

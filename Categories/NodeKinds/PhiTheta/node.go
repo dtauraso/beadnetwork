@@ -76,13 +76,11 @@ func (n *PhiTheta) take(ctx context.Context, msg any) bool {
 	}
 	out := n.peer.Handle(msg)
 	n.send(out)
-	picked := ""
-	for _, l := range n.peer.Links() {
-		if l.Picked {
-			picked += l.From + "→" + l.To + " "
-		}
+	in := ""
+	if l, ok := n.peer.In(); ok {
+		in = l.Name()
 	}
-	n.breadcrumb("msg", fmt.Sprintf("%T %+v | at=%+v picked=[%s] sent=%d", msg, msg, *n.peer.At, picked, len(out)))
+	n.breadcrumb("msg", fmt.Sprintf("%T %+v | at=%+v in=[%s] sent=%d", msg, msg, *n.peer.At, in, len(out)))
 	return true
 }
 
@@ -126,6 +124,6 @@ var Builder = BuilderFor("PhiTheta",
 		n.peer = Links.NewPeer(a.Name, seed)
 		n.tickMs = max(seed.TickMs, 1)
 		n.geom.HumanTicksOnly(n.tickMs)
-		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d at=%+v links=%d", a.Name, n.peer.S, *n.peer.At, len(n.peer.Links())))
+		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d at=%+v in=%+v", a.Name, n.peer.S, *n.peer.At, seed.Links))
 		return n, nil
 	})

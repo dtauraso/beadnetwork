@@ -39,7 +39,6 @@ type FrameInputs struct {
 	TickCount int32
 
 	StartVectors []polar.Polar
-	StartPicked  []bool
 	RefVectors   []Vec3
 	Arcs         []AngleArcs.Angle
 }
@@ -89,7 +88,7 @@ func BuildFrame(in FrameInputs) NodeFrameInput {
 		BodyMatrix:       fg.BodyMatrix,
 		TopTiltVectorLen: float32(fg.TopTiltVectorLen),
 		TopTiltVectorIdx: fg.TopTiltVectorIdx,
-		TiltArrows:       append(fg.TiltArrows, append(startArrows(in.Geom, fg.Center, in.StartVectors, in.StartPicked), refArrows(in.Geom, fg.Center, in.RefVectors)...)...),
+		TiltArrows:       append(fg.TiltArrows, append(startArrows(in.Geom, fg.Center, in.StartVectors), refArrows(in.Geom, fg.Center, in.RefVectors)...)...),
 		TickMarks:        TickMarks(fg.Center, in.Geom.Kind, in.TickCount),
 		AngleArcs:        AngleArcs.Build(in.Selected != 0, fg.Center, Geom.NodeTorusOuterR(in.Geom.Kind), in.Arcs),
 		Selected:         in.Selected,

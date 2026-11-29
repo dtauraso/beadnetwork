@@ -81,7 +81,7 @@ func (m Model) stepCol(n int) Fill.Column {
 		{Label: "Duplicate", Act: Act{Op: OpStepCopy, I: n}},
 	}
 	c.Drop = Board.Chip{Label: "Delete step", Act: Act{Op: OpStepDrop, I: n}}
-	hd := &Fill.Head{Picked: itoa(len(m.stepActive(n))) + " picked", Play: playOf(m, n)}
+	hd := &Fill.Head{Links: itoa(len(m.stepActive(n))) + " links", Play: playOf(m, n)}
 	for _, a := range axes {
 		hd.Locks = append(hd.Locks, lockOf(m, n, a))
 	}
@@ -110,21 +110,14 @@ func (m Model) hot(l Links.Link) bool { return m.Hot.Node == l.From && m.Hot.To 
 func (m Model) linkOf(step int, l Links.Link) Fill.Link {
 	e := StepEdge{step, l.From, l.To}
 	sl, ok := m.stepLink(e)
-	lk := Fill.Link{Label: l.From + " → " + l.To, Picked: ok && sl.Picked, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
+	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
 		Dial: boardDial(dialOf(sl.D)), Sum: notTurned, Hot: m.hot(l)}
 	if !ok {
 		return lk
 	}
-	lk.Pick = Act{Op: OpStepPick, Node: l.From, To: l.To, I: step}
 	if lk.Open {
 		lk.Card = m.stepCard(step, sl)
 		m.scrollCard(lk.Card, e)
-	}
-	if !sl.Picked {
-		lk.Dial.Turn = 0
-		lk.PickOpen = Act{Op: OpLinkPickOpen, Node: l.From, To: l.To, I: step}
-		lk.Gap = Act{Op: OpLinkGap, Node: l.From, To: l.To, I: step}
-		return lk
 	}
 	var parts []string
 	for _, a := range axes {

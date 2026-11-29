@@ -54,11 +54,9 @@ func (ui *UIState) linksPreview(board bool) Preview.Preview {
 		if !board || !ok || !ok2 {
 			continue
 		}
-		st := Preview.EdgeUnpicked
+		st := Preview.EdgeLinked
 		if e.Open {
 			st = Preview.EdgeOpen
-		} else if e.Picked {
-			st = Preview.EdgePicked
 		}
 		p.Edges = append(p.Edges, Preview.EdgeMark{Src: a, Dst: b, State: st})
 	}

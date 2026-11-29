@@ -24,9 +24,6 @@ func applySheetHit(ctx context.Context, md *MoveDispatch, speedSinks SliderPanel
 			return
 		}
 	}
-	if h.Part == Sheet.PartBody || h.Part == Sheet.PartUp || h.Part == Sheet.PartDown {
-		md.UI.Builder.NotePick(h.Cell.ArrowAct())
-	}
 	switch h.Part {
 	case Sheet.PartPill:
 		sh.Toggle(h.Label)
@@ -81,16 +78,6 @@ func (md *MoveDispatch) stopPlayFor(ctx context.Context, a Sheet.Act) {
 }
 
 func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, typed *float64) {
-	if a.Op == Builder.OpLinkGap {
-		return
-	}
-	if a.Op == Builder.OpLinkPickOpen {
-		a = md.UI.Builder.PickOpen(a)
-	}
-	md.UI.Builder.Refused = md.UI.Builder.PickLoop(a)
-	if md.UI.Builder.Refused != "" {
-		return
-	}
 	md.stopPlayFor(ctx, a)
 	if a.Op != Builder.OpToastClose {
 		md.UI.Builder.Pressed = a

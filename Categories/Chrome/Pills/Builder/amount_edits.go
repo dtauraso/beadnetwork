@@ -21,7 +21,6 @@ func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	if !ok {
 		return StepLink{}, false
 	}
-	l.Picked = a.Picked
 	return StepLink{Link: l, D: a.D, Inc: a.Inc}, true
 }
 
@@ -34,7 +33,7 @@ func (m Model) rAfter(l Links.Link, steps int) int {
 }
 
 func IsAmountEdit(a Act) bool {
-	return a.I > 0 && (a.Op == OpLinkPress || a.Op == OpIncrement || a.Op == OpStepPick)
+	return a.I > 0 && (a.Op == OpLinkPress || a.Op == OpIncrement)
 }
 
 type HeadEdit = Links.Envelope
@@ -55,19 +54,9 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 	p := m.stepPath(step)
 	name := m.name(step, e)
 	switch a.Op {
-	case OpStepPick:
-		cur.Picked = !cur.Picked
-		if cur.Picked {
-			if err := m.movePick(step, e); err != nil {
-				return "", err
-			}
-		}
 	case OpLinkPress:
 		if sign == 0 {
 			sign = a.Sign
-		}
-		if !cur.Picked {
-			return fmt.Sprintf("%s Δ: %s→%s is not picked in this step, so its Δ does not move %s; Δ stays at %+v", name, e.From, e.To, e.To, cur.D), nil
 		}
 		cur.Step(a.K, sign)
 		if a.K == Links.KR {
@@ -83,24 +72,6 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 	}
 	m.ShownStep, m.StepClosed = step, false
 	return "", m.setAmount(p, e, cur)
-}
-
-func (m *Model) movePick(step int, e Edge) error {
-	p := m.stepPath(step)
-	for _, l := range m.linksTo(e.To) {
-		o := Edge{From: l.From, To: l.To}
-		if o == e {
-			continue
-		}
-		if a := m.amountAt(p, o); a.Picked {
-			a.Picked = false
-			m.Refused = fmt.Sprintf("moved the pick from %s→%s to %s→%s: one picked link into a node at a time", o.From, o.To, e.From, e.To)
-			if err := m.setAmount(p, o, a); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
 
 func incEdit(a *Amount, k string, sign int, typed *float64, name string) string {
@@ -143,8 +114,6 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 		name := m.name(step, edge)
 		stepR := func(sign int) {
 			switch {
-			case m.FixedR(l):
-				refused = fmt.Sprintf("%s Δr: a node it joins has more than one incoming link, so no radius it is part of can change; Δr stays at %v", name, a.D.R)
 			case m.rAfter(l, m.Through(step, edge).R+sign*a.Inc.R) < 0:
 				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
 			default:

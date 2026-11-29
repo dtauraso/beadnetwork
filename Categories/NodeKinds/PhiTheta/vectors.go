@@ -8,12 +8,10 @@ import (
 
 func (n *PhiTheta) postVectors() {
 	var out []polar.Polar
-	vecs, picked := n.peer.OutVecs()
-	for _, v := range vecs {
+	for _, v := range n.peer.OutVecs() {
 		out = append(out, polar.Cart2polar(v))
 	}
-	n.geom.KindPosts().PostStartVectors(out, picked)
-	n.geom.KindPosts().PostShownEdges(n.peer.PickedOuts())
+	n.geom.KindPosts().PostStartVectors(out)
 	refPhi, refTheta := n.peer.RefVecs()
 	n.geom.KindPosts().PostRefVectors([]Links.Vec3{refPhi, refTheta})
 	n.postArcs()
@@ -21,12 +19,9 @@ func (n *PhiTheta) postVectors() {
 
 func (n *PhiTheta) postArcs() {
 	var arcs []AngleArcs.Angle
-	for _, l := range n.peer.Links() {
-		if !l.Picked || l.Dir().R*n.peer.Frame.Rho < 1e-9 {
-			continue
-		}
-		phi, theta := n.peer.Frame.Arcs(l, n.peer.RefOf(l.From))
-		arcs = append(arcs, AngleArcs.Angle{At: n.peer.Offset(l.From), Phi: AngleArcs.Path(phi), Theta: AngleArcs.Path(theta)})
+	if l, ok := n.peer.In(); ok && l.Dir().R*n.peer.Frame.Rho >= 1e-9 {
+		phi, theta := n.peer.Frame.Arcs(l, n.peer.InRef())
+		arcs = append(arcs, AngleArcs.Angle{At: n.peer.Offset(), Phi: AngleArcs.Path(phi), Theta: AngleArcs.Path(theta)})
 	}
 	n.geom.KindPosts().PostArcs(arcs)
 }

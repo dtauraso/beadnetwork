@@ -20,14 +20,13 @@ const (
 	FileAmtIncPhi = "inc-phi.bin"
 	FileAmtIncTh  = "inc-theta.bin"
 	FileAmtIncR   = "inc-r.bin"
-	FileAmtPicked = "picked.bin"
+	fileAmtPickedOld = "picked.bin"
 )
 
 type Edge struct{ From, To string }
 
 type Amount struct {
 	D, Inc Links.Ints
-	Picked bool
 }
 
 func NewAmount() Amount { return Amount{Inc: Links.Ints{Phi: 1, Theta: 1, R: 1}} }
@@ -66,7 +65,6 @@ func ReadAmounts(stepDir string) map[Edge]Amount {
 			FileAmtIncPhi: &a.Inc.Phi, FileAmtIncTh: &a.Inc.Theta, FileAmtIncR: &a.Inc.R} {
 			Store.ReadIfExists(filepath.Join(dir, name), v)
 		}
-		Store.ReadIfExists(filepath.Join(dir, FileAmtPicked), &a.Picked)
 		out[e] = a
 	}
 	return out
@@ -76,10 +74,13 @@ func WriteAmount(stepDir string, e Edge, a Amount) error {
 	dir := amountDir(stepDir, e)
 	for name, v := range map[string]any{FileFrom: e.From, FileTo: e.To,
 		FileAmtPhi: a.D.Phi, FileAmtTheta: a.D.Theta, FileAmtR: a.D.R,
-		FileAmtIncPhi: a.Inc.Phi, FileAmtIncTh: a.Inc.Theta, FileAmtIncR: a.Inc.R, FileAmtPicked: a.Picked} {
+		FileAmtIncPhi: a.Inc.Phi, FileAmtIncTh: a.Inc.Theta, FileAmtIncR: a.Inc.R} {
 		if err := Store.WriteAtomicIfChanged(filepath.Join(dir, name), v); err != nil {
 			return err
 		}
+	}
+	if err := os.Remove(filepath.Join(dir, fileAmtPickedOld)); err != nil && !os.IsNotExist(err) {
+		return err
 	}
 	return nil
 }

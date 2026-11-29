@@ -57,15 +57,18 @@ func migrate(path string) error {
 			l := in.Link
 			d := g.Old[ci][l.From].D
 			a := Links.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
-			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: g.Old[ci][l.From].Inc, Picked: l.Picked}); err != nil {
+			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: g.Old[ci][l.From].Inc}); err != nil {
 				return err
 			}
-			if l.Picked && slices.Compare(p, at(shown.Step)) <= 0 {
+			if slices.Compare(p, at(shown.Step)) <= 0 {
 				sums[l.From] = sums[l.From].Add(a)
 			}
 		}
 	}
 	n := Links.Node{ID: g.ID, Ref: shown.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label, Out: shown.Out}
+	if len(shown.In) > 1 {
+		return fmt.Errorf("node %s has %d links in; a node holds one, so delete all but one in the grid by hand first", g.ID, len(shown.In))
+	}
 	old := g.ShownOld()
 	for _, in := range shown.In {
 		l, b := in.Link, g.Base[in.Link.From]
@@ -74,9 +77,8 @@ func migrate(path string) error {
 		start := b.Origin
 		start.Less(sum.Sub(d0))
 		l.Delta = Store.OldLink{Start: start, D: sum}.Sum()
-		l.Picked = false
 		in.Link = l
-		n.In = append(n.In, in)
+		n.In = &in
 	}
 	if err := Store.WriteNode(Store.NodePath(nodeDir), n); err != nil {
 		return err
@@ -89,9 +91,6 @@ func oneCol(path, nodeDir string) error {
 	if err != nil || !ok {
 		return err
 	}
-	for i := range n.In {
-		n.In[i].Link.Picked = false
-	}
 	return done(path, nodeDir, n)
 }
 
@@ -99,6 +98,6 @@ func done(path, nodeDir string, n Links.Node) error {
 	if err := Store.WriteNode(Store.NodePath(nodeDir), n); err != nil {
 		return err
 	}
-	fmt.Printf("migrate-grids: %s: node %s keeps %d links in %s; the grid is kept as %s.old\n", path, n.ID, len(n.In), Store.FileNode, Store.FileGrid)
+	fmt.Printf("migrate-grids: %s: node %s keeps %d links in %s; the grid is kept as %s.old\n", path, n.ID, len(n.Links()), Store.FileNode, Store.FileGrid)
 	return os.Rename(path, path+".old")
 }

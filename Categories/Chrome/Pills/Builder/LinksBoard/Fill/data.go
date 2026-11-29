@@ -17,9 +17,9 @@ type Lock struct {
 }
 
 type Head struct {
-	Play   Lock
-	Locks  []Lock
-	Picked string
+	Play  Lock
+	Locks []Lock
+	Links string
 }
 
 type CardRow struct {
@@ -46,17 +46,13 @@ type Card struct {
 }
 
 type Link struct {
-	Label    string
-	Picked   bool
-	Pick     Act
-	PickOpen Act
-	Gap      Act
-	Open     bool
-	Fold     Act
-	Dial     Board.Dial
-	Sum      string
-	Hot      bool
-	Card     *Card
+	Label string
+	Open  bool
+	Fold  Act
+	Dial  Board.Dial
+	Sum   string
+	Hot   bool
+	Card  *Card
 }
 
 type Node struct {
@@ -143,8 +139,8 @@ type NetField struct {
 }
 
 type NetCell struct {
-	Self, Linked, Picked bool
-	Act                  Act
+	Self, Linked bool
+	Act          Act
 }
 
 type TreeRow struct {

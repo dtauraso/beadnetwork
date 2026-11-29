@@ -10,16 +10,12 @@ func HeadPoint(center Vec3, vec polar.Polar) Vec3 {
 	return center.Add(Vec3(polar.Polar2cart(vec)))
 }
 
-func startArrows(g Geom.NodeGeom, center Vec3, starts []polar.Polar, picked []bool) []TiltVectors.TiltArrow {
+func startArrows(g Geom.NodeGeom, center Vec3, starts []polar.Polar) []TiltVectors.TiltArrow {
 	size := Geom.NodeRadius(g.Kind)
 	var out []TiltVectors.TiltArrow
-	for i, vec := range starts {
+	for _, vec := range starts {
 		head := HeadPoint(center, vec)
-		kind := TiltVectors.ArrowStartStill
-		if i < len(picked) && picked[i] {
-			kind = TiltVectors.ArrowStart
-		}
-		if a, ok := TiltVectors.ArrowBetween(TiltVectors.Vec3(center), TiltVectors.Vec3(head), size, kind); ok {
+		if a, ok := TiltVectors.ArrowBetween(TiltVectors.Vec3(center), TiltVectors.Vec3(head), size, TiltVectors.ArrowStart); ok {
 			out = append(out, a)
 		}
 	}

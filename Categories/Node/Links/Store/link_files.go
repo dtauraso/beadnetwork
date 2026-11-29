@@ -41,7 +41,7 @@ const (
 	fileSumROld       = "delta-r-sum.bin"
 )
 
-var oldLinkFiles = []string{FileOrder, FileIncPhi, FileIncTheta, FileIncR, FileIncS, FileLockPhi, FileLockTheta, FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld}
+var oldLinkFiles = []string{FileOrder, FileIncPhi, FileIncTheta, FileIncR, FileIncS, FileLockPhi, FileLockTheta, FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld, FilePicked}
 
 func BaseLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirLinks) }
 
@@ -88,7 +88,6 @@ func readLinksIn(linksDir, to string) ([]Links.Link, error) {
 		if !ReadIfExists(filepath.Join(dir, FileSource), &l.From) {
 			continue
 		}
-		ReadIfExists(filepath.Join(dir, FilePicked), &l.Picked)
 		l.Delta = readSum(dir)
 		mustBeCounts(dir, l)
 		all = append(all, l)
@@ -168,7 +167,6 @@ func writeLinksIn(linksDir string, links []Links.Link) error {
 		for file, v := range map[string]any{
 			FileSource: l.From,
 			FileSumPhi: l.Delta.Phi, FileSumTheta: l.Delta.Theta, FileSumR: l.Delta.R,
-			FilePicked: l.Picked,
 			FileDeltaS: l.Delta.S,
 		} {
 			if err := WriteAtomicIfChanged(filepath.Join(dir, file), v); err != nil {

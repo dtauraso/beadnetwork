@@ -14,7 +14,7 @@ func network(l *Board.Laid, r Rect, sy float32, n Fill.Net, menus *[]placed) flo
 	x, y := r.X+colGap, r.Y+colGap-sy
 	if len(n.Nodes) > 0 {
 		gh := min(150, max(90, w*0.3))
-		c := openFitCard(l, clip, x, y, w, "network", "seen along z · bright arrows are picked")
+		c := openFitCard(l, clip, x, y, w, "network", "seen along z · one link into each node")
 		graph(l, clip, Rect{X: x + cpad, Y: c.cy, W: w - 2*cpad, H: gh}, n)
 		c.cy += gh + Board.Gap
 		y = c.close()

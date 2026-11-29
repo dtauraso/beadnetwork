@@ -32,8 +32,6 @@ type outEdge struct {
 
 	persistedDragIdx polarindex.Offset
 	hasPersisted     bool
-
-	hidden bool
 }
 
 type OutEdges struct {
@@ -81,18 +79,6 @@ func (o *OutEdges) BindWire(label, targetID, targetKind string, port *beadanimat
 }
 
 
-func (o *OutEdges) ShowOnly(to map[string]bool) {
-	for i := range o.edges {
-		o.edges[i].hidden = !to[o.edges[i].targetID]
-	}
-}
-
-func activeByte(inactive bool) uint8 {
-	if inactive {
-		return 0
-	}
-	return 1
-}
 
 func (o *OutEdges) Any() bool { return len(o.edges) > 0 }
 
@@ -173,6 +159,6 @@ func (o *OutEdges) WriteFrames(tick int64, self Geom.NodeGeom, deltas *Deltas) {
 		o.buildFrame(uint32(tick), e.edgeRow,
 			float32(start.X), float32(start.Y), float32(start.Z),
 			float32(end.X), float32(end.Y), float32(end.Z),
-			o.nodeRow, e.dstNodeRow, e.deltaR, e.label, activeByte(e.hidden))
+			o.nodeRow, e.dstNodeRow, e.deltaR, e.label, 1)
 	}
 }

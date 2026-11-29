@@ -25,8 +25,8 @@ func netData(m Model) *Fill.Net {
 			Theta: stepper(itoa(ref.Theta), Act{Op: OpNodeRef, Node: id, K: Links.KTheta}, true)})
 		var row []Fill.NetCell
 		for _, to := range m.Nodes {
-			l, has := m.Link(id, to)
-			cell := Fill.NetCell{Self: to == id, Linked: has, Picked: has && l.Picked, Act: Act{Op: OpConnect, Node: id, To: to}}
+			_, has := m.Link(id, to)
+			cell := Fill.NetCell{Self: to == id, Linked: has, Act: Act{Op: OpConnect, Node: id, To: to}}
 			if has {
 				cell.Act.Op = OpDisconnect
 			}

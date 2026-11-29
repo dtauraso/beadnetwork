@@ -51,7 +51,7 @@ func graph(l *Board.Laid, clip uint8, r Rect, n Fill.Net) {
 				continue
 			}
 			twin := n.Cells[j][i].Linked
-			arrow(l, clip, at[i], at[j], c.Picked, twin)
+			arrow(l, clip, at[i], at[j], twin)
 		}
 	}
 	for i, nd := range n.Nodes {
@@ -62,7 +62,7 @@ func graph(l *Board.Laid, clip uint8, r Rect, n Fill.Net) {
 	}
 }
 
-func arrow(l *Board.Laid, clip uint8, p, q pt, picked, twin bool) {
+func arrow(l *Board.Laid, clip uint8, p, q pt, twin bool) {
 	dx, dy := q.x-p.x, q.y-p.y
 	d := float32(math.Hypot(float64(dx), float64(dy)))
 	if d < 2*nodeRad+headLen {
@@ -74,10 +74,7 @@ func arrow(l *Board.Laid, clip uint8, p, q pt, picked, twin bool) {
 	}
 	a := pt{p.x + ux*nodeRad, p.y + uy*nodeRad}
 	b := pt{q.x - ux*(nodeRad+1), q.y - uy*(nodeRad+1)}
-	ink, stroke := Board.Mute, float32(1.25)
-	if picked {
-		ink, stroke = Board.Accent, 2
-	}
+	ink, stroke := Board.Accent, float32(2)
 	l.Line(Rect{X: a.x, Y: a.y, W: b.x - a.x, H: b.y - a.y}, clip, ink, stroke, false)
 	for _, t := range []float64{headTurn, -headTurn} {
 		s, c := math.Sincos(t)

@@ -10,7 +10,7 @@ type Changes struct {
 	Place   bool
 	S       bool
 	Ref     bool
-	Links   map[string]bool
+	Link    bool
 	Refused string
 }
 
@@ -21,23 +21,21 @@ type Peer struct {
 	Frame Frame
 	Ref   *Ref
 
-	refs      map[string]Turn
-	own       map[string]*Link
-	order     []string
-	out       map[string]bool
-	outPicked map[string]bool
-	round     int
-	point     Vec3
-	placed    bool
-	heard     map[string]int
-	held      []any
-	geom      NodeGeom
-	sent      map[string]OutLink
-	outs      map[string]OutCell
-	node      Node
-	drawn     map[string]Vec3
-	plays     map[string]Play
-	senderAt  map[string]Vec3
+	in       *Link
+	inRef    Turn
+	play     Play
+	senderAt Vec3
+	sent     *OutLink
+
+	out    map[string]bool
+	round  int
+	point  Vec3
+	placed bool
+	heard  map[string]int
+	held   []any
+	geom   NodeGeom
+	outs   map[string]OutCell
+	node   Node
 
 	Changed Changes
 }
@@ -54,43 +52,30 @@ type Seed struct {
 func NewPeer(id string, seed Seed) *Peer {
 	at, ref := seed.Places[id], seed.Refs[id]
 	p := &Peer{ID: id, S: ShownS(seed.S), At: &at, Ref: &ref, Frame: seed.Frame, placed: true,
-		own: map[string]*Link{}, out: map[string]bool{}, outPicked: map[string]bool{}, heard: map[string]int{}, drawn: map[string]Vec3{}}
-	p.refs, p.senderAt, p.plays = map[string]Turn{}, map[string]Vec3{}, map[string]Play{}
-	p.sent, p.outs = map[string]OutLink{}, map[string]OutCell{}
+		out: map[string]bool{}, heard: map[string]int{}, outs: map[string]OutCell{}}
 	p.Ref.S = p.S
-	for n, at := range seed.Places {
-		if n != id {
-			p.senderAt[n] = seed.Frame.At(at)
-		}
-	}
-	for n, r := range seed.Refs {
-		if n != id {
-			p.refs[n] = RefTurn(r)
-		}
-	}
 	for _, l := range seed.Links {
 		switch {
+		case l.To == id && p.in != nil:
+			panic(fmt.Sprintf("Links.NewPeer: node %s was seeded with %s and %s — a node holds one link in, so a scene that stores two into one node was written before that and needs migrating to one", id, p.in.Name(), l.Name()))
 		case l.To == id:
 			c := l
 			c.SetS(p.S)
-			p.own[l.From] = &c
-			p.order = append(p.order, l.From)
+			p.in = &c
+			p.senderAt = seed.Frame.At(seed.Places[l.From])
+			p.inRef = RefTurn(seed.Refs[l.From])
 		case l.From == id:
 			p.out[l.To] = true
-			p.outPicked[l.To] = l.Picked
 		}
 	}
-	p.Changed.Links = map[string]bool{}
-	p.rebase()
 	return p
 }
 
-func (p *Peer) Links() []Link {
-	out := make([]Link, 0, len(p.order))
-	for _, from := range p.order {
-		out = append(out, *p.own[from])
+func (p *Peer) In() (Link, bool) {
+	if p.in == nil {
+		return Link{}, false
 	}
-	return out
+	return *p.in, true
 }
 
 func (p *Peer) Pos() Vec3 { return p.Frame.At(*p.At) }
@@ -102,25 +87,25 @@ func (p *Peer) outVec(to string) Vec3 {
 	return Vec3{}
 }
 
-func (p *Peer) Offset(from string) Vec3 { return Vec3{}.Sub(p.vecOf(p.own[from])) }
+func (p *Peer) Offset() Vec3 { return Vec3{}.Sub(p.vecOf()) }
 
-func (p *Peer) OutVecs() (vecs []Vec3, picked []bool) {
+func (p *Peer) InRef() Turn { return p.inRef }
+
+func (p *Peer) OutVecs() []Vec3 {
+	var vecs []Vec3
 	for _, to := range slices.Sorted(maps.Keys(p.out)) {
 		vecs = append(vecs, p.outVec(to))
-		picked = append(picked, p.outPicked[to])
 	}
-	return vecs, picked
+	return vecs
 }
 
-func (p *Peer) PickedOuts() map[string]bool { return maps.Clone(p.outPicked) }
+func (p *Peer) Outs() map[string]bool { return maps.Clone(p.out) }
 
 func (p *Peer) TakeChanges() Changes {
 	c := p.Changed
-	p.Changed = Changes{Links: map[string]bool{}}
+	p.Changed = Changes{}
 	return c
 }
-
-func (p *Peer) touched(from string) { p.Changed.Links[from] = true }
 
 func (p *Peer) Ready() bool {
 	if !p.placed || len(p.held) > 0 {
@@ -134,31 +119,16 @@ func (p *Peer) Ready() bool {
 	return true
 }
 
-func (p *Peer) vecOf(l *Link) Vec3 { return p.Frame.LinkVec(*l, p.plays[l.From], p.refs[l.From]) }
+func (p *Peer) vecOf() Vec3 { return p.Frame.LinkVec(*p.in, p.play, p.inRef) }
 
-func (p *Peer) toEnd(l *Link, d Vec3) Vec3 {
-	if at, ok := p.senderAt[l.From]; ok {
-		return at.Add(p.vecOf(l)).Sub(p.Pos())
-	}
-	return d
-}
+func (p *Peer) toEnd() Vec3 { return p.senderAt.Add(p.vecOf()).Sub(p.Pos()) }
 
-func (p *Peer) pickedIn() *Link {
-	for _, from := range p.order {
-		if l := p.own[from]; l.Picked {
-			return l
-		}
-	}
-	return nil
-}
+func (p *Peer) from(id string) bool { return p.in != nil && p.in.From == id }
 
 func (p *Peer) neighbours() []string {
-	ids := map[string]bool{}
-	for from := range p.own {
-		ids[from] = true
-	}
-	for to := range p.out {
-		ids[to] = true
+	ids := maps.Clone(p.out)
+	if p.in != nil {
+		ids[p.in.From] = true
 	}
 	return slices.Sorted(maps.Keys(ids))
 }
@@ -181,12 +151,6 @@ func (p *Peer) Handle(msg any) []Envelope {
 		return p.recover(m)
 	case Moved:
 		return p.moved(m)
-	case PickReq:
-		return p.pickReq(m)
-	case PickSet:
-		return p.pickSet(m)
-	case Unpick:
-		return p.unpick(m)
 	case SetS:
 		return p.setS(m)
 	case SetRef:

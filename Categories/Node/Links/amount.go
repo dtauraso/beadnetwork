@@ -1,35 +1,28 @@
 package Links
 
 func (p *Peer) amount(m Amount) []Envelope {
-	l, ok := p.own[m.From]
-	if !ok {
+	if !p.from(m.From) {
 		return nil
 	}
-	l.Delta = l.Delta.Add(m.D)
-	p.touched(m.From)
-	delete(p.plays, m.From)
-	if !l.Picked {
-		p.drawn[m.From] = p.vecOf(l)
-		return nil
-	}
+	p.in.Delta = p.in.Delta.Add(m.D)
+	p.Changed.Link = true
+	p.play = Play{}
 	if m.Play {
-		p.plays[m.From] = Play{D: Ints{Phi: m.D.Phi, Theta: m.D.Theta, R: m.D.R}}
+		p.play = Play{D: Ints{Phi: m.D.Phi, Theta: m.D.Theta, R: m.D.R}}
 	}
 	return p.shift()
 }
 
 func (p *Peer) playPart(m PlayPart) []Envelope {
-	if _, ok := p.own[m.From]; !ok {
+	if !p.from(m.From) {
 		return nil
 	}
 	of := max(1, m.Of)
 	if m.Press >= of {
-		delete(p.plays, m.From)
+		p.play = Play{}
 	} else {
-		pl := p.plays[m.From]
-		pl.Part = float64(m.Press) / float64(of)
-		p.plays[m.From] = pl
+		p.play.Part = float64(m.Press) / float64(of)
 	}
-	p.touched(m.From)
+	p.Changed.Link = true
 	return p.shift()
 }

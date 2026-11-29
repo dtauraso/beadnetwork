@@ -88,16 +88,13 @@ func (g *NodeGeometry) applyKindPosts() {
 		g.tilt.SetLatticePoints(*p.Lattice)
 	}
 	if p.Starts != nil {
-		g.tilt.SetStartVectors(*p.Starts, *p.StartPicked)
+		g.tilt.SetStartVectors(*p.Starts)
 	}
 	if p.Refs != nil {
 		g.tilt.SetRefVectors(*p.Refs)
 	}
 	if p.Arcs != nil {
 		g.tilt.SetArcs(*p.Arcs)
-	}
-	if p.Shown != nil {
-		g.outEdges.ShowOnly(*p.Shown)
 	}
 	if p.Ticks != nil {
 		g.tilt.SetTickCount(*p.Ticks)

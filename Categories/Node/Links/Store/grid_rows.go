@@ -49,7 +49,6 @@ var linkRows = []row[Links.Link]{
 	intRow(RowDeltaPhi, func(l *Links.Link) *int { return &l.Delta.Phi }),
 	intRow("θ Δ tick", func(l *Links.Link) *int { return &l.Delta.Theta }),
 	intRow(RowDeltaR, func(l *Links.Link) *int { return &l.Delta.R }),
-	boolRow("picked", func(l *Links.Link) *bool { return &l.Picked }),
 }
 
 const (

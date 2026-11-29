@@ -23,7 +23,7 @@ type Node struct {
 	Ref        Ref
 	At         Place
 	Pos, Label Vec3
-	In         []InCell
+	In         *InCell
 	Out        []OutCell
 }
 
@@ -39,24 +39,25 @@ type OutLink struct {
 }
 
 func (n Node) Links() []Link {
-	out := make([]Link, len(n.In))
-	for i, in := range n.In {
-		out[i] = in.Link
+	if n.In == nil {
+		return nil
 	}
-	return out
+	return []Link{n.In.Link}
 }
 
 func (n Node) InFrom(from string) (InCell, bool) {
-	for _, in := range n.In {
-		if in.Link.From == from {
-			return in, true
-		}
+	if n.In == nil || n.In.Link.From != from {
+		return InCell{}, false
 	}
-	return InCell{}, false
+	return *n.In, true
 }
 
 func (n Node) Clone() Node {
-	n.In, n.Out = slices.Clone(n.In), slices.Clone(n.Out)
+	if n.In != nil {
+		in := *n.In
+		n.In = &in
+	}
+	n.Out = slices.Clone(n.Out)
 	return n
 }
 
@@ -70,18 +71,16 @@ func (p *Peer) Snap() []Envelope {
 	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos()}
 	n.Label = n.Pos.Add(Vec3{Y: p.geom.NodeR})
 	var out []Envelope
-	for _, from := range p.order {
-		l := p.own[from]
+	if l := p.in; l != nil {
 		if l.Delta.S != p.S {
 			l.SetS(p.S)
 		}
-		n.In = append(n.In, InCell{Link: *l, Sum: p.Frame.Sum(*l, p.plays[from], p.refs[from])})
-		m := OutLink{Link: *l, Play: p.plays[from], At: *p.At}
-		if was, ok := p.sent[from]; ok && was == m {
-			continue
+		n.In = &InCell{Link: *l, Sum: p.Frame.Sum(*l, p.play, p.inRef)}
+		m := OutLink{Link: *l, Play: p.play, At: *p.At}
+		if p.sent == nil || *p.sent != m {
+			p.sent = &m
+			out = append(out, Envelope{To: l.From, Msg: m})
 		}
-		p.sent[from] = m
-		out = append(out, Envelope{To: from, Msg: m})
 	}
 	for _, to := range slices.Sorted(maps.Keys(p.out)) {
 		o, ok := p.outs[to]

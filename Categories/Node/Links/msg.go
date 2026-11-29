@@ -25,15 +25,6 @@ type PlayPart struct {
 	Press, Of int
 }
 
-type PickReq struct{ From string }
-
-type PickSet struct {
-	From string
-	On   bool
-}
-
-type Unpick struct{ From string }
-
 type SetS struct{ V int }
 
 type SetTickMs struct{ V int }

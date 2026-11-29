@@ -18,9 +18,7 @@ type StepNode struct {
 func (m Model) activeAt(p []int) []StepEdge {
 	var out []StepEdge
 	for _, l := range m.allLinks() {
-		if m.amountAt(p, Edge{From: l.From, To: l.To}).Picked {
-			out = append(out, StepEdge{p[len(p)-1], l.From, l.To})
-		}
+		out = append(out, StepEdge{p[len(p)-1], l.From, l.To})
 	}
 	return out
 }
@@ -135,7 +133,7 @@ func (m Model) scaleAt(p []int) int {
 func (m *Model) startRun(p []int, now int64) []Links.Envelope {
 	before := m.upTo(p, false)
 	before = slices.DeleteFunc(before, func(l []int) bool { return slices.Equal(l, p) })
-	out := m.sends(func(e Edge) (Links.Ints, bool) { return m.sumOver(before, e), m.amountAt(p, e).Picked })
+	out := m.sends(func(e Edge) Links.Ints { return m.sumOver(before, e) })
 	for _, e := range m.activeAt(p) {
 		edge := Edge{From: e.From, To: e.To}
 		d := m.amountAt(p, edge).D

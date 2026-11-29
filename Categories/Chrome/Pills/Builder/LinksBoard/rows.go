@@ -11,13 +11,7 @@ const (
 	lindent  = 22
 	miniPx   = 20
 	dotPx    = 8
-	pickH    = 18
-	chipPadX = 5
 	cardFitW = 240
-	radioPx  = 12
-	lookGap  = 12
-
-	lookShare = 0.3
 )
 
 func (k *col) node(n Fill.Node) {
@@ -25,32 +19,6 @@ func (k *col) node(n Fill.Node) {
 	for _, lk := range n.Links {
 		k.link(lk)
 	}
-}
-
-func pickDot(l *Board.Laid, clip uint8, x, mid float32, lk Fill.Link) {
-	edge := Board.Edge
-	if lk.Picked {
-		edge = Board.Accent
-	}
-	l.Add(Board.Mark{Kind: Board.KBox, R: Rect{X: x, Y: mid - radioPx/2, W: radioPx, H: radioPx}, Clip: clip, Fill: Board.White, Edge: edge, Radius: radioPx / 2, Stroke: 1, Alpha: 1})
-	if lk.Picked {
-		l.Add(Board.Mark{Kind: Board.KBox, R: Rect{X: x + 3, Y: mid - radioPx/2 + 3, W: radioPx - 6, H: radioPx - 6}, Clip: clip, Fill: Board.Accent, Radius: (radioPx - 6) / 2, Alpha: 1})
-	}
-	if lk.PickOpen.Op == "" {
-		l.Spot(Rect{X: x - 4, Y: mid - lrowH/2, W: radioPx + 8, H: lrowH}, clip, Sheet.Cell{Act: lk.Pick}, Sheet.PartBody)
-	}
-}
-
-func (k *col) look(row Rect, lk Fill.Link, label string) {
-	l, w := k.l, row.W*lookShare
-	r := Rect{X: row.X + row.W - w, Y: row.Y, W: w, H: row.H}
-	l.Line(Rect{X: r.X + 0.5, Y: r.Y, W: 0, H: r.H}, k.clip, Board.Guide, 1, false)
-	cw := Board.W(label, Board.SmallPx) + 2*chipPadX
-	cr := Rect{X: k.x + k.w - cpad - cw, Y: row.Y + (lrowH-pickH)/2, W: cw, H: pickH}
-	l.Box(cr, k.clip, Board.White, Board.Edge)
-	l.Text(cr.X+cw/2, cr.Y, pickH, k.clip, label, Board.SmallPx, Board.Mute, false, Board.Center)
-	l.Spot(Rect{X: r.X - lookGap, Y: r.Y, W: lookGap, H: r.H}, k.clip, Sheet.Cell{Act: lk.Gap}, Sheet.PartBody)
-	l.Spot(r, k.clip, Sheet.Cell{Act: lk.Fold}, Sheet.PartBody)
 }
 
 func (k *col) link(lk Fill.Link) {
@@ -63,28 +31,12 @@ func (k *col) link(lk Fill.Link) {
 	case lk.Hot:
 		l.Add(Board.Mark{Kind: Board.KBox, R: row, Clip: k.clip, Fill: Board.On, Alpha: 0.6})
 	}
-	act := lk.Fold
-	if lk.PickOpen.Op != "" {
-		act = lk.PickOpen
-	}
-	l.Spot(row, k.clip, Sheet.Cell{Act: act}, Sheet.PartBody)
-	x := k.x + lindent
+	l.Spot(row, k.clip, Sheet.Cell{Act: lk.Fold}, Sheet.PartBody)
+	x := k.x + lindent + dotPx + 6
 	mid := k.y + lrowH/2
-	if lk.Pick.Op != "" {
-		pickDot(l, k.clip, x, mid, lk)
-		x += radioPx + 6
-	} else {
-		x += dotPx + 6
-	}
 	x += l.Text(x, k.y, lrowH, k.clip, lk.Label, Board.Px, Board.Ink, false, Board.Left) + 6
 	l.Dial(Rect{X: x, Y: mid - miniPx/2, W: miniPx, H: miniPx}, k.clip, lk.Dial)
-	if lk.PickOpen.Op != "" && lk.Open {
-		k.look(row, lk, "hide")
-	} else if lk.PickOpen.Op != "" && lk.Hot {
-		k.look(row, lk, "look")
-	} else {
-		l.Text(k.x+k.w-cpad, k.y, lrowH, k.clip, lk.Sum, 12, Board.Mute, false, Board.Right)
-	}
+	l.Text(k.x+k.w-cpad, k.y, lrowH, k.clip, lk.Sum, 12, Board.Mute, false, Board.Right)
 	k.y += lrowH
 	if lk.Card != nil {
 		cx, cw := k.x+lindent, k.w-lindent-cpad

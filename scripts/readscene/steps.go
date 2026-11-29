@@ -93,10 +93,8 @@ func collect(seed Links.Seed, ids []string, peers map[string]*Links.Peer) (Links
 	}
 	for _, l := range seed.Links {
 		if p, ok := peers[l.To]; ok {
-			for _, m := range p.Links() {
-				if m.From == l.From {
-					l = m
-				}
+			if m, ok := p.In(); ok && m.From == l.From {
+				l = m
 			}
 		}
 		after.Links = append(after.Links, l)

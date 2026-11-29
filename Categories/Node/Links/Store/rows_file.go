@@ -22,33 +22,6 @@ type GridRow struct {
 	I          []int64
 }
 
-type Col struct {
-	Step       int
-	Ref        Links.Ref
-	At         Links.Place
-	Pos, Label Links.Vec3
-	In         []Links.InCell
-	Out        []Links.OutCell
-	Counted    bool
-}
-
-func (c Col) InFrom(from string) (Links.InCell, bool) {
-	for _, in := range c.In {
-		if in.Link.From == from {
-			return in, true
-		}
-	}
-	return Links.InCell{}, false
-}
-
-func colOf(n Links.Node) Col {
-	return Col{Ref: n.Ref, At: n.At, Pos: n.Pos, Label: n.Label, In: n.In, Out: n.Out}
-}
-
-func (c Col) node(id string) Links.Node {
-	return Links.Node{ID: id, Ref: c.Ref, At: c.At, Pos: c.Pos, Label: c.Label, In: c.In, Out: c.Out}
-}
-
 func rowsOf[T any](band string, rs []row[T], at func(c *Col) (T, bool), cols []Col) []GridRow {
 	var out []GridRow
 	for _, r := range rs {

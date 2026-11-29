@@ -26,10 +26,8 @@ type KindPost struct {
 	Lattice     *int32
 	Ticks       *int32
 	Starts      *[]polar.Polar
-	StartPicked *[]bool
 	Refs        *[]Vec3
 	Arcs        *[]AngleArcs.Angle
-	Shown       *map[string]bool
 	Center      *polarindex.Index
 	Place       *polarindex.Place
 	FromPartner *PartnerVectorPost
@@ -90,8 +88,8 @@ func (k *KindPosts) PostLatticePoints(points int32) {
 	k.post(func(p *KindPost) { p.Lattice = &points })
 }
 
-func (k *KindPosts) PostStartVectors(v []polar.Polar, picked []bool) {
-	k.post(func(p *KindPost) { p.Starts, p.StartPicked = &v, &picked })
+func (k *KindPosts) PostStartVectors(v []polar.Polar) {
+	k.post(func(p *KindPost) { p.Starts = &v })
 }
 
 func (k *KindPosts) PostArcs(a []AngleArcs.Angle) {
@@ -99,10 +97,6 @@ func (k *KindPosts) PostArcs(a []AngleArcs.Angle) {
 }
 
 func (k *KindPosts) PostRefVectors(v []Vec3) { k.post(func(p *KindPost) { p.Refs = &v }) }
-
-func (k *KindPosts) PostShownEdges(to map[string]bool) {
-	k.post(func(p *KindPost) { p.Shown = &to })
-}
 
 func (k *KindPosts) PostTicks(count int32) {
 	k.post(func(p *KindPost) { p.Ticks = &count })

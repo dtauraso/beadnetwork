@@ -55,7 +55,7 @@ var kindAppearance = map[string]KindAppearance{
 	"PulseLeft":   {Fill: "#e1f5fe", Stroke: "#90caf9", Desc: "Holds and drives a value like Pulse, feeding the LEFT input of a select gate."},
 	"PulseRight":  {Fill: "#e1f5fe", Stroke: "#01579b", Desc: "Holds and drives a value like Pulse, feeding the RIGHT input of a select gate."},
 	"TimeStart":   {Fill: "#fff3e0", Stroke: "#ffc400", Desc: "The head of a time chain: holds what arrives and fans the value it was holding to every downstream node at once."},
-	"PhiTheta":    {Fill: "#e3f2fd", Stroke: "#1565c0", Desc: "A node of the φ, θ tab: holds its own place and the links into it, and recovers its own point from its picked link in when that link's source sends its point."},
+	"PhiTheta":    {Fill: "#e3f2fd", Stroke: "#1565c0", Desc: "A node of the φ, θ tab: holds its own place and its one link in, and recovers its own point from that link when its source sends its point."},
 }
 
 // AppearanceOf returns a kind's palette appearance, and false when the kind is unknown.

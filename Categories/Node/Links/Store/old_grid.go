@@ -19,7 +19,6 @@ const (
 	FileGrid          = "grid.bin"
 	gridMagic         = "GRID"
 	gridVersion       = 5
-	gapOriginsVersion = 4
 	oneColGridVersion = 6
 )
 
@@ -168,22 +167,7 @@ func ReadOldGrid(path string) (OldGrid, bool, error) {
 		return g, false, fmt.Errorf("Store.ReadOldGrid: %s %w", path, err)
 	}
 	g.Old = oldLinksOf(rows, len(g.Cols))
-	if h.Ver < gapOriginsVersion {
-		gapOrigins(g)
-	}
 	return g, true, nil
-}
-
-func gapOrigins(g OldGrid) {
-	shown, old := g.ShownCol(), g.ShownOld()
-	for from, b := range g.Base {
-		in, ok := shown.InFrom(from)
-		if !ok || in.Link.Picked {
-			continue
-		}
-		b.Origin.Less(b.Total.Add(old[from].D))
-		g.Base[from] = b
-	}
 }
 
 func legacyBase(rows []GridRow) map[string][2]float64 {

@@ -31,11 +31,10 @@ type jsonNode struct {
 }
 
 type jsonLink struct {
-	From   string     `json:"from"`
-	To     string     `json:"to"`
-	Delta  jsonAngles `json:"delta"`
-	S      int        `json:"s"`
-	Picked bool       `json:"picked"`
+	From  string     `json:"from"`
+	To    string     `json:"to"`
+	Delta jsonAngles `json:"delta"`
+	S     int        `json:"s"`
 }
 
 type jsonSequence struct {
@@ -60,9 +59,8 @@ func sequenceJSON(root string, k int, spec Topology.TopoSpec, seed Links.Seed) j
 	}
 	for _, l := range seed.Links {
 		js.Links = append(js.Links, jsonLink{From: l.From, To: l.To,
-			Delta:  jsonAngles(l.Delta.Angles()),
-			S:      l.Delta.S,
-			Picked: l.Picked})
+			Delta: jsonAngles(l.Delta.Angles()),
+			S:     l.Delta.S})
 	}
 	return js
 }

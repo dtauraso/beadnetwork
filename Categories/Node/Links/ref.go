@@ -71,24 +71,19 @@ func (p *Peer) setRef(m SetRef) []Envelope {
 }
 
 func (p *Peer) refSet(m RefSet) []Envelope {
-	was := p.refs[m.From]
-	p.refs[m.From] = m.Ref
-	l, ok := p.own[m.From]
-	if !ok {
+	if !p.from(m.From) {
 		return nil
 	}
-	p.touched(m.From)
-	if !l.Picked {
-		return nil
-	}
-	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(p.Frame.LinkVec(*l, p.plays[m.From], was))))
+	p.inRef = m.Ref
+	p.Changed.Link = true
+	return p.shift()
 }
 
 func (p *Peer) RefOf(id string) Turn {
 	if id == p.ID {
 		return RefTurn(*p.Ref)
 	}
-	return p.refs[id]
+	return p.inRef
 }
 
 func (p *Peer) RefVecs() (phi, theta Vec3) {

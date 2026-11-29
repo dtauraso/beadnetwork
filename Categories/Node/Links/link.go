@@ -34,7 +34,6 @@ type Lock struct{ Phi, Theta, R int }
 type Link struct {
 	From, To string
 	Delta    Sum
-	Picked   bool
 }
 
 type Play struct {

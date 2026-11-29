@@ -2,7 +2,7 @@ package Links
 
 func (p *Peer) stepAll(m StepAll) []Envelope {
 	shifted := p.shift()
-	p.round, p.point, p.placed = m.Round, p.Pos(), p.pickedIn() == nil
+	p.round, p.point, p.placed = m.Round, p.Pos(), p.in == nil
 	out := shifted
 	if p.placed {
 		out = append(append(out, p.tell()...), p.movedTo(Vec3{})...)
@@ -18,7 +18,7 @@ func (p *Peer) stepAll(m StepAll) []Envelope {
 func (p *Peer) tell() []Envelope {
 	var out []Envelope
 	for _, to := range p.neighbours() {
-		if p.outPicked[to] {
+		if p.out[to] {
 			out = append(out, Envelope{To: to, Msg: Put{From: p.ID, At: p.Pos(), Round: p.round}})
 		}
 	}
@@ -26,9 +26,11 @@ func (p *Peer) tell() []Envelope {
 }
 
 func (p *Peer) recover(m Put) []Envelope {
-	p.senderAt[m.From] = m.At
-	l, ok := p.own[m.From]
-	if p.placed || !ok || !l.Picked {
+	if !p.from(m.From) {
+		return nil
+	}
+	p.senderAt = m.At
+	if p.placed {
 		return nil
 	}
 	p.placed = true
@@ -36,21 +38,10 @@ func (p *Peer) recover(m Put) []Envelope {
 	return append(p.tell(), p.movedTo(Vec3{})...)
 }
 
-func (p *Peer) turnedBy(d Vec3) []Envelope {
-	out := p.sat(p.step(d))
-	p.rebase()
-	return out
-}
-
 func (p *Peer) step(d Vec3) Vec3 {
 	was := p.Pos()
 	*p.At = p.Frame.GridNear(was.Add(d), *p.At)
 	return p.Pos().Sub(was)
-}
-
-func (p *Peer) sat(by Vec3) []Envelope {
-	p.Changed.Place = true
-	return p.movedTo(by)
 }
 
 func (p *Peer) movedTo(by Vec3) []Envelope {
@@ -63,31 +54,18 @@ func (p *Peer) movedTo(by Vec3) []Envelope {
 
 func (p *Peer) moved(m Moved) []Envelope {
 	p.heard[m.ID] = max(p.heard[m.ID], m.Round)
-	p.senderAt[m.ID] = m.At
-	l, ok := p.own[m.ID]
-	if !ok || !l.Picked {
+	if !p.from(m.ID) {
 		return nil
 	}
-	return p.moveBy(p.toEnd(l, m.By))
+	p.senderAt = m.At
+	return p.moveBy(p.toEnd())
 }
 
 func (p *Peer) shift() []Envelope {
-	var d Vec3
-	for _, from := range p.order {
-		l := p.own[from]
-		v := p.vecOf(l)
-		if old, ok := p.drawn[from]; ok && l.Picked {
-			d = p.toEnd(l, d.Add(v.Sub(old)))
-		}
-		p.drawn[from] = v
+	if p.in == nil {
+		return nil
 	}
-	return p.moveBy(d)
-}
-
-func (p *Peer) rebase() {
-	for _, from := range p.order {
-		p.drawn[from] = p.vecOf(p.own[from])
-	}
+	return p.moveBy(p.toEnd())
 }
 
 func (p *Peer) moveBy(d Vec3) []Envelope {

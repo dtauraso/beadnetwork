@@ -74,19 +74,9 @@ func (m Model) upTo(shown []int, all bool) [][]int {
 func (m Model) sumOver(leaves [][]int, e Edge) Links.Ints {
 	var s Links.Ints
 	for _, p := range leaves {
-		if a := m.amountAt(p, e); a.Picked {
-			s = s.Add(a.D)
-		}
+		s = s.Add(m.amountAt(p, e).D)
 	}
 	return s
-}
-
-func (m Model) pickLeaf(shown []int) []int {
-	if !m.IsParent(shown) {
-		return shown
-	}
-	leaves := m.upTo(shown, true)
-	return leaves[len(leaves)-1]
 }
 
 func (m Model) Through(step int, e Edge) Links.Ints {
@@ -95,43 +85,21 @@ func (m Model) Through(step int, e Edge) Links.Ints {
 
 func (m Model) shownPath() []int { return m.stepPath(m.StepShown()) }
 
-func (m Model) target(e Edge) (Links.Ints, bool) {
-	shown := m.shownPath()
-	return m.sumOver(m.upTo(shown, true), e), m.amountAt(m.pickLeaf(shown), e).Picked
+func (m Model) target(e Edge) Links.Ints {
+	return m.sumOver(m.upTo(m.shownPath(), true), e)
 }
 
-func (m *Model) sends(want func(Edge) (Links.Ints, bool)) []Links.Envelope {
+func (m *Model) sends(want func(Edge) Links.Ints) []Links.Envelope {
 	var out []Links.Envelope
 	if m.Sent == nil {
 		m.Sent = map[Edge]Links.Ints{}
 	}
-	for _, id := range m.Nodes {
-		links := m.linksTo(id)
-		var turns []Links.Envelope
-		pick, change := "", false
-		for _, l := range links {
-			e := Edge{From: l.From, To: l.To}
-			t, on := want(e)
-			if d := t.Sub(m.Sent[e]); !d.Zero() {
-				turns = append(turns, Links.Envelope{To: id, Msg: Links.PickReq{From: l.From}},
-					Links.Envelope{To: id, Msg: Links.Amount{From: l.From, D: d}},
-					Links.Envelope{To: id, Msg: Links.Unpick{From: l.From}})
-				m.Sent[e] = t
-			}
-			if on {
-				pick = l.From
-			}
-			change = change || on != l.Picked
-		}
-		if len(turns) == 0 && !change {
-			continue
-		}
-		for _, l := range links {
-			out = append(out, Links.Envelope{To: id, Msg: Links.Unpick{From: l.From}})
-		}
-		out = append(out, turns...)
-		if pick != "" {
-			out = append(out, Links.Envelope{To: id, Msg: Links.PickReq{From: pick}})
+	for _, l := range m.allLinks() {
+		e := Edge{From: l.From, To: l.To}
+		t := want(e)
+		if d := t.Sub(m.Sent[e]); !d.Zero() {
+			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{From: l.From, D: d}})
+			m.Sent[e] = t
 		}
 	}
 	return out

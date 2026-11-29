@@ -3,8 +3,6 @@ package Builder
 import (
 	"fmt"
 	"math"
-	"slices"
-	"sort"
 	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
@@ -63,7 +61,6 @@ type Model struct {
 	Hot         Act
 	Menu        Act
 	Pressed     Act
-	UndoPick    Act
 	Scene       string
 	OpenTop     int
 	Tree        []StepRow
@@ -75,26 +72,6 @@ type Model struct {
 }
 
 func (m Model) On() bool { return len(m.Nodes) > 0 }
-
-func (m Model) ManyIn() []string {
-	var out []string
-	for id := range m.Reports {
-		from := map[string]bool{}
-		for _, l := range m.Node(id).Links() {
-			from[l.From] = true
-		}
-		if len(from) > 1 {
-			out = append(out, id)
-		}
-	}
-	sort.Strings(out)
-	return out
-}
-
-func (m Model) FixedR(l Links.Link) bool {
-	fixed := m.ManyIn()
-	return slices.Contains(fixed, l.From) || slices.Contains(fixed, l.To)
-}
 
 func (m *Model) Take(r Links.Report) {
 	if m.Reports == nil {
@@ -109,10 +86,10 @@ func (m *Model) Take(r Links.Report) {
 			delete(m.Sent, e)
 		}
 	}
-	for _, in := range r.Node.In {
+	if in := r.Node.In; in != nil {
 		e := Edge{From: in.Link.From, To: r.ID}
 		if _, ok := m.Sent[e]; !ok {
-			m.Sent[e], _ = m.target(e)
+			m.Sent[e] = m.target(e)
 		}
 	}
 	if m.Rounds == nil {

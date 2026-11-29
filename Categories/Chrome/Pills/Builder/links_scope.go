@@ -2,7 +2,6 @@ package Builder
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
@@ -62,9 +61,6 @@ func boardData(m Model) Fill.Data {
 	}
 	d.TreeScroll, d.TreeSY = Act{Op: OpTreeScroll}, m.TreeSY
 	d.TreeSplit, d.TreeW = Act{Op: OpTreeSplit}, m.TreeW
-	if strings.HasPrefix(m.Refused, "moved the pick") {
-		d.Undo = m.UndoPick
-	}
 	if m.FramePop {
 		d.Pop = framePop(m)
 	}
@@ -76,18 +72,6 @@ func boardData(m Model) Fill.Data {
 		d.Empty = e
 	}
 	return d
-}
-
-func (m *Model) NotePick(a Act) {
-	m.UndoPick = Act{}
-	if a.Op != OpStepPick && a.Op != OpLinkPickOpen {
-		return
-	}
-	for _, l := range m.linksTo(a.To) {
-		if sl, ok := m.stepLink(StepEdge{a.I, l.From, a.To}); ok && sl.Picked && l.From != a.Node {
-			m.UndoPick = Act{Op: OpStepPick, Node: l.From, To: a.To, I: a.I}
-		}
-	}
 }
 
 func (m *Model) Hover(a Act) bool {
