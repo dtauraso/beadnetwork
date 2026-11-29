@@ -77,38 +77,11 @@ func (p *Peer) refSet(m RefSet) []Envelope {
 	if !ok {
 		return nil
 	}
+	p.touched(m.From)
 	if !l.Picked {
-		p.remeasure(m.From, p.gapOf(l, was))
-		p.rebase()
 		return nil
 	}
-	p.touched(m.From)
-	return p.turnedBy(m.From, p.vecOf(l).Sub(p.Frame.LinkVec(*l, was)))
-}
-
-func (p *Peer) announce(by Vec3) []Envelope {
-	var out []Envelope
-	for _, id := range p.neighbours() {
-		out = append(out, Envelope{To: id, Msg: Moved{ID: p.ID, By: by, At: p.Pos(), Jump: true, Round: p.round}})
-	}
-	return out
-}
-
-func (p *Peer) gapOf(l *Link, ref Turn) Vec3 { return p.Frame.LinkVec(*l, ref) }
-
-func (p *Peer) remeasure(from string, gap Vec3) {
-	l := p.own[from]
-	if at, ok := p.places[from]; ok {
-		gap = p.Pos().Sub(at)
-	}
-	if !l.known {
-		l.known, l.knownTheta = true, float64(l.Start.Tick.Theta)/float64(TurnTicks*l.Start.per())
-	}
-	l.Remeasure(p.Frame, p.refs[from], Vec3{}, gap)
-	p.keepTheta(from, l)
-	p.setOrigin(from, BaseOf(l.Start, l.Sum()).Origin)
-	p.drawn[from] = p.vecOf(l)
-	p.touched(from)
+	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(p.Frame.LinkVec(*l, was))))
 }
 
 func (p *Peer) RefOf(id string) Turn {

@@ -189,11 +189,8 @@ func (p *Peer) showStep(m ShowStep) []Envelope {
 	}
 	*p.Ref = ref
 	out = append(out, p.refit(walk)...)
-	if !walk && !fresh {
-		out = append(out, p.jumped(p.Pos().Sub(p.Frame.At(at)))...)
-	}
-	if fresh {
-		out = append(out, p.announce(Vec3{})...)
+	if fresh || (!walk && p.Pos().Sub(p.Frame.At(at)).Length() >= 1e-12) {
+		out = append(out, p.movedTo(Vec3{})...)
 	}
 	p.Changed.Place = true
 	for _, from := range p.order {
