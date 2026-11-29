@@ -28,7 +28,7 @@
 
 <h2>The two structures</h2>
 <figure>
-<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B an Amount for its link A to B, and a play is one amount per press; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes; node B writes node.bin, which the UI reads back; node A draws the link as its out edge, through Frame">
+<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B an Amount for its link A to B, and a play is one amount per press; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes and at each round; node B writes node.bin, which the UI reads back; node A draws the link as its out edge, through Frame">
   <rect class="ui-box" x="10" y="10" width="490" height="240" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc, one per <tspan class="l">link</tspan></text>
   <rect class="plain-box" x="24" y="118" width="462" height="58" rx="5"/><text class="title" x="36" y="140">parent step</text><text class="small" x="36" y="162">inner steps only</text>
@@ -39,7 +39,7 @@
 
   <rect class="node-box" x="10" y="320" width="490" height="170" rx="8"/><text class="title n" x="24" y="344">node B (goroutine)</text>
   <rect class="link-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title l" x="36" y="380">link A→B: its one link in</text><text class="small" x="36" y="402">in *Link: From, To, Δ sum</text>
-  <rect class="plain-box" x="24" y="428" width="462" height="50" rx="5" style="stroke: var(--node)"/><text class="title n" x="36" y="450">place</text><text class="small" x="36" y="468">set when its <tspan class="l">link</tspan> changes: A's place + the <tspan class="l">link's vector</tspan></text>
+  <rect class="plain-box" x="24" y="428" width="462" height="50" rx="5" style="stroke: var(--node)"/><text class="title n" x="36" y="450">place</text><text class="small" x="36" y="468">set when its <tspan class="l">link</tspan> changes and each round: A's place + the <tspan class="l">link's vector</tspan></text>
 
   <path class="tick" d="M40,490 L40,750"/>
   <path class="arrow" d="M40,590 L80,590"/>
@@ -95,21 +95,26 @@
 
 <h2>The messages</h2>
 <figure>
-<svg viewBox="0 0 530 300" role="img" aria-label="The messages: the UI sends node B one Amount for link A to B; B adds it to the link's delta sum and places itself at A's place plus the link's vector, then tells its neighbours with Moved. When node A moves, A's Moved carries A's place; B records it and does not move.">
+<svg viewBox="0 0 530 420" role="img" aria-label="The messages: the UI sends node B one Amount for link A to B; B adds it to the link's delta sum and places itself at A's place plus the link's vector, then tells its neighbours with Moved. When node A moves, A's Moved carries A's place; B records it and does not move yet. After every batch of Amounts the UI sends every node a StepAll round; B then moves to A's place plus the link's vector if it is not there, and A sends B its place with Put.">
   <text class="title" x="60" y="30" text-anchor="middle" style="fill: var(--ui)">UI</text>
   <text class="title n" x="290" y="30" text-anchor="middle">node B</text>
   <text class="title n" x="470" y="30" text-anchor="middle">node A</text>
-  <path class="tick dash" d="M60,42 L60,280 M290,42 L290,280 M470,42 L470,280"/>
+  <path class="tick dash" d="M60,42 L60,380 M290,42 L290,380 M470,42 L470,380"/>
   <path class="arrow-ui" d="M60,80 L284,80"/><text class="mono" x="70" y="72">Amount{A, D}</text><text class="small l" x="70" y="98">for link A→B</text>
   <text class="small" x="300" y="98"><tspan class="l">link's Δ sum</tspan> += D × S</text>
   <text class="small" x="300" y="116"><tspan class="n">B's place</tspan> = A's place + <tspan class="l">link's vector</tspan></text>
   <path class="arrow-node" d="M290,150 L464,150"/><text class="mono" x="300" y="142">Moved{B's place}</text>
   <text class="small" x="300" y="168">A redraws <tspan class="l">link A→B</tspan></text>
   <path class="arrow-node" d="M470,220 L296,220"/><text class="mono" x="320" y="212">Moved{A's place}</text>
-  <text class="small" x="300" y="240">B keeps A's place; B stays put</text>
-  <text class="small" x="20" y="272">the UI sends one Amount per changed link, to the node the link points into</text>
+  <text class="small" x="300" y="240">B keeps A's place; B does not move yet</text>
+  <path class="arrow-ui" d="M60,280 L284,280"/><path class="arrow-ui" d="M290,280 L464,280"/><text class="mono" x="70" y="272">StepAll{round}, to every node</text>
+  <text class="small" x="300" y="298"><tspan class="n">B's place</tspan> = A's place + <tspan class="l">link's vector</tspan></text>
+  <text class="small" x="300" y="316">if B is not already there</text>
+  <path class="arrow-node" d="M470,346 L296,346"/><text class="mono" x="320" y="338">Put{A's place}</text>
+  <text class="small" x="300" y="364">B keeps A's place; B is placed for the round</text>
+  <text class="small" x="20" y="404">the UI sends one Amount per changed link, to the node the link points into, then a round</text>
 </svg>
-<figcaption>Messages go between goroutines: the UI and the nodes. A link sends nothing; it changes only when an Amount reaches the node holding it. B moves only when its link A→B changes, and then adds the link's vector to the last place A sent: from the seed, A's Put or A's Moved.</figcaption>
+<figcaption>Messages go between goroutines: the UI and the nodes. A link sends nothing; it changes only when an Amount reaches the node holding it. B goes to A's place + the link's vector at two moments: when an Amount changes its link, and at the start of each round. The UI starts a round after every batch of Amounts, so when A moves, B follows at that round.</figcaption>
 </figure>
 
 <h2>One link in</h2>
@@ -123,7 +128,7 @@
   <path class="arrow-link" d="M86,202 L352,228"/><text class="small l" x="200" y="244">link A→C</text><text class="small" x="200" y="260">C's one link in</text>
   <text class="small" x="20" y="288"><tspan class="n">a node</tspan>: any number of <tspan class="l">links</tspan> out · one <tspan class="l">link</tspan> in, held as one variable</text>
 </svg>
-<figcaption>Circles are nodes, purple arrows are links. When a node's link in changes, its place becomes its sender's place + that link's vector; moving the sender does not move it. A Connect from another node replaces the link a node holds; a seed with two links into one node panics at load.</figcaption>
+<figcaption>Circles are nodes, purple arrows are links. When a node's link in changes, its place becomes its sender's place + that link's vector; when the sender moves, the node follows at the next round. A Connect from another node replaces the link a node holds; a seed with two links into one node panics at load.</figcaption>
 </figure>
 
 <h2>A play</h2>
@@ -156,7 +161,7 @@
   <text class="small" x="390" y="410">Δ sum = old + D</text>
   <text class="small" x="20" y="470">×N holds each press for N ticks; a smaller inc moves in smaller jumps.</text>
 </svg>
-<figcaption>A play is the UI sending the step's amount a press at a time. The node does not know a play is running: it adds each Amount to its link's Δ sum and moves to match. Each Amount moves only the node whose link it changes; the nodes that link points out to record its place and do not move.</figcaption>
+<figcaption>A play is the UI sending the step's amount a press at a time. The node does not know a play is running: it adds each Amount to its link's Δ sum and moves to match. Each Amount moves the node whose link it changes; the UI then starts a round, and the nodes its links point out to follow it to the ends of their own links.</figcaption>
 </figure>
 
 <h2>From an amount to the screen</h2>
@@ -194,7 +199,7 @@
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
   <text class="mono" x="24" y="422">msg.go</text><text class="small" x="250" y="422">Amount{From, D}: the only angle change</text>
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
-  <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">Put, Moved: keep sender's place</text>
+  <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">stepAll: shift to end; Put, Moved: keep sender's place</text>
   <text class="mono" x="24" y="512">ref.go</text><text class="small" x="250" y="512">setRef: the node's ref</text>
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
