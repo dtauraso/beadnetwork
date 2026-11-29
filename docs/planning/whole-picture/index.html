@@ -25,7 +25,7 @@
 
 <h2>The two structures</h2>
 <figure>
-<svg viewBox="0 0 530 870" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, and Sent per link; it sends a node amounts and plays; the node holds its one link in, the play in progress and its place, the sender's place plus the delta sum; it writes node.bin, which the UI reads back, tells the sender how to draw the edge, and is drawn through Frame">
+<svg viewBox="0 0 530 870" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, and Sent per link; it sends a node amounts and plays; the node holds its one link in, the play in progress and its place, set to the sender's place plus the delta sum when its link changes; it writes node.bin, which the UI reads back, tells the sender how to draw the edge, and is drawn through Frame">
   <rect class="ui-box" x="10" y="10" width="490" height="240" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc</text>
   <rect class="plain-box" x="24" y="118" width="462" height="58" rx="5"/><text class="title" x="36" y="140">parent step</text><text class="small" x="36" y="162">inner steps only</text>
@@ -37,7 +37,7 @@
   <rect class="link-box" x="10" y="320" width="490" height="240" rx="8"/><text class="title" x="24" y="344" style="fill: var(--link)">node goroutine</text>
   <rect class="plain-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title" x="36" y="380">its one link in</text><text class="small" x="36" y="402">in *Link: From, To, Δ sum</text>
   <rect class="plain-box" x="24" y="428" width="462" height="58" rx="5"/><text class="title" x="36" y="450">play</text><text class="small" x="36" y="472">its link in's step in progress, not saved</text>
-  <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">the sender's place + the Δ sum</text>
+  <rect class="plain-box" x="24" y="498" width="462" height="50" rx="5"/><text class="title" x="36" y="520">place</text><text class="small" x="36" y="538">set when its link changes: the sender's place + the Δ sum</text>
 
   <path class="tick" d="M40,560 L40,820"/>
   <path class="arrow" d="M40,660 L80,660"/>
