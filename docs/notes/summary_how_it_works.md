@@ -5,81 +5,84 @@ The properties in [summary_ideas.md](summary_ideas.md), described by mechanism.
 ## The parts
 
 The software is a 3D simulation system. It is a network of nodes joined by links. Each
-link is held by the node it goes into, and holds its own polar start (φ, θ, r) and an
-integer Δ on top of it, one for each of φ, θ and r.
+link is held by the node it goes into, and a node holds one link in. A link holds only
+its Δ sum: whole ticks for φ, θ and r, counted at S ticks per step. There is no start
+under it; the Δ sum is the whole link.
 
-- **To read it:** `Categories/Node/Link/link.go`, type `Link`: `From`, `To`,
-  `Start` (φ, θ, r), `Delta`, `Increment`.
+- **To read it:** `Categories/Node/Link/link.go`, type `Link`: `From`, `To`, `Delta`
+  (a `Sum`: `Phi`, `Theta`, `R`, `S`). `Categories/Node/Links/peer.go`, `Peer.in`: the one
+  link in.
 
 ## Steps
 
-Angles are counted in ticks: a whole turn is 12 × s ticks, where s is the node's own
-scale. Integers are the main control numbers, so a rotation is a count of steps rather
-than an arbitrary decimal value. Each press moves Δ by the link's whole-number increment.
+Angles are counted in steps: a whole turn is 12 steps, and a node's s splits each step
+into s ticks. Integers are the main control numbers, so a rotation is a count of steps
+rather than an arbitrary decimal value.
 
-- **To read it:** `Categories/Chrome/Pills/Builder/StepStore/amounts.go`, `Amount.Step`: a
-  step adds sign × increment to one whole-number Δ, and nothing else.
+What a step does to each link is held by the UI, not by the link. Each leaf step holds,
+for each link, an amount: a whole-number Δ and the increment one press adds to it. A
+parent step holds no amounts; it is the sum of the steps under it. To show a step, the UI
+sums the amounts of every step up to it, and sends each link's node only the difference
+from what it sent before. The node adds that to its link's Δ sum and nothing else. A play
+is the UI sending a step's amount a press at a time.
+
+- **To read it:**
+  - `Categories/Chrome/Pills/Builder/StepStore/amounts.go`, `Amount.Step`: a press adds
+    sign × increment to one whole-number Δ, and nothing else.
+  - `Categories/Chrome/Pills/Builder/step_amounts.go`, `Model.sends`: the difference sent
+    to each link's node.
+  - `Categories/Node/Links/amount.go`, `Peer.amount`: the node adds it to its link.
+  - `Categories/Node/Link/link.go`, `Sum.Add`: an amount in steps becomes S ticks per step.
 
 ## Two angles
 
-A link's direction is worked out from its start plus its Δφ and Δθ, each added on its
-own, and turned into x, y, z once, from the totals. No step is applied on top of another
-step, so the order the steps were made in never reaches the result.
+A link's direction is its Δφ and Δθ sums, each wrapped on its own, turned into x, y, z
+once, from the totals, and then turned by the reference of the node the link comes from.
+No step is applied on top of another step, so the order the steps were made in never
+reaches the result.
 
-- **To read it:** `link.go`, `Link.Dir`: start + Δ, one sum per angle; `frame.go`,
-  `Frame.Vec`: x, y, z made once, from those two sums.
+- **To read it:** `link.go`, `Link.Dir`: one sum per angle; `frame.go`, `Frame.Vec`: x,
+  y, z made once, from those two sums; `turn.go`, `Frame.LinkVec`: turned by the sender's
+  reference.
 
 ## Moving nodes
 
 Each node keeps a global place, which is polar too (r, φ, θ around the scene's centre),
 held as floats and saved to a file. A local-to-global adaptor turns places and links into
-x, y, z. A stepped link places its node: the node goes to the other node's place plus the
-link. The adaptor was picked so the local system can be seen, and tested, on screen.
+x, y, z. A node goes to its sender's place plus its link when its link changes and when a
+round starts. When its sender moves, the node notes the sender's new place and does not
+move until one of those two happens. Places are never turned back into links; the Δ sum
+is the only thing a link stores.
 
-Going the other way, global places are turned back into local links:
-
-- When a node moves, its links that did not move it are remeasured from the two nodes'
-  places, and its neighbours remeasure the links from it into them.
-- Only a link's start is rebuilt, as floats, because the start is not part of the control
-  system; its Δ stays a whole number of steps.
-- While the selected links are stepped together, they are kept, not remeasured.
-- When one link is edited on its own, that link places its node, and every other link at
-  the node is remeasured, selected or not.
-
-- **To read it:** `peer_moves.go`, `Peer.recover`: the end node goes to the other node's
-  place plus the link; `Peer.moved`: the other links are remeasured
-  (`link.go`, `Measure`).
+- **To read it:** `peer_moves.go`, `Peer.shift`: the node goes to its sender's place plus
+  its link, called from `Peer.amount` and `Peer.stepAll`; `Peer.moved`: a sender's move is
+  noted, and nothing moves.
 
 ## The network
 
 Each node runs on its own goroutine, with its own inbox.
 
-1. A step of all the selected links starts when the UI sends it to every node, numbered
-   as a round.
-2. A node whose selected link was stepped waits for the place of the node that link
-   starts from, then places itself from that place plus the link.
-3. Each node sends its new place to its neighbours, and shows the step only once it has
-   heard that round from all of them.
+1. A round starts when the UI sends it to every node, right after it sends the amounts.
+2. Each node moves to the end of its link, if it is not there. A node with no link in counts as
+   placed at once; a node with one counts as placed when it hears its sender's place for
+   that round.
+3. Each placed node sends its place on to the nodes its links go to, and shows the round
+   only once it has heard that round from all its neighbours.
 
-Each node checks its own links' changes:
+Each change is checked where it is made:
 
-- A length below zero is refused.
-- One link into a node is selected at a time. Selecting a second one moves the selection
-  to it, and says so.
-- No length into or out of a node with more than one incoming link changes. Its angles
-  still turn.
-- Nothing ties the angles of different links together. Each selected link turns by its
-  own step size.
+- A length below zero is refused, by the UI, before any amount is sent.
+- A node holds one link in. Connecting another node to it replaces that link, and a saved
+  scene that stores two links into one node stops the load with a panic naming both.
+- Nothing ties the angles of different links together. Each link turns by its own amount.
 
 - **To read it:**
-  - `peer_moves.go`, `Peer.stepAll`, `Peer.tell` and `Peer.recover`: step, send the
-    place, place from it.
+  - `peer_moves.go`, `Peer.stepAll`, `Peer.tell` and `Peer.recover`: the round, the place
+    sent on, the place heard.
   - `peer.go`, `Peer.Ready`: shown once every neighbour is heard.
   - `Categories/Chrome/Pills/Builder/amount_edits.go`, `Model.headEdit`: a length below
     zero is refused.
-  - `peer_edits.go`, `Peer.pickReq`: selecting a second link moves the selection.
-  - `Categories/Chrome/Pills/Builder/model.go`, `ManyIn` and `FixedR`, and
-    `peer_moves.go`, `Peer.stepAll`: the lengths that stay fixed.
+  - `peer_edits.go`, `Peer.connect`, and `peer.go`, `NewPeer`: one link in.
 
 ## Time
 
@@ -105,50 +108,42 @@ A UI sits on top of this for setting the angles and the many other settings that
 the 3D rotations.
 
 - **To read it:** `Categories/Node/Files/nodefile_place.go`, `WritePlace`, and
-  `link_files.go`, `WriteLinks`: one value per file, written by the node that owns it.
+  `Categories/Node/Links/Store/node_file.go`, `WriteNode`: each node's links in one file,
+  written by the node that owns it.
 
 ## The rules, to check without the screen
 
 These rules are enough to recompute every position from the saved values, with no code
-from this repo. `go run ./scripts/readscene -json <scene dir>` prints the saved values:
-the frame (ρ, constant-r, max-index-φ, max-index-θ), each node's s and place, and each
-link's start, Δ, increment and whether it is selected. `go run ./scripts/readscene -steps
-<scene dir>` presses each of the eight step buttons once on every sequence, in memory, with
-the same link code the editor runs, and prints each before and after in that form, so a
-step can be checked without the editor. Nothing on disk changes.
+from this repo. `go run ./scripts/readscene -json <scene dir>` prints most of them: the
+frame (ρ, constant-r, max-index-φ, max-index-θ), each node's s and place, and each link's
+Δ, in steps, with its S. A node's reference is in its own ref file.
 
 The rules are what the editor's Go does: the link in `Categories/Node/Link/`, the node in
-`Categories/Node/Links/`, and the step amounts in `Categories/Chrome/Pills/Builder/`. They are not taken
-from any checker. `scripts/readscene/rules-check/index.html` checks them with JavaScript of
-its own, written from these words and not ported from the Go, and names under each rule
-the Go function that does it.
+`Categories/Node/Links/`, and the step amounts in `Categories/Chrome/Pills/Builder/`.
 
-For a link, s is the s of the node it goes to, and one turn is T = 12·s ticks.
+For a link, S is its ticks per step, and one turn is T = 12·S ticks.
 
-1. **Where a link points.** φ = start φ + Δφ and θ = start θ + Δθ, each wrapped into
-   0 ≤ angle < T; r = start r + Δr.
-2. **A step.** It adds the increment, plus or minus, to one Δ (φ, θ or r), or with the
-   "both" button to all three, and changes nothing else in that link. An angle's Δ is wrapped into 0 ≤ Δ < T; Δr is not wrapped. A step that would
-   take r below 0 is refused.
-3. **A link's vector.** With a(t) = t · 2π / T:
-   x = r·ρ·sin a(φ)·cos a(θ), y = r·ρ·cos a(φ), z = r·ρ·sin a(φ)·sin a(θ).
+1. **Where a link points.** φ, θ and r are the link's Δ sums. φ and θ are each wrapped
+   into 0 ≤ angle < T; r is not wrapped.
+2. **A step.** The UI adds the increment, plus or minus, to one amount (φ, θ or r), or
+   with the "both" button to all three, and sends the node the change; the node adds it,
+   times S, to its link's Δ sum and changes nothing else. A step that would take r below 0
+   is refused.
+3. **A link's vector.** With a(t) = t · 2π / T and length r/S · ρ:
+   x = length·sin a(φ)·cos a(θ), y = length·cos a(φ), z = length·sin a(φ)·sin a(θ).
    One case differs: when φ is past half a turn (φ > T/2) and φ = θ, z is negated. There
    both angles count as negative, and without the flip sin φ · sin θ would be a square
    that never lets the link reach the negative-z side.
+   The vector is then turned by the sender's reference (Δφ, Δθ, in steps of 12 a turn):
+   first about y by Δθ, then about z by Δφ.
 4. **A node's position.** The same formula with r · constant-r for the length,
-   φ · 2π / max-index-φ and θ · 2π / max-index-θ for the angles, and no z flip.
-5. **Every link closes.** For every link a→b: position(a) + vector(a→b) = position(b), to
-   floating-point rounding.
-6. **What a press changes.** A press steps one link into each node. Selecting a second link
-   into a node is refused (`peer_edits.go`, `Peer.pickReq`), so there is normally only one;
-   if saved values hold more, the first selected one in saved order is stepped. That link's Δ changes as rule 2 says and its start stays. No other
-   link's Δ changes. A node reached by a stepped link moves to position(from) +
-   vector(link) with the new Δ; every other node stays where it was.
-7. **The order of presses does not change Δ.** Steps add whole-number increments to Δ, and
-   addition does not depend on order, so φ+, θ+ and r+ in any of their six orders leave
-   every link with the same Δ. A link that was not stepped can get a new start, worked out
-   again from where the nodes moved to; that never changes its Δ.
-
-Rules 1–5 are checked on one state; rule 6 is checked between a before and an after;
-rule 7 across the six orders, which `go run ./scripts/readscene -orders <scene dir>` presses
-in memory the same way `-steps` does.
+   φ · 2π / max-index-φ and θ · 2π / max-index-θ for the angles, no z flip and no turn.
+5. **A link closes after each round.** A node sits at position(sender) + vector(link), to
+   floating-point rounding, once it has moved for its link's change or for a round. Between
+   those, a sender's move leaves the link open.
+6. **What a step changes.** Only the links whose amounts changed get a new Δ. Their nodes
+   move to position(sender) + vector(link) with the new Δ, and the round that follows
+   moves each node whose sender's place it has heard to the end of its own link.
+7. **The order of steps does not change Δ.** Steps add whole-number amounts to Δ, and
+   addition does not depend on order, so any order of the same presses leaves every link
+   with the same Δ.
