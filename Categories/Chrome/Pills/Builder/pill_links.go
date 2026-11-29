@@ -3,7 +3,7 @@ package Builder
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 )
 
@@ -47,8 +47,8 @@ func (m *Model) PressMenu(a Act) {
 	m.Menu = a
 }
 
-func (m Model) allLinks() []Links.Link {
-	var out []Links.Link
+func (m Model) allLinks() []Link.Link {
+	var out []Link.Link
 	for _, id := range m.Nodes {
 		out = append(out, m.Node(id).Links()...)
 	}
@@ -56,8 +56,8 @@ func (m Model) allLinks() []Links.Link {
 	return out
 }
 
-func (m Model) linksTo(id string) []Links.Link {
-	var out []Links.Link
+func (m Model) linksTo(id string) []Link.Link {
+	var out []Link.Link
 	for _, l := range m.allLinks() {
 		if l.To == id {
 			out = append(out, l)

@@ -1,6 +1,9 @@
 package Store
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Links"
+import (
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+)
 
 type row[T any] struct {
 	name  string
@@ -29,7 +32,7 @@ func floatRow[T any](name string, at func(t *T) *float64) row[T] {
 		setF: func(t *T, v float64) { *at(t) = v }}
 }
 
-func vecRows[T any](prefix string, at func(t *T) *Links.Vec3) []row[T] {
+func vecRows[T any](prefix string, at func(t *T) *Link.Vec3) []row[T] {
 	return []row[T]{
 		floatRow(prefix+" x", func(t *T) *float64 { return &at(t).X }),
 		floatRow(prefix+" y", func(t *T) *float64 { return &at(t).Y }),
@@ -44,11 +47,11 @@ func b2i(b bool) int64 {
 	return 0
 }
 
-var linkRows = []row[Links.Link]{
-	intRow("s", func(l *Links.Link) *int { return &l.Delta.S }),
-	intRow(RowDeltaPhi, func(l *Links.Link) *int { return &l.Delta.Phi }),
-	intRow("θ Δ tick", func(l *Links.Link) *int { return &l.Delta.Theta }),
-	intRow(RowDeltaR, func(l *Links.Link) *int { return &l.Delta.R }),
+var linkRows = []row[Link.Link]{
+	intRow("s", func(l *Link.Link) *int { return &l.Delta.S }),
+	intRow(RowDeltaPhi, func(l *Link.Link) *int { return &l.Delta.Phi }),
+	intRow("θ Δ tick", func(l *Link.Link) *int { return &l.Delta.Theta }),
+	intRow(RowDeltaR, func(l *Link.Link) *int { return &l.Delta.R }),
 }
 
 const (
@@ -71,10 +74,10 @@ var baseRows = []row[OldBase]{
 	intRow("r Δ total", func(b *OldBase) *int { return &b.Total.R }),
 }
 
-var sumRows = []row[Links.Angles]{
-	floatRow("φ sum", func(s *Links.Angles) *float64 { return &s.Phi }),
-	floatRow("θ sum", func(s *Links.Angles) *float64 { return &s.Theta }),
-	floatRow("r sum", func(s *Links.Angles) *float64 { return &s.R }),
+var sumRows = []row[Link.Angles]{
+	floatRow("φ sum", func(s *Link.Angles) *float64 { return &s.Phi }),
+	floatRow("θ sum", func(s *Link.Angles) *float64 { return &s.Theta }),
+	floatRow("r sum", func(s *Link.Angles) *float64 { return &s.R }),
 }
 
 var nodeRows = append([]row[Col]{
@@ -85,8 +88,8 @@ var nodeRows = append([]row[Col]{
 	floatRow("place r", func(c *Col) *float64 { return &c.At.R }),
 	floatRow("place φ", func(c *Col) *float64 { return &c.At.Phi }),
 	floatRow("place θ", func(c *Col) *float64 { return &c.At.Theta }),
-}, append(vecRows("place", func(c *Col) *Links.Vec3 { return &c.Pos }), vecRows("label anchor", func(c *Col) *Links.Vec3 { return &c.Label })...)...)
+}, append(vecRows("place", func(c *Col) *Link.Vec3 { return &c.Pos }), vecRows("label anchor", func(c *Col) *Link.Vec3 { return &c.Label })...)...)
 
-var outRows = append(vecRows("edge start", func(o *Links.OutCell) *Links.Vec3 { return &o.Start }),
-	append(vecRows("edge end", func(o *Links.OutCell) *Links.Vec3 { return &o.End }),
+var outRows = append(vecRows("edge start", func(o *Links.OutCell) *Link.Vec3 { return &o.Start }),
+	append(vecRows("edge end", func(o *Links.OutCell) *Link.Vec3 { return &o.End }),
 		intRow("line steps", func(o *Links.OutCell) *int { return &o.Steps }))...)

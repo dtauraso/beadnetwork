@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
 type Changes struct {
@@ -17,18 +19,18 @@ type Changes struct {
 type Peer struct {
 	ID    string
 	S     int
-	At    *Place
-	Frame Frame
-	Ref   *Ref
+	At    *Link.Place
+	Frame Link.Frame
+	Ref   *Link.Ref
 
-	in       *Link
-	inRef    Turn
-	senderAt Vec3
+	in       *Link.Link
+	inRef    Link.Turn
+	senderAt Link.Vec3
 	sent     *OutLink
 
 	out    map[string]bool
 	round  int
-	point  Vec3
+	point  Link.Vec3
 	placed bool
 	heard  map[string]int
 	held   []any
@@ -40,17 +42,17 @@ type Peer struct {
 }
 
 type Seed struct {
-	Frame  Frame
-	Places map[string]Place
+	Frame  Link.Frame
+	Places map[string]Link.Place
 	S      int
-	Refs   map[string]Ref
-	Links  []Link
+	Refs   map[string]Link.Ref
+	Links  []Link.Link
 	TickMs int
 }
 
 func NewPeer(id string, seed Seed) *Peer {
 	at, ref := seed.Places[id], seed.Refs[id]
-	p := &Peer{ID: id, S: ShownS(seed.S), At: &at, Ref: &ref, Frame: seed.Frame, placed: true,
+	p := &Peer{ID: id, S: Link.ShownS(seed.S), At: &at, Ref: &ref, Frame: seed.Frame, placed: true,
 		out: map[string]bool{}, heard: map[string]int{}, outs: map[string]OutCell{}}
 	p.Ref.S = p.S
 	for _, l := range seed.Links {
@@ -62,7 +64,7 @@ func NewPeer(id string, seed Seed) *Peer {
 			c.SetS(p.S)
 			p.in = &c
 			p.senderAt = seed.Frame.At(seed.Places[l.From])
-			p.inRef = RefTurn(seed.Refs[l.From])
+			p.inRef = Link.RefTurn(seed.Refs[l.From])
 		case l.From == id:
 			p.out[l.To] = true
 		}
@@ -70,28 +72,28 @@ func NewPeer(id string, seed Seed) *Peer {
 	return p
 }
 
-func (p *Peer) In() (Link, bool) {
+func (p *Peer) In() (Link.Link, bool) {
 	if p.in == nil {
-		return Link{}, false
+		return Link.Link{}, false
 	}
 	return *p.in, true
 }
 
-func (p *Peer) Pos() Vec3 { return p.Frame.At(*p.At) }
+func (p *Peer) Pos() Link.Vec3 { return p.Frame.At(*p.At) }
 
-func (p *Peer) outVec(to string) Vec3 {
+func (p *Peer) outVec(to string) Link.Vec3 {
 	if o, ok := p.outs[to]; ok {
-		return p.Frame.LinkVec(o.Link, RefTurn(*p.Ref))
+		return p.Frame.LinkVec(o.Link, Link.RefTurn(*p.Ref))
 	}
-	return Vec3{}
+	return Link.Vec3{}
 }
 
-func (p *Peer) Offset() Vec3 { return Vec3{}.Sub(p.vecOf()) }
+func (p *Peer) Offset() Link.Vec3 { return Link.Vec3{}.Sub(p.vecOf()) }
 
-func (p *Peer) InRef() Turn { return p.inRef }
+func (p *Peer) InRef() Link.Turn { return p.inRef }
 
-func (p *Peer) OutVecs() []Vec3 {
-	var vecs []Vec3
+func (p *Peer) OutVecs() []Link.Vec3 {
+	var vecs []Link.Vec3
 	for _, to := range slices.Sorted(maps.Keys(p.out)) {
 		vecs = append(vecs, p.outVec(to))
 	}
@@ -118,9 +120,9 @@ func (p *Peer) Ready() bool {
 	return true
 }
 
-func (p *Peer) vecOf() Vec3 { return p.Frame.LinkVec(*p.in, p.inRef) }
+func (p *Peer) vecOf() Link.Vec3 { return p.Frame.LinkVec(*p.in, p.inRef) }
 
-func (p *Peer) toEnd() Vec3 { return p.senderAt.Add(p.vecOf()).Sub(p.Pos()) }
+func (p *Peer) toEnd() Link.Vec3 { return p.senderAt.Add(p.vecOf()).Sub(p.Pos()) }
 
 func (p *Peer) from(id string) bool { return p.in != nil && p.in.From == id }
 

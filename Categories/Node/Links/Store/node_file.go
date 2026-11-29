@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
@@ -91,13 +92,13 @@ func readNode(path, magic string, ver uint32) (Links.Node, bool, error) {
 
 var dragCopies = []string{"at-phi.bin", "at-theta.bin", "at-r.bin", "ref-phi.bin", "ref-theta.bin", "ref-s.bin", DirLinks}
 
-func ShownPlace(nodeDir string) (Links.Place, Links.Ref, bool, error) {
+func ShownPlace(nodeDir string) (Link.Place, Link.Ref, bool, error) {
 	if n, ok, err := ReadNode(NodePath(nodeDir)); err != nil || ok {
 		return n.At, n.Ref, ok, err
 	}
 	g, ok, err := ReadOldGrid(GridPath(nodeDir))
 	if err != nil || !ok {
-		return Links.Place{}, Links.Ref{}, false, err
+		return Link.Place{}, Link.Ref{}, false, err
 	}
 	c := g.ShownCol()
 	return c.At, c.Ref, true, nil

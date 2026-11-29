@@ -6,6 +6,7 @@ import (
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 )
@@ -56,7 +57,7 @@ func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) 
 		st.Scale = max(1, st.PlayScale()+sign)
 		return "", nil, nil
 	case OpAllInc:
-		return m.headEdit(a.I, a.Op, a.K, sign, Links.Lock{})
+		return m.headEdit(a.I, a.Op, a.K, sign, Link.Lock{})
 	case OpAllLock:
 		way, on := st.At(a.K)
 		switch {
@@ -103,7 +104,7 @@ func (m Model) presses(p []int) int {
 func (m Model) PlayPresses(step int) int { return m.presses(m.stepPath(step)) }
 
 func (m *Model) playTo(p *Play, presses int) []Links.Envelope {
-	return m.sends(func(e Edge) Links.Ints {
+	return m.sends(func(e Edge) Link.Ints {
 		return m.sumOver(p.Before, e).Add(m.amountAt(p.Path, e).After(presses))
 	})
 }

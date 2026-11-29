@@ -1,5 +1,7 @@
 package Links
 
+import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+
 func (p *Peer) setS(m SetS) []Envelope {
 	if m.V < 1 {
 		return nil
@@ -26,7 +28,7 @@ func (p *Peer) connect(m Connect) []Envelope {
 	}
 	p.heard[m.From] = p.round
 	p.senderAt = p.Frame.At(m.At)
-	p.in, p.inRef, p.sent = NewLink(m.From, p.ID), Turn{}, nil
+	p.in, p.inRef, p.sent = Link.NewLink(m.From, p.ID), Link.Turn{}, nil
 	p.in.SetS(p.S)
 	p.Changed.Link = true
 	return []Envelope{{To: m.From, Msg: Linked{From: p.ID}}}

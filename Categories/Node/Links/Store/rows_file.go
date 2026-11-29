@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
@@ -36,15 +37,15 @@ func rowsOf[T any](band string, rs []row[T], at func(c *Col) (T, bool), cols []C
 	return out
 }
 
-func bandRows[C any](band string, cols []Col, cell func(c *Col) (C, bool), link func(C) Links.Link, sum func(C) Links.Angles, extra []row[C]) []GridRow {
+func bandRows[C any](band string, cols []Col, cell func(c *Col) (C, bool), link func(C) Link.Link, sum func(C) Link.Angles, extra []row[C]) []GridRow {
 	present := newRow(band, rowPresent, true, len(cols))
 	for i := range cols {
 		_, ok := cell(&cols[i])
 		present.I[i] = b2i(ok)
 	}
 	out := []GridRow{present}
-	out = append(out, rowsOf(band, linkRows, func(c *Col) (Links.Link, bool) { x, ok := cell(c); return link(x), ok }, cols)...)
-	out = append(out, rowsOf(band, sumRows, func(c *Col) (Links.Angles, bool) { x, ok := cell(c); return sum(x), ok }, cols)...)
+	out = append(out, rowsOf(band, linkRows, func(c *Col) (Link.Link, bool) { x, ok := cell(c); return link(x), ok }, cols)...)
+	out = append(out, rowsOf(band, sumRows, func(c *Col) (Link.Angles, bool) { x, ok := cell(c); return sum(x), ok }, cols)...)
 	return append(out, rowsOf(band, extra, cell, cols)...)
 }
 
@@ -66,7 +67,7 @@ func colRows(cols []Col) []GridRow {
 	}
 	for _, from := range ins {
 		cell := func(c *Col) (Links.InCell, bool) { return c.InFrom(from) }
-		rows = append(rows, bandRows(BandIn+from, cols, cell, func(x Links.InCell) Links.Link { return x.Link }, func(x Links.InCell) Links.Angles { return x.Sum }, nil)...)
+		rows = append(rows, bandRows(BandIn+from, cols, cell, func(x Links.InCell) Link.Link { return x.Link }, func(x Links.InCell) Link.Angles { return x.Sum }, nil)...)
 	}
 	for _, to := range outs {
 		cell := func(c *Col) (Links.OutCell, bool) {
@@ -77,7 +78,7 @@ func colRows(cols []Col) []GridRow {
 			}
 			return Links.OutCell{}, false
 		}
-		rows = append(rows, bandRows(BandOut+to, cols, cell, func(x Links.OutCell) Links.Link { return x.Link }, func(x Links.OutCell) Links.Angles { return x.Sum }, outRows)...)
+		rows = append(rows, bandRows(BandOut+to, cols, cell, func(x Links.OutCell) Link.Link { return x.Link }, func(x Links.OutCell) Link.Angles { return x.Sum }, outRows)...)
 	}
 	return rows
 }
@@ -104,15 +105,15 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			if at(vs, rowPresent, i).Zero() {
 				continue
 			}
-			var l Links.Link
-			var sum Links.Angles
+			var l Link.Link
+			var sum Link.Angles
 			for _, r := range linkRows {
 				r.put(&l, at(vs, r.name, i))
 			}
 			if _, ok := vs[RowDeltaPhi]; !ok {
 				l.Delta = oldLinkOf(vs, i).Sum()
 			} else if _, ok := vs[RowDeltaR]; !ok {
-				l.Delta.R = Links.LegacyTicks(at(vs, rowDeltaROld, i).F, l.Delta.S)
+				l.Delta.R = Link.LegacyTicks(at(vs, rowDeltaROld, i).F, l.Delta.S)
 			}
 			for _, r := range sumRows {
 				r.put(&sum, at(vs, r.name, i))
@@ -172,12 +173,12 @@ func setRows[T any](vs map[string]GridRow, rs []row[T], t func(i int) *T, n int)
 }
 
 func sortIn(in []Links.InCell) {
-	ls := make([]Links.Link, len(in))
+	ls := make([]Link.Link, len(in))
 	for i, c := range in {
 		ls[i] = c.Link
 	}
 	SortLinks(ls)
-	sums := map[string]Links.Angles{}
+	sums := map[string]Link.Angles{}
 	for _, c := range in {
 		sums[c.Link.From] = c.Sum
 	}

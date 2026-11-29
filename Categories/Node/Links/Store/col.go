@@ -3,14 +3,15 @@ package Store
 import (
 	"fmt"
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
 type Col struct {
 	Step       int
-	Ref        Links.Ref
-	At         Links.Place
-	Pos, Label Links.Vec3
+	Ref        Link.Ref
+	At         Link.Place
+	Pos, Label Link.Vec3
 	In         []Links.InCell
 	Out        []Links.OutCell
 	Counted    bool

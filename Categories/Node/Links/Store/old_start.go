@@ -1,6 +1,6 @@
 package Store
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Links"
+import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
 
 type OldStart struct {
 	Phi, Theta int
@@ -10,8 +10,8 @@ type OldStart struct {
 
 type OldLink struct {
 	Start OldStart
-	D     Links.Ints
-	Inc   Links.Ints
+	D     Link.Ints
+	Inc   Link.Ints
 }
 
 func (g OldGrid) ShownOld() map[string]OldLink {
@@ -28,26 +28,26 @@ func (g OldGrid) ShownOld() map[string]OldLink {
 
 func (s OldStart) per() int { return max(1, s.S) }
 
-func (s *OldStart) Less(d Links.Ints) {
+func (s *OldStart) Less(d Link.Ints) {
 	p := s.per()
-	s.Phi = Links.WrapTicks(p, s.Phi-d.Phi*p)
-	s.Theta = Links.WrapTicks(p, s.Theta-d.Theta*p)
+	s.Phi = Link.WrapTicks(p, s.Phi-d.Phi*p)
+	s.Theta = Link.WrapTicks(p, s.Theta-d.Theta*p)
 	s.R -= float64(d.R)
 }
 
 func signedTicks(s, v int) int {
 	if v < 0 {
-		return Links.WrapTicks(s, Links.TurnTicks*s/2-v)
+		return Link.WrapTicks(s, Link.TurnTicks*s/2-v)
 	}
-	return Links.WrapTicks(s, v)
+	return Link.WrapTicks(s, v)
 }
 
-func (o OldLink) Sum() Links.Sum {
+func (o OldLink) Sum() Link.Sum {
 	p := o.Start.per()
-	return Links.Sum{
+	return Link.Sum{
 		Phi:   signedTicks(p, o.Start.Phi) + o.D.Phi*p,
 		Theta: signedTicks(p, o.Start.Theta) + o.D.Theta*p,
-		R:     Links.LegacyTicks(o.Start.R, p) + o.D.R*p,
+		R:     Link.LegacyTicks(o.Start.R, p) + o.D.R*p,
 		S:     o.Start.S,
 	}
 }
@@ -71,8 +71,8 @@ func oldLinkOf(vs map[string]GridRow, i int) OldLink {
 		r.put(&o, at(vs, r.name, i))
 	}
 	if _, ok := vs[RowPhiTick]; !ok {
-		o.Start.Phi = Links.LegacyTicks(at(vs, rowPhiOld, i).F, o.Start.S)
-		o.Start.Theta = Links.LegacyTicks(at(vs, rowThetaOld, i).F, o.Start.S)
+		o.Start.Phi = Link.LegacyTicks(at(vs, rowPhiOld, i).F, o.Start.S)
+		o.Start.Theta = Link.LegacyTicks(at(vs, rowThetaOld, i).F, o.Start.S)
 	}
 	o.D.S, o.Inc.S = o.Start.S, o.Start.S
 	return o

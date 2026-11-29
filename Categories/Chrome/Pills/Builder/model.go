@@ -7,6 +7,7 @@ import (
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
@@ -31,7 +32,7 @@ var (
 type Model struct {
 	Nodes   []string
 	Reports map[string]Links.Node
-	Frame   Links.Frame
+	Frame   Link.Frame
 	S       int
 	Refused string
 
@@ -39,7 +40,7 @@ type Model struct {
 
 	Amts      map[string]map[Edge]Amount
 	Leaves    [][]int
-	Sent      map[Edge]Links.Ints
+	Sent      map[Edge]Link.Ints
 	Play      *Play
 	Folder    *FolderRun
 	Rounds    map[string]int
@@ -79,7 +80,7 @@ func (m *Model) Take(r Links.Report) {
 	}
 	m.Reports[r.ID] = r.Node
 	if m.Sent == nil {
-		m.Sent = map[Edge]Links.Ints{}
+		m.Sent = map[Edge]Link.Ints{}
 	}
 	for e := range m.Sent {
 		if _, ok := r.Node.InFrom(e.From); e.To == r.ID && !ok {
@@ -103,17 +104,17 @@ func (m *Model) Take(r Links.Report) {
 
 func (m Model) Node(id string) Links.Node { return m.Reports[id] }
 
-func (m Model) SumOf(l Links.Link) Links.Angles {
+func (m Model) SumOf(l Link.Link) Link.Angles {
 	in, _ := m.Node(l.To).InFrom(l.From)
 	return in.Sum
 }
 
-func (m Model) Link(from, to string) (Links.Link, bool) {
+func (m Model) Link(from, to string) (Link.Link, bool) {
 	in, ok := m.Node(to).InFrom(from)
 	return in.Link, ok
 }
 
-func (m Model) RefOf(id string) Links.Turn { return Links.RefTurn(m.Node(id).Ref) }
+func (m Model) RefOf(id string) Link.Turn { return Link.RefTurn(m.Node(id).Ref) }
 
 func (m Model) SceneS() int { return max(1, m.S) }
 

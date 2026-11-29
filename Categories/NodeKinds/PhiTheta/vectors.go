@@ -2,7 +2,7 @@ package PhiTheta
 
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/AngleArcs"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 )
 
@@ -13,7 +13,7 @@ func (n *PhiTheta) postVectors() {
 	}
 	n.geom.KindPosts().PostStartVectors(out)
 	refPhi, refTheta := n.peer.RefVecs()
-	n.geom.KindPosts().PostRefVectors([]Links.Vec3{refPhi, refTheta})
+	n.geom.KindPosts().PostRefVectors([]Link.Vec3{refPhi, refTheta})
 	n.postArcs()
 }
 
@@ -27,5 +27,5 @@ func (n *PhiTheta) postArcs() {
 }
 
 func (n *PhiTheta) postTicks() {
-	n.geom.KindPosts().PostTicks(int32(Links.TurnTicks * n.peer.S))
+	n.geom.KindPosts().PostTicks(int32(Link.TurnTicks * n.peer.S))
 }

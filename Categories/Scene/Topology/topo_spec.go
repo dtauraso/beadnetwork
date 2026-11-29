@@ -6,7 +6,7 @@ import (
 
 	NodeBuf "github.com/dtauraso/beadnetwork/Categories/Node"
 
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
@@ -74,7 +74,7 @@ type TopoSpec struct {
 
 	Constants polarindex.SceneConstants
 
-	Links []Links.Link
+	Links []Link.Link
 	Rho   float64
 }
 

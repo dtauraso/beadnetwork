@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
 const (
@@ -34,7 +34,7 @@ func IsOneColGrid(path string) bool { return gridVersionOf(path) == oneColGridVe
 
 type OldBase struct {
 	Origin OldStart
-	Total  Links.Ints
+	Total  Link.Ints
 }
 
 type OldGrid struct {
@@ -160,7 +160,7 @@ func ReadOldGrid(path string) (OldGrid, bool, error) {
 	for from, old := range legacyBase(h.Base) {
 		b := g.Base[from]
 		b.Origin.S = 100
-		b.Origin.Phi, b.Origin.Theta = Links.LegacyTicks(old[0], 100), Links.LegacyTicks(old[1], 100)
+		b.Origin.Phi, b.Origin.Theta = Link.LegacyTicks(old[0], 100), Link.LegacyTicks(old[1], 100)
 		g.Base[from] = b
 	}
 	if err := colsOf(h.ID, rows, g.Cols); err != nil {

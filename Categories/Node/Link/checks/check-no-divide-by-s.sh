@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# PLACEMENT: Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks (Sum), and s only multiplies: no float increment/reference, no division by s
+# PLACEMENT: Categories/Node/Link/**/*.go, Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks (Sum), and s only multiplies: no float increment/reference, no division by s
 
 set -euo pipefail
 
@@ -11,7 +11,7 @@ report="$(python3 - <<'PY'
 import os, re
 
 hits = []
-link = "Categories/Node/Links/link.go"
+link = "Categories/Node/Link/link.go"
 src = open(link, encoding="utf-8").read()
 if not re.search(r'^type Ints struct\{ Phi, Theta, R, S int \}$', src, re.M):
     hits.append(f"{link}: Ints is not `struct{{ Phi, Theta, R, S int }}` — Δ and increment numbers are whole")
@@ -23,7 +23,7 @@ if not re.search(r'^type Sum struct\{ Phi, Theta, R, S int \}$', src, re.M):
     hits.append(f"{link}: Sum is not `struct{{ Phi, Theta, R, S int }}` — the Δ sum holds whole ticks, S per step, for φ, θ and r")
 
 divide = re.compile(r'/\s*(float64\()?\s*(s|S|[\w.]*\.S|ShownS\([^)]*\)|ScaleOf\([^)]*\)|SOf\([^)]*\))\b\)?')
-for root in ("Categories/Node/Links", "Categories/Chrome/Pills/Builder", "Categories/Scene/Dispatch"):
+for root in ("Categories/Node/Link", "Categories/Node/Links","Categories/Chrome/Pills/Builder", "Categories/Scene/Dispatch"):
     for p in sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs):
         if not p.endswith(".go"):
             continue

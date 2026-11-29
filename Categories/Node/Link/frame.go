@@ -1,4 +1,4 @@
-package Links
+package Link
 
 import (
 	"math"

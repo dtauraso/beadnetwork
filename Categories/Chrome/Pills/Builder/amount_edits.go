@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
 type StepLink struct {
-	Links.Link
-	D, Inc Links.Ints
+	Link.Link
+	D, Inc Link.Ints
 }
 
 func (m Model) stepLink(e StepEdge) (StepLink, bool) {
@@ -24,12 +25,12 @@ func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	return StepLink{Link: l, D: a.D, Inc: a.Inc}, true
 }
 
-func (m Model) baseR(l Links.Link) int {
-	return l.Delta.R - m.Sent[Edge{From: l.From, To: l.To}].R*Links.ShownS(l.Delta.S)
+func (m Model) baseR(l Link.Link) int {
+	return l.Delta.R - m.Sent[Edge{From: l.From, To: l.To}].R*Link.ShownS(l.Delta.S)
 }
 
-func (m Model) rAfter(l Links.Link, steps int) int {
-	return m.baseR(l) + steps*Links.ShownS(l.Delta.S)
+func (m Model) rAfter(l Link.Link, steps int) int {
+	return m.baseR(l) + steps*Link.ShownS(l.Delta.S)
 }
 
 func IsAmountEdit(a Act) bool {
@@ -59,7 +60,7 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 			sign = a.Sign
 		}
 		cur.Step(a.K, sign)
-		if a.K == Links.KR {
+		if a.K == Link.KR {
 			l, _ := m.Link(e.From, e.To)
 			for m.rAfter(l, m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R) < 0 {
 				cur.D.R++
@@ -83,21 +84,21 @@ func incEdit(a *Amount, k string, sign int, typed *float64, name string) string 
 		}
 		v = int(*typed)
 	}
-	if k == Links.KR && v <= 0 {
+	if k == Link.KR && v <= 0 {
 		return fmt.Sprintf("%s nΔr %d: it must stay above 0, so it stays at %d", name, v, inc)
 	}
 	*a.Inc.At(k) = v
 	return ""
 }
 
-func way(all Links.Lock, k string) int {
+func way(all Link.Lock, k string) int {
 	if v := *all.At(k); v != 0 {
 		return v
 	}
 	return 1
 }
 
-func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (string, []Links.Envelope, error) {
+func (m *Model) headEdit(step int, op, k string, sign int, locks Link.Lock) (string, []Links.Envelope, error) {
 	if sign == 0 {
 		return "", nil, nil
 	}
@@ -117,7 +118,7 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 			case m.rAfter(l, m.Through(step, edge).R+sign*a.Inc.R) < 0:
 				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
 			default:
-				a.Step(Links.KR, sign)
+				a.Step(Link.KR, sign)
 			}
 		}
 		switch op {
@@ -128,10 +129,10 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 		default:
 			switch k {
 			case Links.KBoth:
-				a.Step(Links.KPhi, sign*way(locks, Links.KPhi))
-				a.Step(Links.KTheta, sign*way(locks, Links.KTheta))
-				stepR(sign * way(locks, Links.KR))
-			case Links.KR:
+				a.Step(Link.KPhi, sign*way(locks, Link.KPhi))
+				a.Step(Link.KTheta, sign*way(locks, Link.KTheta))
+				stepR(sign * way(locks, Link.KR))
+			case Link.KR:
 				stepR(sign)
 			default:
 				a.Step(k, sign)

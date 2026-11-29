@@ -8,7 +8,7 @@ The software is a 3D simulation system. It is a network of nodes joined by links
 link is held by the node it goes into, and holds its own polar start (φ, θ, r) and an
 integer Δ on top of it, one for each of φ, θ and r.
 
-- **To read it:** `Categories/Node/Links/link.go`, type `Link`: `From`, `To`,
+- **To read it:** `Categories/Node/Link/link.go`, type `Link`: `From`, `To`,
   `Start` (φ, θ, r), `Delta`, `Increment`.
 
 ## Steps

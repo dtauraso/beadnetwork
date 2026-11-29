@@ -199,10 +199,10 @@
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
   <path class="arrow-link" d="M270,562 L270,610"/><text class="small l" x="280" y="592">holds one: in *Link</text>
-  <rect class="link-box" x="40" y="612" width="470" height="176" rx="6"/><text class="title l" x="54" y="636">Node/Links: the link</text>
+  <rect class="link-box" x="40" y="612" width="470" height="176" rx="6"/><text class="title l" x="54" y="636">Node/Link: the link</text>
   <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">Link{From, To, Delta}; Sum, Ints</text>
   <text class="mono" x="54" y="698">frame.go</text><text class="small" x="250" y="698">Sum(link, ref): Δ sum → angles</text>
-  <text class="mono" x="54" y="728">ref.go</text><text class="small" x="250" y="728">Turn, LinkVec: the link's vector</text>
+  <text class="mono" x="54" y="728">turn.go</text><text class="small" x="250" y="728">Turn, LinkVec: the link's vector</text>
   <text class="mono" x="54" y="758">arc_path.go</text><text class="small" x="250" y="758">Arcs: the link drawn as arcs</text>
 
   <path class="arrow-node" d="M22,562 L22,828"/><text class="small n" x="28" y="596">writes</text>
@@ -214,7 +214,7 @@
   <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
   <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
-<figcaption>Orange arrows are what the UI sends a node. The node and the link share the Node/Links directory: the node files take messages and move the node; the link files are the link's data and the math that turns its Δ sum into a vector and arcs.</figcaption>
+<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link is the Node/Link directory: the link's data and the math that turns its Δ sum into a vector and arcs.</figcaption>
 </figure>
 
 </main>

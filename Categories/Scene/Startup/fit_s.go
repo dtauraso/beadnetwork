@@ -8,7 +8,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet/Scalar"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
 )
@@ -16,7 +16,7 @@ import (
 type linkLayer struct {
 	nodeDir string
 	drag    bool
-	links   []Links.Link
+	links   []Link.Link
 }
 
 func FitTopStepsS(scenePath string) error {
@@ -102,7 +102,7 @@ func dropNodeS(root string, ids []string) int {
 		for _, path := range []string{filepath.Join(drag, Files.FileS), filepath.Join(base, Files.FileS)} {
 			s := 1
 			if Files.ReadIfExists(path, &s) {
-				top = max(top, Links.ShownS(s))
+				top = max(top, Link.ShownS(s))
 				_ = os.Remove(path)
 			}
 		}

@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
@@ -44,7 +45,7 @@ func migrate(path string) error {
 	level := StepStore.LevelPath(g.Level)
 	at := func(step int) []int { return append(slices.Clone(level), step) }
 	shown := g.ShownCol()
-	sums := map[string]Links.Ints{}
+	sums := map[string]Link.Ints{}
 	for ci, c := range g.Cols {
 		p := at(c.Step)
 		if !isLeaf(p) {
@@ -56,7 +57,7 @@ func migrate(path string) error {
 		for _, in := range c.In {
 			l := in.Link
 			d := g.Old[ci][l.From].D
-			a := Links.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
+			a := Link.Ints{Phi: d.Phi, Theta: d.Theta, R: d.R}
 			if err := StepStore.WriteAmount(StepStore.PathDir(root, p), StepStore.Edge{From: l.From, To: g.ID}, StepStore.Amount{D: a, Inc: g.Old[ci][l.From].Inc}); err != nil {
 				return err
 			}

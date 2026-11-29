@@ -1,5 +1,7 @@
 package Links
 
+import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+
 const All = "*"
 
 type Envelope struct {
@@ -16,7 +18,7 @@ const KBoth = "both"
 
 type Amount struct {
 	From string
-	D    Ints
+	D    Link.Ints
 }
 
 type SetS struct{ V int }
@@ -25,7 +27,7 @@ type SetTickMs struct{ V int }
 
 type Connect struct {
 	From string
-	At   Place
+	At   Link.Place
 }
 
 type Linked struct {
@@ -34,13 +36,13 @@ type Linked struct {
 
 type Put struct {
 	From  string
-	At    Vec3
+	At    Link.Vec3
 	Round int
 }
 
 type Moved struct {
 	ID    string
-	By    Vec3
-	At    Vec3
+	By    Link.Vec3
+	At    Link.Vec3
 	Round int
 }

@@ -93,25 +93,25 @@ func writeCounts(root string, nodes, edges int) error {
 	return Files.WriteAtomic(edgesPath(root), edges)
 }
 
-type Link struct {
+type EdgePorts struct {
 	SrcPort    string
 	TargetPort string
 	Broadcast  bool
 }
 
-func linkRefusalFor(src, srcKind string, srcFound bool, kind string) (Link, string, bool) {
+func linkRefusalFor(src, srcKind string, srcFound bool, kind string) (EdgePorts, string, bool) {
 	targetPort, hasIn := firstPortOfDir(kind, PortIn)
 	if !hasIn {
-		return Link{}, fmt.Sprintf("%s takes no input, so nothing can connect to it", kind), false
+		return EdgePorts{}, fmt.Sprintf("%s takes no input, so nothing can connect to it", kind), false
 	}
 	if !srcFound {
-		return Link{}, fmt.Sprintf("no geometry for %s", src), false
+		return EdgePorts{}, fmt.Sprintf("no geometry for %s", src), false
 	}
 	srcPort, broadcast, hasOut := firstOutputPort(srcKind)
 	if !hasOut {
-		return Link{}, fmt.Sprintf("%s has no output to connect from", srcKind), false
+		return EdgePorts{}, fmt.Sprintf("%s has no output to connect from", srcKind), false
 	}
-	return Link{SrcPort: srcPort, TargetPort: targetPort, Broadcast: broadcast}, "", true
+	return EdgePorts{SrcPort: srcPort, TargetPort: targetPort, Broadcast: broadcast}, "", true
 }
 
 func firstOutputPort(kind string) (name string, broadcast, ok bool) {

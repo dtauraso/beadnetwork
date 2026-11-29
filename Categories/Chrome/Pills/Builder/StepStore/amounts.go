@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 )
 
@@ -26,25 +26,25 @@ const (
 type Edge struct{ From, To string }
 
 type Amount struct {
-	D, Inc Links.Ints
+	D, Inc Link.Ints
 }
 
-func NewAmount() Amount { return Amount{Inc: Links.Ints{Phi: 1, Theta: 1, R: 1}} }
+func NewAmount() Amount { return Amount{Inc: Link.Ints{Phi: 1, Theta: 1, R: 1}} }
 
 func (a *Amount) Step(k string, sign int) { *a.D.At(k) += sign * *a.Inc.At(k) }
 
 func (a Amount) Presses() int {
 	n := 0
-	for _, k := range []string{Links.KPhi, Links.KTheta, Links.KR} {
+	for _, k := range []string{Link.KPhi, Link.KTheta, Link.KR} {
 		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
 		n = max(n, int(math.Ceil(math.Abs(float64(d))/float64(inc))))
 	}
 	return n
 }
 
-func (a Amount) After(presses int) Links.Ints {
-	var out Links.Ints
-	for _, k := range []string{Links.KPhi, Links.KTheta, Links.KR} {
+func (a Amount) After(presses int) Link.Ints {
+	var out Link.Ints
+	for _, k := range []string{Link.KPhi, Link.KTheta, Link.KR} {
 		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
 		v := min(abs(d), max(0, presses)*inc)
 		if d < 0 {

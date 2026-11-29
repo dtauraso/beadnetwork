@@ -3,25 +3,27 @@ package Links
 import (
 	"maps"
 	"slices"
+
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
 type InCell struct {
-	Link Link
-	Sum  Angles
+	Link Link.Link
+	Sum  Link.Angles
 }
 
 type OutCell struct {
-	Link       Link
-	Sum        Angles
-	Start, End Vec3
+	Link       Link.Link
+	Sum        Link.Angles
+	Start, End Link.Vec3
 	Steps      int
 }
 
 type Node struct {
 	ID         string
-	Ref        Ref
-	At         Place
-	Pos, Label Vec3
+	Ref        Link.Ref
+	At         Link.Place
+	Pos, Label Link.Vec3
 	In         *InCell
 	Out        []OutCell
 }
@@ -32,15 +34,15 @@ type NodeGeom struct {
 }
 
 type OutLink struct {
-	Link Link
-	At   Place
+	Link Link.Link
+	At   Link.Place
 }
 
-func (n Node) Links() []Link {
+func (n Node) Links() []Link.Link {
 	if n.In == nil {
 		return nil
 	}
-	return []Link{n.In.Link}
+	return []Link.Link{n.In.Link}
 }
 
 func (n Node) InFrom(from string) (InCell, bool) {
@@ -67,7 +69,7 @@ func (p *Peer) Node() Node { return p.node.Clone() }
 
 func (p *Peer) Snap() []Envelope {
 	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos()}
-	n.Label = n.Pos.Add(Vec3{Y: p.geom.NodeR})
+	n.Label = n.Pos.Add(Link.Vec3{Y: p.geom.NodeR})
 	var out []Envelope
 	if l := p.in; l != nil {
 		if l.Delta.S != p.S {
@@ -83,10 +85,10 @@ func (p *Peer) Snap() []Envelope {
 	for _, to := range slices.Sorted(maps.Keys(p.out)) {
 		o, ok := p.outs[to]
 		if !ok {
-			o.Link = Link{From: p.ID, To: to}
+			o.Link = Link.Link{From: p.ID, To: to}
 		}
 		o.Start = n.Pos
-		o.Sum = p.Frame.Sum(o.Link, RefTurn(*p.Ref))
+		o.Sum = p.Frame.Sum(o.Link, Link.RefTurn(*p.Ref))
 		if p.geom.LineSteps != nil {
 			o.Steps = p.geom.LineSteps(o.End.Sub(o.Start).Length())
 		}

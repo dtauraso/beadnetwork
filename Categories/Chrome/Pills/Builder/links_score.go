@@ -7,7 +7,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
 const notTurned = "not turned"
@@ -19,15 +19,15 @@ func signed(n int) string {
 	return strings.Replace(strconv.Itoa(n), "-", "−", 1)
 }
 
-func dialOf(d Links.Ints) Sheet.Dial {
+func dialOf(d Link.Ints) Sheet.Dial {
 	if d.Phi == 0 && d.Theta != 0 {
-		return axisDial(d, Links.KTheta)
+		return axisDial(d, Link.KTheta)
 	}
-	return axisDial(d, Links.KPhi)
+	return axisDial(d, Link.KPhi)
 }
 
-func axisDial(d Links.Ints, k string) Sheet.Dial {
-	if k == Links.KTheta {
+func axisDial(d Link.Ints, k string) Sheet.Dial {
+	if k == Link.KTheta {
 		return Sheet.Dial{Axis: Sheet.DialTheta, Turn: float32(d.Theta)}
 	}
 	return Sheet.Dial{Axis: Sheet.DialPhi, Turn: float32(d.Phi)}
@@ -97,7 +97,7 @@ func (m Model) stepCol(n int) Fill.Column {
 	return c
 }
 
-func (m Model) nodeOf(step int, id string, links []Links.Link) Fill.Node {
+func (m Model) nodeOf(step int, id string, links []Link.Link) Fill.Node {
 	var n Fill.Node
 	for _, l := range links {
 		n.Links = append(n.Links, m.linkOf(step, l))
@@ -105,9 +105,9 @@ func (m Model) nodeOf(step int, id string, links []Links.Link) Fill.Node {
 	return n
 }
 
-func (m Model) hot(l Links.Link) bool { return m.Hot.Node == l.From && m.Hot.To == l.To }
+func (m Model) hot(l Link.Link) bool { return m.Hot.Node == l.From && m.Hot.To == l.To }
 
-func (m Model) linkOf(step int, l Links.Link) Fill.Link {
+func (m Model) linkOf(step int, l Link.Link) Fill.Link {
 	e := StepEdge{step, l.From, l.To}
 	sl, ok := m.stepLink(e)
 	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},

@@ -1,11 +1,13 @@
 package Links
 
+import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+
 func (p *Peer) stepAll(m StepAll) []Envelope {
 	shifted := p.shift()
 	p.round, p.point, p.placed = m.Round, p.Pos(), p.in == nil
 	out := shifted
 	if p.placed {
-		out = append(append(out, p.tell()...), p.movedTo(Vec3{})...)
+		out = append(append(out, p.tell()...), p.movedTo(Link.Vec3{})...)
 	}
 	held := p.held
 	p.held = nil
@@ -35,16 +37,16 @@ func (p *Peer) recover(m Put) []Envelope {
 	}
 	p.placed = true
 	p.point = p.Pos()
-	return append(p.tell(), p.movedTo(Vec3{})...)
+	return append(p.tell(), p.movedTo(Link.Vec3{})...)
 }
 
-func (p *Peer) step(d Vec3) Vec3 {
+func (p *Peer) step(d Link.Vec3) Link.Vec3 {
 	was := p.Pos()
 	*p.At = p.Frame.GridNear(was.Add(d), *p.At)
 	return p.Pos().Sub(was)
 }
 
-func (p *Peer) movedTo(by Vec3) []Envelope {
+func (p *Peer) movedTo(by Link.Vec3) []Envelope {
 	var out []Envelope
 	for _, id := range p.neighbours() {
 		out = append(out, Envelope{To: id, Msg: Moved{ID: p.ID, By: by, At: p.Pos(), Round: p.round}})
@@ -67,7 +69,7 @@ func (p *Peer) shift() []Envelope {
 	return p.moveBy(p.toEnd())
 }
 
-func (p *Peer) moveBy(d Vec3) []Envelope {
+func (p *Peer) moveBy(d Link.Vec3) []Envelope {
 	if d.Length() < 1e-12 {
 		return nil
 	}
