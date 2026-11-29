@@ -88,9 +88,6 @@ type Link struct {
 	Picked    bool
 	Order     int
 	Part      float64
-
-	known      bool
-	knownTheta float64
 }
 
 const NewLinkOrder = 1 << 20
@@ -221,8 +218,4 @@ func Measure(f Frame, was Angles, p, t Vec3) Angles {
 		}
 	}
 	return Angles{Phi: Wrap(s, best.Phi), Theta: Wrap(s, best.Theta), R: n / f.Rho}
-}
-
-func (l *Link) Remeasure(f Frame, ref Turn, p, t Vec3) {
-	l.Start.Cut(Measure(f, l.Dir(), Vec3{}, ref.Unrotate(t.Sub(p))))
 }

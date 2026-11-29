@@ -71,7 +71,7 @@ func (p *Peer) startEdit(m StartEdit) []Envelope {
 	was := p.vecOf(l)
 	l.Start = t.Start
 	p.touched(m.From)
-	return p.turnedBy(m.From, p.vecOf(l).Sub(was))
+	return p.turnedBy(p.toEnd(l, p.vecOf(l).Sub(was)))
 }
 
 func editStart(l *Link, m StartEdit, name string) string {

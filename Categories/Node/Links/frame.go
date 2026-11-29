@@ -133,18 +133,3 @@ func (l *Link) MarkWays() {
 		l.Way.Theta = s
 	}
 }
-
-func (s *Start) otherPair() {
-	per := s.per()
-	s.Tick = Ticks{Phi: WrapTicks(per, -s.Tick.Phi), Theta: WrapTicks(per, s.Tick.Theta+TurnTicks*per/2)}
-}
-
-func (p *Peer) keepTheta(l *Link) {
-	if l.Way.Theta != WayNone {
-		return
-	}
-	d := float64(l.Start.Tick.Theta)/float64(TurnTicks*l.Start.per()) - l.knownTheta
-	if d -= math.Round(d); math.Abs(d) >= 0.25 {
-		l.Start.otherPair()
-	}
-}
