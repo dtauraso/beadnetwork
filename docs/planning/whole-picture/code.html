@@ -102,7 +102,7 @@
 
 <h2>3. What a node does with it</h2>
 <figure>
-<svg viewBox="0 0 760 430" role="img" aria-label="On Amount d the node adds d to the link's delta sum; if the link is not picked START drops by d so the drawn vector stays, if it is picked the node moves by how much the drawn vector changed and tells its neighbours; remeasure sets START from the gap then takes the delta sum out">
+<svg viewBox="0 0 760 430" role="img" aria-label="On Amount d the node adds d to the link's delta sum; if the link is not picked START drops by d so the drawn vector stays, if it is picked the node goes to the sender's place plus the link's vector and tells its neighbours; a neighbour with a picked link from it goes to that link's end, one with an unpicked link does nothing and the arrow detaches">
   <rect class="link-box" x="20" y="14" width="250" height="52" rx="6"/>
   <text class="mono" x="34" y="36">Amount{From, D, Play}</text><text class="small" x="34" y="56">Peer.amount: Links/amount.go</text>
   <path class="arrow-link" d="M145,66 L145,96"/>
@@ -118,17 +118,10 @@
   <path class="arrow" d="M220,178 L330,178"/><text class="small" x="274" y="170" text-anchor="middle">yes</text>
   <rect class="plain-box" x="330" y="150" width="200" height="98" rx="5"/>
   <text class="mono" x="344" y="172">shift → moveBy</text>
-  <text class="small" x="344" y="194">the node moves by how much</text><text class="small" x="344" y="212">its picked link's drawn vector</text><text class="small" x="344" y="230">changed (Play: Moving = D)</text>
-  <path class="arrow" d="M430,248 L430,286"/>
-  <rect class="plain-box" x="330" y="286" width="200" height="60" rx="5"/>
-  <text class="small" x="344" y="308">its other, unpicked links</text><text class="small" x="344" y="326">are remeasured</text>
+  <text class="small" x="344" y="194">the node goes to the sender's</text><text class="small" x="344" y="212">place + the link's vector</text><text class="small" x="344" y="230">(Play: Moving = D)</text>
   <path class="arrow-link" d="M530,198 L600,198"/><text class="mono" x="610" y="194">Moved</text><text class="small" x="610" y="212">to every neighbour</text>
-  <text class="small" x="610" y="234">picked from it: moves too</text><text class="small" x="610" y="252">else: remeasures</text>
-
-  <rect class="link-box" x="330" y="366" width="410" height="52" rx="6"/>
-  <text class="mono" x="344" y="388">remeasure: Start = the gap now;  Start −= Delta</text>
-  <text class="small" x="344" y="408">Peer.remeasure, Links/ref.go: only START changes; the Δ sum stays</text>
-  <path class="arrow" d="M430,346 L430,366"/>
+  <text class="small" x="610" y="234">picked from it: goes to</text><text class="small" x="610" y="252">that link's end</text>
+  <text class="small" x="610" y="274">unpicked: nothing,</text><text class="small" x="610" y="292">the arrow detaches</text>
 
   <rect class="screen-box" x="20" y="342" width="290" height="76" rx="6"/>
   <text class="title" x="34" y="364" style="fill: var(--screen)">drawn</text>

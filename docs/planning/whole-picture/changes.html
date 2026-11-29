@@ -33,7 +33,6 @@
 <tr><td>Δ sum φ, θ ticks, r: the amounts the UI sent, added</td><td>Three totals: <code>Delta</code> (this column), <code>Total</code> (the columns before it) and <code>Base.Total</code> (earlier levels); <code>Sum()</code> = Total + Delta</td><td>One Δ sum: each amount the UI sends is added to it, and a deleted amount is taken out.</td></tr>
 <tr><td>The link, once</td><td>A link is copied into every column of every level's grid (<code>Col.In</code>, <code>Grid.Cols</code>); <code>bind</code>, <code>fitLinks</code>, <code>Snap</code>, <code>compute</code> copy between the node and its columns (<code>grid_peer.go</code>)</td><td>One link per connection, held by its node. Columns, <code>Grid</code>, <code>Col</code> and the copying go.</td></tr>
 <tr><td>Drawn at START + Δ sum, turned by the sender's ref</td><td><code>LinkVec</code> = ref.Rotate(START + Total + Delta) (<code>ref.go</code>, <code>Link.Drawn</code>)</td><td>Drawn from START + the one Δ sum. The ref turn stays.</td></tr>
-<tr><td>Remeasure updates START</td><td><code>remeasure</code> updates <code>Link.Start</code>, then writes the result into the grid's <code>Base.Origin</code> too (<code>ref.go</code>, <code>setOrigin</code>)</td><td>Remeasure updates the link's START only.</td></tr>
 
 <tr><th colspan="3">Frame → screen</th></tr>
 <tr><th>Diagram</th><th>Main today</th><th>Change</th></tr>
