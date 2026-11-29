@@ -37,10 +37,11 @@ const (
 	FileOneR          = "one-r.bin"
 	FileSumPhi        = "delta-phi-tick.bin"
 	FileSumTheta      = "delta-theta-tick.bin"
-	FileSumR          = "delta-r-sum.bin"
+	FileSumR          = "delta-r-tick.bin"
+	fileSumROld       = "delta-r-sum.bin"
 )
 
-var oldLinkFiles = []string{FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR}
+var oldLinkFiles = []string{FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld}
 
 func BaseLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirLinks) }
 
@@ -108,7 +109,11 @@ func readSum(dir string) Links.Sum {
 	ReadIfExists(filepath.Join(dir, FileDeltaS), &d.S)
 	if ReadIfExists(filepath.Join(dir, FileSumPhi), &d.Phi) {
 		ReadIfExists(filepath.Join(dir, FileSumTheta), &d.Theta)
-		ReadIfExists(filepath.Join(dir, FileSumR), &d.R)
+		if !ReadIfExists(filepath.Join(dir, FileSumR), &d.R) {
+			var r float64
+			ReadIfExists(filepath.Join(dir, fileSumROld), &r)
+			d.R = Links.LegacyTicks(r, d.S)
+		}
 		return d
 	}
 	var o OldLink

@@ -51,11 +51,10 @@ func (m Model) turnCard(step int, l StepLink) *Fill.Card {
 }
 
 func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Links.Ints) {
-	base := m.baseR(l.Link)
-	start, end := base+float64(through.R-l.D.R), base+float64(through.R)
+	start, end := m.rAfter(l.Link, through.R-l.D.R), m.rAfter(l.Link, through.R)
 	fixed := m.FixedR(l.Link)
-	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end) * 1.25), Fixed: fixed}
-	atZero := end < 1e-9
+	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end)) * 1.25, Fixed: fixed}
+	atZero := end <= 0
 	r.A.DownDim, r.A.UpDim = fixed || atZero, fixed
 	if fixed {
 		r.Why = "r fixed: " + m.fixedShort(l.Link)

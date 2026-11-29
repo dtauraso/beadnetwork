@@ -46,7 +46,7 @@ func (o OldLink) Sum() Links.Sum {
 	return Links.Sum{
 		Phi:   signedTicks(p, o.Start.Phi) + o.D.Phi*p,
 		Theta: signedTicks(p, o.Start.Theta) + o.D.Theta*p,
-		R:     o.Start.R + float64(o.D.R),
+		R:     Links.LegacyTicks(o.Start.R, p) + o.D.R*p,
 		S:     o.Start.S,
 	}
 }

@@ -25,8 +25,12 @@ func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	return StepLink{Link: l, D: a.D}, true
 }
 
-func (m Model) baseR(l Links.Link) float64 {
-	return l.Delta.R - float64(m.Sent[Edge{From: l.From, To: l.To}].R)
+func (m Model) baseR(l Links.Link) int {
+	return l.Delta.R - m.Sent[Edge{From: l.From, To: l.To}].R*Links.ShownS(l.Delta.S)
+}
+
+func (m Model) rAfter(l Links.Link, steps int) int {
+	return m.baseR(l) + steps*Links.ShownS(l.Delta.S)
 }
 
 func IsAmountEdit(a Act) bool {
@@ -68,8 +72,8 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 		cur.Step(a.K, sign)
 		if a.K == Links.KR {
 			l, _ := m.Link(e.From, e.To)
-			if end := m.baseR(l) + float64(m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R); end < 0 {
-				cur.D.R += int(math.Ceil(-end - 1e-9))
+			for m.rAfter(l, m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R) < 0 {
+				cur.D.R++
 			}
 		}
 	case OpIncrement:
@@ -144,7 +148,7 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Links.Lock) (st
 			switch {
 			case m.FixedR(l):
 				refused = fmt.Sprintf("%s Δr: a node it joins has more than one incoming link, so no radius it is part of can change; Δr stays at %v", name, a.D.R)
-			case m.baseR(l)+float64(m.Through(step, edge).R+sign*a.Inc.R) < 0:
+			case m.rAfter(l, m.Through(step, edge).R+sign*a.Inc.R) < 0:
 				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
 			default:
 				a.Step(Links.KR, sign)

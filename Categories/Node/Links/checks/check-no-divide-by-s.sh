@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# PLACEMENT: Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks plus r (Sum), and s only multiplies: no float increment/reference, no division by s
+# PLACEMENT: Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks (Sum), and s only multiplies: no float increment/reference, no division by s
 
 set -euo pipefail
 
@@ -21,8 +21,8 @@ if not re.search(r'^\s+Increment\s+Ints$', src, re.M):
     hits.append(f"{link}: Link.Increment is not Ints")
 if not re.search(r'^\s+Delta\s+Sum$', src, re.M):
     hits.append(f"{link}: Link.Delta is not Sum")
-if not re.search(r'^type Sum struct \{\n\tPhi, Theta int\n\tR +float64\n\tS +int\n\}$', src, re.M):
-    hits.append(f"{link}: Sum is not `{{ Phi, Theta int; R float64; S int }}` — the Δ sum holds whole ticks (S per step) and r")
+if not re.search(r'^type Sum struct\{ Phi, Theta, R, S int \}$', src, re.M):
+    hits.append(f"{link}: Sum is not `struct{{ Phi, Theta, R, S int }}` — the Δ sum holds whole ticks, S per step, for φ, θ and r")
 
 divide = re.compile(r'/\s*(float64\()?\s*(s|S|[\w.]*\.S|ShownS\([^)]*\)|ScaleOf\([^)]*\)|SOf\([^)]*\))\b\)?')
 for root in ("Categories/Node/Links", "Categories/Chrome/Pills/Builder", "Categories/Scene/Dispatch"):

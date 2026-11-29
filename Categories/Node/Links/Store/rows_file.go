@@ -138,6 +138,8 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			}
 			if _, ok := vs[RowDeltaPhi]; !ok {
 				l.Delta = oldLinkOf(vs, i).Sum()
+			} else if _, ok := vs[RowDeltaR]; !ok {
+				l.Delta.R = Links.LegacyTicks(at(vs, rowDeltaROld, i).F, l.Delta.S)
 			}
 			for _, r := range sumRows {
 				r.put(&sum, at(vs, r.name, i))

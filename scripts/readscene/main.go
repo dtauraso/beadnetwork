@@ -178,8 +178,8 @@ func dumpSequence(out *bufio.Writer, root string, k int, constants polarindex.Sc
 
 		d := l.Dir()
 		v := f.Vec(1, d)
-		fmt.Fprintf(out, "  link %s→%s  Δ sum φ=%d θ=%d ticks r=%s s=%d   direction φ=%s θ=%s r=%s   vector x=%s y=%s z=%s\n",
-			l.From, l.To, l.Delta.Phi, l.Delta.Theta, num(l.Delta.R), l.Delta.S, num(d.Phi), num(d.Theta), num(d.R), num(v.X), num(v.Y), num(v.Z))
+		fmt.Fprintf(out, "  link %s→%s  Δ sum φ=%d θ=%d r=%d ticks s=%d   direction φ=%s θ=%s r=%s   vector x=%s y=%s z=%s\n",
+			l.From, l.To, l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S, num(d.Phi), num(d.Theta), num(d.R), num(v.X), num(v.Y), num(v.Z))
 		fmt.Fprintf(out, "           increment φ=%d θ=%d r=%d s=%d   lock φ=%d θ=%d   picked=%v  order=%d\n",
 			l.Increment.Phi, l.Increment.Theta, l.Increment.R, l.Increment.S, l.Lock.Phi, l.Lock.Theta, l.Picked, l.Order)
 		if from, ok := seed.Places[l.From]; ok {
