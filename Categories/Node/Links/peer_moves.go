@@ -54,11 +54,10 @@ func (p *Peer) movedTo(by Vec3) []Envelope {
 
 func (p *Peer) moved(m Moved) []Envelope {
 	p.heard[m.ID] = max(p.heard[m.ID], m.Round)
-	if !p.from(m.ID) {
-		return nil
+	if p.from(m.ID) {
+		p.senderAt = m.At
 	}
-	p.senderAt = m.At
-	return p.moveBy(p.toEnd())
+	return nil
 }
 
 func (p *Peer) shift() []Envelope {

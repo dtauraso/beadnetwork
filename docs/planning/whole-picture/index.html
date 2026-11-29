@@ -93,7 +93,7 @@
 
 <h2>The messages</h2>
 <figure>
-<svg viewBox="0 0 530 300" role="img" aria-label="The messages: the UI sends node B one Amount for its link from A; B adds it to the delta sum and places itself at A's place plus the vector, then tells its neighbours with Moved. When A moves, A's Moved carries A's place, and B follows.">
+<svg viewBox="0 0 530 300" role="img" aria-label="The messages: the UI sends node B one Amount for its link from A; B adds it to the delta sum and places itself at A's place plus the vector, then tells its neighbours with Moved. When A moves, A's Moved carries A's place; B records it and does not move.">
   <text class="title" x="60" y="30" text-anchor="middle" style="fill: var(--ui)">UI</text>
   <text class="title" x="290" y="30" text-anchor="middle" style="fill: var(--link)">node B</text>
   <text class="title" x="470" y="30" text-anchor="middle">sender A</text>
@@ -104,10 +104,10 @@
   <path class="arrow-link" d="M290,150 L464,150"/><text class="mono" x="300" y="142">Moved{B's place}</text>
   <text class="small" x="300" y="168">A redraws its out edge</text>
   <path class="arrow" d="M470,220 L296,220"/><text class="mono" x="320" y="212">Moved{A's place}</text>
-  <text class="small" x="300" y="240">B keeps A's place and follows</text>
+  <text class="small" x="300" y="240">B keeps A's place; B stays put</text>
   <text class="small" x="20" y="272">the UI sends one Amount per changed link</text>
 </svg>
-<figcaption>B keeps its sender's last place, from the seed, A's Put or A's Moved, and adds the vector to it.</figcaption>
+<figcaption>B moves only when its own link changes. Then it adds the vector to the last place A sent: from the seed, A's Put or A's Moved.</figcaption>
 </figure>
 
 <h2>One link in</h2>
@@ -121,7 +121,7 @@
   <path class="arrow-link" d="M84,202 L354,229"/><text class="small" x="220" y="236">C's one link in</text>
   <text class="small" x="20" y="276">out: any number · in: one, held as one variable</text>
 </svg>
-<figcaption>Each node's place is the sum along its one chain back to a node with none. A Connect from another node replaces the link a node holds; a seed with two links into one node panics at load.</figcaption>
+<figcaption>When a node's link in changes, its place becomes its sender's place + that link's vector; moving the sender does not move it. A Connect from another node replaces the link a node holds; a seed with two links into one node panics at load.</figcaption>
 </figure>
 
 <h2>A play</h2>

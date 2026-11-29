@@ -76,8 +76,9 @@ the start part and the end of the Δ part, each only when that part covers some 
 ## Messages
 
 - **Put** (a → b, down the link a→b): `C_a`. b recovers its own point `C_a + d` from it.
-- **Moved** (b → each node it is linked with): b's new place. A source only records the place,
-  to draw from.
+- **Moved** (b → each node it is linked with): b's new place. A node only records it: the node
+  whose link in comes from b keeps it to add its vector to the next time that link changes, and
+  no node moves on it.
 - **Connect** (UI → b, carrying a's place): b measures a new link a→b and sends a **Linked** with
   its place, so a draws it and tells b when it moves.
 - **Edits** (a step's start, Δ and increment for the link — UI → b): b changes the angles it holds and places
