@@ -28,13 +28,13 @@
 
 <h2>The two structures</h2>
 <figure>
-<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B one kind of message, an Amount for its link A to B: once when a step is shown, once per press during a play; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes and at each round; node B writes node.bin, which the UI reads back; node A draws the link as its out edge, through Frame">
+<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B an Amount for its link A to B, what changed since Sent; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes and at each round; node B writes node.bin, which the UI reads back; node A draws the link as its out edge, through Frame">
   <rect class="ui-box" x="10" y="10" width="490" height="240" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc, one per <tspan class="l">link</tspan></text>
   <rect class="plain-box" x="24" y="118" width="462" height="58" rx="5"/><text class="title" x="36" y="140">parent step</text><text class="small" x="36" y="162">inner steps only</text>
   <rect class="plain-box" x="24" y="188" width="462" height="50" rx="5"/><text class="title" x="36" y="210">Sent, Play</text><text class="small" x="36" y="228">per <tspan class="l">link</tspan>, in memory; the play in progress</text>
 
-  <path class="arrow-ui" d="M120,250 L120,320"/><text class="small" x="132" y="282" style="fill: var(--ui)">Amount: what changed since Sent</text><text class="small l" x="132" y="300">for link A→B; a step shown sends one, a play one per press</text>
+  <path class="arrow-ui" d="M120,250 L120,320"/><text class="small" x="132" y="282" style="fill: var(--ui)">Amount: what changed since Sent</text><text class="small l" x="132" y="300">for link A→B</text>
 
   <rect class="node-box" x="10" y="320" width="490" height="170" rx="8"/><text class="title n" x="24" y="344">node B (goroutine)</text>
   <rect class="link-box" x="24" y="358" width="462" height="58" rx="5"/><text class="title l" x="36" y="380">link A→B: its one link in</text><text class="small" x="36" y="402">in *Link: From, To, Δ sum</text>
