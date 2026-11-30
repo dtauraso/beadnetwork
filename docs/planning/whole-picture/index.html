@@ -13,7 +13,7 @@
 <h1>What the code does</h1>
 <div class="key">
   <span class="kn"><i></i><b class="n">node</b> a goroutine: its place, its ref, the one link it holds</span>
-  <span class="kl"><i></i><b class="l">link</b> data the node holds: From, To, Δ sum, and the vector that makes</span>
+  <span class="kl"><i></i><b class="l">link</b> data inside the destination node, not beside it: From, To, Δ sum, and the vector that makes. No other copy is changed</span>
   <span class="ku"><i></i><b class="u">UI</b> steps and their amounts</span>
 </div>
 
@@ -159,9 +159,9 @@
 
 <h2>What computes the A→B vector</h2>
 <figure>
-<div class="key"><span class="kl"><i></i><b class="l">purple</b> link data: the Δ sum and the vector</span><span class="ks"><i></i><b class="s">green</b> functions in the link package (Categories/Node/Link): the math, no goroutine, no state</span><span class="kn"><i></i><b class="n">blue</b> a node goroutine that calls it</span></div>
+<div class="key"><span class="kl"><i></i><b class="l">purple</b> data B holds, as its link in: the Δ sum, and the vector made from it</span><span class="ks"><i></i><b class="s">green</b> functions in the link package (Categories/Node/Link): the math, no goroutine, no state</span><span class="kn"><i></i><b class="n">blue</b> a node goroutine that calls it</span></div>
 <svg viewBox="0 0 640 470" role="img" aria-label="Left, top to bottom, one function, Frame.LinkVec in Node/Link: the link's delta sum in ticks, which the UI's D times S was added to; Sum.Drawn gives phi and theta in ticks and r as R divided by S; Frame.Vec, through cart, makes x, y, z with a turn of 12 times S ticks and length r times rho, flipping z when phi is past half a turn and equals theta; Turn.Rotate turns it by node A's ref, about y by theta then about z by phi. Right, two callers: node B's vecOf, on the link it holds and its copy of A's ref, to move B to A's place plus the vector; node A's outVec, on the copy of the link B sent it and its own ref, to draw the out edge.">
-  <rect class="link-box" x="20" y="10" width="290" height="62" rx="6"/><text class="title l" x="34" y="34">link A→B: Δ sum</text><text class="small" x="34" y="56">φ, θ, R in ticks, S per step; UI's D × S added</text>
+  <rect class="link-box" x="20" y="10" width="290" height="62" rx="6"/><text class="title l" x="34" y="34">B's link in, A→B: Δ sum</text><text class="small" x="34" y="56">φ, θ, R in ticks, S per step; UI's D × S added</text>
   <path class="arrow" d="M165,72 L165,100"/><rect class="screen-box" x="20" y="100" width="290" height="62" rx="6"/><text class="mono" x="34" y="124">Sum.Drawn</text><text class="small" x="34" y="146">φ, θ stay ticks; r = R ÷ S</text>
   <path class="arrow" d="M165,162 L165,190"/><rect class="screen-box" x="20" y="190" width="290" height="84" rx="6"/><text class="mono" x="34" y="214">Frame.Vec → cart</text><text class="small" x="34" y="236">angle = ticks · 2π ÷ (12·S); length r·ρ</text><text class="small" x="34" y="258">z flips when φ &gt; half a turn and φ = θ</text>
   <path class="arrow" d="M165,274 L165,302"/><rect class="screen-box" x="20" y="302" width="290" height="62" rx="6"/><text class="mono" x="34" y="326">Turn.Rotate</text><text class="small" x="34" y="348">by <tspan class="n">A's ref</tspan>: about y by θ, then z by φ</text>
@@ -176,7 +176,7 @@
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files hold the link's data and turn its delta sum into a vector, and nothing else; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows; older scenes are read by the old_ files">
+<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files define the link type the node holds, and turn its delta sum into a vector; they hold no data; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows; older scenes are read by the old_ files">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <text class="mono" x="24" y="66">StepStore/amounts.go, lock.go</text><text class="small" x="250" y="66">amount files; Lock: the both button</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
@@ -193,13 +193,13 @@
   <text class="mono" x="24" y="392">amount.go</text><text class="small" x="250" y="392">amount: Δ sum += D × S</text>
   <text class="mono" x="24" y="422">msg.go</text><text class="small" x="250" y="422">Amount{From, D}: the only angle change</text>
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
-  <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">stepAll: shift to end; Put, Moved: keep sender's place</text>
+  <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">stepAll: shift; Put, Moved: sender's place</text>
   <text class="mono" x="24" y="512">ref.go, place.go</text><text class="small" x="250" y="512">setRef; Place, Ref, RefTurn: its own</text>
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
-  <path class="arrow-link" d="M270,562 L270,610"/><text class="small l" x="280" y="592">holds one: in *Link</text>
-  <rect class="link-box" x="40" y="612" width="470" height="146" rx="6"/><text class="title l" x="54" y="636">Node/Link: the link</text>
-  <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">Link{From, To, Delta}; Sum: the Δ sum</text>
+  <path class="arrow-link" d="M270,562 L270,610"/><text class="small l" x="280" y="592">type of in *Link</text>
+  <rect class="link-box" x="40" y="612" width="470" height="146" rx="6"/><text class="title l" x="54" y="636">Node/Link: the link's type and math, no data</text>
+  <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">type Link{From, To, Delta}; type Sum</text>
   <text class="mono" x="54" y="698">frame.go</text><text class="small" x="250" y="698">Sum(link, ref): Δ sum → angles</text>
   <text class="mono" x="54" y="728">turn.go</text><text class="small" x="250" y="728">Turn, LinkVec: the link's vector</text>
   <rect class="plain-box" x="40" y="772" width="470" height="44" rx="5"/><text class="mono" x="54" y="799">Vectors/Axis</text><text class="small" x="250" y="799">Ints; Phi, Theta, R: whole numbers per axis</text>
@@ -213,7 +213,7 @@
   <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
   <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
-<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link is the Node/Link directory: the link's data and the math that turns its Δ sum into a vector, and nothing else: a node.s place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
+<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); the UI and node.bin hold only copies. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
 </figure>
 
 </main>
