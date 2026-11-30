@@ -176,7 +176,7 @@
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files define the link type the node holds, and turn its delta sum into a vector; they hold no data; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows; older scenes are read by the old_ files">
+<svg viewBox="0 0 530 930" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files define the link type the node holds, and turn its delta sum into a vector; they hold no data; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <text class="mono" x="24" y="66">StepStore/amounts.go, lock.go</text><text class="small" x="250" y="66">amount files; Lock: the both button</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
@@ -208,10 +208,6 @@
   <rect class="plain-box" x="10" y="828" width="500" height="90" rx="5"/><text class="title" x="24" y="852">node.bin and its rows</text>
   <text class="mono" x="24" y="878">PhiTheta/node_file.go</text>
   <text class="mono" x="24" y="900">Store/grid_rows.go</text><text class="mono" x="250" y="900">Store/rows_file.go, col.go</text>
-
-  <rect class="plain-box" x="10" y="938" width="500" height="96" rx="5"/><text class="title" x="24" y="962">older scenes, read and converted</text>
-  <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
-  <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
 <figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); the UI and node.bin hold only copies. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
 </figure>

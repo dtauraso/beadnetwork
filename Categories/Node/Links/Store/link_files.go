@@ -1,135 +1,14 @@
 package Store
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
 	"sort"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
-const (
-	DirLinks = "links"
-	DirDrag  = "drag"
-
-	FileSource        = "source.bin"
-	FileOrder         = "order.bin"
-	FileStartPhi      = "start-phi-tick.bin"
-	FileStartTheta    = "start-theta-tick.bin"
-	fileStartPhiOld   = "start-phi.bin"
-	fileStartThetaOld = "start-theta.bin"
-	FileStartR        = "start-r.bin"
-	FileDeltaPhi      = "delta-phi.bin"
-	FileDeltaTheta    = "delta-theta.bin"
-	FileDeltaR        = "delta-r.bin"
-	FileIncPhi        = "increment-phi.bin"
-	FileIncTheta      = "increment-theta.bin"
-	FileIncR          = "increment-r.bin"
-	FileLockPhi       = "lock-phi.bin"
-	FileLockTheta     = "lock-theta.bin"
-	FilePicked        = "picked.bin"
-	FileStartS        = "start-s.bin"
-	FileDeltaS        = "delta-s.bin"
-	FileIncS          = "increment-s.bin"
-	FileOnePhi        = "one-phi.bin"
-	FileOneTheta      = "one-theta.bin"
-	FileOneR          = "one-r.bin"
-	FileSumPhi        = "delta-phi-tick.bin"
-	FileSumTheta      = "delta-theta-tick.bin"
-	FileSumR          = "delta-r-tick.bin"
-	fileSumROld       = "delta-r-sum.bin"
-)
-
-var oldLinkFiles = []string{FileOrder, FileIncPhi, FileIncTheta, FileIncR, FileIncS, FileLockPhi, FileLockTheta, FileStartPhi, FileStartTheta, fileStartPhiOld, fileStartThetaOld, FileStartR, FileStartS, FileDeltaPhi, FileDeltaTheta, FileDeltaR, FileOnePhi, FileOneTheta, FileOneR, fileSumROld, FilePicked}
-
-func BaseLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirLinks) }
-
-func DragLinksDir(nodeDir string) string { return filepath.Join(nodeDir, DirDrag, DirLinks) }
-
-func linkName(from, to string) string { return from + "To" + to }
-
-func ReadLinks(nodeDir, to string) ([]Link.Link, error) {
-	if n, ok, err := ReadNode(NodePath(nodeDir)); err != nil || ok {
-		return n.Links(), err
-	}
-	if g, ok, err := ReadOldGrid(GridPath(nodeDir)); err != nil || ok {
-		return g.ShownCol().node(to).Links(), err
-	}
-	if _, err := os.Stat(DragLinksDir(nodeDir)); err == nil { // path-resolution-ok: a scene from before grid.bin keeps its edits under drag/links
-		return readLinksIn(DragLinksDir(nodeDir), to)
-	}
-	return readLinksIn(BaseLinksDir(nodeDir), to)
-}
-
-func ReadBaseLinks(nodeDir, to string) ([]Link.Link, error) {
-	return readLinksIn(BaseLinksDir(nodeDir), to)
-}
-
-func ReadDragLinks(nodeDir, to string) ([]Link.Link, error) {
-	return readLinksIn(DragLinksDir(nodeDir), to)
-}
-
-func readLinksIn(linksDir, to string) ([]Link.Link, error) {
-	entries, err := os.ReadDir(linksDir)
-	if os.IsNotExist(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	var all []Link.Link
-	for _, e := range entries {
-		if !e.IsDir() { // path-resolution-ok: a link is a directory; skipping strays under links/
-			continue
-		}
-		dir := filepath.Join(linksDir, e.Name())
-		l := Link.Link{To: to}
-		if !ReadIfExists(filepath.Join(dir, FileSource), &l.From) {
-			continue
-		}
-		l.Delta = readSum(dir)
-		mustBeCounts(dir, l)
-		all = append(all, l)
-	}
-	SortLinks(all)
-	return all, nil
-}
-
-func readSum(dir string) Link.Sum {
-	var d Link.Sum
-	ReadIfExists(filepath.Join(dir, FileDeltaS), &d.S)
-	if ReadIfExists(filepath.Join(dir, FileSumPhi), &d.Phi) {
-		ReadIfExists(filepath.Join(dir, FileSumTheta), &d.Theta)
-		if !ReadIfExists(filepath.Join(dir, FileSumR), &d.R) {
-			var r float64
-			ReadIfExists(filepath.Join(dir, fileSumROld), &r)
-			d.R = Link.LegacyTicks(r, d.S)
-		}
-		return d
-	}
-	var o OldLink
-	ReadIfExists(filepath.Join(dir, FileStartR), &o.Start.R)
-	ReadIfExists(filepath.Join(dir, FileStartS), &o.Start.S)
-	ReadIfExists(filepath.Join(dir, FileDeltaPhi), &o.D.Phi)
-	ReadIfExists(filepath.Join(dir, FileDeltaTheta), &o.D.Theta)
-	ReadIfExists(filepath.Join(dir, FileDeltaR), &o.D.R)
-	if !ReadIfExists(filepath.Join(dir, FileStartPhi), &o.Start.Phi) || !ReadIfExists(filepath.Join(dir, FileStartTheta), &o.Start.Theta) {
-		var phi, theta float64
-		ReadIfExists(filepath.Join(dir, fileStartPhiOld), &phi)
-		ReadIfExists(filepath.Join(dir, fileStartThetaOld), &theta)
-		o.Start.Phi, o.Start.Theta = Link.LegacyTicks(phi, o.Start.S), Link.LegacyTicks(theta, o.Start.S)
-	}
-	return o.Sum()
-}
-
-func mustBeCounts(dir string, l Link.Link) {
-	const most = 1 << 40
-	for _, v := range []int{l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S} {
-		if v > most || v < -most {
-			panic(fmt.Sprintf("Store.readLinksIn: %s holds %d in a Δ or s file, which is a float64 read as an int64 — Δ is whole ticks stored as int64, so this file was written before it was, or by something writing floats into it", dir, v))
-		}
-	}
+func ReadLinks(nodeDir string) ([]Link.Link, error) {
+	n, _, err := ReadNode(NodePath(nodeDir))
+	return n.Links(), err
 }
 
 func SortLinks(ls []Link.Link) {
@@ -141,57 +20,6 @@ func SortLinks(ls []Link.Link) {
 	})
 }
 
-func WriteBaseLinks(nodeDir string, links []Link.Link) error {
-	return writeLinksIn(BaseLinksDir(nodeDir), links)
-}
-
-func WriteLinks(nodeDir string, links []Link.Link) error {
-	return writeLinksIn(DragLinksDir(nodeDir), links)
-}
-
-func RemoveLinksTo(nodeDir, from, to string) error {
-	for _, dir := range []string{BaseLinksDir(nodeDir), DragLinksDir(nodeDir)} {
-		if err := os.RemoveAll(filepath.Join(dir, linkName(from, to))); err != nil {
-			return err
-		}
-	}
+func RemoveLinksTo(nodeDir, from string) error {
 	return removeFromNode(nodeDir, from)
-}
-
-func writeLinksIn(linksDir string, links []Link.Link) error {
-	keep := map[string]bool{}
-	for _, l := range links {
-		name := linkName(l.From, l.To)
-		keep[name] = true
-		dir := filepath.Join(linksDir, name)
-		for file, v := range map[string]any{
-			FileSource: l.From,
-			FileSumPhi: l.Delta.Phi, FileSumTheta: l.Delta.Theta, FileSumR: l.Delta.R,
-			FileDeltaS: l.Delta.S,
-		} {
-			if err := WriteAtomicIfChanged(filepath.Join(dir, file), v); err != nil {
-				return err
-			}
-		}
-		for _, file := range oldLinkFiles {
-			if err := os.Remove(filepath.Join(dir, file)); err != nil && !os.IsNotExist(err) {
-				return err
-			}
-		}
-	}
-	if err := os.MkdirAll(linksDir, 0o755); err != nil {
-		return err
-	}
-	entries, err := os.ReadDir(linksDir)
-	if err != nil {
-		return err
-	}
-	for _, e := range entries {
-		if e.IsDir() && !keep[e.Name()] { // path-resolution-ok: removing a link the node no longer holds
-			if err := os.RemoveAll(filepath.Join(linksDir, e.Name())); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }

@@ -8,7 +8,6 @@ import (
 )
 
 type Col struct {
-	Step       int
 	Ref        Links.Ref
 	At         Links.Place
 	Pos, Label Link.Vec3

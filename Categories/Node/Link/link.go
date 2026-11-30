@@ -27,8 +27,6 @@ func (d *Sum) Rescale(to int) {
 	d.Phi, d.Theta, d.R, d.S = d.Phi*to/from, d.Theta*to/from, d.R*to/from, to
 }
 
-func LegacyTicks(v float64, s int) int { return int(math.Round(v * float64(max(1, s)))) }
-
 type Link struct {
 	From, To string
 	Delta    Sum

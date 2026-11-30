@@ -93,11 +93,6 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			for _, r := range linkRows {
 				r.put(&l, at(vs, r.name, i))
 			}
-			if _, ok := vs[RowDeltaPhi]; !ok {
-				l.Delta = oldLinkOf(vs, i).Sum()
-			} else if _, ok := vs[RowDeltaR]; !ok {
-				l.Delta.R = Link.LegacyTicks(at(vs, rowDeltaROld, i).F, l.Delta.S)
-			}
 			for _, r := range sumRows {
 				r.put(&sum, at(vs, r.name, i))
 			}
@@ -116,29 +111,6 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 }
 
 func at(vs map[string]GridRow, name string, i int) Cell { return vs[name].Cell(i) }
-
-func oldLinksOf(rows []GridRow, n int) []map[string]OldLink {
-	byBand := map[string]map[string]GridRow{}
-	for _, r := range rows {
-		if !strings.HasPrefix(r.Band, BandIn) {
-			continue
-		}
-		if byBand[r.Band] == nil {
-			byBand[r.Band] = map[string]GridRow{}
-		}
-		byBand[r.Band][r.Name] = r
-	}
-	out := make([]map[string]OldLink, n)
-	for i := range out {
-		out[i] = map[string]OldLink{}
-		for band, vs := range byBand {
-			if !at(vs, rowPresent, i).Zero() {
-				out[i][strings.TrimPrefix(band, BandIn)] = oldLinkOf(vs, i)
-			}
-		}
-	}
-	return out
-}
 
 func setRows[T any](vs map[string]GridRow, rs []row[T], t func(i int) *T, n int) {
 	for i := range n {

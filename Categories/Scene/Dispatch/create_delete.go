@@ -143,7 +143,7 @@ func removeLink(md *MoveDispatch, from, to string) {
 		m.Refused = fmt.Sprintf("%s→%s: this scene was opened with no nodes root to reload from, so the link stays", from, to)
 		return
 	}
-	if err := Store.RemoveLinksTo(Files.NodeDir(root, to), from, to); err != nil {
+	if err := Store.RemoveLinksTo(Files.NodeDir(root, to), from); err != nil {
 		m.Refused = fmt.Sprintf("could not remove %s→%s: %v", from, to, err)
 		return
 	}
@@ -169,7 +169,7 @@ func removeLinkNode(md *MoveDispatch, id string) {
 		if other == id {
 			continue
 		}
-		if err := Store.RemoveLinksTo(Files.NodeDir(root, other), id, other); err != nil {
+		if err := Store.RemoveLinksTo(Files.NodeDir(root, other), id); err != nil {
 			m.Refused = fmt.Sprintf("could not remove %s→%s: %v", id, other, err)
 			return
 		}

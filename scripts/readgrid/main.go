@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -13,9 +12,9 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: readgrid <node.bin|grid.bin> [more.bin ...]")
+		fmt.Fprintln(os.Stderr, "usage: readgrid <node.bin> [more.bin ...]")
 		fmt.Fprintln(os.Stderr)
-		fmt.Fprintln(os.Stderr, "Prints a node.bin (one column) or an old grid.bin (one column per step) as a table.")
+		fmt.Fprintln(os.Stderr, "Prints a node.bin as a table.")
 		os.Exit(2)
 	}
 	status := 0
@@ -40,25 +39,12 @@ func copysign(v float64) float64 {
 }
 
 func dump(path string) error {
-	var h Store.GridHead
-	var rows []Store.GridRow
-	var err error
-	if filepath.Base(path) == Store.FileNode {
-		h.Steps = []int{0}
-		h.ID, rows, err = Store.ReadNodeRows(path)
-	} else {
-		h, rows, err = Store.ReadGridRows(path)
-	}
+	id, rows, err := Store.ReadNodeRows(path)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%s  node %s  level %q  shown step %d\n", path, h.ID, h.Level, h.Shown)
+	fmt.Printf("%s  node %s\n", path, id)
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	head := []string{""}
-	for _, s := range h.Steps {
-		head = append(head, "step "+strconv.Itoa(s))
-	}
-	fmt.Fprintln(w, strings.Join(head, "\t"))
 	band := ""
 	for _, r := range rows {
 		if r.Band != band {
@@ -68,14 +54,6 @@ func dump(path string) error {
 		cells := []string{r.Name}
 		cells = append(cells, row(r)...)
 		fmt.Fprintln(w, strings.Join(cells, "\t"))
-	}
-	band = ""
-	for _, r := range h.Base {
-		if r.Band != band {
-			band = r.Band
-			fmt.Fprintln(w, "[sequence "+band+"]")
-		}
-		fmt.Fprintln(w, r.Name+"\t"+row(r)[0])
 	}
 	return w.Flush()
 }

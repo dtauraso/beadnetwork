@@ -70,10 +70,6 @@ func ReadNode(path string) (Links.Node, bool, error) {
 	return readNode(path, nodeMagic, nodeVersion)
 }
 
-func ReadOneColGrid(path string) (Links.Node, bool, error) {
-	return readNode(path, gridMagic, oneColGridVersion)
-}
-
 func readNode(path, magic string, ver uint32) (Links.Node, bool, error) {
 	id, rows, err := readOneCol(path, magic, ver)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -89,27 +85,9 @@ func readNode(path, magic string, ver uint32) (Links.Node, bool, error) {
 	return cols[0].node(id), true, nil
 }
 
-var dragCopies = []string{"at-phi.bin", "at-theta.bin", "at-r.bin", "ref-phi.bin", "ref-theta.bin", "ref-s.bin", DirLinks}
-
 func ShownPlace(nodeDir string) (Links.Place, Links.Ref, bool, error) {
-	if n, ok, err := ReadNode(NodePath(nodeDir)); err != nil || ok {
-		return n.At, n.Ref, ok, err
-	}
-	g, ok, err := ReadOldGrid(GridPath(nodeDir))
-	if err != nil || !ok {
-		return Links.Place{}, Links.Ref{}, false, err
-	}
-	c := g.ShownCol()
-	return c.At, c.Ref, true, nil
-}
-
-func RemoveDragCopies(nodeDir string) error {
-	for _, name := range dragCopies {
-		if err := os.RemoveAll(filepath.Join(nodeDir, DirDrag, name)); err != nil {
-			return err
-		}
-	}
-	return nil
+	n, ok, err := ReadNode(NodePath(nodeDir))
+	return n.At, n.Ref, ok, err
 }
 
 func removeFromNode(nodeDir, from string) error {

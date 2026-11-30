@@ -70,7 +70,7 @@ func LoadTree(root string) (TopoSpec, error) {
 		}
 		spec.Edges = append(spec.Edges, edges...)
 
-		links, err := Store.ReadLinks(filepath.Join(nodesDir, nodeID), nodeID)
+		links, err := Store.ReadLinks(filepath.Join(nodesDir, nodeID))
 		if err != nil {
 			return spec, fmt.Errorf("loadTree: node %q links: %w", nodeID, err)
 		}

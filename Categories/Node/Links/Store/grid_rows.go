@@ -54,24 +54,9 @@ var linkRows = []row[Link.Link]{
 }
 
 const (
-	RowDeltaPhi  = "φ Δ tick"
-	RowDeltaR    = "r Δ tick"
-	rowDeltaROld = "r Δ sum"
-	RowPhiTick   = "φ start tick"
-	RowThetaTick = "θ start tick"
-	rowPhiOld    = "φ start"
-	rowThetaOld  = "θ start"
+	RowDeltaPhi = "φ Δ tick"
+	RowDeltaR   = "r Δ tick"
 )
-
-var baseRows = []row[OldBase]{
-	intRow(RowPhiTick, func(b *OldBase) *int { return &b.Origin.Phi }),
-	intRow(RowThetaTick, func(b *OldBase) *int { return &b.Origin.Theta }),
-	intRow("s", func(b *OldBase) *int { return &b.Origin.S }),
-	floatRow("r start", func(b *OldBase) *float64 { return &b.Origin.R }),
-	intRow("φ Δ total", func(b *OldBase) *int { return &b.Total.Phi }),
-	intRow("θ Δ total", func(b *OldBase) *int { return &b.Total.Theta }),
-	intRow("r Δ total", func(b *OldBase) *int { return &b.Total.R }),
-}
 
 var sumRows = []row[Link.Angles]{
 	floatRow("φ sum", func(s *Link.Angles) *float64 { return &s.Phi }),
