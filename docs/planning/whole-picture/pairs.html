@@ -25,10 +25,10 @@
 <h2>Now and after</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b> a goroutine holding only itself</span><span class="kl"><i></i><b class="l">pairs</b> the A→B pairs, their vectors and the global places</span><span class="ku"><i></i><b class="u">UI</b></span></div>
-<svg viewBox="0 0 880 520" role="img" aria-label="Left, now: the UI sends node B an Amount naming A; node B holds the link from A with its delta sum, a copy of A's place and A's ref, its own global place and the frame, and works out its place itself; node A sends B Put, Moved and RefSet so B can keep its copies right. Right, after: the UI sends B an Amount with no sender, A a SetRef, and Pairs a Connect; nodes A and B each hold only their own ref and angles; Pairs reads A's ref and B's angles over each node's unbuffered channel, holds the pair A to B, the root places and the frame, works out each vector and every global place by walking from the roots, and hands each node the place and arrow to draw; the UI reads the pairs and vectors from Pairs.">
+<svg viewBox="0 0 930 530" role="img" aria-label="Left, now: the UI sends node B an Amount naming A; node B holds the link from A with its delta sum, a copy of A's place and A's ref, its own global place and the frame, and works out its place itself; node A sends B Put, Moved and RefSet so B can keep its copies right. Right, after: the UI sends B an Amount with no sender, A a SetRef, and Pairs a Connect; nodes A and B each hold only their own ref and angles; Pairs reads A's ref and B's angles over each node's unbuffered channel, holds the pair A to B, the root places and the frame, works out each vector and every global place by walking from the roots, and hands each node the place and arrow to draw; the UI reads the pairs and vectors from Pairs.">
   <text class="title" x="200" y="24" text-anchor="middle">now</text>
-  <text class="title" x="660" y="24" text-anchor="middle">after</text>
-  <path class="tick dash" d="M430,10 L430,510"/>
+  <text class="title" x="680" y="24" text-anchor="middle">after</text>
+  <path class="tick dash" d="M430,10 L430,520"/>
 
   <rect class="ui-box" x="20" y="40" width="380" height="44" rx="6"/><text class="title" x="34" y="67" style="fill: var(--ui)">UI</text>
   <path class="arrow-ui" d="M300,84 L300,190"/><text class="mono" x="310" y="130" style="fill: var(--ui)">Amount</text><text class="mono" x="310" y="148" style="fill: var(--ui)">{From: A, D}</text>
@@ -51,11 +51,11 @@
   <text class="mono" x="186" y="324" text-anchor="end">Put</text><text class="mono" x="186" y="364" text-anchor="end">Moved</text><text class="mono" x="186" y="404" text-anchor="end">RefSet</text>
   <text class="small" x="20" y="460">A keeps B's copies of</text><text class="small" x="20" y="478">A right, every round</text>
 
-  <rect class="ui-box" x="450" y="40" width="410" height="44" rx="6"/><text class="title" x="464" y="67" style="fill: var(--ui)">UI</text>
-  <path class="arrow-ui" d="M520,84 L520,400"/><text class="mono" x="528" y="104" style="fill: var(--ui)">SetRef</text>
-  <path class="arrow-ui" d="M800,84 L800,400"/><text class="mono" x="808" y="104" style="fill: var(--ui)">Amount</text><text class="mono" x="808" y="122" style="fill: var(--ui)">{D}</text>
+  <rect class="ui-box" x="450" y="40" width="460" height="44" rx="6"/><text class="title" x="464" y="67" style="fill: var(--ui)">UI</text>
+  <path class="arrow-ui" d="M480,84 L480,420"/><text class="mono" x="488" y="104" style="fill: var(--ui)">SetRef</text>
   <path class="arrow-ui" d="M640,84 L640,150"/><text class="mono" x="648" y="104" style="fill: var(--ui)">Connect</text>
-  <path class="arrow dash" d="M700,150 L700,88"/><text class="small" x="708" y="124">UI reads Pairs</text>
+  <path class="arrow dash" d="M740,150 L740,88"/><text class="small" x="748" y="124">UI reads Pairs</text>
+  <path class="arrow-ui" d="M870,84 L870,420"/><text class="mono" x="862" y="104" text-anchor="end" style="fill: var(--ui)">Amount{D}</text>
 
   <rect class="link-box" x="560" y="150" width="270" height="170" rx="8"/><text class="title l" x="574" y="174">Pairs (one goroutine)</text>
   <text class="small" x="574" y="198">pairs: A→B, …</text>
@@ -65,12 +65,12 @@
   <text class="small" x="574" y="290">place B = place A + vector A→B,</text>
   <text class="small" x="574" y="308">walking out from the roots</text>
 
-  <rect class="node-box" x="460" y="400" width="150" height="90" rx="8"/><text class="title n" x="474" y="424">node A</text><text class="small" x="474" y="448">ref</text><text class="small" x="474" y="466">angles (if it has a pair in)</text>
-  <rect class="node-box" x="700" y="400" width="150" height="90" rx="8"/><text class="title n" x="714" y="424">node B</text><text class="small" x="714" y="448">ref</text><text class="small" x="714" y="466">angles: φ, θ, R, S</text>
+  <path class="arrow dash" d="M580,420 L580,322"/><text class="small" x="574" y="366" text-anchor="end">reads</text><text class="small" x="574" y="382" text-anchor="end">A's ref</text>
+  <path class="arrow-node" d="M600,320 L600,418"/><path class="arrow-node" d="M730,320 L730,418"/><text class="small" x="665" y="366" text-anchor="middle">place, arrow</text><text class="small" x="665" y="382" text-anchor="middle">to draw</text>
+  <path class="arrow dash" d="M770,420 L770,322"/><text class="small" x="778" y="366">reads</text><text class="small" x="778" y="382">B's angles</text>
 
-  <path class="arrow dash" d="M560,400 L590,320"/><text class="small" x="530" y="360">reads A's ref</text>
-  <path class="arrow dash" d="M760,400 L740,320"/><text class="small" x="752" y="360">reads B's angles</text>
-  <path class="arrow-node" d="M660,320 L660,380 L612,420"/><path class="arrow-node" d="M680,320 L680,380 L698,420"/><text class="small" x="610" y="396" text-anchor="end">place, arrow</text><text class="small" x="688" y="396">to draw</text>
+  <rect class="node-box" x="460" y="420" width="160" height="90" rx="8"/><text class="title n" x="494" y="444">node A</text><text class="small" x="494" y="468">ref</text><text class="small" x="494" y="486">angles (if it has</text><text class="small" x="494" y="502">a pair in)</text>
+  <rect class="node-box" x="700" y="420" width="200" height="90" rx="8"/><text class="title n" x="744" y="444">node B</text><text class="small" x="744" y="468">ref</text><text class="small" x="744" y="486">angles: φ, θ, R, S</text>
 </svg>
 <figcaption>Dashed arrows are reads over the unbuffered channels this branch already added: each node offers its state in the select it already waits in, and Pairs offers its own the same way. A node takes the place and arrow that Pairs hands it only to draw them. It no longer works them out, so it no longer needs to hear from A.</figcaption>
 </figure>
