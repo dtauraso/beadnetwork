@@ -94,21 +94,20 @@
 
 <h2>The messages</h2>
 <figure>
-<svg viewBox="0 0 530 420" role="img" aria-label="The messages: the UI sends node B one Amount for link A to B; B adds it to the link's delta sum and places itself at A's place plus the link's vector, then tells its neighbours with Moved. When node A moves, A's Moved carries A's place; B records it and does not move yet. After every batch of Amounts the UI sends every node a StepAll round; B then moves to A's place plus the link's vector if it is not there, and A sends B its place with Put.">
-  <text class="title" x="60" y="30" text-anchor="middle" style="fill: var(--ui)">UI</text>
-  <text class="title n" x="290" y="30" text-anchor="middle">node B</text>
-  <text class="title n" x="470" y="30" text-anchor="middle">node A</text>
-  <path class="tick dash" d="M60,42 L60,380 M290,42 L290,380 M470,42 L470,380"/>
-  <path class="arrow-ui" d="M60,80 L284,80"/><text class="mono" x="70" y="72">Amount{A, D}</text><text class="small l" x="70" y="98">for link A→B</text><text class="small" x="300" y="98"><tspan class="l">link's Δ sum</tspan> += D × S</text><text class="small" x="300" y="116"><tspan class="n">B's place</tspan> = A's place + <tspan class="l">link's vector</tspan></text>
-  <path class="arrow-node" d="M290,150 L464,150"/><text class="mono" x="300" y="142">Moved{B's place}</text><text class="small" x="300" y="168">A redraws <tspan class="l">link A→B</tspan></text><path class="arrow-node" d="M470,220 L296,220"/><text class="mono" x="320" y="212">Moved{A's place}</text>
-  <text class="small" x="300" y="240">B keeps A's place; B does not move yet</text>
-  <path class="arrow-ui" d="M60,280 L284,280"/><path class="arrow-ui" d="M290,280 L464,280"/><text class="mono" x="70" y="272">StepAll{round}, to every node</text>
-  <text class="small" x="300" y="298"><tspan class="n">B's place</tspan> = A's place + <tspan class="l">link's vector</tspan></text><text class="small" x="300" y="316">if B is not already there</text>
-  <path class="arrow-node" d="M470,346 L296,346"/><text class="mono" x="320" y="338">Put{A's place}</text>
-  <text class="small" x="300" y="364">B keeps A's place; B is placed for the round</text>
-  <text class="small" x="20" y="404">the UI sends one Amount per changed link, to the node the link points into, then a round</text>
+<svg viewBox="0 0 640 470" role="img" aria-label="The messages, with columns UI, node A, node B: the UI sends node B one Amount for link A to B, because B holds that link; B adds it to the link's delta sum, places itself at A's place plus the link's vector, and tells A with Moved. The UI then sends its own StepAll to each node. A, with no link in, is placed at once and sends B its place with Put; B moves to A's place plus the link's vector if not there. If A has a link in of its own and moves, its Moved reaches B, which keeps A's place and follows at the next round.">
+  <text class="title" x="50" y="30" text-anchor="middle" style="fill: var(--ui)">UI</text><text class="title n" x="220" y="30" text-anchor="middle">node A</text><text class="title n" x="400" y="30" text-anchor="middle">node B</text>
+  <path class="tick dash" d="M50,42 L50,420 M220,42 L220,420 M400,42 L400,420"/>
+  <path class="arrow-ui" d="M50,80 L394,80"/><text class="mono" x="60" y="72">Amount{A, D}</text><text class="small l" x="60" y="98">to B: B holds link A→B</text>
+  <text class="small" x="410" y="98"><tspan class="l">link's Δ sum</tspan> += D × S</text><text class="small" x="410" y="116"><tspan class="n">B's place</tspan> = A's place</text><text class="small" x="410" y="134">+ <tspan class="l">link's vector</tspan></text>
+  <path class="arrow-node" d="M400,164 L226,164"/><text class="mono" x="236" y="156">Moved{B's place}</text><text class="small" x="230" y="182">A redraws <tspan class="l">link A→B</tspan></text>
+  <path class="arrow-ui" d="M50,222 L214,222"/><path class="arrow-ui" d="M50,240 L394,240"/><text class="mono" x="60" y="214">StepAll{round}</text><text class="small" x="60" y="258">one to each node</text>
+  <text class="small" x="230" y="268">no link in: placed</text><text class="small" x="410" y="258">to A's place + <tspan class="l">link's</tspan></text><text class="small" x="410" y="276"><tspan class="l">vector</tspan>, if not there</text>
+  <path class="arrow-node" d="M220,300 L394,300"/><text class="mono" x="232" y="292">Put{A's place}</text><text class="small" x="410" y="318">keeps A's place; placed</text>
+  <path class="arrow-node" d="M220,372 L394,372"/><text class="mono" x="232" y="364">Moved{A's place}</text><text class="small" x="230" y="390">only if A has a link in</text>
+  <text class="small" x="410" y="372">keeps A's place;</text><text class="small" x="410" y="390">follows at the next</text><text class="small" x="410" y="408">round</text>
+  <text class="small" x="20" y="452">the UI sends each message straight to its node; B is first only because it holds link A→B</text>
 </svg>
-<figcaption>Messages go between goroutines: the UI and the nodes. A link sends nothing; it changes only when an Amount reaches the node holding it. B goes to A's place + the link's vector at two moments: when an Amount changes its link, and at the start of each round. The UI starts a round after every batch of Amounts, so when A moves, B follows at that round.</figcaption>
+<figcaption>Messages go between goroutines: the UI and the nodes, and the UI sends each one straight to the node it is for. An Amount for link A→B goes to B, because B holds that link; A hears of it from B's Moved. Every node gets its own StepAll, in no set order. A has no link in, so it is placed at once and sends B its place with Put. B goes to A's place + the link's vector when an Amount changes its link and at the start of each round, so if A moves (only possible when A has a link in of its own), B follows at the next round.</figcaption>
 </figure>
 
 <h2>One link in</h2>
