@@ -28,7 +28,7 @@
 
 <h2>The two structures</h2>
 <figure>
-<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B an Amount for its link A to B, what changed since Sent; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes and at each round; node B writes node.bin, which the UI reads back, and draws the link as an arrow ending at itself, through Frame">
+<svg viewBox="0 0 530 800" role="img" aria-label="Top to bottom: the UI holds leaf steps with amounts, parent steps with only steps, Sent per link and the play in progress; it sends node B an Amount for its link A to B, what changed since Sent; node B holds link A to B, its one link in, and its place, set to A's place plus the link's vector when the link changes and at each round; node B writes node.bin, read at load; the UI reads node B directly over one unbuffered channel, keeping no copy; node B draws the link as an arrow ending at itself, through Frame">
   <rect class="ui-box" x="10" y="10" width="490" height="240" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <rect class="plain-box" x="24" y="48" width="462" height="58" rx="5"/><text class="title" x="36" y="70">leaf step</text><text class="small" x="36" y="92">amounts D, inc, one per <tspan class="l">link</tspan></text>
   <rect class="plain-box" x="24" y="118" width="462" height="58" rx="5"/><text class="title" x="36" y="140">parent step</text><text class="small" x="36" y="162">inner steps only</text>
@@ -42,15 +42,15 @@
 
   <path class="tick" d="M40,490 L40,750"/>
   <path class="arrow" d="M40,590 L80,590"/>
-  <rect class="plain-box" x="80" y="560" width="410" height="60" rx="5"/><text class="title" x="94" y="584">node.bin</text><text class="small" x="94" y="606">written by <tspan class="n">node B</tspan>: its place, ref and <tspan class="l">link</tspan></text>
+  <rect class="plain-box" x="80" y="560" width="410" height="60" rx="5"/><text class="title" x="94" y="584">node.bin</text><text class="small" x="94" y="606">written by <tspan class="n">node B</tspan>: its place, ref and <tspan class="l">link</tspan>; read at load</text>
   <path class="arrow" d="M40,670 L80,670"/>
   <rect class="node-box" x="80" y="640" width="410" height="60" rx="5"/><text class="title n" x="94" y="664">node B, the receiver</text><text class="small" x="94" y="686">draws <tspan class="l">link A→B</tspan> as an arrow ending at B</text>
   <path class="arrow" d="M40,750 L80,750"/>
   <rect class="screen-box" x="80" y="720" width="410" height="60" rx="5"/><text class="title" x="94" y="744" style="fill: var(--screen)">Frame</text><text class="small" x="94" y="766">→ screen</text>
 
-  <path class="arrow dash" d="M490,590 L518,590 L518,77 L506,77"/><text class="small" x="510" y="530" text-anchor="end">read back</text><text class="small" x="510" y="548" text-anchor="end">for cards</text>
+  <path class="arrow dash" d="M500,400 L518,400 L518,77 L506,77"/><text class="small" x="510" y="282" text-anchor="end">UI reads B</text><text class="small" x="510" y="300" text-anchor="end">unbuffered chan</text>
 </svg>
-<figcaption>The UI owns the steps and their amounts. A node owns its place and holds its one link in; the link is data inside the node, not a goroutine of its own.</figcaption>
+<figcaption>The UI owns the steps and their amounts. A node owns its place and holds its one link in; the link is data inside the node, not a goroutine of its own. The dashed arrow is the UI reading node B: B offers its state on one unbuffered channel in the select it already waits in, so the UI gets B's state, not a copy, and B never waits on the UI.</figcaption>
 </figure>
 
 <h2>On disk</h2>
@@ -176,7 +176,7 @@
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 930" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files define the link type the node holds, and turn its delta sum into a vector; they hold no data; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows">
+<svg viewBox="0 0 530 930" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files, and read each node through Mesh.Read; the node files hold one link in; the link files define the link type the node holds, and turn its delta sum into a vector; they hold no data; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
   <text class="mono" x="24" y="66">StepStore/amounts.go, lock.go</text><text class="small" x="250" y="66">amount files; Lock: the both button</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
@@ -186,6 +186,7 @@
   <text class="mono" x="24" y="216">LinksBoard/network.go</text><text class="small" x="250" y="216">nodes card: ref Δφ, Δθ</text>
 
   <path class="arrow-ui" d="M110,236 L110,306"/><text class="small" x="118" y="268" style="fill: var(--ui)">Amount</text><text class="small l" x="118" y="286">for a link</text>
+  <path class="arrow dash" d="M260,306 L260,240"/><text class="small" x="268" y="268">Mesh.Read</text><text class="small n" x="268" y="286">UI reads the node</text>
   <path class="arrow-ui" d="M410,236 L410,306"/><text class="small" x="418" y="268" style="fill: var(--ui)">SetRef</text><text class="small n" x="418" y="286">for a node</text>
 
   <rect class="node-box" x="10" y="306" width="500" height="256" rx="8"/><text class="title n" x="24" y="330">Node/Links: the node</text>
@@ -195,7 +196,7 @@
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
   <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">stepAll: shift; Put, Moved: sender's place</text>
   <text class="mono" x="24" y="512">ref.go, place.go</text><text class="small" x="250" y="512">setRef; Place, Ref, RefTurn: its own</text>
-  <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap: the node as node.bin stores it</text>
+  <text class="mono" x="24" y="542">node.go, mesh.go</text><text class="small" x="250" y="542">Snap; Read: the UI reads the node</text>
 
   <path class="arrow-link" d="M270,562 L270,610"/><text class="small l" x="280" y="592">type of in *Link</text>
   <rect class="link-box" x="40" y="612" width="470" height="146" rx="6"/><text class="title l" x="54" y="636">Node/Link: the link's type and math, no data</text>
