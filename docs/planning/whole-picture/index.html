@@ -176,9 +176,9 @@
 
 <h2>Where each part is</h2>
 <figure>
-<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files hold the link's data and turn its delta sum into a vector; the node writes node.bin and rows; older scenes are read by the old_ files">
+<svg viewBox="0 0 530 1046" role="img" aria-label="Code map, top to bottom: UI files send amounts, one per press during a play, and refs to the node files; the node files hold one link in; the link files hold the link's data and turn its delta sum into a vector, and nothing else; Vectors/Axis holds the per-axis whole numbers; the node writes node.bin and rows; older scenes are read by the old_ files">
   <rect class="ui-box" x="10" y="10" width="500" height="226" rx="8"/><text class="title" x="24" y="34" style="fill: var(--ui)">UI</text>
-  <text class="mono" x="24" y="66">StepStore/amounts.go</text><text class="small" x="250" y="66">amount files</text>
+  <text class="mono" x="24" y="66">StepStore/amounts.go, lock.go</text><text class="small" x="250" y="66">amount files; Lock: the both button</text>
   <text class="mono" x="24" y="96">amount_edits.go</text><text class="small" x="250" y="96">presses; parent refused</text>
   <text class="mono" x="24" y="126">step_amounts.go</text><text class="small" x="250" y="126">target, Sent, Sync</text>
   <text class="mono" x="24" y="156">step_heads.go</text><text class="small" x="250" y="156">startRun: ▶ a leaf</text>
@@ -194,14 +194,15 @@
   <text class="mono" x="24" y="422">msg.go</text><text class="small" x="250" y="422">Amount{From, D}: the only angle change</text>
   <text class="mono" x="24" y="452">peer.go</text><text class="small" x="250" y="452">in *Link; toEnd = sender + vector</text>
   <text class="mono" x="24" y="482">peer_moves.go</text><text class="small" x="250" y="482">stepAll: shift to end; Put, Moved: keep sender's place</text>
-  <text class="mono" x="24" y="512">ref.go</text><text class="small" x="250" y="512">setRef: the node's ref</text>
+  <text class="mono" x="24" y="512">ref.go, place.go</text><text class="small" x="250" y="512">setRef; Place, Ref, RefTurn: its own</text>
   <text class="mono" x="24" y="542">node.go</text><text class="small" x="250" y="542">Snap, outLink</text>
 
   <path class="arrow-link" d="M270,562 L270,610"/><text class="small l" x="280" y="592">holds one: in *Link</text>
   <rect class="link-box" x="40" y="612" width="470" height="146" rx="6"/><text class="title l" x="54" y="636">Node/Link: the link</text>
-  <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">Link{From, To, Delta}; Sum, Ints</text>
+  <text class="mono" x="54" y="668">link.go</text><text class="small" x="250" y="668">Link{From, To, Delta}; Sum: the Δ sum</text>
   <text class="mono" x="54" y="698">frame.go</text><text class="small" x="250" y="698">Sum(link, ref): Δ sum → angles</text>
   <text class="mono" x="54" y="728">turn.go</text><text class="small" x="250" y="728">Turn, LinkVec: the link's vector</text>
+  <rect class="plain-box" x="40" y="772" width="470" height="44" rx="5"/><text class="mono" x="54" y="799">Vectors/Axis</text><text class="small" x="250" y="799">Ints; Phi, Theta, R: whole numbers per axis</text>
 
   <path class="arrow-node" d="M22,562 L22,828"/><text class="small n" x="28" y="596">writes</text>
   <rect class="plain-box" x="10" y="828" width="500" height="90" rx="5"/><text class="title" x="24" y="852">node.bin and its rows</text>
@@ -212,7 +213,7 @@
   <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
   <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
-<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link is the Node/Link directory: the link's data and the math that turns its Δ sum into a vector.</figcaption>
+<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link is the Node/Link directory: the link's data and the math that turns its Δ sum into a vector, and nothing else: a node.s place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
 </figure>
 
 </main>
