@@ -6,7 +6,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const (
@@ -21,8 +21,8 @@ func netData(m Model) *Fill.Net {
 		c := m.Frame.At(m.Node(id).At)
 		ref := m.Node(id).Ref
 		n.Nodes = append(n.Nodes, Fill.NetNode{ID: id, X: float32(c.X), Y: float32(c.Y),
-			Phi:   stepper(itoa(ref.Phi), Act{Op: OpNodeRef, Node: id, K: Link.KPhi}, true),
-			Theta: stepper(itoa(ref.Theta), Act{Op: OpNodeRef, Node: id, K: Link.KTheta}, true)})
+			Phi:   stepper(itoa(ref.Phi), Act{Op: OpNodeRef, Node: id, K: Axis.Phi}, true),
+			Theta: stepper(itoa(ref.Theta), Act{Op: OpNodeRef, Node: id, K: Axis.Theta}, true)})
 		var row []Fill.NetCell
 		for _, to := range m.Nodes {
 			_, has := m.Link(id, to)
@@ -77,4 +77,4 @@ func (a axis) delta(s StepLink) int { return *s.D.At(a.k) }
 
 func (a axis) times(s StepLink) int { return *s.Inc.At(a.k) }
 
-var axes = []axis{{"φ", Link.KPhi}, {"θ", Link.KTheta}, {"r", Link.KR}}
+var axes = []axis{{"φ", Axis.Phi}, {"θ", Axis.Theta}, {"r", Axis.R}}

@@ -4,13 +4,15 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type StepLink struct {
 	Link.Link
-	D, Inc Link.Ints
+	D, Inc Axis.Ints
 }
 
 func (m Model) stepLink(e StepEdge) (StepLink, bool) {
@@ -60,7 +62,7 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 			sign = a.Sign
 		}
 		cur.Step(a.K, sign)
-		if a.K == Link.KR {
+		if a.K == Axis.R {
 			l, _ := m.Link(e.From, e.To)
 			for m.rAfter(l, m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R) < 0 {
 				cur.D.R++
@@ -84,21 +86,21 @@ func incEdit(a *Amount, k string, sign int, typed *float64, name string) string 
 		}
 		v = int(*typed)
 	}
-	if k == Link.KR && v <= 0 {
+	if k == Axis.R && v <= 0 {
 		return fmt.Sprintf("%s nΔr %d: it must stay above 0, so it stays at %d", name, v, inc)
 	}
 	*a.Inc.At(k) = v
 	return ""
 }
 
-func way(all Link.Lock, k string) int {
+func way(all StepStore.Lock, k string) int {
 	if v := *all.At(k); v != 0 {
 		return v
 	}
 	return 1
 }
 
-func (m *Model) headEdit(step int, op, k string, sign int, locks Link.Lock) (string, []Links.Envelope, error) {
+func (m *Model) headEdit(step int, op, k string, sign int, locks StepStore.Lock) (string, []Links.Envelope, error) {
 	if sign == 0 {
 		return "", nil, nil
 	}
@@ -118,7 +120,7 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Link.Lock) (str
 			case m.rAfter(l, m.Through(step, edge).R+sign*a.Inc.R) < 0:
 				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
 			default:
-				a.Step(Link.KR, sign)
+				a.Step(Axis.R, sign)
 			}
 		}
 		switch op {
@@ -129,10 +131,10 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks Link.Lock) (str
 		default:
 			switch k {
 			case Links.KBoth:
-				a.Step(Link.KPhi, sign*way(locks, Link.KPhi))
-				a.Step(Link.KTheta, sign*way(locks, Link.KTheta))
-				stepR(sign * way(locks, Link.KR))
-			case Link.KR:
+				a.Step(Axis.Phi, sign*way(locks, Axis.Phi))
+				a.Step(Axis.Theta, sign*way(locks, Axis.Theta))
+				stepR(sign * way(locks, Axis.R))
+			case Axis.R:
 				stepR(sign)
 			default:
 				a.Step(k, sign)

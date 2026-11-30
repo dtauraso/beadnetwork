@@ -9,10 +9,10 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/View"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 func whole(v float64) bool { return v == math.Trunc(v) && !math.IsInf(v, 0) }
@@ -30,7 +30,7 @@ func runSheetStructure(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign 
 		}
 	case Builder.OpNodeRef:
 		ref := m.Node(a.Node).Ref
-		v := sign + map[string]int{Link.KPhi: ref.Phi, Link.KTheta: ref.Theta}[a.K]
+		v := sign + map[string]int{Axis.Phi: ref.Phi, Axis.Theta: ref.Theta}[a.K]
 		if typed != nil {
 			if !whole(*typed) {
 				md.UI.Builder.Refused = fmt.Sprintf("ref %s %v: not a whole number, so it stays at %d", a.Node, *typed, v-sign)
@@ -68,7 +68,7 @@ func runSheetStructure(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign 
 	return true
 }
 
-func addLinkNodeAt(md *MoveDispatch, at Link.Place) {
+func addLinkNodeAt(md *MoveDispatch, at Links.Place) {
 	m := &md.UI.Builder
 	root := md.Scenes.NodesRoot
 	if root == "" || md.Scenes.Reload == nil || len(m.Nodes) == 0 {

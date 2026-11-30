@@ -4,8 +4,8 @@ import (
 	"slices"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type Edge = StepStore.Edge
@@ -72,28 +72,28 @@ func (m Model) upTo(shown []int, all bool) [][]int {
 	return out
 }
 
-func (m Model) sumOver(leaves [][]int, e Edge) Link.Ints {
-	var s Link.Ints
+func (m Model) sumOver(leaves [][]int, e Edge) Axis.Ints {
+	var s Axis.Ints
 	for _, p := range leaves {
 		s = s.Add(m.amountAt(p, e).D)
 	}
 	return s
 }
 
-func (m Model) Through(step int, e Edge) Link.Ints {
+func (m Model) Through(step int, e Edge) Axis.Ints {
 	return m.sumOver(m.upTo(m.stepPath(step), true), e)
 }
 
 func (m Model) shownPath() []int { return m.stepPath(m.StepShown()) }
 
-func (m Model) target(e Edge) Link.Ints {
+func (m Model) target(e Edge) Axis.Ints {
 	return m.sumOver(m.upTo(m.shownPath(), true), e)
 }
 
-func (m *Model) sends(want func(Edge) Link.Ints) []Links.Envelope {
+func (m *Model) sends(want func(Edge) Axis.Ints) []Links.Envelope {
 	var out []Links.Envelope
 	if m.Sent == nil {
-		m.Sent = map[Edge]Link.Ints{}
+		m.Sent = map[Edge]Axis.Ints{}
 	}
 	for _, l := range m.allLinks() {
 		e := Edge{From: l.From, To: l.To}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const (
@@ -34,7 +35,7 @@ func IsOneColGrid(path string) bool { return gridVersionOf(path) == oneColGridVe
 
 type OldBase struct {
 	Origin OldStart
-	Total  Link.Ints
+	Total  Axis.Ints
 }
 
 type OldGrid struct {

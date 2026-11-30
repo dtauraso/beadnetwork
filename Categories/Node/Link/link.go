@@ -1,6 +1,10 @@
 package Link
 
-import "math"
+import (
+	"math"
+
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
+)
 
 type Angles struct{ Phi, Theta, R float64 }
 
@@ -13,7 +17,7 @@ func (d Sum) Angles() Angles {
 	return Angles{Phi: float64(d.Phi) / f, Theta: float64(d.Theta) / f, R: float64(d.R) / f}
 }
 
-func (d Sum) Add(a Ints) Sum {
+func (d Sum) Add(a Axis.Ints) Sum {
 	p := d.per()
 	return Sum{Phi: d.Phi + a.Phi*p, Theta: d.Theta + a.Theta*p, R: d.R + a.R*p, S: d.S}
 }
@@ -25,36 +29,16 @@ func (d *Sum) Rescale(to int) {
 
 func LegacyTicks(v float64, s int) int { return int(math.Round(v * float64(max(1, s)))) }
 
-type Ints struct{ Phi, Theta, R, S int }
-
-type Ref struct{ Phi, Theta, S int }
-
-type Lock struct{ Phi, Theta, R int }
-
 type Link struct {
 	From, To string
 	Delta    Sum
 }
-
-const (
-	KPhi   = "phi"
-	KTheta = "theta"
-	KR     = "r"
-)
 
 func NewLink(from, to string) *Link {
 	return &Link{From: from, To: to, Delta: Sum{R: 2, S: 1}}
 }
 
 func (l *Link) Name() string { return l.From + "→" + l.To }
-
-func (a Ints) Add(b Ints) Ints {
-	return Ints{Phi: a.Phi + b.Phi, Theta: a.Theta + b.Theta, R: a.R + b.R, S: a.S}
-}
-
-func (a Ints) Sub(b Ints) Ints { return a.Add(Ints{Phi: -b.Phi, Theta: -b.Theta, R: -b.R}) }
-
-func (a Ints) Zero() bool { return a.Phi == 0 && a.Theta == 0 && a.R == 0 }
 
 func (l *Link) Dir() Angles {
 	d := l.Delta.Angles()
@@ -68,26 +52,6 @@ func (l *Link) SetS(s int) { l.Delta.Rescale(s) }
 func (d Sum) Drawn() (int, Angles) {
 	p := d.per()
 	return p, Angles{Phi: float64(d.Phi), Theta: float64(d.Theta), R: float64(d.R) / float64(p)}
-}
-
-func (a *Ints) At(k string) *int {
-	if k == KR {
-		return &a.R
-	}
-	if k == KTheta {
-		return &a.Theta
-	}
-	return &a.Phi
-}
-
-func (k *Lock) At(name string) *int {
-	if name == KR {
-		return &k.R
-	}
-	if name == KTheta {
-		return &k.Theta
-	}
-	return &k.Phi
 }
 
 func Measure(f Frame, was Angles, p, t Vec3) Angles {

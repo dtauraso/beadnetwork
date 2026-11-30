@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Topology"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
 
@@ -25,14 +25,14 @@ type jsonRun struct {
 }
 
 var (
-	phiUp   = jsonButton{Link.KPhi, 1}
-	thetaUp = jsonButton{Link.KTheta, 1}
-	rUp     = jsonButton{Link.KR, 1}
+	phiUp   = jsonButton{Axis.Phi, 1}
+	thetaUp = jsonButton{Axis.Theta, 1}
+	rUp     = jsonButton{Axis.R, 1}
 )
 
 var singles = []jsonButton{
-	{Link.KPhi, 1}, {Link.KPhi, -1}, {Link.KTheta, 1}, {Link.KTheta, -1},
-	{Link.KR, 1}, {Link.KR, -1}, {Links.KBoth, 1}, {Links.KBoth, -1},
+	{Axis.Phi, 1}, {Axis.Phi, -1}, {Axis.Theta, 1}, {Axis.Theta, -1},
+	{Axis.R, 1}, {Axis.R, -1}, {Links.KBoth, 1}, {Links.KBoth, -1},
 }
 
 var orders = [][]jsonButton{
@@ -79,7 +79,7 @@ func run(seed Links.Seed, ids []string, presses []jsonButton) (Links.Seed, []str
 }
 
 func collect(seed Links.Seed, ids []string, peers map[string]*Links.Peer) (Links.Seed, []string) {
-	after := Links.Seed{Frame: seed.Frame, Places: map[string]Link.Place{}, S: seed.S}
+	after := Links.Seed{Frame: seed.Frame, Places: map[string]Links.Place{}, S: seed.S}
 	refused := []string{}
 	for _, id := range ids {
 		p := peers[id]

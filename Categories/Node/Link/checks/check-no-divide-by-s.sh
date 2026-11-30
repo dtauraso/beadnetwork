@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# PLACEMENT: Categories/Node/Link/**/*.go, Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks (Sum), and s only multiplies: no float increment/reference, no division by s
+# PLACEMENT: Categories/Node/Link/**/*.go, Categories/Vectors/Axis/*.go, Categories/Node/Links/**/*.go, Categories/Chrome/Pills/Builder/**/*.go | amounts, increment and the reference are whole numbers (Ints, Ref), the Δ sum is whole ticks (Sum), and s only multiplies: no float increment/reference, no division by s
 
 set -euo pipefail
 
@@ -11,12 +11,14 @@ report="$(python3 - <<'PY'
 import os, re
 
 hits = []
+axis = "Categories/Vectors/Axis/axis.go"
+if not re.search(r'^type Ints struct\{ Phi, Theta, R, S int \}$', open(axis, encoding="utf-8").read(), re.M):
+    hits.append(f"{axis}: Ints is not `struct{{ Phi, Theta, R, S int }}` — Δ and increment numbers are whole")
+place = "Categories/Node/Links/place.go"
+if not re.search(r'^type Ref struct\{ Phi, Theta, S int \}$', open(place, encoding="utf-8").read(), re.M):
+    hits.append(f"{place}: Ref is not `struct{{ Phi, Theta, S int }}` — the reference Δφ and Δθ are whole")
 link = "Categories/Node/Link/link.go"
 src = open(link, encoding="utf-8").read()
-if not re.search(r'^type Ints struct\{ Phi, Theta, R, S int \}$', src, re.M):
-    hits.append(f"{link}: Ints is not `struct{{ Phi, Theta, R, S int }}` — Δ and increment numbers are whole")
-if not re.search(r'^type Ref struct\{ Phi, Theta, S int \}$', src, re.M):
-    hits.append(f"{link}: Ref is not `struct{{ Phi, Theta, S int }}` — the reference Δφ and Δθ are whole")
 if not re.search(r'^type Link struct \{\n\tFrom, To string\n\tDelta    Sum\n\}$', src, re.M):
     hits.append(f"{link}: Link is not From, To and Delta Sum — a link is its Δ sum alone; increments and locks live on the step, play state on the peer")
 if not re.search(r'^type Sum struct\{ Phi, Theta, R, S int \}$', src, re.M):

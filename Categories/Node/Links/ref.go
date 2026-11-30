@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type SetRef struct {
@@ -18,7 +19,7 @@ type RefSet struct {
 }
 
 func (p *Peer) setRef(m SetRef) []Envelope {
-	if m.K == Link.KTheta {
+	if m.K == Axis.Theta {
 		p.Ref.Theta = m.V
 	} else {
 		p.Ref.Phi = m.V
@@ -26,7 +27,7 @@ func (p *Peer) setRef(m SetRef) []Envelope {
 	p.Changed.Ref = true
 	var out []Envelope
 	for _, to := range slices.Sorted(maps.Keys(p.out)) {
-		out = append(out, Envelope{To: to, Msg: RefSet{From: p.ID, Ref: Link.RefTurn(*p.Ref)}})
+		out = append(out, Envelope{To: to, Msg: RefSet{From: p.ID, Ref: RefTurn(*p.Ref)}})
 	}
 	return out
 }
@@ -42,11 +43,11 @@ func (p *Peer) refSet(m RefSet) []Envelope {
 
 func (p *Peer) RefOf(id string) Link.Turn {
 	if id == p.ID {
-		return Link.RefTurn(*p.Ref)
+		return RefTurn(*p.Ref)
 	}
 	return p.inRef
 }
 
 func (p *Peer) RefVecs() (phi, theta Link.Vec3) {
-	return p.Frame.RefVecs(p.S, Link.RefTurn(*p.Ref))
+	return p.Frame.RefVecs(p.S, RefTurn(*p.Ref))
 }

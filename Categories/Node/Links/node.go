@@ -21,8 +21,8 @@ type OutCell struct {
 
 type Node struct {
 	ID         string
-	Ref        Link.Ref
-	At         Link.Place
+	Ref        Ref
+	At         Place
 	Pos, Label Link.Vec3
 	In         *InCell
 	Out        []OutCell
@@ -35,7 +35,7 @@ type NodeGeom struct {
 
 type OutLink struct {
 	Link Link.Link
-	At   Link.Place
+	At   Place
 }
 
 func (n Node) Links() []Link.Link {
@@ -88,7 +88,7 @@ func (p *Peer) Snap() []Envelope {
 			o.Link = Link.Link{From: p.ID, To: to}
 		}
 		o.Start = n.Pos
-		o.Sum = p.Frame.Sum(o.Link, Link.RefTurn(*p.Ref))
+		o.Sum = p.Frame.Sum(o.Link, RefTurn(*p.Ref))
 		if p.geom.LineSteps != nil {
 			o.Steps = p.geom.LineSteps(o.End.Sub(o.Start).Length())
 		}

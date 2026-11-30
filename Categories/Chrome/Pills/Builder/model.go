@@ -9,6 +9,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type (
@@ -40,7 +41,7 @@ type Model struct {
 
 	Amts      map[string]map[Edge]Amount
 	Leaves    [][]int
-	Sent      map[Edge]Link.Ints
+	Sent      map[Edge]Axis.Ints
 	Play      *Play
 	Folder    *FolderRun
 	Rounds    map[string]int
@@ -80,7 +81,7 @@ func (m *Model) Take(r Links.Report) {
 	}
 	m.Reports[r.ID] = r.Node
 	if m.Sent == nil {
-		m.Sent = map[Edge]Link.Ints{}
+		m.Sent = map[Edge]Axis.Ints{}
 	}
 	for e := range m.Sent {
 		if _, ok := r.Node.InFrom(e.From); e.To == r.ID && !ok {
@@ -114,7 +115,7 @@ func (m Model) Link(from, to string) (Link.Link, bool) {
 	return in.Link, ok
 }
 
-func (m Model) RefOf(id string) Link.Turn { return Link.RefTurn(m.Node(id).Ref) }
+func (m Model) RefOf(id string) Link.Turn { return Links.RefTurn(m.Node(id).Ref) }
 
 func (m Model) SceneS() int { return max(1, m.S) }
 

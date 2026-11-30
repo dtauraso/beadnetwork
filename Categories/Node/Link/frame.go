@@ -9,7 +9,7 @@ import (
 
 type Vec3 = Vectors.Vec3
 
-type Place = polarindex.Place
+type place = polarindex.Place
 
 const TurnTicks = 12
 
@@ -39,23 +39,23 @@ func half(s int) float64 { return float64(TurnTicks * s / 2) }
 func (f Frame) cellPhi() float64   { return 2 * math.Pi / float64(f.Tphi) }
 func (f Frame) cellTheta() float64 { return 2 * math.Pi / float64(f.Ttheta) }
 
-func (f Frame) At(i Place) Vec3 {
+func (f Frame) At(i place) Vec3 {
 	return Cart(i.R*f.Cr, i.Phi*f.cellPhi(), i.Theta*f.cellTheta())
 }
 
-func (f Frame) IndexOf(p Vec3) Place {
+func (f Frame) IndexOf(p Vec3) place {
 	r := p.Length()
 	if r < 1e-9 {
-		return Place{}
+		return place{}
 	}
-	return Place{
+	return place{
 		R:     r / f.Cr,
 		Phi:   math.Acos(math.Max(-1, math.Min(1, p.Y/r))) / f.cellPhi(),
 		Theta: math.Atan2(p.Z, p.X) / f.cellTheta(),
 	}
 }
 
-func (f Frame) GridAt(p Vec3) Place {
+func (f Frame) GridAt(p Vec3) place {
 	j := f.IndexOf(p)
 	if j.Theta < -1e-9 {
 		j.Theta += float64(f.Ttheta)
@@ -65,7 +65,7 @@ func (f Frame) GridAt(p Vec3) Place {
 	return j
 }
 
-func (f Frame) GridNear(p Vec3, was Place) Place {
+func (f Frame) GridNear(p Vec3, was place) place {
 	j := f.GridAt(p)
 	if n := p.Length(); n >= 1e-9 && math.Hypot(p.X, p.Z) < 1e-9*n {
 		j.Theta = was.Theta
@@ -76,7 +76,7 @@ func (f Frame) GridNear(p Vec3, was Place) Place {
 		d := math.Mod(math.Mod(a-was.Theta, tt)+tt, tt)
 		return math.Min(d, tt-d)
 	}
-	o := Place{R: j.R, Phi: float64(f.Tphi) - j.Phi, Theta: math.Mod(j.Theta+tt/2, tt)}
+	o := place{R: j.R, Phi: float64(f.Tphi) - j.Phi, Theta: math.Mod(j.Theta+tt/2, tt)}
 	if gap(o.Theta) < gap(j.Theta)-1e-9 {
 		return o
 	}

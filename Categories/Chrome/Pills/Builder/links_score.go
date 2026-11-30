@@ -8,6 +8,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const notTurned = "not turned"
@@ -19,15 +20,15 @@ func signed(n int) string {
 	return strings.Replace(strconv.Itoa(n), "-", "−", 1)
 }
 
-func dialOf(d Link.Ints) Sheet.Dial {
+func dialOf(d Axis.Ints) Sheet.Dial {
 	if d.Phi == 0 && d.Theta != 0 {
-		return axisDial(d, Link.KTheta)
+		return axisDial(d, Axis.Theta)
 	}
-	return axisDial(d, Link.KPhi)
+	return axisDial(d, Axis.Phi)
 }
 
-func axisDial(d Link.Ints, k string) Sheet.Dial {
-	if k == Link.KTheta {
+func axisDial(d Axis.Ints, k string) Sheet.Dial {
+	if k == Axis.Theta {
 		return Sheet.Dial{Axis: Sheet.DialTheta, Turn: float32(d.Theta)}
 	}
 	return Sheet.Dial{Axis: Sheet.DialPhi, Turn: float32(d.Phi)}

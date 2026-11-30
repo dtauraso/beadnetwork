@@ -16,10 +16,10 @@ func LinkFrame(spec TopoSpec) Link.Frame {
 }
 
 func LinkSeed(spec TopoSpec, sceneS, tickMs int) Links.Seed {
-	sd := Links.Seed{Frame: LinkFrame(spec), Places: map[string]Link.Place{}, S: sceneS, Refs: map[string]Link.Ref{}, Links: spec.Links, TickMs: tickMs}
+	sd := Links.Seed{Frame: LinkFrame(spec), Places: map[string]Links.Place{}, S: sceneS, Refs: map[string]Links.Ref{}, Links: spec.Links, TickMs: tickMs}
 	for _, n := range spec.Nodes {
-		sd.Refs[n.ID] = Link.Ref{Phi: n.RefPhi, Theta: n.RefTheta, S: n.RefS}
-		Link.MustBeRefCount(n.ID, sd.Refs[n.ID])
+		sd.Refs[n.ID] = Links.Ref{Phi: n.RefPhi, Theta: n.RefTheta, S: n.RefS}
+		Links.MustBeRefCount(n.ID, sd.Refs[n.ID])
 		if n.At != nil {
 			sd.Places[n.ID] = *n.At
 		}

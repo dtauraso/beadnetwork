@@ -46,8 +46,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "-orders does the same for φ+, θ+ and r+ pressed in each of their six")
 		fmt.Fprintln(os.Stderr, "orders.")
 		fmt.Fprintln(os.Stderr)
-		fmt.Fprintln(os.Stderr, "readscene -source <package dir> ... prints every function in those Go packages")
-		fmt.Fprintln(os.Stderr, "with its file and line, for the rules-check page's links into VS Code.")
+		fmt.Fprintln(os.Stderr, "readscene -source <package dir> ... writes every function in those Go packages")
+		fmt.Fprintln(os.Stderr, "with its file and line to rules-check/data/go-source.js, for the page's links into VS Code.")
 		os.Exit(2)
 	}
 	root := args[0]

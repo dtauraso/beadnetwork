@@ -12,6 +12,8 @@ import (
 	"strings"
 )
 
+const sourceIndex = "scripts/readscene/rules-check/data/go-source.js"
+
 type jsonFunc struct {
 	Name string `json:"name"`
 	File string `json:"file"`
@@ -70,9 +72,14 @@ func dumpSource(dirs []string) int {
 	out := struct {
 		Functions []jsonFunc `json:"functions"`
 	}{all}
-	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
+	b, err := json.Marshal(out)
+	if err == nil {
+		err = os.WriteFile(sourceIndex, append(append([]byte("window.GO_SOURCE = "), b...), '\n'), 0o644)
+	}
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "readscene -source: %v\n", err)
 		return 1
 	}
+	fmt.Fprintf(os.Stderr, "readscene -source: wrote %s (%d functions)\n", sourceIndex, len(all))
 	return 0
 }

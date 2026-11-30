@@ -9,8 +9,8 @@ import (
 
 type Col struct {
 	Step       int
-	Ref        Link.Ref
-	At         Link.Place
+	Ref        Links.Ref
+	At         Links.Place
 	Pos, Label Link.Vec3
 	In         []Links.InCell
 	Out        []Links.OutCell

@@ -6,45 +6,45 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const (
-	DirAmounts    = "amounts"
-	FileFrom      = "from.bin"
-	FileTo        = "to.bin"
-	FileAmtPhi    = "phi.bin"
-	FileAmtTheta  = "theta.bin"
-	FileAmtR      = "r.bin"
-	FileAmtIncPhi = "inc-phi.bin"
-	FileAmtIncTh  = "inc-theta.bin"
-	FileAmtIncR   = "inc-r.bin"
+	DirAmounts       = "amounts"
+	FileFrom         = "from.bin"
+	FileTo           = "to.bin"
+	FileAmtPhi       = "phi.bin"
+	FileAmtTheta     = "theta.bin"
+	FileAmtR         = "r.bin"
+	FileAmtIncPhi    = "inc-phi.bin"
+	FileAmtIncTh     = "inc-theta.bin"
+	FileAmtIncR      = "inc-r.bin"
 	fileAmtPickedOld = "picked.bin"
 )
 
 type Edge struct{ From, To string }
 
 type Amount struct {
-	D, Inc Link.Ints
+	D, Inc Axis.Ints
 }
 
-func NewAmount() Amount { return Amount{Inc: Link.Ints{Phi: 1, Theta: 1, R: 1}} }
+func NewAmount() Amount { return Amount{Inc: Axis.Ints{Phi: 1, Theta: 1, R: 1}} }
 
 func (a *Amount) Step(k string, sign int) { *a.D.At(k) += sign * *a.Inc.At(k) }
 
 func (a Amount) Presses() int {
 	n := 0
-	for _, k := range []string{Link.KPhi, Link.KTheta, Link.KR} {
+	for _, k := range []string{Axis.Phi, Axis.Theta, Axis.R} {
 		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
 		n = max(n, int(math.Ceil(math.Abs(float64(d))/float64(inc))))
 	}
 	return n
 }
 
-func (a Amount) After(presses int) Link.Ints {
-	var out Link.Ints
-	for _, k := range []string{Link.KPhi, Link.KTheta, Link.KR} {
+func (a Amount) After(presses int) Axis.Ints {
+	var out Axis.Ints
+	for _, k := range []string{Axis.Phi, Axis.Theta, Axis.R} {
 		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
 		v := min(abs(d), max(0, presses)*inc)
 		if d < 0 {

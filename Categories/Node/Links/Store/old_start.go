@@ -1,6 +1,9 @@
 package Store
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+import (
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
+)
 
 type OldStart struct {
 	Phi, Theta int
@@ -10,8 +13,8 @@ type OldStart struct {
 
 type OldLink struct {
 	Start OldStart
-	D     Link.Ints
-	Inc   Link.Ints
+	D     Axis.Ints
+	Inc   Axis.Ints
 }
 
 func (g OldGrid) ShownOld() map[string]OldLink {
@@ -28,7 +31,7 @@ func (g OldGrid) ShownOld() map[string]OldLink {
 
 func (s OldStart) per() int { return max(1, s.S) }
 
-func (s *OldStart) Less(d Link.Ints) {
+func (s *OldStart) Less(d Axis.Ints) {
 	p := s.per()
 	s.Phi = Link.WrapTicks(p, s.Phi-d.Phi*p)
 	s.Theta = Link.WrapTicks(p, s.Theta-d.Theta*p)

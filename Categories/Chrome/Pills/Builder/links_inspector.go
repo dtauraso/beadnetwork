@@ -3,7 +3,7 @@ package Builder
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 func stepper(value string, a Act, typed bool) Board.Stepper {
@@ -27,7 +27,7 @@ func (m Model) turnCard(step int, l StepLink) *Fill.Card {
 		press := act(OpLinkPress, a.k)
 		r := Fill.CardRow{Axis: a.label, A: stepper(signed(a.delta(l)), press, false), B: stepper(itoa(a.times(l)), act(OpIncrement, a.k), true), Total: itoa(*through.At(a.k))}
 		r.A.Faded = a.delta(l) == 0
-		if a.k == Link.KR {
+		if a.k == Axis.R {
 			m.rRow(c, &r, l, through)
 		} else {
 			d := boardDial(axisDial(l.D, a.k))
@@ -39,7 +39,7 @@ func (m Model) turnCard(step int, l StepLink) *Fill.Card {
 	return c
 }
 
-func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Link.Ints) {
+func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Axis.Ints) {
 	start, end := m.rAfter(l.Link, through.R-l.D.R), m.rAfter(l.Link, through.R)
 	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end)) * 1.25}
 	atZero := end <= 0

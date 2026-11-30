@@ -19,9 +19,9 @@ type Changes struct {
 type Peer struct {
 	ID    string
 	S     int
-	At    *Link.Place
+	At    *Place
 	Frame Link.Frame
-	Ref   *Link.Ref
+	Ref   *Ref
 
 	in       *Link.Link
 	inRef    Link.Turn
@@ -43,9 +43,9 @@ type Peer struct {
 
 type Seed struct {
 	Frame  Link.Frame
-	Places map[string]Link.Place
+	Places map[string]Place
 	S      int
-	Refs   map[string]Link.Ref
+	Refs   map[string]Ref
 	Links  []Link.Link
 	TickMs int
 }
@@ -64,7 +64,7 @@ func NewPeer(id string, seed Seed) *Peer {
 			c.SetS(p.S)
 			p.in = &c
 			p.senderAt = seed.Frame.At(seed.Places[l.From])
-			p.inRef = Link.RefTurn(seed.Refs[l.From])
+			p.inRef = RefTurn(seed.Refs[l.From])
 		case l.From == id:
 			p.out[l.To] = true
 		}
@@ -83,7 +83,7 @@ func (p *Peer) Pos() Link.Vec3 { return p.Frame.At(*p.At) }
 
 func (p *Peer) outVec(to string) Link.Vec3 {
 	if o, ok := p.outs[to]; ok {
-		return p.Frame.LinkVec(o.Link, Link.RefTurn(*p.Ref))
+		return p.Frame.LinkVec(o.Link, RefTurn(*p.Ref))
 	}
 	return Link.Vec3{}
 }

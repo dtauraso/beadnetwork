@@ -1,6 +1,9 @@
 package Links
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+import (
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
+)
 
 const All = "*"
 
@@ -18,7 +21,7 @@ const KBoth = "both"
 
 type Amount struct {
 	From string
-	D    Link.Ints
+	D    Axis.Ints
 }
 
 type SetS struct{ V int }
@@ -27,7 +30,7 @@ type SetTickMs struct{ V int }
 
 type Connect struct {
 	From string
-	At   Link.Place
+	At   Place
 }
 
 type Linked struct {
