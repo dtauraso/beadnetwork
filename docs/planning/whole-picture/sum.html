@@ -1,0 +1,33 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why so many files touch the Δ sum</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<p><a href="index.html">← What the code does</a></p>
+<h1>Why so many files touch the Δ sum</h1>
+<figure>
+<table>
+<tr><th>why</th><th>files</th></tr>
+<tr><td><span class="k-link">holds it and adds to it</span>: the one place it lives</td><td><code>Links/amount.go</code> (B adds D × S), <code>Links/peer.go</code> (in *Link)</td></tr>
+<tr><td>its type and math</td><td><code>Link/link.go</code>, <code>Link/turn.go</code></td></tr>
+<tr><td>B writes it to node.bin and its rows</td><td><code>Store/grid_rows.go</code>, <code>Store/rows_file.go</code>, <code>Store/link_files.go</code></td></tr>
+<tr><td>older scenes stored it another way, so they are converted on read</td><td><code>Store/old_start.go</code>, <code>Store/rows_file.go</code> (old rows), <code>scripts/migrate-grids</code></td></tr>
+<tr><td>B sends a copy to A (OutLink), which A keeps for its out rows</td><td><code>Links/node.go</code>, <code>Links/peer.go</code></td></tr>
+<tr><td>B sends a copy to the UI (Report), which keeps it in <code>Reports</code></td><td><code>Builder/model.go</code>, <code>Dispatch/sheet_structure.go</code></td></tr>
+<tr><td>the UI reads its copy to refuse r below 0, and to show it</td><td><code>Builder/amount_edits.go</code>, <code>Builder/links_score.go</code>, <code>LinksBoard/rows.go</code></td></tr>
+<tr><td>load sets S on every link to the scene's S</td><td><code>Startup/fit_s.go</code></td></tr>
+<tr><td>debug readers print it</td><td><code>scripts/readscene/json.go</code>, <code>scripts/readscene/main.go</code></td></tr>
+</table>
+<figcaption>Only the first two rows are needed for the sum to exist and change. Most of the rest are there because the sum is copied (to A, to the UI) or was stored in older formats that still have to be read. Each copy needs code to send it, keep it and read it. Removing the copies, so that the UI asks B over a channel when it needs the sum, would cut most of these rows; that change is not made here. Other files that match a search for "Delta" (<code>OutEdges</code>, <code>Messaging</code>, <code>node_movers.go</code>, <code>input/drag.go</code>) are drag offsets, not the link's Δ sum.</figcaption>
+</figure>
+
+</main>
+</body>
+</html>
