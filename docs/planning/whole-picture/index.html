@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main><nav class="tabs"><a href="index.html" aria-current="page">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
 
 <h1>What the code does</h1>
 <div class="key">
@@ -213,7 +213,7 @@
   <text class="mono" x="24" y="990">old_grid.go</text><text class="mono" x="150" y="990">old_start.go</text><text class="mono" x="290" y="990">link_files.go</text>
   <text class="small" x="24" y="1016">grid.bin: refused at load.go; scripts/migrate-grids moves it</text>
 </svg>
-<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); the UI and node.bin hold only copies. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis. <a href="sum.html">Why so many files touch the Δ sum</a>.</figcaption>
+<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); the UI and node.bin hold only copies. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
 </figure>
 
 </main>
