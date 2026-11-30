@@ -32,7 +32,7 @@
   .key span { display: inline-flex; align-items: center; gap: 8px; }
   .key i { display: inline-block; width: 22px; height: 14px; border-radius: 3px; border: 1.5px solid; }
   .key .kn i { background: var(--node-bg); border-color: var(--node); } .key .kl i { background: var(--link-bg); border-color: var(--link); }
-  .key .ku i { background: var(--ui-bg); border-color: var(--ui); } .key b.n { color: var(--node); } .key b.l { color: var(--link); } .key b.u { color: var(--ui); }
+  .key .ku i { background: var(--ui-bg); border-color: var(--ui); } .key b.n { color: var(--node); } .key b.l { color: var(--link); } .key b.u { color: var(--ui); } .key .ks i { background: var(--screen-bg); border-color: var(--screen); } .key b.s { color: var(--screen); } figure > .key { margin: 0 0 14px; font-size: 15px; }
   .arrow-ui { stroke: var(--ui); stroke-width: 1.5; fill: none; marker-end: url(#head-ui); }
   .tick { stroke: var(--muted); stroke-width: 1; fill: none; } .dash { stroke-dasharray: 4 4; } .dial { fill: none; stroke: var(--line); stroke-width: 1.5; }
   table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
