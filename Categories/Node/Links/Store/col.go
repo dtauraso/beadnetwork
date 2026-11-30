@@ -13,7 +13,6 @@ type Col struct {
 	At         Links.Place
 	Pos, Label Link.Vec3
 	In         []Links.InCell
-	Out        []Links.OutCell
 	Counted    bool
 }
 
@@ -27,7 +26,7 @@ func (c Col) InFrom(from string) (Links.InCell, bool) {
 }
 
 func colOf(n Links.Node) Col {
-	c := Col{Ref: n.Ref, At: n.At, Pos: n.Pos, Label: n.Label, Out: n.Out}
+	c := Col{Ref: n.Ref, At: n.At, Pos: n.Pos, Label: n.Label}
 	if n.In != nil {
 		c.In = []Links.InCell{*n.In}
 	}
@@ -35,7 +34,7 @@ func colOf(n Links.Node) Col {
 }
 
 func (c Col) node(id string) Links.Node {
-	n := Links.Node{ID: id, Ref: c.Ref, At: c.At, Pos: c.Pos, Label: c.Label, Out: c.Out}
+	n := Links.Node{ID: id, Ref: c.Ref, At: c.At, Pos: c.Pos, Label: c.Label}
 	switch len(c.In) {
 	case 0:
 	case 1:

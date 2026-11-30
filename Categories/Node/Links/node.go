@@ -1,18 +1,8 @@
 package Links
 
-import (
-	"maps"
-	"slices"
-
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
-)
+import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
 
 type InCell struct {
-	Link Link.Link
-	Sum  Link.Angles
-}
-
-type OutCell struct {
 	Link Link.Link
 	Sum  Link.Angles
 }
@@ -23,15 +13,10 @@ type Node struct {
 	At         Place
 	Pos, Label Link.Vec3
 	In         *InCell
-	Out        []OutCell
 }
 
 type NodeGeom struct {
 	NodeR float64
-}
-
-type OutLink struct {
-	Link Link.Link
 }
 
 func (n Node) Links() []Link.Link {
@@ -53,7 +38,6 @@ func (n Node) Clone() Node {
 		in := *n.In
 		n.In = &in
 	}
-	n.Out = slices.Clone(n.Out)
 	return n
 }
 
@@ -63,35 +47,14 @@ func (p *Peer) Round() int { return p.round }
 
 func (p *Peer) Node() Node { return p.node.Clone() }
 
-func (p *Peer) Snap() []Envelope {
+func (p *Peer) Snap() {
 	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos()}
 	n.Label = n.Pos.Add(Link.Vec3{Y: p.geom.NodeR})
-	var out []Envelope
 	if l := p.in; l != nil {
 		if l.Delta.S != p.S {
 			l.SetS(p.S)
 		}
 		n.In = &InCell{Link: *l, Sum: p.Frame.Sum(*l, p.inRef)}
-		m := OutLink{Link: *l}
-		if p.sent == nil || *p.sent != m {
-			p.sent = &m
-			out = append(out, Envelope{To: l.From, Msg: m})
-		}
-	}
-	for _, to := range slices.Sorted(maps.Keys(p.out)) {
-		o, ok := p.outs[to]
-		if !ok {
-			o.Link = Link.Link{From: p.ID, To: to}
-		}
-		o.Sum = p.Frame.Sum(o.Link, RefTurn(*p.Ref))
-		n.Out = append(n.Out, o)
 	}
 	p.node = n
-	return out
-}
-
-func (p *Peer) outLink(m OutLink) {
-	o := p.outs[m.Link.To]
-	o.Link = m.Link
-	p.outs[m.Link.To] = o
 }

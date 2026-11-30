@@ -26,7 +26,6 @@ type Peer struct {
 	in       *Link.Link
 	inRef    Link.Turn
 	senderAt Link.Vec3
-	sent     *OutLink
 
 	out    map[string]bool
 	round  int
@@ -35,7 +34,6 @@ type Peer struct {
 	heard  map[string]int
 	held   []any
 	geom   NodeGeom
-	outs   map[string]OutCell
 	node   Node
 
 	Changed Changes
@@ -53,7 +51,7 @@ type Seed struct {
 func NewPeer(id string, seed Seed) *Peer {
 	at, ref := seed.Places[id], seed.Refs[id]
 	p := &Peer{ID: id, S: Link.ShownS(seed.S), At: &at, Ref: &ref, Frame: seed.Frame, placed: true,
-		out: map[string]bool{}, heard: map[string]int{}, outs: map[string]OutCell{}}
+		out: map[string]bool{}, heard: map[string]int{}}
 	p.Ref.S = p.S
 	for _, l := range seed.Links {
 		switch {
@@ -128,8 +126,6 @@ func (p *Peer) Handle(msg any) []Envelope {
 	switch m := msg.(type) {
 	case Amount:
 		return p.amount(m)
-	case OutLink:
-		p.outLink(m)
 	case StepAll:
 		return p.stepAll(m)
 	case Put:

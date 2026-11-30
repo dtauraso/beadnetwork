@@ -66,7 +66,7 @@ func migrate(path string) error {
 			}
 		}
 	}
-	n := Links.Node{ID: g.ID, Ref: shown.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label, Out: shown.Out}
+	n := Links.Node{ID: g.ID, Ref: shown.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label}
 	if len(shown.In) > 1 {
 		return fmt.Errorf("node %s has %d links in; a node holds one, so delete all but one in the grid by hand first", g.ID, len(shown.In))
 	}

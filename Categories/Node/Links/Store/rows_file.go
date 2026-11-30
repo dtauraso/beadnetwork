@@ -12,7 +12,6 @@ import (
 const (
 	BandNode   = "node"
 	BandIn     = "in "
-	BandOut    = "out "
 	rowPresent = "present"
 )
 
@@ -51,7 +50,7 @@ func bandRows[C any](band string, cols []Col, cell func(c *Col) (C, bool), link 
 
 func colRows(cols []Col) []GridRow {
 	rows := rowsOf(BandNode, nodeRows, func(c *Col) (Col, bool) { return *c, true }, cols)
-	var ins, outs []string
+	var ins []string
 	seen := map[string]bool{}
 	for _, c := range cols {
 		for _, in := range c.In {
@@ -59,26 +58,10 @@ func colRows(cols []Col) []GridRow {
 				seen[k], ins = true, append(ins, in.Link.From)
 			}
 		}
-		for _, o := range c.Out {
-			if k := BandOut + o.Link.To; !seen[k] {
-				seen[k], outs = true, append(outs, o.Link.To)
-			}
-		}
 	}
 	for _, from := range ins {
 		cell := func(c *Col) (Links.InCell, bool) { return c.InFrom(from) }
 		rows = append(rows, bandRows(BandIn+from, cols, cell, func(x Links.InCell) Link.Link { return x.Link }, func(x Links.InCell) Link.Angles { return x.Sum }, nil)...)
-	}
-	for _, to := range outs {
-		cell := func(c *Col) (Links.OutCell, bool) {
-			for _, o := range c.Out {
-				if o.Link.To == to {
-					return o, true
-				}
-			}
-			return Links.OutCell{}, false
-		}
-		rows = append(rows, bandRows(BandOut+to, cols, cell, func(x Links.OutCell) Link.Link { return x.Link }, func(x Links.OutCell) Link.Angles { return x.Sum }, nil)...)
 	}
 	return rows
 }
@@ -123,10 +106,6 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			case strings.HasPrefix(band, BandIn):
 				l.From, l.To = strings.TrimPrefix(band, BandIn), id
 				c.In = append(c.In, Links.InCell{Link: l, Sum: sum})
-			case strings.HasPrefix(band, BandOut):
-				l.From, l.To = id, strings.TrimPrefix(band, BandOut)
-				o := Links.OutCell{Link: l, Sum: sum}
-				c.Out = append(c.Out, o)
 			}
 		}
 	}

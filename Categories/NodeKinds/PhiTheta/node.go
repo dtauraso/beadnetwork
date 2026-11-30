@@ -98,7 +98,7 @@ func (n *PhiTheta) apply() {
 func (n *PhiTheta) publish() { n.publishWith("") }
 
 func (n *PhiTheta) publishWith(refused string) {
-	n.send(n.peer.Snap())
+	n.peer.Snap()
 	n.writeNode()
 	n.postVectors()
 	n.mesh.Report(Links.Report{ID: n.peer.ID, Node: n.peer.Node(), Round: n.peer.Round(), Refused: refused})
