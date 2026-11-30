@@ -1,7 +1,6 @@
 package Block
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/AngleArcs"
 	TiltB "github.com/dtauraso/beadnetwork/Categories/Node/TiltVectors"
 )
 
@@ -34,16 +33,11 @@ type NodeState struct {
 
 	LatticePoints uint8
 
-	PoleRingR                  float32
-
-
+	PoleRingR float32
 
 	Label string
 
 	TiltArrows []TiltB.TiltArrow
 
 	TickMarks []TickMark
-
-	AngleArcs AngleArcs.Arcs
-
 }

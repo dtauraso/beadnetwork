@@ -88,8 +88,6 @@ func (p *Peer) outVec(to string) Link.Vec3 {
 	return Link.Vec3{}
 }
 
-func (p *Peer) Offset() Link.Vec3 { return Link.Vec3{}.Sub(p.vecOf()) }
-
 func (p *Peer) InRef() Link.Turn { return p.inRef }
 
 func (p *Peer) OutVecs() []Link.Vec3 {

@@ -1,7 +1,6 @@
 package TiltVectors
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/AngleArcs"
 	"github.com/dtauraso/beadnetwork/Categories/Node/TiltVectors/tiltring"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
@@ -18,7 +17,6 @@ type Tilt struct {
 
 	startVectors []polar.Polar
 	refVectors   []Vec3
-	arcs         []AngleArcs.Angle
 }
 
 func (t *Tilt) SetStartVectors(v []polar.Polar) { t.startVectors = v }
@@ -28,10 +26,6 @@ func (t *Tilt) StartVectors() []polar.Polar { return t.startVectors }
 func (t *Tilt) SetRefVectors(v []Vec3) { t.refVectors = v }
 
 func (t *Tilt) RefVectors() []Vec3 { return t.refVectors }
-
-func (t *Tilt) SetArcs(a []AngleArcs.Angle) { t.arcs = a }
-
-func (t *Tilt) Arcs() []AngleArcs.Angle { return t.arcs }
 
 func (t *Tilt) SetTickCount(count int32) { t.tickCount = count }
 

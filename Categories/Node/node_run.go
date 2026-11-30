@@ -34,7 +34,6 @@ func (g *NodeGeometry) RunGeometry(ctx context.Context) {
 		g.applyKindPosts()
 		g.applyKindSteps()
 
-
 		g.DeriveOutEdgeGeometry()
 
 		g.writeStreamFrame(g.drainSelfEvents())
@@ -92,9 +91,6 @@ func (g *NodeGeometry) applyKindPosts() {
 	}
 	if p.Refs != nil {
 		g.tilt.SetRefVectors(*p.Refs)
-	}
-	if p.Arcs != nil {
-		g.tilt.SetArcs(*p.Arcs)
 	}
 	if p.Ticks != nil {
 		g.tilt.SetTickCount(*p.Ticks)
