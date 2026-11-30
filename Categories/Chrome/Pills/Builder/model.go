@@ -32,7 +32,7 @@ var (
 
 type Model struct {
 	Nodes   []string
-	Reports map[string]Links.Node
+	Read    func(id string) Links.Node
 	Frame   Link.Frame
 	S       int
 	Refused string
@@ -44,7 +44,6 @@ type Model struct {
 	Sent      map[Edge]Axis.Ints
 	Play      *Play
 	Folder    *FolderRun
-	Rounds    map[string]int
 	CardsOpen map[StepEdge]bool
 	CardSX    map[StepEdge]float32
 
@@ -75,35 +74,31 @@ type Model struct {
 
 func (m Model) On() bool { return len(m.Nodes) > 0 }
 
-func (m *Model) Take(r Links.Report) {
-	if m.Reports == nil {
-		m.Reports = map[string]Links.Node{}
-	}
-	m.Reports[r.ID] = r.Node
+func (m *Model) SeedSent() {
 	if m.Sent == nil {
 		m.Sent = map[Edge]Axis.Ints{}
 	}
 	for e := range m.Sent {
-		if _, ok := r.Node.InFrom(e.From); e.To == r.ID && !ok {
+		if _, ok := m.Node(e.To).InFrom(e.From); !ok {
 			delete(m.Sent, e)
 		}
 	}
-	if in := r.Node.In; in != nil {
-		e := Edge{From: in.Link.From, To: r.ID}
-		if _, ok := m.Sent[e]; !ok {
-			m.Sent[e] = m.target(e)
+	for _, id := range m.Nodes {
+		if in := m.Node(id).In; in != nil {
+			e := Edge{From: in.Link.From, To: id}
+			if _, ok := m.Sent[e]; !ok {
+				m.Sent[e] = m.target(e)
+			}
 		}
-	}
-	if m.Rounds == nil {
-		m.Rounds = map[string]int{}
-	}
-	m.Rounds[r.ID] = r.Round
-	if r.Refused != "" {
-		m.Refused = r.Refused
 	}
 }
 
-func (m Model) Node(id string) Links.Node { return m.Reports[id] }
+func (m Model) Node(id string) Links.Node {
+	if m.Read == nil {
+		return Links.Node{}
+	}
+	return m.Read(id)
+}
 
 func (m Model) SumOf(l Link.Link) Link.Angles {
 	in, _ := m.Node(l.To).InFrom(l.From)

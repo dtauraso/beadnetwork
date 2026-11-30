@@ -209,7 +209,7 @@
   <text class="mono" x="24" y="878">PhiTheta/node_file.go</text>
   <text class="mono" x="24" y="900">Store/grid_rows.go</text><text class="mono" x="250" y="900">Store/rows_file.go, col.go</text>
 </svg>
-<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); the UI and node.bin hold only copies. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
+<figcaption>Orange arrows are what the UI sends a node. The node is the Node/Links directory: its files take messages and move the node. The link itself, Δ sum included, is data inside the node (in *Link); node.bin holds a copy, and the UI keeps none: it reads the node over one unbuffered channel per node (Mesh.Read), which the node offers in the select it already waits in, so the node never waits on the UI. The Node/Link directory is the link's type and the math that turns its Δ sum into a vector, and holds no data: a node's place and ref live in Node/Links, the both lock in StepStore, and the per-axis whole numbers the UI, node and link all count in in Vectors/Axis.</figcaption>
 </figure>
 
 </main>

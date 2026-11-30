@@ -134,22 +134,27 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 	md.send(ctx, starts)
 }
 
+func (md *MoveDispatch) ReadNode(id string) Links.Node {
+	s, _ := md.Links.Read(id)
+	if s.Refused != "" {
+		md.UI.Builder.Refused = s.Refused
+	}
+	return s.Node
+}
+
 func DrainLinkReports(md *MoveDispatch) {
 	if md == nil || md.Links == nil {
 		return
 	}
 	m := &md.UI.Builder
-	rs := md.Links.TakeReports()
-	for _, r := range rs {
-		m.Take(r)
-	}
+	m.SeedSent()
 	before := m.TimeKey()
 	for _, t := range md.Links.TakeTimings() {
 		m.TakeTiming(t)
 	}
 	m.Now = clock.HumanTick(m.TickMs)
 	played := md.playTick(context.TODO())
-	if len(rs) > 0 || m.TimeKey() != before || played {
+	if m.On() || m.TimeKey() != before || played {
 		md.UI.EmitViewFrame(nil)
 	}
 }

@@ -16,8 +16,9 @@ type PhiTheta struct {
 	mesh   *Links.Mesh
 	peer   *Links.Peer
 	tickMs int
-	showAt int64
-	ctx    context.Context
+	showAt  int64
+	refused string
+	ctx     context.Context
 }
 
 func (n *PhiTheta) send(out []Links.Envelope) {
@@ -40,6 +41,9 @@ func (n *PhiTheta) Update(ctx context.Context) {
 	n.peer.SetGeom(n.nodeGeom())
 	n.postTicks()
 	n.publish()
+	out := n.mesh.StateOut(n.peer.ID)
+	n.mesh.Started(n.peer.ID)
+	defer n.mesh.Gone(n.peer.ID)
 
 	h := clock.HumanTick(n.tickMs)
 	pending := false
@@ -49,6 +53,9 @@ func (n *PhiTheta) Update(ctx context.Context) {
 		case <-ctx.Done():
 			t.Stop()
 			return
+		case out <- Links.State{Node: n.peer.Node(), Refused: n.refused}:
+			t.Stop()
+			n.refused = ""
 		case msg := <-n.In.In:
 			t.Stop()
 			pending = n.take(ctx, msg) || pending
@@ -101,7 +108,9 @@ func (n *PhiTheta) publishWith(refused string) {
 	n.peer.Snap()
 	n.writeNode()
 	n.postVectors()
-	n.mesh.Report(Links.Report{ID: n.peer.ID, Node: n.peer.Node(), Round: n.peer.Round(), Refused: refused})
+	if refused != "" {
+		n.refused = refused
+	}
 }
 
 func (a BuildArgs) Geom() *NodeCat.NodeGeometry {

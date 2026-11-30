@@ -40,12 +40,15 @@ func runSheetStructure(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign 
 		}
 		md.sendLink(ctx, a.Node, Links.SetRef{K: a.K, V: v})
 	case Builder.OpConnect:
-		r, ok := m.Reports[a.Node]
+		s, ok := md.Links.Read(a.Node)
+		if s.Refused != "" {
+			md.UI.Builder.Refused = s.Refused
+		}
 		if !ok {
 			md.UI.Builder.Refused = fmt.Sprintf("%s→%s: %s has not reported its place yet, so there is nothing to measure the link from", a.Node, a.To, a.Node)
 			return true
 		}
-		md.sendLink(ctx, a.To, Links.Connect{From: a.Node, At: r.At})
+		md.sendLink(ctx, a.To, Links.Connect{From: a.Node, At: s.Node.At})
 	case Builder.OpDisconnect:
 		removeLink(md, a.Node, a.To)
 	case Builder.OpNewFold:
