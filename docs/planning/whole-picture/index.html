@@ -157,20 +157,20 @@
 <figcaption>A play is the UI sending the step's amount a press at a time. The node does not know a play is running: it adds each Amount to its link's Δ sum and moves to match. Each Amount moves the node whose link it changes; the UI then starts a round, and the nodes its links point out to follow it to the ends of their own links.</figcaption>
 </figure>
 
-<h2>From an amount to the screen</h2>
+<h2>What computes the A→B vector</h2>
 <figure>
-<svg viewBox="0 0 530 410" role="img" aria-label="Top to bottom: a UI amount in whole steps is multiplied by S into the link's delta sum in ticks; 12 times S ticks make one turn for phi and theta, r is divided by S and scaled by rho; Cart makes the link's vector, and the sender's ref turns it">
-  <rect class="ui-box" x="20" y="10" width="300" height="60" rx="6"/><text class="title" x="36" y="36" style="fill: var(--ui)">UI: amount D</text><text class="small" x="36" y="58">whole steps</text>
-  <path class="arrow" d="M170,70 L170,110"/><text class="small" x="182" y="95">× S</text>
-  <rect class="link-box" x="20" y="110" width="300" height="60" rx="6"/><text class="title l" x="36" y="136">link: Δ sum</text><text class="small" x="36" y="158">ticks, S per step</text>
-  <path class="arrow" d="M170,170 L170,210"/>
-  <rect class="screen-box" x="20" y="210" width="300" height="80" rx="6"/><text class="title" x="36" y="236"><tspan class="l">link:</tspan> angles, radius</text><text class="small" x="36" y="258">φ, θ: 12 × S ticks a turn</text><text class="small" x="36" y="278">r: ÷ S, × rho</text>
-  <path class="arrow" d="M170,290 L170,330"/>
-  <rect class="screen-box" x="20" y="330" width="300" height="60" rx="6"/><text class="title" x="36" y="356"><tspan class="l">link:</tspan> vector</text><text class="small" x="36" y="378">Cart, turned by <tspan class="n">node A's ref</tspan></text>
-  <path class="tick" d="M330,10 L340,10 L340,170 L330,170"/><text class="small" x="352" y="86">whole numbers</text>
-  <path class="tick" d="M330,210 L340,210 L340,390 L330,390"/><text class="small" x="352" y="296">floats, only</text><text class="small" x="352" y="314">to draw</text>
+<svg viewBox="0 0 640 470" role="img" aria-label="Left, top to bottom, one function, Frame.LinkVec in Node/Link: the link's delta sum in ticks, which the UI's D times S was added to; Sum.Drawn gives phi and theta in ticks and r as R divided by S; Frame.Vec, through cart, makes x, y, z with a turn of 12 times S ticks and length r times rho, flipping z when phi is past half a turn and equals theta; Turn.Rotate turns it by node A's ref, about y by theta then about z by phi. Right, two callers: node B's vecOf, on the link it holds and its copy of A's ref, to move B to A's place plus the vector; node A's outVec, on the copy of the link B sent it and its own ref, to draw the out edge.">
+  <rect class="link-box" x="20" y="10" width="290" height="62" rx="6"/><text class="title l" x="34" y="34">link A→B: Δ sum</text><text class="small" x="34" y="56">φ, θ, R in ticks, S per step; UI's D × S added</text>
+  <path class="arrow" d="M165,72 L165,100"/><rect class="screen-box" x="20" y="100" width="290" height="62" rx="6"/><text class="mono" x="34" y="124">Sum.Drawn</text><text class="small" x="34" y="146">φ, θ stay ticks; r = R ÷ S</text>
+  <path class="arrow" d="M165,162 L165,190"/><rect class="screen-box" x="20" y="190" width="290" height="84" rx="6"/><text class="mono" x="34" y="214">Frame.Vec → cart</text><text class="small" x="34" y="236">angle = ticks · 2π ÷ (12·S); length r·ρ</text><text class="small" x="34" y="258">z flips when φ &gt; half a turn and φ = θ</text>
+  <path class="arrow" d="M165,274 L165,302"/><rect class="screen-box" x="20" y="302" width="290" height="62" rx="6"/><text class="mono" x="34" y="326">Turn.Rotate</text><text class="small" x="34" y="348">by <tspan class="n">A's ref</tspan>: about y by θ, then z by φ</text>
+  <path class="arrow" d="M165,364 L165,392"/><rect class="link-box" x="20" y="392" width="290" height="46" rx="6"/><text class="title l" x="34" y="420">vector A→B</text>
+  <path class="tick" d="M318,100 L330,100 L330,364 L318,364"/><text class="mono" x="338" y="96">Frame.LinkVec</text>
+  <rect class="node-box" x="400" y="110" width="230" height="120" rx="8"/><text class="title n" x="412" y="134">node B: vecOf</text><text class="small" x="412" y="156"><tspan class="l">link A→B</tspan>: the one it holds</text><text class="small" x="412" y="176">A's ref: its copy, from RefSet</text><text class="small" x="412" y="196">→ toEnd: A's place + vector</text><text class="small" x="412" y="216">→ moves B (shift)</text>
+  <rect class="node-box" x="400" y="260" width="230" height="100" rx="8"/><text class="title n" x="412" y="284">node A: outVec</text><text class="small" x="412" y="306"><tspan class="l">link A→B</tspan>: copy, from OutLink</text><text class="small" x="412" y="326">its own ref</text><text class="small" x="412" y="346">→ draws its out edge</text>
+  <path class="arrow-node" d="M400,170 L336,200"/><path class="arrow-node" d="M400,310 L336,280"/><text class="small" x="350" y="244">calls</text>
 </svg>
-<figcaption>Everything from the Δ sum down is the link's math; the node only adds the vector to its sender's place. S only multiplies, so changing S rescales the Δ sum.</figcaption>
+<figcaption>One function in Node/Link, Frame.LinkVec, computes the A→B vector, and both ends of the link call it. B calls it on the link it holds, with the copy of A's ref that A sends in RefSet, and moves to A's place + the vector. A calls it on the copy of the link B sends in OutLink, with its own ref, and draws the edge. Same Δ sum, same ref, same function, so both get the same vector. The Δ sum is whole numbers; floats start at Sum.Drawn.</figcaption>
 </figure>
 
 <h2>Where each part is</h2>
