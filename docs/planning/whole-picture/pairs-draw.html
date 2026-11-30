@@ -1,0 +1,92 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: Pairs draws</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html" aria-current="page">Plan: Pairs draws</a><a href="pairs.html">Plan: nodes draw</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
+
+<h1>Plan: Pairs draws</h1>
+<p class="lede">This plan is the same as "Plan: nodes draw" except for one thing. Pairs writes the drawing for every pair to block files of its own: each node's place, its in-arrow, its ref arrows and its ticks. Nothing global goes back into a node. A node holds its ref and its angles and draws nothing.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>Who sends, reads and writes what</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b> holds only itself</span><span class="kl"><i></i><b class="l">Pairs</b> the pairs, places and drawing</span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">block file</b> read by the screen</span></div>
+<svg viewBox="0 0 820 460" role="img" aria-label="The UI sends node A SetRef, node B Amount, and Pairs Connect, and reads Pairs. Pairs reads A's ref and B's angles over each node's unbuffered channel. Pairs alone writes its block files: every node's place, the A to B arrows, the ref arrows and the ticks. The screen reads those files. Nodes A and B hold only ref and angles and write nothing that is drawn.">
+  <rect class="ui-box" x="20" y="20" width="560" height="44" rx="6"/><text class="title" x="34" y="47" style="fill: var(--ui)">UI</text>
+  <path class="arrow-ui" d="M60,64 L60,330"/><text class="mono" x="68" y="86" style="fill: var(--ui)">SetRef</text>
+  <path class="arrow-ui" d="M270,64 L270,140"/><text class="mono" x="278" y="86" style="fill: var(--ui)">Connect</text>
+  <path class="arrow dash" d="M370,140 L370,68"/><text class="small" x="378" y="110">UI reads Pairs</text>
+  <path class="arrow-ui" d="M560,64 L560,330"/><text class="mono" x="552" y="86" text-anchor="end" style="fill: var(--ui)">Amount{D}</text>
+
+  <rect class="link-box" x="150" y="140" width="320" height="120" rx="8"/><text class="title l" x="166" y="164">Pairs (one goroutine)</text>
+  <text class="small" x="166" y="188">pairs, root places, Frame</text>
+  <text class="small" x="166" y="210">vector A→B = turn(A's ref, B's angles)</text>
+  <text class="small" x="166" y="232">place B = place A + vector A→B</text>
+
+  <path class="arrow dash" d="M180,330 L180,262"/><text class="small" x="174" y="292" text-anchor="end">reads</text><text class="small" x="174" y="308" text-anchor="end">A's ref</text>
+  <path class="arrow dash" d="M440,330 L440,262"/><text class="small" x="448" y="292">reads</text><text class="small" x="448" y="308">B's angles</text>
+
+  <rect class="node-box" x="40" y="330" width="200" height="80" rx="8"/><text class="title n" x="80" y="354">node A</text><text class="small" x="80" y="376">ref</text><text class="small" x="80" y="394">angles, if it has a pair in</text>
+  <rect class="node-box" x="380" y="330" width="200" height="80" rx="8"/><text class="title n" x="400" y="354">node B</text><text class="small" x="400" y="376">ref</text><text class="small" x="400" y="394">angles: φ, θ, R, S</text>
+
+  <path class="arrow-link" d="M470,200 L618,200"/><text class="small l" x="544" y="190" text-anchor="middle">writes</text>
+  <rect class="screen-box" x="620" y="120" width="180" height="170" rx="8"/><text class="title" x="636" y="144" style="fill: var(--screen)">Pairs' block files</text>
+  <text class="small" x="636" y="170">each node's place</text>
+  <text class="small" x="636" y="190">A→B arrows</text>
+  <text class="small" x="636" y="210">ref arrows</text>
+  <text class="small" x="636" y="230">ticks</text>
+  <text class="small" x="636" y="262">one writer: Pairs</text>
+  <path class="arrow" d="M710,290 L710,350"/><text class="small" x="718" y="326">screen reads</text>
+  <rect class="plain-box" x="620" y="350" width="180" height="60" rx="6"/><text class="small" x="636" y="376">rings and arrows</text><text class="small" x="636" y="394">drawn where Pairs says</text>
+</svg>
+<figcaption>Dashed arrows are reads over the unbuffered per-node channels this branch already added. Pairs is the only writer of its block files, so the rule of one writer per file holds. Nodes no longer send anything to be drawn.</figcaption>
+</figure>
+
+<h2>What moves out of the node</h2>
+<table>
+<tr><th>drawn thing</th><th>now: written by</th><th>after: written by</th></tr>
+<tr><td>a PhiTheta node's ring place</td><td>the node's geometry goroutine, in its own block file. PhiTheta posts it with <code>PostPlace</code>, which reaches <code>node_run.go:102</code> (<code>ApplyCenter</code>).</td><td>Pairs, in its own block file</td></tr>
+<tr><td>in-arrows (the A→B vectors)</td><td>the node's tilt block file, from <code>PostInVectors</code> through <code>node_run.go:90</code> and <code>Block/node_build_frame.go:84</code> (<code>inArrows</code>)</td><td>Pairs, in its own tilt-layout block file</td></tr>
+<tr><td>ref arrows</td><td>the node's tilt block file, from <code>PostRefVectors</code> (<code>refArrows</code>)</td><td>Pairs, the same file</td></tr>
+<tr><td>ticks</td><td>the node's block file, from <code>PostTicks</code> (<code>TickMarks</code>, drawn at the node's centre)</td><td>Pairs, the same file</td></tr>
+</table>
+<p>Bead kinds are not touched: they keep drawing from their own block files. Only PhiTheta stops posting.</p>
+
+<h2>Order of changes</h2>
+<p>Five commits. Each one builds and runs, and each one is checked in the editor before the next. Steps 1, 3, 4 and 5 are the same as in "Plan: nodes draw"; step 2 is where the plans differ. Line counts are estimates.</p>
+<table>
+<tr><th>step</th><th>change</th><th>files (lines added / removed, estimated)</th><th>how to check it</th></tr>
+<tr><td>1</td><td>Add Pairs, read-only. It loads the pairs and root places, reads every node each human tick, and works out every place and vector. A breadcrumb fires when its place for a node differs from the node's own <code>At</code>.</td><td>new <code>Node/Pairs/pairs.go</code> (+90), <code>Node/Pairs/run.go</code> (+60); <code>Startup/build_nodes.go</code> (+10), <code>Startup/load.go</code> (+3)</td><td><code>scripts/probe-merge.sh --debug</code> while playing a step: no mismatch breadcrumbs.</td></tr>
+<tr><td>2</td><td>Pairs writes its block files: a tilt-layout file of arrows (the same value layout <code>TiltVectors</code> already uses, so <code>TiltVectors.tsx</code> reads one more owner), and a file of node places and ticks that <code>NodeInstances</code> reads for PhiTheta rings. PhiTheta stops calling <code>PostPlace</code>, <code>PostInVectors</code>, <code>PostRefVectors</code> and <code>PostTicks</code>.</td><td>new <code>Node/Pairs/block.go</code> (+80), <code>Node/Pairs/pairs_values.go</code> (+30) and its generated <code>pairs-values-gen.ts</code>; <code>TiltVectors/TiltVectors.tsx</code> (+10), <code>Ring/NodeShape/node-instances-update.ts</code> (+20), <code>scene-root.tsx</code> (+2), the host's block path list (+3); <code>PhiTheta/vectors.go</code> (−20, deleted), <code>PhiTheta/node.go</code> (−8)</td><td>Rings, arrows and ticks land where they did before; orbit the camera, play a step, change a ref, change S.</td></tr>
+<tr><td>3</td><td>The UI gets its pairs from Pairs. <code>Connect</code> and Disconnect go to Pairs, which sends B <code>ResetAngles</code>.</td><td><code>Builder/pill_links.go</code> (±15), <code>Builder/model.go</code> (±20), <code>Dispatch/move_dispatch.go</code> (+10), <code>Dispatch/sheet_structure.go</code> (±10), <code>Dispatch/create_delete.go</code> (±10), <code>Links/msg.go</code> (+5)</td><td>Connect, disconnect and delete a node; the cards list the right pairs.</td></tr>
+<tr><td>4</td><td>Nodes drop the link and all global data: the Δ sum becomes B's angles; <code>Amount</code> loses its sender; <code>Put</code>, <code>Moved</code>, <code>RefSet</code>, <code>Linked</code>, rounds, <code>senderAt</code>, <code>inRef</code>, <code>At</code> and <code>Frame</code> go. <code>StepAll</code> goes to Pairs only.</td><td><code>Links/peer_moves.go</code> (−80, deleted), <code>Links/peer.go</code> (−100), <code>Links/peer_edits.go</code> (−20), <code>Links/ref.go</code> (−25), <code>Links/msg.go</code> (−30), <code>Links/node.go</code> (±15), <code>Links/amount.go</code> (−2), <code>Link/link.go</code> (−10), <code>PhiTheta/node.go</code> (−10), <code>Builder/step_folder.go</code>, <code>step_heads.go</code> (±5), <code>scripts/readscene</code> (±20)</td><td>Play a whole folder; refs, amounts and S changes still move rings and arrows.</td></tr>
+<tr><td>5</td><td>On disk: node.bin keeps only the ref and angles; Pairs writes <code>pairs.bin</code> (pairs and root places) per top step. A throwaway converter rewrites the saved scenes once, with backups, so nothing converts on read.</td><td>new <code>Node/Pairs/file.go</code> (+70); <code>Store/rows_file.go</code> (−60), <code>Store/grid_rows.go</code> (−15), <code>Store/col.go</code> (−20), <code>Store/node_file.go</code> (−20), <code>Store/link_files.go</code> (−25, deleted); <code>Topology/loader_tree.go</code> (±10), <code>Topology/spec_links.go</code> (±15); <code>scripts/readscene</code> (±30), <code>scripts/readgrid</code> (±10)</td><td><code>scripts/readscene</code> before and after the conversion gives the same places for every step.</td></tr>
+</table>
+<p>Total, roughly: 450 lines added and 640 removed. Step 2 adds more than in "Plan: nodes draw", because the drawing layer gets a new owner.</p>
+
+<h2>Open questions</h2>
+<table>
+<tr><th>question</th><th>why it matters</th></tr>
+<tr><td>Does anything in the node's geometry goroutine still need a PhiTheta node's place?</td><td><code>ApplyCenter</code> also feeds the pole anchor and the node movers (<code>node_movers.go:56</code>). To check before step 2: whether a drag or a hit test on a PhiTheta ring reads the place from the node.</td></tr>
+<tr><td>One place file for all nodes, or one per node?</td><td>One file, written by Pairs, is the simplest one-writer layout. The ring drawing reads one file per node today, so <code>NodeInstances</code> needs a second source for PhiTheta.</td></tr>
+<tr><td>Can a node have more than one pair in?</td><td>No: B's angles are how B sits from its one sender. Pairs refuses a second, so the pairs stay a tree.</td></tr>
+<tr><td>Reading every node each human tick</td><td>Fine at today's sizes; a node could later signal "changed" so Pairs reads only those.</td></tr>
+</table>
+
+</main>
+</body>
+</html>
