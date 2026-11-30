@@ -2,7 +2,6 @@ package Store
 
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
 type row[T any] struct {
@@ -89,7 +88,3 @@ var nodeRows = append([]row[Col]{
 	floatRow("place φ", func(c *Col) *float64 { return &c.At.Phi }),
 	floatRow("place θ", func(c *Col) *float64 { return &c.At.Theta }),
 }, append(vecRows("place", func(c *Col) *Link.Vec3 { return &c.Pos }), vecRows("label anchor", func(c *Col) *Link.Vec3 { return &c.Label })...)...)
-
-var outRows = append(vecRows("edge start", func(o *Links.OutCell) *Link.Vec3 { return &o.Start }),
-	append(vecRows("edge end", func(o *Links.OutCell) *Link.Vec3 { return &o.End }),
-		intRow("line steps", func(o *Links.OutCell) *int { return &o.Steps }))...)

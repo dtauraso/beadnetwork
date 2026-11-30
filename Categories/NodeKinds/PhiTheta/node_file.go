@@ -1,7 +1,6 @@
 package PhiTheta
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/Edge/edgegeom"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -9,12 +8,7 @@ import (
 )
 
 func (n *PhiTheta) nodeGeom() Links.NodeGeom {
-	kind := n.geom.Kind()
-	steps := Geom.NodeTorusSteps(kind)
-	return Links.NodeGeom{
-		NodeR:     Geom.NodeRadius(kind),
-		LineSteps: func(dist float64) int { return edgegeom.EdgeStepCount(dist, steps, steps) },
-	}
+	return Links.NodeGeom{NodeR: Geom.NodeRadius(n.geom.Kind())}
 }
 
 func (n *PhiTheta) writeNode() {

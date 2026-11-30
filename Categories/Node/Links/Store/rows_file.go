@@ -78,7 +78,7 @@ func colRows(cols []Col) []GridRow {
 			}
 			return Links.OutCell{}, false
 		}
-		rows = append(rows, bandRows(BandOut+to, cols, cell, func(x Links.OutCell) Link.Link { return x.Link }, func(x Links.OutCell) Link.Angles { return x.Sum }, outRows)...)
+		rows = append(rows, bandRows(BandOut+to, cols, cell, func(x Links.OutCell) Link.Link { return x.Link }, func(x Links.OutCell) Link.Angles { return x.Sum }, nil)...)
 	}
 	return rows
 }
@@ -126,9 +126,6 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			case strings.HasPrefix(band, BandOut):
 				l.From, l.To = id, strings.TrimPrefix(band, BandOut)
 				o := Links.OutCell{Link: l, Sum: sum}
-				for _, r := range outRows {
-					r.put(&o, at(vs, r.name, i))
-				}
 				c.Out = append(c.Out, o)
 			}
 		}
