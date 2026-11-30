@@ -13,7 +13,7 @@
 <h1>What the code does</h1>
 <div class="key">
   <span class="kn"><i></i><b class="n">node</b> a goroutine: its place, its ref, the one link it holds</span>
-  <span class="kl"><i></i><b class="l">link</b> data inside the destination node, not beside it: From, To, Δ sum, and the vector that makes. No other copy is changed</span>
+  <span class="kl"><i></i><b class="l">link</b> From, To and Δ sum, stored inside the destination node; its vector is worked out from them, not stored</span>
   <span class="ku"><i></i><b class="u">UI</b> steps and their amounts</span>
 </div>
 
@@ -159,7 +159,7 @@
 
 <h2>What computes the A→B vector</h2>
 <figure>
-<div class="key"><span class="kl"><i></i><b class="l">purple</b> data B holds, as its link in: the Δ sum, and the vector made from it</span><span class="ks"><i></i><b class="s">green</b> functions in the link package (Categories/Node/Link): the math, no goroutine, no state</span><span class="kn"><i></i><b class="n">blue</b> a node goroutine that calls it</span></div>
+<div class="key"><span class="kl"><i></i><b class="l">purple</b> link A→B: its Δ sum, stored in node B, and the vector worked out from it (not stored)</span><span class="ks"><i></i><b class="s">green</b> functions in the link package (Categories/Node/Link): the math, no goroutine, no state</span><span class="kn"><i></i><b class="n">blue</b> a node goroutine that calls it</span></div>
 <svg viewBox="0 0 640 470" role="img" aria-label="Left, top to bottom, one function, Frame.LinkVec in Node/Link: the link's delta sum in ticks, which the UI's D times S was added to; Sum.Drawn gives phi and theta in ticks and r as R divided by S; Frame.Vec, through cart, makes x, y, z with a turn of 12 times S ticks and length r times rho, flipping z when phi is past half a turn and equals theta; Turn.Rotate turns it by node A's ref, about y by theta then about z by phi. Right, two callers: node B's vecOf, on the link it holds and its copy of A's ref, to move B to A's place plus the vector; node A's outVec, on the copy of the link B sent it and its own ref, to draw the out edge.">
   <rect class="link-box" x="20" y="10" width="290" height="62" rx="6"/><text class="title l" x="34" y="34">B's link in, A→B: Δ sum</text><text class="small" x="34" y="56">φ, θ, R in ticks, S per step; UI's D × S added</text>
   <path class="arrow" d="M165,72 L165,100"/><rect class="screen-box" x="20" y="100" width="290" height="62" rx="6"/><text class="mono" x="34" y="124">Sum.Drawn</text><text class="small" x="34" y="146">φ, θ stay ticks; r = R ÷ S</text>
