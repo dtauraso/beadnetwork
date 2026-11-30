@@ -15,13 +15,13 @@ type Tilt struct {
 
 	tickCount int32
 
-	startVectors []polar.Polar
-	refVectors   []Vec3
+	inVectors  []polar.Polar
+	refVectors []Vec3
 }
 
-func (t *Tilt) SetStartVectors(v []polar.Polar) { t.startVectors = v }
+func (t *Tilt) SetInVectors(v []polar.Polar) { t.inVectors = v }
 
-func (t *Tilt) StartVectors() []polar.Polar { return t.startVectors }
+func (t *Tilt) InVectors() []polar.Polar { return t.inVectors }
 
 func (t *Tilt) SetRefVectors(v []Vec3) { t.refVectors = v }
 

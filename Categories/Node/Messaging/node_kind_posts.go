@@ -24,7 +24,7 @@ type KindPost struct {
 	Received    *ReceivedVectorPost
 	Lattice     *int32
 	Ticks       *int32
-	Starts      *[]polar.Polar
+	Ins         *[]polar.Polar
 	Refs        *[]Vec3
 	Center      *polarindex.Index
 	Place       *polarindex.Place
@@ -86,8 +86,8 @@ func (k *KindPosts) PostLatticePoints(points int32) {
 	k.post(func(p *KindPost) { p.Lattice = &points })
 }
 
-func (k *KindPosts) PostStartVectors(v []polar.Polar) {
-	k.post(func(p *KindPost) { p.Starts = &v })
+func (k *KindPosts) PostInVectors(v []polar.Polar) {
+	k.post(func(p *KindPost) { p.Ins = &v })
 }
 
 func (k *KindPosts) PostRefVectors(v []Vec3) { k.post(func(p *KindPost) { p.Refs = &v }) }

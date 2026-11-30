@@ -7,10 +7,10 @@ import (
 
 func (n *PhiTheta) postVectors() {
 	var out []polar.Polar
-	for _, v := range n.peer.OutVecs() {
+	for _, v := range n.peer.InVecs() {
 		out = append(out, polar.Cart2polar(v))
 	}
-	n.geom.KindPosts().PostStartVectors(out)
+	n.geom.KindPosts().PostInVectors(out)
 	refPhi, refTheta := n.peer.RefVecs()
 	n.geom.KindPosts().PostRefVectors([]Link.Vec3{refPhi, refTheta})
 }

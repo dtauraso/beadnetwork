@@ -81,21 +81,13 @@ func (p *Peer) In() (Link.Link, bool) {
 
 func (p *Peer) Pos() Link.Vec3 { return p.Frame.At(*p.At) }
 
-func (p *Peer) outVec(to string) Link.Vec3 {
-	if o, ok := p.outs[to]; ok {
-		return p.Frame.LinkVec(o.Link, RefTurn(*p.Ref))
-	}
-	return Link.Vec3{}
-}
-
 func (p *Peer) InRef() Link.Turn { return p.inRef }
 
-func (p *Peer) OutVecs() []Link.Vec3 {
-	var vecs []Link.Vec3
-	for _, to := range slices.Sorted(maps.Keys(p.out)) {
-		vecs = append(vecs, p.outVec(to))
+func (p *Peer) InVecs() []Link.Vec3 {
+	if p.in == nil {
+		return nil
 	}
-	return vecs
+	return []Link.Vec3{p.vecOf()}
 }
 
 func (p *Peer) Outs() map[string]bool { return maps.Clone(p.out) }

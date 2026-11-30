@@ -6,16 +6,12 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 )
 
-func HeadPoint(center Vec3, vec polar.Polar) Vec3 {
-	return center.Add(Vec3(polar.Polar2cart(vec)))
-}
-
-func startArrows(g Geom.NodeGeom, center Vec3, starts []polar.Polar) []TiltVectors.TiltArrow {
+func inArrows(g Geom.NodeGeom, center Vec3, ins []polar.Polar) []TiltVectors.TiltArrow {
 	size := Geom.NodeRadius(g.Kind)
 	var out []TiltVectors.TiltArrow
-	for _, vec := range starts {
-		head := HeadPoint(center, vec)
-		if a, ok := TiltVectors.ArrowBetween(TiltVectors.Vec3(center), TiltVectors.Vec3(head), size, TiltVectors.ArrowStart); ok {
+	for _, vec := range ins {
+		tail := center.Sub(Vec3(polar.Polar2cart(vec)))
+		if a, ok := TiltVectors.ArrowBetween(tail, center, size, TiltVectors.ArrowStart); ok {
 			out = append(out, a)
 		}
 	}
