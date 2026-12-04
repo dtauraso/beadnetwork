@@ -9,6 +9,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/SliderPanel"
 	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	beadanimation "github.com/dtauraso/beadnetwork/Categories/Node/BeadAnimation"
 	Ports "github.com/dtauraso/beadnetwork/Categories/Node/Ports"
 	"github.com/dtauraso/beadnetwork/Categories/NodeKinds"
@@ -21,6 +22,7 @@ func BuildNodes(
 	md *Dispatch.MoveDispatch,
 	lines Ports.EdgeLines,
 	nodeGeoms map[string]Geom.NodeGeom,
+	seed Links.Seed,
 	clk clock.Clock,
 	speedSinks *SliderPanel.Sinks,
 ) ([]BuiltNode, map[string]*beadanimation.Sender, error) {
@@ -33,7 +35,7 @@ func BuildNodes(
 		},
 		ClaimLinkIn: func(name string) any { return md.Links.Claim(name) },
 		Mesh:        md.Links,
-		Seed:        Topology.LinkSeed(spec, md.UI.Builder.S, md.UI.Builder.TickMs),
+		Seed:        seed,
 		loadShared:  map[string]any{},
 		ClaimSelfDriveGeom: func(name string) any {
 			ng, ok := md.MR.NodeGeoms()[name]

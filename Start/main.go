@@ -71,7 +71,7 @@ func openScene(processCtx context.Context, router *Startup.SceneRouter, topology
 
 	moverWG := md.Start(ctx)
 	inbox, gestureWG := Startup.StartGestureActor(ctx, md, speedSinks, clk, Scenes.InputDirPath(scenePath))
-	nodesWG := launchNodes(ctx, sc.Nodes)
+	nodesWG := launchNodes(ctx, append(sc.Nodes, sc.Pairs))
 	wait := func() { joinAll(nodesWG, moverWG, gestureWG) }
 	return Startup.OpenedScene{
 		Inbox: inbox,

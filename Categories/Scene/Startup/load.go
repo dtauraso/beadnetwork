@@ -4,6 +4,7 @@ import (
 	"context"
 
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 	Ports "github.com/dtauraso/beadnetwork/Categories/Node/Ports"
 
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Topology"
@@ -22,6 +23,7 @@ import (
 
 type Scene struct {
 	Nodes      []BuiltNode
+	Pairs      *Pairs.Pairs
 	Dispatch   *Dispatch.MoveDispatch
 	SpeedSinks SliderPanel.Sinks
 }
@@ -61,7 +63,8 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 		DestRun: destRun, EdgeRun: edgeRun,
 	}
 
-	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, clk, &speedSinks)
+	seed := Topology.LinkSeed(spec, md.UI.Builder.S, md.UI.Builder.TickMs)
+	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, seed, clk, &speedSinks)
 	if err != nil {
 		return Scene{}, err
 	}
@@ -74,6 +77,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 
 	return Scene{
 		Nodes:      nodes,
+		Pairs:      Pairs.New(seed, scenePath),
 		Dispatch:   md,
 		SpeedSinks: speedSinks,
 	}, nil
