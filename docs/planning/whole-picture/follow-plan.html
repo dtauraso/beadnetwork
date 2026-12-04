@@ -1,0 +1,78 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow plan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="who.html">Who</a><a href="press.html">A press</a><a href="load.html">Load, connect</a><a href="one-sum.html">One sum</a><a href="place.html">B's place</a><a href="follow.html">Follow</a><a href="follow-plan.html" aria-current="page">Follow plan</a></nav>
+
+<h1>Getting Follow into the UI</h1>
+<p class="lede">Proposed, not built. The network already does its part: an amount on B→C, even zero, makes Pairs place C from B's current place. What is missing is in the UI.</p>
+
+<h2>What is there today</h2>
+<ul>
+<li>A press on a pair sends the node an amount at once, and the step stores the total pressed (<code>Categories/Chrome/Pills/Builder/step_amounts.go:62</code>).</li>
+<li>A press with no amount sends nothing: <code>press</code> returns when the amount is zero (<code>step_amounts.go:66</code>).</li>
+<li>Steps run in order: the folder ▶ plays each step under the level one after another (<code>step_folder.go:18</code>).</li>
+<li>▶ on a step only counts presses up to its total and shows "■ k/n". It sends nothing to any node (<code>step_folder.go:64</code>).</li>
+<li>When C gets an amount on B→C, C reports Moved and follows B→C (<code>Categories/Node/Links/amount.go:16</code>), and Pairs places C at B's place plus B→C turned by B's ref (<code>Categories/Node/Pairs/pairs.go:128</code>).</li>
+</ul>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>21. A folder play of two steps</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="The folder play runs step 1, which sends B an amount on A→B each tick until its total, so Pairs moves B. Then it runs step 2, which sends C a zero amount on B→C once, so Pairs places C from B's new place.">
+  <rect class="ui-box" x="160" y="10" width="200" height="36" rx="6"/><text x="260" y="33" text-anchor="middle">folder ▶</text>
+  <rect class="ui-box" x="30" y="76" width="200" height="48" rx="6"/><text x="130" y="96" text-anchor="middle">step 1: A→B φ+3</text><text class="small" x="130" y="114" text-anchor="middle">sends φ+1 each tick, 3 ticks</text>
+  <rect class="ui-box" x="290" y="76" width="200" height="48" rx="6"/><text x="390" y="96" text-anchor="middle">step 2: B→C follow</text><text class="small" x="390" y="114" text-anchor="middle">sends a zero amount, 1 tick</text>
+  <rect class="node-box" x="30" y="156" width="200" height="36" rx="6"/><text class="n" x="130" y="179" text-anchor="middle">B: sum += φ1, Moved</text>
+  <rect class="node-box" x="290" y="156" width="200" height="36" rx="6"/><text class="n" x="390" y="179" text-anchor="middle">C: sum unchanged, Moved</text>
+  <rect class="link-box" x="30" y="226" width="200" height="48" rx="6"/><text class="l" x="130" y="246" text-anchor="middle">Pairs moves B</text><text class="small" x="130" y="264" text-anchor="middle">arrow B→C comes loose</text>
+  <rect class="link-box" x="290" y="226" width="200" height="48" rx="6"/><text class="l" x="390" y="246" text-anchor="middle">Pairs moves C</text><text class="small" x="390" y="264" text-anchor="middle">from B's new place</text>
+  <path class="arrow" d="M220,47 L150,74"/><path class="arrow" d="M300,47 L370,74"/>
+  <path class="arrow" d="M231,100 L288,100"/><text class="small" x="260" y="92" text-anchor="middle">then</text>
+  <path class="arrow" d="M130,125 L130,154"/><path class="arrow" d="M390,125 L390,154"/>
+  <path class="arrow-node" d="M130,193 L130,224"/><path class="arrow-node" d="M390,193 L390,224"/>
+</svg>
+<figcaption>Step 2 changes none of C's data. It only makes Pairs apply C's same sum again at B's new place.</figcaption>
+</figure>
+
+<h2>Steps</h2>
+<ol>
+<li><b>A follow on a pair in a step.</b> Add a "follow" chip to each pair in a step. Pressing it stores the pair in the step with a zero amount and sends the node <code>Links.Amount{Pair: "B→C"}</code> with no change. <code>press</code> no longer drops a zero amount when it is a follow. Nothing in the network changes: <code>amount.go</code> already sets Moved for a zero amount.</li>
+<li><b>Store a follow.</b> A pair under <code>amounts/</code> with every amount zero is a follow. It already reads and writes that way (<code>StepStore/amounts.go</code>). The step's pair list shows it as "follow" instead of "φ 0 θ 0 r 0".</li>
+<li><b>A follow plays one tick.</b> <code>Presses</code> returns 0 for an all-zero amount, so a step holding only a follow would play for 1 tick and send nothing. Make a follow count as 1 press.</li>
+<li><b>▶ sends amounts.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>; a follow appends its zero amount on tick 0. This is what makes a step a step in the UI, not only a count.</li>
+<li><b>Send them on the tick.</b> <code>DrainLinkReports</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:150</code>) calls <code>PlayTick</code> but only redraws. Have it send <code>TakeOut()</code> the same way <code>ShowStep</code> does, so each tick's amounts reach the nodes.</li>
+<li><b>Order.</b> Nothing new: the folder ▶ already runs step 1 to its end before step 2 starts (<code>NextFolderStep</code> waits until <code>Play</code> is nil).</li>
+<li><b>Between steps.</b> Nothing new: after step 1, Pairs draws B→C with its tail at C minus the vector (<code>Categories/Node/Pairs/block.go:59</code>), so it shows loose from B until step 2.</li>
+<li><b>Verify in the editor.</b> In a scene A→B→C, make step 1 with φ+3 on A→B and step 2 with a follow on B→C. Press the folder ▶. B should turn over 3 ticks, the arrow B→C should come loose, then C should land on the end of B→C from B's new place. The trace should show <code>pairs-moved A→B</code> three times, then <code>pairs-moved B→C</code> once.</li>
+</ol>
+
+<h2>Questions</h2>
+<ol>
+<li>A press already adds to B's sum the moment it is pressed. If ▶ sends the step's amounts again, B gets them twice. Should ▶ first take the step's amounts back off and then play them, should a press only store the amount and send nothing until ▶, or should ▶ play from where the nodes are now and keep adding?</li>
+<li>Does the user add the follow on B→C by hand in the next step, or should the UI add it: when step 1 changes A→B, step 2 gets a follow on every pair out of B?</li>
+<li>Does C follow only after step 1 ends, or on every tick of step 1, so C moves along with B?</li>
+<li>C→D needs its own follow in step 3, one step per level of the tree. Is that what you want, or should step 2's follow on B→C carry on down to D?</li>
+<li>If C has two pairs in, B→C and E→C, a follow on B→C makes C follow B→C from then on. Is that right?</li>
+<li>A ref turn on B today moves C one level without any step (<code>pairs.go:115</code>). Should that stay, or should a ref turn also wait for a follow step?</li>
+<li>Should a follow be something a step can hold together with an amount on the same pair, or is a pair in a step either an amount or a follow?</li>
+</ol>
+
+</main>
+</body>
+</html>
