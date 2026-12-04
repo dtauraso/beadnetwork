@@ -13,6 +13,15 @@
 <h1>One sum per node</h1>
 <p class="lede">Proposed, not built. A node's one sum is its global scene vector; Pairs only subtracts.</p>
 
+<h2>Questions</h2>
+<ol>
+<li>Is B's one sum B's global scene vector, measured from the scene center and not from A, held only by B and stored in B's node.bin?</li>
+<li>Does a press on A→B add to B's sum, so B moves and sends Pairs its new vector?</li>
+<li>Does Pairs keep each node's vector only to draw, with A→B = B − A and C→B = B − C, and no places, follows or chains?</li>
+<li>Does turning A's ref leave B where it is?</li>
+<li>Do the places go: load reads each node's position from its own node.bin, not base, drag or pairs.bin, and an old node.bin is converted once from the place it has now?</li>
+</ol>
+
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
