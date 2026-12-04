@@ -69,16 +69,15 @@ func applySheetKey(ctx context.Context, md *MoveDispatch, key string) bool {
 	return err != nil || (ok && md.UI.Builder.Refused != "")
 }
 
-func (md *MoveDispatch) stopPlayFor(ctx context.Context, a Sheet.Act) {
+func (md *MoveDispatch) stopPlayFor(a Sheet.Act) {
 	if a.Op == Builder.OpAllPlay || a.Op == Builder.OpAllScale || a.Op == Builder.OpToastClose || a.Op == Builder.OpFolderPlay {
 		return
 	}
-	md.stopPlay(ctx)
+	md.UI.Builder.StopPlay()
 }
 
 func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, typed *float64) {
-	md.stopPlayFor(ctx, a)
-	was := md.UI.Builder.Shown()
+	md.stopPlayFor(a)
 	if a.Op != Builder.OpToastClose {
 		md.UI.Builder.Pressed = a
 	}
@@ -92,7 +91,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 			m.Refused = refused
 		}
 		md.persistStep()
-		md.ShowStep(ctx, was)
+		md.ShowStep(ctx)
 		return
 	}
 	if Builder.IsStepHead(a) {
@@ -105,7 +104,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		if err != nil {
 			View.LogPersistErr("sheet_step_dir", md.UI.Builder.Root, err)
 		}
-		md.ShowStep(ctx, was)
+		md.ShowStep(ctx)
 		return
 	}
 	if runSheetStructure(ctx, md, a, sign, typed) || runSheetTree(ctx, md, a) || runTreeStepOp(ctx, md, a) || runFramePop(md, a, typed) {
@@ -115,7 +114,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 	case AngleDropdown.OpLattice:
 		setLatticeStep(md, sign, typed)
 	case Builder.OpFolderPlay:
-		md.runFolderPlay(ctx)
+		md.runFolderPlay()
 	case Builder.OpCardFold:
 		md.UI.Builder.ToggleCard(a)
 		md.sendLink(ctx, a.To, Links.Select{Name: a.Node + "→" + a.To})
@@ -123,7 +122,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		md.UI.Builder.ToggleStepFold(a.I)
 	case Builder.OpStepShow:
 		md.UI.Builder.ShowStep(a, sign)
-		md.ShowStep(ctx, was)
+		md.ShowStep(ctx)
 	case Builder.OpToastClose:
 		md.UI.Builder.Refused = ""
 	case Builder.OpNetFold:

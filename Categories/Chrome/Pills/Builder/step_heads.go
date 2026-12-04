@@ -87,7 +87,6 @@ const (
 
 type Play struct {
 	Path        []int
-	Before      [][]int
 	K, N, Scale int
 	At          int64
 }
@@ -124,13 +123,11 @@ func (m Model) scaleAt(p []int) int {
 }
 
 func (m *Model) startRun(p []int, now int64) {
-	before := m.upTo(p, false)
-	before = slices.DeleteFunc(before, func(l []int) bool { return slices.Equal(l, p) })
 	if level := StepStore.LevelOf(p[:len(p)-1]); level == m.Level {
 		m.ShownStep, m.StepClosed = p[len(p)-1], false
 	}
 	scale := m.scaleAt(p)
-	m.Play = &Play{Path: slices.Clone(p), Before: before, N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
+	m.Play = &Play{Path: slices.Clone(p), N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
 }
 
 func (m *Model) StartPlay(step int, now int64) {

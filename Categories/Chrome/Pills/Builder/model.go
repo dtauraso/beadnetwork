@@ -43,6 +43,7 @@ type Model struct {
 	Frame   Link.Frame
 	S       int
 	Refused string
+	Out     []Links.Envelope
 
 	StepStore.Disk
 

@@ -25,9 +25,9 @@
 <h2>5. The whole path</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 440" role="img" aria-label="φ+ in the UI, the change it makes, an Amount message, node B, a Change message, Pairs, block.bin, the screen. Node B also writes node.bin; Pairs also writes pairs.bin.">
+<svg class="v" viewBox="0 0 520 440" role="img" aria-label="φ+ in the UI, its amount, an Amount message, node B, a Change message, Pairs, block.bin, the screen. Node B also writes node.bin; Pairs also writes pairs.bin.">
   <rect class="ui-box" x="180" y="10" width="160" height="36" rx="6"/><text x="260" y="33" text-anchor="middle">φ+</text>
-  <rect class="ui-box" x="180" y="64" width="160" height="36" rx="6"/><text x="260" y="87" text-anchor="middle">its change</text>
+  <rect class="ui-box" x="180" y="64" width="160" height="36" rx="6"/><text x="260" y="87" text-anchor="middle">its amount</text>
   <rect class="plain-box" x="180" y="118" width="160" height="36" rx="6"/><text x="260" y="141" text-anchor="middle">Amount</text>
   <rect class="node-box" x="180" y="172" width="160" height="36" rx="6"/><text class="n" x="260" y="195" text-anchor="middle">node B</text>
   <rect class="plain-box" x="180" y="226" width="160" height="36" rx="6"/><text x="260" y="249" text-anchor="middle">Change</text>
@@ -39,57 +39,42 @@
   <text class="small mono" x="352" y="194">+ node.bin</text>
   <text class="small mono" x="352" y="302">+ pairs.bin</text>
 </svg>
-<figcaption>Nothing waits for a tick: each goroutine handles the message when it arrives. A φ+ in a step after the shown one changes nothing B shows, so nothing is sent.</figcaption>
+<figcaption>Nothing waits for a tick: each goroutine handles the message when it arrives.</figcaption>
 </figure>
 
-<h2>6. Each event sends its own change</h2>
+<h2>6. The UI sends what the user enters</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 860" role="img" aria-label="Before an event the UI notes what each shown step adds; after it, the same again. The difference is d, sent to node B in an Amount. B adds it unless r would go below 0, in which case B refuses and the UI shows the error. An example over four events.">
-  <rect class="ui-box" x="130" y="16" width="260" height="50" rx="5"/><text x="260" y="38" text-anchor="middle">before</text>
-  <text class="small" x="260" y="56" text-anchor="middle">what each shown step adds</text>
+<svg class="v" viewBox="0 0 520 640" role="img" aria-label="The user enters an amount: a pair, an axis and a number. The UI sends it at once to node B in an Amount. B adds it unless r would go below 0, in which case B refuses and the UI shows the error. Showing or playing a step sends nothing. An example over four events.">
+  <rect class="ui-box" x="130" y="16" width="260" height="50" rx="5"/><text x="260" y="38" text-anchor="middle">the user enters an amount</text>
+  <text class="small" x="260" y="56" text-anchor="middle">a pair, an axis (φ, θ, r), a number</text>
   <path class="arrow-ui" d="M260,70 L260,116"/>
-  <text class="small" x="270" y="90" style="fill: var(--ui)">event: φ+, show a step,</text><text class="small" x="270" y="104" style="fill: var(--ui)">a play tick</text>
-  <rect class="ui-box" x="130" y="120" width="260" height="50" rx="5"/><text x="260" y="142" text-anchor="middle">after</text>
-  <text class="small" x="260" y="160" text-anchor="middle">what each shown step adds</text>
-  <path class="arrow-ui" d="M260,174 L260,216"/>
-  <text class="small" x="270" y="198" style="fill: var(--ui)">after − before</text>
-  <rect class="ui-box" x="200" y="220" width="120" height="50" rx="5"/><text x="260" y="242" text-anchor="middle">d</text>
-  <text class="small" x="260" y="260" text-anchor="middle">the event's change</text>
-  <path class="arrow-ui" d="M260,274 L260,316"/>
-  <text class="small" x="270" y="292" style="fill: var(--ui)">UI sends</text><text class="small" x="270" y="306">Amount</text>
-  <rect class="node-box" x="185" y="320" width="150" height="40" rx="5"/><text class="n" x="260" y="345" text-anchor="middle">node B</text>
-  <path class="arrow-node" d="M230,364 L150,406"/><path class="arrow-node" d="M290,364 L370,406"/>
-  <text class="small" x="176" y="384" text-anchor="end">r stays ≥ 0</text><text class="small" x="344" y="384">r would go below 0</text>
-  <rect class="node-box" x="60" y="410" width="180" height="46" rx="5"/><text class="mono" x="150" y="431" text-anchor="middle">Δ += d</text>
-  <text class="small" x="150" y="448" text-anchor="middle">per pair; φ, θ, r each</text>
-  <rect class="plain-box dash" x="280" y="410" width="180" height="46" rx="5"/><text x="370" y="431" text-anchor="middle">refused</text>
-  <text class="small" x="370" y="448" text-anchor="middle">UI shows the error</text>
+  <text class="small" x="270" y="90" style="fill: var(--ui)">UI sends it at once</text><text class="small" x="270" y="104">Amount</text>
+  <rect class="node-box" x="185" y="120" width="150" height="40" rx="5"/><text class="n" x="260" y="145" text-anchor="middle">node B</text>
+  <path class="arrow-node" d="M230,164 L150,206"/><path class="arrow-node" d="M290,164 L370,206"/>
+  <text class="small" x="176" y="184" text-anchor="end">r stays ≥ 0</text><text class="small" x="344" y="184">r would go below 0</text>
+  <rect class="node-box" x="60" y="210" width="180" height="46" rx="5"/><text class="mono" x="150" y="231" text-anchor="middle">Δ += amount</text>
+  <text class="small" x="150" y="248" text-anchor="middle">that pair, that axis</text>
+  <rect class="plain-box dash" x="280" y="210" width="180" height="46" rx="5"/><text x="370" y="231" text-anchor="middle">refused</text>
+  <text class="small" x="370" y="248" text-anchor="middle">UI shows the error</text>
 
-  <path class="tick" d="M20,480 L500,480"/>
-  <text class="title" x="20" y="508">Example: φ of A→B</text>
-  <rect class="ui-box" x="20" y="524" width="52" height="36" rx="5"/><text x="46" y="547" text-anchor="middle">+2</text>
-  <rect class="ui-box" x="78" y="524" width="52" height="36" rx="5"/><text x="104" y="547" text-anchor="middle">+1</text>
-  <rect class="ui-box" x="136" y="524" width="52" height="36" rx="5"/><text x="162" y="547" text-anchor="middle">+3</text>
-  <text class="small" x="46" y="576" text-anchor="middle">step 1</text>
-  <text class="small" x="104" y="576" text-anchor="middle">step 2</text>
-  <text class="small" x="162" y="576" text-anchor="middle">step 3</text>
-  <text class="small" x="210" y="547">showing step 1; B's Δφ is 2</text>
+  <path class="tick" d="M20,286 L500,286"/>
+  <text class="title" x="20" y="314">Example: A→B, B's Δφ starts at 2, r at 1</text>
+  <text class="small" x="95" y="346" text-anchor="middle">the user</text>
+  <text class="small" x="300" y="346" text-anchor="middle">UI sends</text><text class="small" x="440" y="346" text-anchor="middle">B</text>
+  <rect class="ui-box" x="20" y="358" width="150" height="34" rx="5"/><text class="small" x="95" y="379" text-anchor="middle" style="fill: var(--fg)">φ+ (nΔφ 1)</text>
+  <rect class="ui-box" x="20" y="404" width="150" height="34" rx="5"/><text class="small" x="95" y="425" text-anchor="middle" style="fill: var(--fg)">shows step 3</text>
+  <rect class="ui-box" x="20" y="450" width="150" height="34" rx="5"/><text class="small" x="95" y="471" text-anchor="middle" style="fill: var(--fg)">φ− (nΔφ 2)</text>
+  <rect class="ui-box" x="20" y="496" width="150" height="34" rx="5"/><text class="small" x="95" y="517" text-anchor="middle" style="fill: var(--fg)">r− (nΔr 2)</text>
+  <text class="title" x="300" y="380" text-anchor="middle" style="fill: var(--ui)">φ +1</text><text class="n" x="440" y="380" text-anchor="middle">Δφ 3</text>
+  <text class="title" x="300" y="426" text-anchor="middle" style="fill: var(--muted)">nothing</text><text class="n" x="440" y="426" text-anchor="middle">Δφ 3</text>
+  <text class="title" x="300" y="472" text-anchor="middle" style="fill: var(--ui)">φ −2</text><text class="n" x="440" y="472" text-anchor="middle">Δφ 1</text>
+  <text class="title" x="300" y="518" text-anchor="middle" style="fill: var(--ui)">r −2</text><text class="n" x="440" y="518" text-anchor="middle">refused, r 1</text>
 
-  <text class="small" x="270" y="612" text-anchor="middle">what changes</text>
-  <text class="small" x="390" y="612" text-anchor="middle">d sent</text><text class="small" x="462" y="612" text-anchor="middle">B's Δφ</text>
-  <rect class="ui-box" x="20" y="624" width="150" height="34" rx="5"/><text class="small" x="95" y="645" text-anchor="middle" style="fill: var(--fg)">show step 2</text>
-  <rect class="ui-box" x="20" y="670" width="150" height="34" rx="5"/><text class="small" x="95" y="691" text-anchor="middle" style="fill: var(--fg)">φ+ in step 2: +1 → +2</text>
-  <rect class="ui-box" x="20" y="716" width="150" height="34" rx="5"/><text class="small" x="95" y="737" text-anchor="middle" style="fill: var(--fg)">show step 3</text>
-  <rect class="ui-box" x="20" y="762" width="150" height="34" rx="5"/><text class="small" x="95" y="783" text-anchor="middle" style="fill: var(--fg)">back to step 1</text>
-  <text class="small" x="270" y="646" text-anchor="middle" style="fill: var(--fg)">step 2 comes in</text><text class="title" x="390" y="646" text-anchor="middle" style="fill: var(--ui)">+1</text><text class="n" x="462" y="646" text-anchor="middle">3</text>
-  <text class="small" x="270" y="692" text-anchor="middle" style="fill: var(--fg)">step 2 adds 1 more</text><text class="title" x="390" y="692" text-anchor="middle" style="fill: var(--ui)">+1</text><text class="n" x="462" y="692" text-anchor="middle">4</text>
-  <text class="small" x="270" y="738" text-anchor="middle" style="fill: var(--fg)">step 3 comes in</text><text class="title" x="390" y="738" text-anchor="middle" style="fill: var(--ui)">+3</text><text class="n" x="462" y="738" text-anchor="middle">7</text>
-  <text class="small" x="270" y="784" text-anchor="middle" style="fill: var(--fg)">steps 3, 2 leave</text><text class="title" x="390" y="784" text-anchor="middle" style="fill: var(--ui)">−5</text><text class="n" x="462" y="784" text-anchor="middle">2</text>
-
-  <rect class="plain-box dash" x="20" y="808" width="480" height="46" rx="5"/>
-  <text x="32" y="827">At start the UI sends nothing: B's Δ comes from node.bin.</text>
-  <text class="small" x="32" y="844">The UI keeps no total. B's Δ sum is B's alone.</text>
+  <rect class="plain-box dash" x="20" y="560" width="480" height="62" rx="5"/>
+  <text x="32" y="580">Showing, playing or moving between steps sends nothing.</text>
+  <text class="small" x="32" y="598">At start the UI sends nothing: B's Δ comes from node.bin.</text>
+  <text class="small" x="32" y="614">The UI keeps no total and compares nothing. B's Δ sum is B's alone.</text>
 </svg>
 </figure>
 

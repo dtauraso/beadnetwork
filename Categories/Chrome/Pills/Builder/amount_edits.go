@@ -53,7 +53,7 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 		if sign == 0 {
 			sign = a.Sign
 		}
-		cur.Step(a.K, sign)
+		m.press(e, &cur, a.K, sign)
 	case OpIncrement:
 		if refused := incEdit(&cur, a.K, sign, typed, name); refused != "" {
 			return refused, nil
@@ -107,11 +107,11 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks StepStore.Lock)
 		default:
 			switch k {
 			case Links.KBoth:
-				a.Step(Axis.Phi, sign*way(locks, Axis.Phi))
-				a.Step(Axis.Theta, sign*way(locks, Axis.Theta))
-				a.Step(Axis.R, sign*way(locks, Axis.R))
+				m.press(edge, &a, Axis.Phi, sign*way(locks, Axis.Phi))
+				m.press(edge, &a, Axis.Theta, sign*way(locks, Axis.Theta))
+				m.press(edge, &a, Axis.R, sign*way(locks, Axis.R))
 			default:
-				a.Step(k, sign)
+				m.press(edge, &a, k, sign)
 			}
 		}
 		if err := m.setAmount(p, edge, a); err != nil {

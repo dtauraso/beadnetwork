@@ -101,15 +101,9 @@ func (md *MoveDispatch) Refresh() {
 	m.ReadTree()
 }
 
-func (md *MoveDispatch) ShowStep(ctx context.Context, was Builder.Shown) {
+func (md *MoveDispatch) ShowStep(ctx context.Context) {
 	md.Refresh()
-	md.send(ctx, md.UI.Builder.Changes(was))
-}
-
-func (md *MoveDispatch) change(ctx context.Context, do func()) {
-	was := md.UI.Builder.Shown()
-	do()
-	md.send(ctx, md.UI.Builder.Changes(was))
+	md.send(ctx, md.UI.Builder.TakeOut())
 }
 
 func (md *MoveDispatch) send(ctx context.Context, es []Links.Envelope) {
@@ -129,10 +123,9 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 		md.persistStep()
 		return
 	}
-	if md.runPlay(ctx, a) {
+	if md.runPlay(a) {
 		return
 	}
-	was := m.Shown()
 	refused, err := m.StepHeadEdit(a, sign)
 	if err != nil {
 		View.LogPersistErr("sheet_step_amount", m.Root, err)
@@ -141,7 +134,7 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 	if refused != "" {
 		m.Refused = refused
 	}
-	md.ShowStep(ctx, was)
+	md.ShowStep(ctx)
 }
 
 func (md *MoveDispatch) ReadNode(id string) Links.Node {
@@ -159,39 +152,26 @@ func DrainLinkReports(md *MoveDispatch) {
 	m := &md.UI.Builder
 	before := m.Now
 	m.Now = clock.HumanTick(m.TickMs)
-	played := md.playTick(context.TODO())
+	played := m.NextFolderStep(m.Now) || m.PlayTick(m.Now)
 	if m.On() || m.Now != before || played {
 		md.UI.EmitViewFrame(nil)
 	}
 }
 
-func (md *MoveDispatch) runFolderPlay(ctx context.Context) {
+func (md *MoveDispatch) runFolderPlay() {
 	m := &md.UI.Builder
-	if !md.stopPlay(ctx) {
-		md.change(ctx, func() { m.StartFolder(clock.HumanTick(m.TickMs)) })
+	if !m.StopPlay() {
+		m.StartFolder(clock.HumanTick(m.TickMs))
 	}
 }
 
-func (md *MoveDispatch) runPlay(ctx context.Context, a Sheet.Act) bool {
+func (md *MoveDispatch) runPlay(a Sheet.Act) bool {
 	if a.Op != Builder.OpAllPlay {
 		return false
 	}
 	m := &md.UI.Builder
-	if !md.stopPlay(ctx) {
-		md.change(ctx, func() { m.StartPlay(a.I, clock.HumanTick(m.TickMs)) })
+	if !m.StopPlay() {
+		m.StartPlay(a.I, clock.HumanTick(m.TickMs))
 	}
 	return true
-}
-
-func (md *MoveDispatch) playTick(ctx context.Context) bool {
-	m := &md.UI.Builder
-	ticked := false
-	md.change(ctx, func() { ticked = m.NextFolderStep(m.Now) || m.PlayTick(m.Now) })
-	return ticked
-}
-
-func (md *MoveDispatch) stopPlay(ctx context.Context) bool {
-	was := false
-	md.change(ctx, func() { was = md.UI.Builder.StopPlay() })
-	return was
 }

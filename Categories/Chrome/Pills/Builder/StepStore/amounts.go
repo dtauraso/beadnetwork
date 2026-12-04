@@ -42,21 +42,6 @@ func (a Amount) Presses() int {
 	return n
 }
 
-func (a Amount) After(presses int) Axis.Ints {
-	var out Axis.Ints
-	for _, k := range []string{Axis.Phi, Axis.Theta, Axis.R} {
-		d, inc := *a.D.At(k), max(1, *a.Inc.At(k))
-		v := min(abs(d), max(0, presses)*inc)
-		if d < 0 {
-			v = -v
-		}
-		*out.At(k) = v
-	}
-	return out
-}
-
-func abs(v int) int { return max(v, -v) }
-
 func AmountsDir(stepDir string) string { return filepath.Join(stepDir, DirAmounts) }
 
 func amountDir(stepDir string, e Edge) string {

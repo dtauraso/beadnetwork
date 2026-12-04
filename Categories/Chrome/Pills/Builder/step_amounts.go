@@ -61,62 +61,20 @@ func (m Model) AmountOf(step int, e Edge) (Amount, bool) {
 	return m.amountAt(p, e), true
 }
 
-func (m Model) upTo(shown []int, all bool) [][]int {
-	var out [][]int
-	for _, l := range m.Leaves {
-		c := slices.Compare(l, shown)
-		if c < 0 || slices.Equal(l, shown) || (all && under(l, shown)) {
-			out = append(out, l)
-		}
+func (m *Model) press(e Edge, a *Amount, k string, sign int) {
+	a.Step(k, sign)
+	n := sign * *a.Inc.At(k)
+	if n == 0 {
+		return
 	}
-	return out
+	var d Axis.Ints
+	*d.At(k) = n
+	m.Out = append(m.Out, Links.Envelope{To: e.To, Msg: Links.Amount{Pair: e.From + "→" + e.To, D: d}})
 }
 
-func (m Model) shownPath() []int { return m.stepPath(m.StepShown()) }
-
-type Shown map[string]map[Edge]Axis.Ints
-
-func (m Model) Shown() Shown {
-	out := Shown{}
-	put := func(p []int, d func(Amount) Axis.Ints) {
-		k := StepStore.PathKey(p)
-		out[k] = map[Edge]Axis.Ints{}
-		for e, a := range m.Amts[k] {
-			out[k][e] = d(a)
-		}
-	}
-	full := func(a Amount) Axis.Ints { return a.D }
-	if p := m.Play; p != nil {
-		for _, l := range p.Before {
-			put(l, full)
-		}
-		put(p.Path, func(a Amount) Axis.Ints { return a.After(p.K / max(1, p.Scale)) })
-		return out
-	}
-	for _, l := range m.upTo(m.shownPath(), true) {
-		put(l, full)
-	}
-	return out
-}
-
-func (m Model) Changes(was Shown) []Links.Envelope {
-	now := m.Shown()
-	var out []Links.Envelope
-	for _, l := range m.allLinks() {
-		e := Edge{From: l.From, To: l.To}
-		var d Axis.Ints
-		for k := range now {
-			d = d.Add(now[k][e].Sub(was[k][e]))
-		}
-		for k := range was {
-			if _, ok := now[k]; !ok {
-				d = d.Sub(was[k][e])
-			}
-		}
-		if !d.Zero() {
-			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{Pair: l.Name(), D: d}})
-		}
-	}
+func (m *Model) TakeOut() []Links.Envelope {
+	out := m.Out
+	m.Out = nil
 	return out
 }
 
