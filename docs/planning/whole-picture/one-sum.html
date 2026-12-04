@@ -15,11 +15,11 @@
 
 <h2>Questions</h2>
 <ol>
-<li>Is B's one sum B's global scene vector, measured from the scene center and not from A, held only by B and stored in B's node.bin?</li>
-<li>Does a press on A→B add to B's sum, so B moves and sends Pairs its new vector?</li>
-<li>Does Pairs keep each node's vector only to draw, with A→B = B − A and C→B = B − C, and no places, follows or chains?</li>
-<li>Does turning A's ref leave B where it is?</li>
-<li>Do the places go: load reads each node's position from its own node.bin, not base, drag or pairs.bin, and an old node.bin is converted once from the place it has now?</li>
+<li>B has one sum. That sum is B's position in the scene. It is measured from the scene center, not from A. Only B holds it, and B stores it in its own node.bin. Is that right?</li>
+<li>The user presses φ+ on A→B. The amount goes to B, and B adds it to its sum. B moves. B then sends Pairs its new vector. Is that right?</li>
+<li>Pairs keeps each node's vector, but only to draw. It draws the arrow A→B as B minus A, and the arrow C→B as B minus C. Pairs no longer places any node. It keeps no follows, and no move sets off a chain of moves. Is that right?</li>
+<li>The user turns A's ref. B stays where it is, because B's position does not depend on A. Is that right?</li>
+<li>Load stops reading places from base, drag and pairs.bin. Each node reads its position from its own node.bin. An old node.bin has no position in it, so load converts it once, from the place the node has now. Is that right?</li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
