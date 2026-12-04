@@ -1,0 +1,143 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now: a press</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html">Plan: Pairs draws</a><a href="now.html">Now: who</a><a href="now-press.html" aria-current="page">Now: a press</a><a href="now-load.html">Now: load, connect</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
+
+<h1>Now: one press of φ+ on A→B</h1>
+<p class="lede">The code after plan step 12.</p>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>5. The whole path</h2>
+<figure>
+<svg viewBox="0 0 860 110" role="img" aria-label="φ+ in the UI, Sync, an Amount message, node B, a Change message, Pairs, block.bin, the screen. Node B also writes node.bin; Pairs also writes pairs.bin.">
+  <rect class="ui-box" x="20" y="30" width="88" height="44" rx="6"/><text x="64" y="57" text-anchor="middle">φ+</text>
+  <rect class="ui-box" x="125" y="30" width="88" height="44" rx="6"/><text x="169" y="57" text-anchor="middle">Sync</text>
+  <rect class="plain-box" x="230" y="30" width="88" height="44" rx="6"/><text x="274" y="57" text-anchor="middle">Amount</text>
+  <rect class="node-box" x="335" y="30" width="88" height="44" rx="6"/><text class="n" x="379" y="57" text-anchor="middle">node B</text>
+  <rect class="plain-box" x="440" y="30" width="88" height="44" rx="6"/><text x="484" y="57" text-anchor="middle">Change</text>
+  <rect class="link-box" x="545" y="30" width="88" height="44" rx="6"/><text class="l" x="589" y="57" text-anchor="middle">Pairs</text>
+  <rect class="plain-box" x="650" y="30" width="88" height="44" rx="6"/><text class="mono" x="694" y="57" text-anchor="middle">block.bin</text>
+  <rect class="screen-box" x="755" y="30" width="88" height="44" rx="6"/><text x="799" y="57" text-anchor="middle" style="fill: var(--screen)">screen</text>
+  <path class="arrow" d="M110,52 L123,52"/><path class="arrow" d="M215,52 L228,52"/><path class="arrow" d="M320,52 L333,52"/><path class="arrow" d="M425,52 L438,52"/>
+  <path class="arrow" d="M530,52 L543,52"/><path class="arrow" d="M635,52 L648,52"/><path class="arrow" d="M740,52 L753,52"/>
+  <text class="small mono" x="379" y="96" text-anchor="middle">+ node.bin</text>
+  <text class="small mono" x="589" y="96" text-anchor="middle">+ pairs.bin</text>
+</svg>
+<figcaption>Nothing waits for a tick: each goroutine handles the message when it arrives.</figcaption>
+</figure>
+
+<h2>6. Sync: send only the difference</h2>
+<figure>
+<svg viewBox="0 0 860 170" role="img" aria-label="The amounts of the leaf steps up to the shown one sum to a target; target minus Sent is d, sent to node B; then Sent becomes the target.">
+  <text class="small" x="20" y="22">leaf steps ≤ shown</text>
+  <rect class="ui-box" x="20" y="34" width="52" height="40" rx="5"/><text x="46" y="59" text-anchor="middle">1</text>
+  <rect class="ui-box" x="78" y="34" width="52" height="40" rx="5"/><text x="104" y="59" text-anchor="middle">2</text>
+  <rect class="ui-box" x="136" y="34" width="52" height="40" rx="5"/><text x="162" y="59" text-anchor="middle">3</text>
+  <path class="arrow-ui" d="M192,54 L236,54"/>
+  <text class="title" x="214" y="46" text-anchor="middle" style="fill: var(--ui)">Σ</text>
+  <rect class="plain-box" x="240" y="34" width="100" height="40" rx="5"/><text x="290" y="59" text-anchor="middle">target</text>
+  <text class="title" x="360" y="60" text-anchor="middle">−</text>
+  <rect class="plain-box" x="380" y="34" width="100" height="40" rx="5"/><text x="430" y="59" text-anchor="middle">Sent</text>
+  <text class="title" x="500" y="60" text-anchor="middle">=</text>
+  <rect class="ui-box" x="520" y="34" width="70" height="40" rx="5"/><text x="555" y="59" text-anchor="middle">d</text>
+  <path class="arrow-ui" d="M594,54 L676,54"/>
+  <text class="small" x="635" y="46" text-anchor="middle">Amount</text>
+  <rect class="node-box" x="680" y="34" width="120" height="40" rx="5"/><text class="n" x="740" y="59" text-anchor="middle">node B</text>
+  <path class="arrow dash" d="M290,78 Q360,140 430,78"/>
+  <text class="small" x="360" y="140" text-anchor="middle">then Sent = target</text>
+</svg>
+</figure>
+
+<h2>7. Node B takes it</h2>
+<figure>
+<svg viewBox="0 0 860 210" role="img" aria-label="Pair A→B's Δφ moves round the dial by d times s ticks. Node B follows A→B and tells Pairs with a Change.">
+  <circle class="dial" cx="130" cy="110" r="70"/>
+  <path class="tick" d="M194,110 L206,110 M185.4,78 L195.8,72 M162,54.6 L168,44.2 M130,46 L130,34 M98,54.6 L92,44.2 M74.6,78 L64.2,72 M66,110 L54,110 M74.6,142 L64.2,148 M98,165.4 L92,175.8 M130,174 L130,186 M162,165.4 L168,175.8 M185.4,142 L195.8,148"/>
+  <path class="arrow dash" d="M130,110 L163,53"/>
+  <path class="arrow-link" d="M130,110 L130,46"/>
+  <path class="tick" d="M155,66.7 A50,50 0 0 0 130,60"/>
+  <text class="small" x="176" y="44">before</text>
+  <text class="small l" x="102" y="28">after</text>
+  <text class="small" x="130" y="204" text-anchor="middle">Δφ of A→B</text>
+
+  <rect class="node-box" x="300" y="50" width="250" height="110" rx="8"/>
+  <text class="title n" x="316" y="76">node B</text>
+  <rect class="plain-box" x="316" y="90" width="90" height="32" rx="5"/><text x="361" y="111" text-anchor="middle">A→B</text>
+  <text class="mono" x="418" y="111">Δφ += d·s</text>
+  <text class="small" x="316" y="146">follows A→B</text>
+  <path class="arrow-node" d="M554,105 L646,105"/>
+  <text class="small n" x="600" y="97" text-anchor="middle">Change</text>
+  <rect class="link-box" x="650" y="85" width="120" height="40" rx="6"/><text class="l" x="710" y="110" text-anchor="middle">Pairs</text>
+</svg>
+<figcaption>12·s ticks make a turn, so d = 1 is a twelfth of a turn.</figcaption>
+</figure>
+
+<h2>8. Pairs places B</h2>
+<figure>
+<svg viewBox="0 0 860 290" role="img" aria-label="From A's place, A's ref arrows, and the pair's vector turned by A's ref; B goes to the grid cell nearest the vector's end.">
+  <path class="arrow-node" d="M140,240 L240,240"/>
+  <text class="small n" x="246" y="244">ref φ</text>
+  <path class="arrow-node" d="M140,240 L140,150"/>
+  <text class="small n" x="120" y="142">ref θ</text>
+  <path class="arrow-link" d="M140,240 L362,98"/>
+  <text class="small l" x="270" y="188">pair A→B</text>
+  <path class="dial" d="M200,240 A60,60 0 0 0 190.6,207.8"/>
+  <text class="small" x="208" y="226">φ</text>
+  <circle cx="346" cy="60" r="2.5" style="fill: var(--muted)"/><circle cx="406" cy="60" r="2.5" style="fill: var(--muted)"/>
+  <circle cx="346" cy="120" r="2.5" style="fill: var(--muted)"/><circle cx="406" cy="120" r="2.5" style="fill: var(--muted)"/>
+  <circle cx="376" cy="60" r="2.5" style="fill: var(--muted)"/><circle cx="346" cy="90" r="2.5" style="fill: var(--muted)"/>
+  <circle cx="406" cy="90" r="2.5" style="fill: var(--muted)"/><circle cx="376" cy="120" r="2.5" style="fill: var(--muted)"/>
+  <circle class="node-box" cx="140" cy="240" r="11"/>
+  <text class="title n" x="116" y="270">A</text>
+  <circle class="node-box" cx="376" cy="90" r="11"/>
+  <text class="title n" x="398" y="84">B</text>
+  <text class="small" x="420" y="136">nearest cell</text>
+  <text class="mono" x="480" y="200">B = cell( A + turn(ref A, pair) )</text>
+</svg>
+<figcaption>The pair's vector comes from its Δ sum and is turned by A's ref.</figcaption>
+</figure>
+
+<h2>9. Turning A's ref moves B</h2>
+<figure>
+<svg viewBox="0 0 860 230" role="img" aria-label="A's ref turns by one twelfth; the pair turns with it, and Pairs moves B. The path: SetRef to A, a Change to Pairs, B's place.">
+  <path class="arrow dash" d="M200,180 L296,180"/>
+  <path class="arrow-node" d="M200,180 L283,132"/>
+  <text class="small n" x="290" y="128">ref +1</text>
+  <path class="tick dash" d="M200,180 L292,70"/>
+  <path class="arrow-link" d="M200,180 L224,42"/>
+  <path class="arrow" d="M296,65 A150,150 0 0 0 232,34"/>
+  <circle class="node-box dash" cx="296" cy="65" r="11"/>
+  <circle class="node-box" cx="226" cy="32" r="11"/>
+  <text class="small" x="314" y="68">B before</text>
+  <text class="small n" x="160" y="28">B after</text>
+  <circle class="node-box" cx="200" cy="180" r="11"/>
+  <text class="title n" x="194" y="214">A</text>
+
+  <rect class="ui-box" x="450" y="90" width="90" height="40" rx="6"/><text x="495" y="115" text-anchor="middle">SetRef</text>
+  <rect class="node-box" x="555" y="90" width="90" height="40" rx="6"/><text class="n" x="600" y="115" text-anchor="middle">A</text>
+  <rect class="link-box" x="660" y="90" width="90" height="40" rx="6"/><text class="l" x="705" y="115" text-anchor="middle">Pairs</text>
+  <rect class="node-box dash" x="765" y="90" width="90" height="40" rx="6"/><text class="n" x="810" y="115" text-anchor="middle">B's place</text>
+  <path class="arrow" d="M542,110 L553,110"/><path class="arrow" d="M647,110 L658,110"/><path class="arrow" d="M752,110 L763,110"/>
+</svg>
+<figcaption>Every node that follows a pair from A moves. B gets no message: its place lives in Pairs.</figcaption>
+</figure>
+
+</main>
+</body>
+</html>

@@ -4,20 +4,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What the code does now</title>
+<title>Now: who</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html">Plan: Pairs draws</a><a href="now.html" aria-current="page">What the code does now</a><a href="now-load.html">Now: files, refs, connect</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
+<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html">Plan: Pairs draws</a><a href="now.html" aria-current="page">Now: who</a><a href="now-press.html">Now: a press</a><a href="now-load.html">Now: load, connect</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
 
-<h1>What the code does now</h1>
-<p class="lede">Drawn from the code after plan step 12 (commit <code>116c7e387</code>). The tab "What the code does" shows the model before step 6, where a node held one link and its own place.</p>
-<div class="key">
-  <span class="kn"><i></i><b class="n">node</b> a goroutine per node: its ref and its pairs in</span>
-  <span class="kl"><i></i><b class="l">Pairs</b> one goroutine per scene: every place, every pair, the drawing</span>
-  <span class="ku"><i></i><b class="u">UI</b> steps and their amounts</span>
-  <span class="ks"><i></i><b class="s">webview</b> draws the block file, computes nothing</span>
-</div>
+<h1>Now: who holds what</h1>
+<p class="lede">The code after plan step 12.</p>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span></div>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -28,167 +23,106 @@
   </defs>
 </svg>
 
-<h2>1. Who holds what, and who talks to whom</h2>
+<h2>1. Three kinds of goroutine</h2>
 <figure>
-<svg viewBox="0 0 860 660" role="img" aria-label="The UI sends nodes Amount, Select, SetRef and SetS, and sends Pairs Connect and Disconnect. A node sends Pairs a Change. Pairs passes Connect and Disconnect on to the node. A node writes node.bin; Pairs writes pairs.bin and block.bin; the webview draws block.bin. The UI reads nodes and Pairs over unbuffered channels and keeps no copy.">
-  <rect class="ui-box" x="20" y="20" width="820" height="112" rx="8"/>
-  <text class="title" x="36" y="46" style="fill: var(--ui)">UI (the Builder model, on the gesture actor)</text>
-  <text class="small" x="36" y="70">steps: a leaf step holds an amount per pair (D and inc, for φ, θ and r); a parent step holds only steps</text>
-  <text class="small" x="36" y="90">Sent: per pair, the total last sent to the node; Play: the play in progress</text>
-  <text class="small" x="36" y="110">keeps no copy of a node, a pair or a place: it reads them each time it draws a pill</text>
+<svg viewBox="0 0 860 280" role="img" aria-label="The UI sends nodes Amount, Select, SetRef and SetS and sends Pairs Connect and Disconnect. A node sends Pairs a Change; Pairs passes Connect on to a node. The UI reads both.">
+  <rect class="ui-box" x="330" y="10" width="200" height="50" rx="8"/>
+  <text class="title" x="430" y="40" text-anchor="middle" style="fill: var(--ui)">UI</text>
+  <rect class="node-box" x="40" y="200" width="220" height="56" rx="8"/>
+  <text class="title n" x="150" y="233" text-anchor="middle">node × N</text>
+  <rect class="link-box" x="600" y="200" width="220" height="56" rx="8"/>
+  <text class="title l" x="710" y="233" text-anchor="middle">Pairs × 1</text>
 
-  <path class="arrow-ui" d="M110,138 L110,216"/>
-  <text class="small" x="120" y="170" style="fill: var(--ui)">Amount, Select,</text>
-  <text class="small" x="120" y="186" style="fill: var(--ui)">SetRef, SetS</text>
-  <path class="arrow dash" d="M280,220 L280,140"/>
-  <text class="small" x="290" y="170">state read,</text>
-  <text class="small" x="290" y="186">unbuffered</text>
+  <path class="arrow-ui" d="M340,64 L160,196"/>
+  <text class="small" x="228" y="122" text-anchor="end" style="fill: var(--ui)">Amount · Select</text>
+  <text class="small" x="222" y="138" text-anchor="end" style="fill: var(--ui)">SetRef · SetS</text>
+  <path class="arrow dash" d="M230,196 L380,64"/>
+  <text class="small" x="315" y="134">read</text>
 
-  <path class="arrow-ui" d="M560,138 L560,216"/>
-  <text class="small" x="570" y="170" style="fill: var(--ui)">Connect,</text>
-  <text class="small" x="570" y="186" style="fill: var(--ui)">Disconnect</text>
-  <path class="arrow dash" d="M780,220 L780,140"/>
-  <text class="small" x="770" y="170" text-anchor="end">read pairs,</text>
-  <text class="small" x="770" y="186" text-anchor="end">read places</text>
+  <path class="arrow-ui" d="M520,64 L700,196"/>
+  <text class="small" x="632" y="122" style="fill: var(--ui)">Connect</text>
+  <text class="small" x="640" y="138" style="fill: var(--ui)">Disconnect</text>
+  <path class="arrow dash" d="M630,196 L480,64"/>
+  <text class="small" x="545" y="134" text-anchor="end">read</text>
 
-  <rect class="node-box" x="20" y="220" width="340" height="172" rx="8"/>
-  <text class="title n" x="36" y="246">node goroutine (one per node)</text>
-  <text class="small" x="36" y="268">ref: Δφ, Δθ (twelfths of a turn), s</text>
-  <text class="small" x="36" y="288">pairs in, one per sender, e.g. A→B: Δ sum φ, θ, r</text>
-  <text class="small" x="36" y="304">in ticks, 12·s ticks to a turn</text>
-  <text class="small" x="36" y="324">selected pair (the card that is open)</text>
-  <text class="small" x="36" y="344">followed pair (the one last turned)</text>
-  <text class="small" x="36" y="364">no place: where a node is belongs to Pairs</text>
-  <text class="small" x="36" y="382">no timer: wakes only for a message</text>
-
-  <rect class="link-box" x="500" y="220" width="340" height="172" rx="8"/>
-  <text class="title l" x="516" y="246">Pairs goroutine (one per scene)</text>
-  <text class="small" x="516" y="268">places: every node's cell (φ, θ, r)</text>
-  <text class="small" x="516" y="288">refs: every node's ref</text>
-  <text class="small" x="516" y="308">pairs: every pair in, of every node</text>
-  <text class="small" x="516" y="328">follows: the pair that places each node</text>
-  <text class="small" x="516" y="348">sends node centers to the movers,</text>
-  <text class="small" x="516" y="364">which hit tests and drags read</text>
-
-  <path class="arrow-node" d="M364,282 L496,282"/>
-  <text class="small n" x="430" y="274" text-anchor="middle">Change</text>
-  <text class="small" x="430" y="300" text-anchor="middle">ref, pairs in,</text>
-  <text class="small" x="430" y="314" text-anchor="middle">follows, moved</text>
-  <path class="arrow-link" d="M496,348 L364,348"/>
-  <text class="small l" x="430" y="340" text-anchor="middle">passes on</text>
-  <text class="small" x="430" y="366" text-anchor="middle">Connect, Disconnect</text>
-
-  <path class="arrow-node" d="M145,396 L145,466"/>
-  <text class="small" x="155" y="436">on each change</text>
-  <path class="arrow-link" d="M600,396 L440,466"/>
-  <path class="arrow-link" d="M760,396 L715,466"/>
-  <text class="small" x="740" y="436">after each change</text>
-
-  <rect class="plain-box" x="20" y="470" width="250" height="76" rx="5"/>
-  <text class="mono" x="32" y="494">steps/k/nodes/B/node.bin</text>
-  <text class="small" x="32" y="514">ref, pairs in, selected pair</text>
-  <text class="small" x="32" y="532">written only by node B</text>
-
-  <rect class="plain-box" x="305" y="470" width="250" height="76" rx="5"/>
-  <text class="mono" x="317" y="494">steps/k/pairs.bin</text>
-  <text class="small" x="317" y="514">every place and every pair</text>
-  <text class="small" x="317" y="532">only by Pairs, when bytes differ</text>
-
-  <rect class="plain-box" x="590" y="470" width="250" height="76" rx="5"/>
-  <text class="mono" x="602" y="494">view/pairs/block.bin</text>
-  <text class="small" x="602" y="514">arrows, rings, tick marks</text>
-  <text class="small" x="602" y="532">written only by Pairs</text>
-
-  <path class="arrow" d="M715,550 L715,592"/>
-  <rect class="screen-box" x="590" y="596" width="250" height="50" rx="5"/>
-  <text class="title" x="602" y="618" style="fill: var(--screen)">webview</text>
-  <text class="small" x="602" y="636">draws block.bin as it is</text>
-
-  <rect class="plain-box dash" x="20" y="596" width="535" height="50" rx="5"/>
-  <text class="small" x="32" y="618">At load, node.bin and pairs.bin become one Seed, which builds every node</text>
-  <text class="small" x="32" y="636">and Pairs (diagram 4). k is the open top step.</text>
+  <path class="arrow-node" d="M264,218 L596,218"/>
+  <text class="small n" x="430" y="210" text-anchor="middle">Change</text>
+  <path class="arrow-link" d="M596,244 L264,244"/>
+  <text class="small l" x="430" y="266" text-anchor="middle">Connect · Disconnect</text>
 </svg>
-<figcaption><code>NodeKinds/PhiTheta/node.go</code>, <code>Node/Links/peer.go</code>, <code>Node/Pairs/pairs.go</code>, <code>Pairs/run.go</code>, <code>Pairs/ui.go</code>, <code>Pairs/block.go</code>, <code>Chrome/Pills/Builder/model.go</code>, <code>Scene/Dispatch/movers.go</code>.</figcaption>
 </figure>
 
-<h2>2. One press: φ+ on pair A→B</h2>
+<h2>2. What each one holds</h2>
 <figure>
-<svg viewBox="0 0 860 770" role="img" aria-label="Seven steps: the UI adds inc to the step's amount; Sync sends node B the difference from what was sent; B adds it to the pair's Δ sum and follows the pair; B writes node.bin and sends Pairs a Change; Pairs replaces B's pairs and moves B to A's place plus the pair's vector; Pairs writes block.bin and pairs.bin and sends centers; the webview draws block.bin.">
-  <rect class="ui-box" x="20" y="20" width="560" height="78" rx="6"/>
-  <text class="title" x="34" y="44" style="fill: var(--ui)">1 · UI: you press φ+ on A→B in step 3</text>
-  <text class="small" x="34" y="66">step 3's amount for A→B: D.φ += inc.φ</text>
-  <text class="small" x="34" y="84">written to step 3's amounts/A→B/ folder</text>
+<svg viewBox="0 0 860 222" role="img" aria-label="A node holds its ref, its pairs in, the selected pair and the followed pair, and no place. Pairs holds every node's place, ref, pairs and follow.">
+  <rect class="node-box" x="20" y="20" width="400" height="110" rx="10"/>
+  <text class="title n" x="36" y="46">node</text>
+  <rect class="plain-box" x="36" y="66" width="86" height="40" rx="5"/><text x="79" y="91" text-anchor="middle">ref</text>
+  <rect class="plain-box" x="128" y="66" width="86" height="40" rx="5"/><text x="171" y="91" text-anchor="middle">pairs in</text>
+  <rect class="plain-box" x="220" y="66" width="86" height="40" rx="5"/><text x="263" y="91" text-anchor="middle">selected</text>
+  <rect class="plain-box" x="312" y="66" width="92" height="40" rx="5"/><text x="358" y="91" text-anchor="middle">followed</text>
 
-  <path class="arrow-ui" d="M80,102 L80,124"/>
-  <rect class="ui-box" x="20" y="128" width="560" height="78" rx="6"/>
-  <text class="title" x="34" y="152" style="fill: var(--ui)">2 · UI: Sync</text>
-  <text class="small" x="34" y="174">target = the sum of the amounts of every leaf step up to the shown one</text>
-  <text class="small" x="34" y="192">d = target − Sent[A→B]; Sent[A→B] = target; send B Amount{Pair A→B, D d}</text>
+  <rect class="link-box" x="440" y="20" width="400" height="110" rx="10"/>
+  <text class="title l" x="456" y="46">Pairs — of every node</text>
+  <rect class="plain-box" x="456" y="66" width="86" height="40" rx="5"/><text x="499" y="91" text-anchor="middle">places</text>
+  <rect class="plain-box" x="548" y="66" width="86" height="40" rx="5"/><text x="591" y="91" text-anchor="middle">refs</text>
+  <rect class="plain-box" x="640" y="66" width="86" height="40" rx="5"/><text x="683" y="91" text-anchor="middle">pairs</text>
+  <rect class="plain-box" x="732" y="66" width="92" height="40" rx="5"/><text x="778" y="91" text-anchor="middle">follows</text>
 
-  <path class="arrow-ui" d="M80,210 L80,222 L220,222 L220,232"/>
-  <rect class="node-box" x="160" y="236" width="560" height="78" rx="6"/>
-  <text class="title n" x="174" y="260">3 · node B: Peer.amount</text>
-  <text class="small" x="174" y="282">pair A→B's Δ sum += d · s ticks, so an inc of 1 is a twelfth of a turn</text>
-  <text class="small" x="174" y="300">B now follows A→B; Changed: Link, Moved</text>
-
-  <path class="arrow-node" d="M220,318 L220,340"/>
-  <rect class="node-box" x="160" y="344" width="560" height="78" rx="6"/>
-  <text class="title n" x="174" y="368">4 · node B: apply, at once</text>
-  <text class="small" x="174" y="390">Snap its state for the UI to read; write node.bin</text>
-  <text class="small" x="174" y="408">send Pairs Change{ID B, Ins: B's pairs in, Follows A→B, Moved}</text>
-
-  <path class="arrow-node" d="M220,426 L220,438 L360,438 L360,448"/>
-  <rect class="link-box" x="300" y="452" width="540" height="78" rx="6"/>
-  <text class="title l" x="314" y="476">5 · Pairs: take</text>
-  <text class="small" x="314" y="498">B's pairs in are replaced by Ins</text>
-  <text class="small" x="314" y="516">move(B): place[B] = the grid cell nearest place[A] + vector(A→B)</text>
-
-  <path class="arrow-link" d="M360,534 L360,556"/>
-  <rect class="link-box" x="300" y="560" width="540" height="78" rx="6"/>
-  <text class="title l" x="314" y="584">6 · Pairs: publish, save</text>
-  <text class="small" x="314" y="606">block.bin: an arrow per pair, two ref arrows and a ring per node</text>
-  <text class="small" x="314" y="624">node centers to the movers; pairs.bin, when its bytes differ</text>
-
-  <path class="arrow" d="M360,642 L360,664"/>
-  <rect class="screen-box" x="300" y="668" width="540" height="78" rx="6"/>
-  <text class="title" x="314" y="692" style="fill: var(--screen)">7 · webview</text>
-  <text class="small" x="314" y="714">reads block.bin and draws it: B's ring at its new place,</text>
-  <text class="small" x="314" y="732">the arrow A→B ending at B</text>
+  <rect class="plain-box dash" x="36" y="150" width="86" height="34" rx="5"/>
+  <text class="small" x="79" y="172" text-anchor="middle" style="text-decoration: line-through">place</text>
+  <rect class="plain-box dash" x="128" y="150" width="86" height="34" rx="5"/>
+  <text class="small" x="171" y="172" text-anchor="middle" style="text-decoration: line-through">timer</text>
+  <path class="arrow dash" d="M79,186 C79,215 499,215 499,134"/>
 </svg>
-<figcaption>Nothing waits for a tick: each goroutine handles the message when it arrives. <code>Builder/amount_edits.go</code>, <code>Builder/step_amounts.go</code> (<code>Sync</code>), <code>Links/amount.go</code>, <code>PhiTheta/node.go</code> (<code>apply</code>, <code>tellPairs</code>), <code>Pairs/pairs.go</code> (<code>take</code>, <code>move</code>), <code>Pairs/block.go</code>, <code>Pairs/file.go</code>.</figcaption>
+<figcaption>A node holds no place; Pairs does. A node holds no timer.</figcaption>
 </figure>
 
-<h2>3. Where B goes: A's place plus the pair's vector</h2>
+<h2>3. A node's loop</h2>
 <figure>
-<svg viewBox="0 0 860 300" role="img" aria-label="A with its two ref arrows; the pair's vector runs from A to B at angle φ from A's ref φ arrow; B is placed at the grid cell nearest A plus that vector.">
-  <path class="arrow-node" d="M140,240 L240,240"/>
-  <text class="small n" x="246" y="244">A's ref φ</text>
-  <path class="arrow-node" d="M140,240 L140,150"/>
-  <text class="small n" x="100" y="142">A's ref θ</text>
-  <path class="arrow-link" d="M140,240 L366,96"/>
-  <text class="small l" x="262" y="150">vector(A→B)</text>
-  <path class="dial" d="M200,240 A60,60 0 0 0 190.6,207.8"/>
-  <text class="small" x="208" y="226">φ</text>
-  <circle class="node-box" cx="140" cy="240" r="11"/>
-  <text class="title n" x="116" y="270">A</text>
-  <circle class="node-box" cx="376" cy="90" r="11"/>
-  <text class="title n" x="394" y="84">B</text>
-
-  <text class="title" x="450" y="44">vector(A→B), from the pair's Δ sum and A's ref</text>
-  <text class="small" x="450" y="72">angles: φ = Δφ · 2π / (12·s),  θ = Δθ · 2π / (12·s)</text>
-  <text class="small" x="450" y="92">length: ρ · Δr / s</text>
-  <text class="small" x="450" y="112">then turned by A's ref: Δφ/12 and Δθ/12 of a turn</text>
-  <text class="title" x="450" y="152">B's place</text>
-  <text class="small" x="450" y="176">the grid cell at place[A] + vector(A→B); of the two cells naming that</text>
-  <text class="small" x="450" y="194">point, the one whose θ is nearest B's θ before</text>
-  <text class="title" x="450" y="234">Checked once, at load</text>
-  <text class="small" x="450" y="258">a pair whose B is not at A + vector is traced as pairs-place-mismatch;</text>
-  <text class="small" x="450" y="276">topology-alpha has two</text>
+<svg viewBox="0 0 860 230" role="img" aria-label="A node waits on three things: shutdown, which stops it; a state read, which goes to the UI; a message, which it applies, writing node.bin and sending Pairs a Change.">
+  <circle class="node-box" cx="140" cy="110" r="50"/>
+  <text class="title n" x="140" y="115" text-anchor="middle">wait</text>
+  <path class="arrow" d="M188,96 L326,42"/>
+  <path class="arrow" d="M192,110 L326,110"/>
+  <path class="arrow" d="M188,124 L326,178"/>
+  <rect class="plain-box" x="330" y="22" width="140" height="36" rx="5"/><text x="400" y="45" text-anchor="middle">shutdown</text>
+  <rect class="plain-box" x="330" y="92" width="140" height="36" rx="5"/><text x="400" y="115" text-anchor="middle">state read</text>
+  <rect class="plain-box" x="330" y="162" width="140" height="36" rx="5"/><text x="400" y="185" text-anchor="middle">message</text>
+  <path class="arrow" d="M474,40 L516,40"/>
+  <rect class="plain-box dash" x="520" y="22" width="120" height="36" rx="5"/><text x="580" y="45" text-anchor="middle">stop</text>
+  <path class="arrow" d="M474,110 L516,110"/>
+  <rect class="ui-box" x="520" y="92" width="120" height="36" rx="5"/><text x="580" y="115" text-anchor="middle">UI</text>
+  <path class="arrow-node" d="M474,180 L516,180"/>
+  <rect class="node-box" x="520" y="162" width="120" height="36" rx="5"/><text class="n" x="580" y="185" text-anchor="middle">apply</text>
+  <path class="arrow-node" d="M644,174 L686,156"/>
+  <rect class="plain-box" x="690" y="138" width="150" height="30" rx="5"/><text class="mono" x="765" y="158" text-anchor="middle">node.bin</text>
+  <path class="arrow-node" d="M644,188 L686,202"/>
+  <rect class="link-box" x="690" y="186" width="150" height="30" rx="5"/><text class="l" x="765" y="206" text-anchor="middle">Change → Pairs</text>
 </svg>
-<figcaption><code>Link/turn.go</code> (<code>LinkVec</code>, <code>Rotate</code>), <code>Link/frame.go</code> (<code>Vec</code>, <code>GridNear</code>), <code>Links/place.go</code> (<code>RefTurn</code>), <code>Pairs/pairs.go</code> (<code>move</code>, <code>check</code>).</figcaption>
+<figcaption>No timer: with nothing happening, it never wakes.</figcaption>
 </figure>
 
-<p>Diagrams 4 and 5, the files and what turning a ref or connecting a pair does, are on <a href="now-load.html">Now: files, refs, connect</a>.</p>
+<h2>4. Who writes which file</h2>
+<figure>
+<svg viewBox="0 0 860 190" role="img" aria-label="Node B writes node.bin. Pairs writes pairs.bin and block.bin. The webview draws block.bin. node.bin and pairs.bin are read at the next load.">
+  <rect class="node-box" x="20" y="20" width="140" height="40" rx="6"/><text class="n" x="90" y="45" text-anchor="middle">node B</text>
+  <path class="arrow-node" d="M164,40 L216,40"/>
+  <rect class="plain-box" x="220" y="22" width="200" height="36" rx="5"/><text class="mono" x="320" y="45" text-anchor="middle">node.bin</text>
+
+  <rect class="link-box" x="20" y="100" width="140" height="40" rx="6"/><text class="l" x="90" y="125" text-anchor="middle">Pairs</text>
+  <path class="arrow-link" d="M164,112 L216,96"/>
+  <rect class="plain-box" x="220" y="78" width="200" height="36" rx="5"/><text class="mono" x="320" y="101" text-anchor="middle">pairs.bin</text>
+  <path class="arrow-link" d="M164,128 L216,144"/>
+  <rect class="plain-box" x="220" y="128" width="200" height="36" rx="5"/><text class="mono" x="320" y="151" text-anchor="middle">block.bin</text>
+
+  <path class="arrow" d="M424,146 L536,146"/>
+  <rect class="screen-box" x="540" y="128" width="140" height="36" rx="5"/><text x="610" y="151" text-anchor="middle" style="fill: var(--screen)">webview</text>
+  <path class="arrow dash" d="M424,40 L536,62"/>
+  <path class="arrow dash" d="M424,96 L536,78"/>
+  <rect class="plain-box dash" x="540" y="50" width="140" height="40" rx="5"/><text x="610" y="75" text-anchor="middle">next load</text>
+</svg>
+</figure>
 
 </main>
 </body>
