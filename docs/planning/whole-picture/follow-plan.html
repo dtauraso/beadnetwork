@@ -50,6 +50,65 @@
 <figcaption>Step 2 changes none of C's data. It only makes Pairs apply C's same sum again at B's new place.</figcaption>
 </figure>
 
+<h2>22. An amount and a zero amount, at C</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 380" role="img" aria-label="Left: φ+1 on B→C sends C an amount of φ 1. C's sum on B→C becomes φ 4, C follows B→C and reports Moved, and Pairs places C one tick further around B. Right: a follow on B→C sends C an amount of φ 0 θ 0 r 0. C's sum stays φ 3, C follows B→C and reports Moved, and Pairs places C at the same angle from B, wherever B is now.">
+  <text class="title u" x="130" y="24" text-anchor="middle">amount: φ+1 on B→C</text>
+  <text class="title u" x="390" y="24" text-anchor="middle">zero amount: follow B→C</text>
+  <rect class="plain-box" x="40" y="40" width="180" height="36" rx="6"/><text class="small mono" x="130" y="63" text-anchor="middle">Amount{B→C, φ1 θ0 r0}</text>
+  <rect class="plain-box" x="300" y="40" width="180" height="36" rx="6"/><text class="small mono" x="390" y="63" text-anchor="middle">Amount{B→C, φ0 θ0 r0}</text>
+  <rect class="node-box" x="40" y="104" width="180" height="72" rx="6"/>
+  <text class="n" x="130" y="124" text-anchor="middle">C</text>
+  <text class="small mono" x="130" y="142" text-anchor="middle">sum φ3 → φ4</text>
+  <text class="small" x="130" y="158" text-anchor="middle">follows B→C · Moved</text>
+  <rect class="node-box" x="300" y="104" width="180" height="72" rx="6"/>
+  <text class="n" x="390" y="124" text-anchor="middle">C</text>
+  <text class="small mono" x="390" y="142" text-anchor="middle">sum φ3 → φ3</text>
+  <text class="small" x="390" y="158" text-anchor="middle">follows B→C · Moved</text>
+  <rect class="link-box" x="40" y="204" width="180" height="36" rx="6"/><text class="small l" x="130" y="227" text-anchor="middle">B's place + φ4 turned</text>
+  <rect class="link-box" x="300" y="204" width="180" height="36" rx="6"/><text class="small l" x="390" y="227" text-anchor="middle">B's place + φ3 turned</text>
+  <path class="arrow" d="M130,77 L130,102"/><path class="arrow" d="M390,77 L390,102"/>
+  <path class="arrow-node" d="M130,177 L130,202"/><path class="arrow-node" d="M390,177 L390,202"/>
+
+  <circle class="node-box" cx="130" cy="310" r="9"/><text class="small n" x="130" y="345" text-anchor="middle">B</text>
+  <path class="arrow dash" d="M130,310 L190,285"/>
+  <path class="arrow-link" d="M130,310 L170,262"/>
+  <circle class="node-box" cx="170" cy="262" r="7"/><text class="small n" x="184" y="258">C</text>
+  <text class="small" x="196" y="294">was</text>
+  <text class="small" x="130" y="372" text-anchor="middle">C turns around B: C's data changed</text>
+
+  <circle class="plain-box dash" cx="340" cy="320" r="8"/><text class="small" x="340" y="345" text-anchor="middle">B was</text>
+  <path class="arrow dash" d="M340,320 L400,295"/>
+  <circle class="node-box" cx="410" cy="300" r="9"/><text class="small n" x="426" y="318">B</text>
+  <path class="arrow-link" d="M410,300 L470,275"/>
+  <circle class="node-box" cx="470" cy="275" r="7"/><text class="small n" x="470" y="262" text-anchor="middle">C</text>
+  <text class="small" x="390" y="372" text-anchor="middle">C keeps its angle from B: C follows B</text>
+</svg>
+<figcaption>The same message and the same path through C and Pairs. The only difference is whether the sum changes. Categories/Node/Links/amount.go:5, Categories/Node/Pairs/pairs.go:128.</figcaption>
+</figure>
+
+<h2>23. How the user gets C to follow B</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="Today: the user presses φ+ then φ− on B→C. Two amounts go to C, the sum ends where it started, and C follows B, but step 2 stores φ 0 and its ▶ plays nothing. With a follow chip: the user presses follow on B→C once. One zero amount goes to C, step 2 stores a follow, and its ▶ sends the zero amount again.">
+  <text class="title" x="130" y="24" text-anchor="middle">today</text>
+  <text class="title" x="390" y="24" text-anchor="middle">with a follow chip</text>
+  <rect class="ui-box" x="40" y="40" width="180" height="48" rx="6"/><text x="130" y="60" text-anchor="middle">press φ+ on B→C</text><text x="130" y="78" text-anchor="middle">then φ− on B→C</text>
+  <rect class="ui-box" x="300" y="40" width="180" height="48" rx="6"/><text x="390" y="69" text-anchor="middle">press follow on B→C</text>
+  <rect class="plain-box" x="40" y="114" width="180" height="48" rx="6"/><text class="small mono" x="130" y="134" text-anchor="middle">Amount{B→C, φ+1}</text><text class="small mono" x="130" y="152" text-anchor="middle">Amount{B→C, φ−1}</text>
+  <rect class="plain-box" x="300" y="114" width="180" height="48" rx="6"/><text class="small mono" x="390" y="143" text-anchor="middle">Amount{B→C, φ0}</text>
+  <rect class="node-box" x="40" y="188" width="180" height="36" rx="6"/><text class="small n" x="130" y="211" text-anchor="middle">C moves twice, ends following B</text>
+  <rect class="node-box" x="300" y="188" width="180" height="36" rx="6"/><text class="small n" x="390" y="211" text-anchor="middle">C moves once, follows B</text>
+  <rect class="plain-box dash" x="40" y="250" width="180" height="40" rx="6"/><text class="small" x="130" y="267" text-anchor="middle">step 2 stores φ 0:</text><text class="small" x="130" y="282" text-anchor="middle">▶ plays nothing</text>
+  <rect class="plain-box" x="300" y="250" width="180" height="40" rx="6"/><text class="small" x="390" y="267" text-anchor="middle">step 2 stores a follow:</text><text class="small" x="390" y="282" text-anchor="middle">▶ sends it again</text>
+  <path class="arrow" d="M130,89 L130,112"/><path class="arrow" d="M390,89 L390,112"/>
+  <path class="arrow" d="M130,163 L130,186"/><path class="arrow" d="M390,163 L390,186"/>
+  <path class="arrow" d="M130,225 L130,248"/><path class="arrow" d="M390,225 L390,248"/>
+</svg>
+<figcaption>Today the user can already make C follow B by pressing a pair forward and back, because every amount reports Moved. The step can't keep it: it stores the net amount, zero, which is the same as no press. The follow chip makes "follow" something a step holds and ▶ replays.</figcaption>
+</figure>
+
 <h2>Steps</h2>
 <ol>
 <li><b>A follow on a pair in a step.</b> Add a "follow" chip to each pair in a step. Pressing it stores the pair in the step with a zero amount and sends the node <code>Links.Amount{Pair: "B→C"}</code> with no change. <code>press</code> no longer drops a zero amount when it is a follow. Nothing in the network changes: <code>amount.go</code> already sets Moved for a zero amount.</li>
