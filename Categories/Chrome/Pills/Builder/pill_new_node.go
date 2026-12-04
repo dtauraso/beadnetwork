@@ -44,9 +44,9 @@ func (m Model) newAt() Link.Angles {
 }
 
 func (m Model) NewPlace() Links.Place {
-	col := m.Node(m.NewCenter())
-	v := Links.RefTurn(col.Ref).Rotate(m.Frame.Vec(1, m.newAt()))
-	return m.Frame.GridAt(m.Frame.At(col.At).Add(v))
+	id := m.NewCenter()
+	v := Links.RefTurn(m.Node(id).Ref).Rotate(m.Frame.Vec(1, m.newAt()))
+	return m.Frame.GridAt(m.Frame.At(m.Places()[id]).Add(v))
 }
 
 func (m *Model) NewEdit(a Act, sign int, typed *float64) {

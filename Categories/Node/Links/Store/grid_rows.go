@@ -19,26 +19,6 @@ func intRow[T any](name string, at func(t *T) *int) row[T] {
 		setI: func(t *T, v int64) { *at(t) = int(v) }}
 }
 
-func boolRow[T any](name string, at func(t *T) *bool) row[T] {
-	return row[T]{name: name, isInt: true,
-		getI: func(t T) int64 { return b2i(*at(&t)) },
-		setI: func(t *T, v int64) { *at(t) = v != 0 }}
-}
-
-func floatRow[T any](name string, at func(t *T) *float64) row[T] {
-	return row[T]{name: name,
-		getF: func(t T) float64 { return *at(&t) },
-		setF: func(t *T, v float64) { *at(t) = v }}
-}
-
-func vecRows[T any](prefix string, at func(t *T) *Link.Vec3) []row[T] {
-	return []row[T]{
-		floatRow(prefix+" x", func(t *T) *float64 { return &at(t).X }),
-		floatRow(prefix+" y", func(t *T) *float64 { return &at(t).Y }),
-		floatRow(prefix+" z", func(t *T) *float64 { return &at(t).Z }),
-	}
-}
-
 func b2i(b bool) int64 {
 	if b {
 		return 1
@@ -58,12 +38,8 @@ const (
 	RowDeltaR   = "r Δ tick"
 )
 
-var nodeRows = append([]row[Col]{
-	boolRow("counted", func(c *Col) *bool { return &c.Counted }),
+var nodeRows = []row[Col]{
 	intRow("ref Δφ", func(c *Col) *int { return &c.Ref.Phi }),
 	intRow("ref Δθ", func(c *Col) *int { return &c.Ref.Theta }),
 	intRow("ref s", func(c *Col) *int { return &c.Ref.S }),
-	floatRow("place r", func(c *Col) *float64 { return &c.At.R }),
-	floatRow("place φ", func(c *Col) *float64 { return &c.At.Phi }),
-	floatRow("place θ", func(c *Col) *float64 { return &c.At.Theta }),
-}, append(vecRows("place", func(c *Col) *Link.Vec3 { return &c.Pos }), vecRows("label anchor", func(c *Col) *Link.Vec3 { return &c.Label })...)...)
+}

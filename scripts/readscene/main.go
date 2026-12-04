@@ -118,6 +118,10 @@ func loadSequence(root string, k int, constants polarindex.SceneConstants) (Topo
 			ids = append(ids, e.Name())
 		}
 	}
+	places, err := Topology.PairsPlaces(seqDir)
+	if err != nil {
+		return spec, err
+	}
 	sort.Slice(ids, func(i, j int) bool {
 		a, _ := strconv.Atoi(ids[i])
 		b, _ := strconv.Atoi(ids[j])
@@ -132,9 +136,7 @@ func loadSequence(root string, k int, constants polarindex.SceneConstants) (Topo
 		if at := readPlace(drag); at != nil {
 			n.At = at
 		}
-		if at, _, ok, err := Store.ShownPlace(nodeDir); err != nil {
-			return spec, fmt.Errorf("node %s grid: %w", id, err)
-		} else if ok {
+		if at, ok := places[id]; ok {
 			n.At = &at
 		}
 		spec.Nodes = append(spec.Nodes, n)

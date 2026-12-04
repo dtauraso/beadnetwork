@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Edge/edgefile"
@@ -15,16 +16,6 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
-
-func readOptPlace(baseDir string) *polarindex.Place {
-	var p polarindex.Place
-	if !readLeaf(filepath.Join(baseDir, Files.FileAtPhi), &p.Phi) ||
-		!readLeaf(filepath.Join(baseDir, Files.FileAtTheta), &p.Theta) ||
-		!readLeaf(filepath.Join(baseDir, Files.FileAtR), &p.R) {
-		return nil
-	}
-	return &p
-}
 
 func LoadTree(root string) (TopoSpec, error) {
 	var spec TopoSpec
@@ -51,9 +42,13 @@ func LoadTree(root string) (TopoSpec, error) {
 	}
 	spec.Constants = constants
 
+	places, err := PairsPlaces(nodesRoot)
+	if err != nil {
+		return spec, err
+	}
 	placed := len(nodeDirs) > 0
 	for _, nodeID := range nodeDirs {
-		sn, err := loadNodeBase(nodesDir, nodeID)
+		sn, err := loadNodeBase(nodesDir, nodeID, places)
 		if err != nil {
 			return spec, err
 		}
@@ -147,7 +142,7 @@ func readOptInt32(path string) *int32 {
 	return &v
 }
 
-func loadNodeBase(nodesDir, nodeID string) (Node, error) {
+func loadNodeBase(nodesDir, nodeID string, places map[string]Links.Place) (Node, error) {
 	nodeDir := filepath.Join(nodesDir, nodeID)
 
 	baseDir := Files.BaseDir(nodeDir)
@@ -172,17 +167,20 @@ func loadNodeBase(nodesDir, nodeID string) (Node, error) {
 		return Node{}, fmt.Errorf("loadTree: node %q data: %w", nodeID, err)
 	}
 	sn.Data = nd
-	at, ref, ok, err := Store.ShownPlace(nodeDir)
+	drag, _ := Files.PlaceDirs(nodeDir)
+	if at := readOptPlace(drag); at != nil {
+		sn.At = at
+	}
+	if at, ok := places[nodeID]; ok {
+		sn.At = &at
+	}
+	ref, ok, err := Store.ReadRef(nodeDir)
 	if err != nil {
 		return Node{}, fmt.Errorf("loadTree: node %q grid: %w", nodeID, err)
 	}
 	if ok {
-		sn.At, sn.RefPhi, sn.RefTheta, sn.RefS = &at, ref.Phi, ref.Theta, ref.S
+		sn.RefPhi, sn.RefTheta, sn.RefS = ref.Phi, ref.Theta, ref.S
 		return sn, nil
-	}
-	drag, _ := Files.PlaceDirs(nodeDir)
-	if at := readOptPlace(drag); at != nil {
-		sn.At = at
 	}
 	readLeaf(filepath.Join(drag, Files.FileRefPhi), &sn.RefPhi)
 	readLeaf(filepath.Join(drag, Files.FileRefTheta), &sn.RefTheta)

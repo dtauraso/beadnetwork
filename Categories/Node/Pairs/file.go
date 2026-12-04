@@ -50,7 +50,7 @@ func encodeFile(f File) []byte {
 	return b.Bytes()
 }
 
-func writeFile(path string, f File) error {
+func WriteFile(path string, f File) error {
 	b := encodeFile(f)
 	if was, err := os.ReadFile(path); err == nil && bytes.Equal(was, b) {
 		return nil
@@ -134,7 +134,7 @@ func (p *Pairs) save() {
 	if p.file == "" || len(p.places) == 0 {
 		return
 	}
-	if err := writeFile(p.file, File{Places: p.places, Pairs: p.pairs}); err != nil {
+	if err := WriteFile(p.file, File{Places: p.places, Pairs: p.pairs}); err != nil {
 		p.trace.breadcrumb("pairs-file-write", err.Error(), Link.Vec3{})
 	}
 }

@@ -17,7 +17,6 @@ type PhiTheta struct {
 	toPairs chan<- Pairs.Change
 	mesh    *Links.Mesh
 	peer    *Links.Peer
-	shown   Links.Shown
 	tickMs  int
 	refused string
 	ctx     context.Context
@@ -108,7 +107,7 @@ func (n *PhiTheta) tellPairs(c Links.Changes) {
 func (n *PhiTheta) publish() { n.publishWith("") }
 
 func (n *PhiTheta) publishWith(refused string) {
-	n.peer.Snap(n.shown)
+	n.peer.Snap()
 	n.writeNode()
 	if refused != "" {
 		n.refused = refused
@@ -134,7 +133,6 @@ var Builder = BuilderFor("PhiTheta",
 			return nil, fmt.Errorf("PhiTheta: node %q has no float place (base/at-r.bin, at-phi.bin, at-theta.bin) — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one", a.Name)
 		}
 		n.peer = Links.NewPeer(a.Name, seed)
-		n.setShown(seed)
 		n.tickMs = max(seed.TickMs, 1)
 		n.geom.HumanTicksOnly(n.tickMs)
 		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d in=%+v", a.Name, n.peer.S, n.peer.Ins()))

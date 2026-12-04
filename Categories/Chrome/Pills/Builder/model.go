@@ -34,6 +34,7 @@ var (
 
 type PairsDesk interface {
 	Read() []Link.Link
+	Places() map[string]Links.Place
 	Connect(ctx context.Context, from, to string)
 	Disconnect(ctx context.Context, from, to string)
 }
@@ -106,6 +107,13 @@ func (m Model) Node(id string) Links.Node {
 		return Links.Node{}
 	}
 	return m.Read(id)
+}
+
+func (m Model) Places() map[string]Links.Place {
+	if m.Pairs == nil {
+		return nil
+	}
+	return m.Pairs.Places()
 }
 
 func (m Model) Link(from, to string) (Link.Link, bool) {

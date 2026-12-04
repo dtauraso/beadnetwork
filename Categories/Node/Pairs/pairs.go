@@ -1,7 +1,6 @@
 package Pairs
 
 import (
-	"context"
 	"fmt"
 	"maps"
 	"slices"
@@ -37,6 +36,8 @@ type Pairs struct {
 	uiToPairs    chan Links.Envelope
 	pairsToUI    chan []Link.Link
 	seeded       []Link.Link
+	seededAt     map[string]Links.Place
+	placesToUI   chan map[string]Links.Place
 	started      chan struct{}
 	gone         chan struct{}
 	file         string
@@ -69,49 +70,12 @@ func New(seed Links.Seed, sceneRoot, stepRoot string, sceneCenter Link.Vec3, row
 		uiToPairs:    make(chan Links.Envelope, Links.InboxDepth),
 		pairsToUI:    make(chan []Link.Link),
 		seeded:       slices.Clone(pairs),
+		seededAt:     maps.Clone(seed.Places),
+		placesToUI:   make(chan map[string]Links.Place),
 		started:      make(chan struct{}),
 		gone:         make(chan struct{}),
 		file:         FilePath(stepRoot),
 	}
-}
-
-func (p *Pairs) Connect(ctx context.Context, from, to string) {
-	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Connect{From: from}})
-}
-
-func (p *Pairs) Disconnect(ctx context.Context, from, to string) {
-	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Disconnect{From: from}})
-}
-
-func (p *Pairs) fromUI(ctx context.Context, e Links.Envelope) {
-	select {
-	case p.uiToPairs <- e:
-	case <-ctx.Done():
-	}
-}
-
-func (p *Pairs) Read() []Link.Link {
-	select {
-	case <-p.started:
-	default:
-		return slices.Clone(p.seeded)
-	}
-	select {
-	case got := <-p.pairsToUI:
-		return got
-	case <-p.gone:
-		return nil
-	}
-}
-
-func (p *Pairs) pass(ctx context.Context, e Links.Envelope) {
-	if c, ok := e.Msg.(Links.Connect); ok {
-		if _, known := p.places[c.From]; !known {
-			p.trace.breadcrumb("pairs-no-place", fmt.Sprintf("%s→%s: %s has no place, so the pair is not made", c.From, e.To, c.From), Link.Vec3{})
-			return
-		}
-	}
-	p.mesh.Send(ctx, "", e)
 }
 
 func (p *Pairs) Inbox() chan<- Change { return p.nodesToPairs }

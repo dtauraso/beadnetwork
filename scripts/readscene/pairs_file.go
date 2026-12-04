@@ -25,17 +25,16 @@ func dumpPairsFile(out *bufio.Writer, stepDir string, seed Links.Seed) {
 	}
 	fmt.Fprintf(out, "  pairs.bin  %d places, %d pairs\n", len(f.Places), len(f.Pairs))
 	for _, id := range slices.Sorted(maps.Keys(f.Places)) {
-		p := f.Places[id]
-		was, ok := seed.Places[id]
-		same := "node.bin has no place"
-		if ok && was == p {
-			same = "same as node.bin"
-		} else if ok {
-			same = fmt.Sprintf("node.bin has φ=%s θ=%s r=%s", num(was.Phi), num(was.Theta), num(was.R))
+		if _, ok := seed.Places[id]; !ok {
+			fmt.Fprintf(out, "    place %-3s has no node in this step\n", id)
 		}
-		fmt.Fprintf(out, "    place %-3s φ=%s θ=%s r=%s   %s\n", id, num(p.Phi), num(p.Theta), num(p.R), same)
 	}
 	for _, l := range f.Pairs {
-		fmt.Fprintf(out, "    pair %s  Δ φ=%d θ=%d r=%d s=%d\n", l.Name(), l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S)
+		in := slices.Contains(seed.Links, l)
+		note := "differs from node.bin"
+		if in {
+			note = "same as node.bin"
+		}
+		fmt.Fprintf(out, "    pair %s  Δ φ=%d θ=%d r=%d s=%d   %s\n", l.Name(), l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S, note)
 	}
 }

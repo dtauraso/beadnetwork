@@ -2,6 +2,7 @@ package Pairs
 
 import (
 	"context"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -69,6 +70,7 @@ func (p *Pairs) Update(ctx context.Context) {
 		case e := <-p.uiToPairs:
 			p.pass(ctx, e)
 		case p.pairsToUI <- slices.Clone(p.pairs):
+		case p.placesToUI <- maps.Clone(p.places):
 		}
 	}
 }

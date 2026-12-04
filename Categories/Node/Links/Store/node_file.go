@@ -17,7 +17,7 @@ import (
 const (
 	FileNode    = "node.bin"
 	nodeMagic   = "NODE"
-	nodeVersion = 1
+	nodeVersion = 2
 )
 
 func NodePath(nodeDir string) string { return filepath.Join(nodeDir, FileNode) }
@@ -86,9 +86,9 @@ func readNode(path, magic string, ver uint32) (Links.Node, bool, error) {
 	return cols[0].node(id), true, nil
 }
 
-func ShownPlace(nodeDir string) (Links.Place, Links.Ref, bool, error) {
+func ReadRef(nodeDir string) (Links.Ref, bool, error) {
 	n, ok, err := ReadNode(NodePath(nodeDir))
-	return n.At, n.Ref, ok, err
+	return n.Ref, ok, err
 }
 
 func removeFromNode(nodeDir, from string) error {

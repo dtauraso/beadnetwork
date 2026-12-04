@@ -17,8 +17,9 @@ const (
 
 func netData(m Model) *Fill.Net {
 	n := &Fill.Net{IDs: m.Nodes}
+	at := m.Places()
 	for _, id := range m.Nodes {
-		c := m.Frame.At(m.Node(id).At)
+		c := m.Frame.At(at[id])
 		ref := m.Node(id).Ref
 		n.Nodes = append(n.Nodes, Fill.NetNode{ID: id, X: float32(c.X), Y: float32(c.Y),
 			Phi:   stepper(itoa(ref.Phi), Act{Op: OpNodeRef, Node: id, K: Axis.Phi}, true),

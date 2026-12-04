@@ -11,16 +11,10 @@ type InCell struct {
 }
 
 type Node struct {
-	ID         string
-	Ref        Ref
-	At         Place
-	Pos, Label Link.Vec3
-	In         []InCell
-	Selected   string
-}
-
-type NodeGeom struct {
-	NodeR float64
+	ID       string
+	Ref      Ref
+	In       []InCell
+	Selected string
 }
 
 func (n Node) Links() []Link.Link {
@@ -45,20 +39,10 @@ func (n Node) Clone() Node {
 	return n
 }
 
-type Shown struct {
-	At         Place
-	Pos, Label Link.Vec3
-}
-
-func ShownAt(f Link.Frame, at Place, g NodeGeom) Shown {
-	pos := f.At(at)
-	return Shown{At: at, Pos: pos, Label: pos.Add(Link.Vec3{Y: g.NodeR})}
-}
-
 func (p *Peer) Node() Node { return p.node.Clone() }
 
-func (p *Peer) Snap(shown Shown) {
-	n := Node{ID: p.ID, Ref: *p.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label, Selected: p.selected}
+func (p *Peer) Snap() {
+	n := Node{ID: p.ID, Ref: *p.Ref, Selected: p.selected}
 	for i := range p.ins {
 		if p.ins[i].Delta.S != p.S {
 			p.ins[i].SetS(p.S)
