@@ -11,13 +11,13 @@
 <main><nav class="tabs"><a href="who.html">Who</a><a href="press.html">A press</a><a href="load.html">Load, connect</a><a href="one-sum.html" aria-current="page">One sum</a></nav>
 
 <h1>One sum per node</h1>
-<p class="lede">Proposed, not built. A node has one sum and, apart from it, its place on the scene sphere in polar coordinates, converted from the sum. Pairs only subtracts.</p>
+<p class="lede">Proposed, not built. A node's one sum is its global scene vector; Pairs only subtracts.</p>
 
 <h2>Questions</h2>
 <ol>
-<li>B has one sum. The sum is whole ticks: φ, θ and r, with s ticks per step. B also has its own scene coordinates: φ, θ and r on the scene sphere, measured from the scene center. B converts its sum into those coordinates. The angle is the ticks times 2π over (ticks per turn × s), and the radius is r over s times the sphere's radius. The conversion does not use A. Only B holds the sum and the coordinates, and B stores the sum in its own node.bin. Is that right?</li>
-<li>The user presses φ+ on A→B. The amount goes to B, and B adds it to its sum. B converts the new sum into its scene coordinates, so B moves. B then sends Pairs its new coordinates. Is that right?</li>
-<li>Pairs keeps each node's scene coordinates, but only to draw. It draws the arrow A→B as B minus A, and the arrow C→B as B minus C. Pairs no longer places any node. It keeps no follows, and no move sets off a chain of moves. Is that right?</li>
+<li>B has one sum. That sum is B's position in the scene. It is measured from the scene center, not from A. Only B holds it, and B stores it in its own node.bin. Is that right?</li>
+<li>The user presses φ+ on A→B. The amount goes to B, and B adds it to its sum. B moves. B then sends Pairs its new vector. Is that right?</li>
+<li>Pairs keeps each node's vector, but only to draw. It draws the arrow A→B as B minus A, and the arrow C→B as B minus C. Pairs no longer places any node. It keeps no follows, and no move sets off a chain of moves. Is that right?</li>
 <li>The user turns A's ref. B stays where it is, because B's position does not depend on A. Is that right?</li>
 <li>Load stops reading places from base, drag and pairs.bin. Each node reads its position from its own node.bin. An old node.bin has no position in it, so load converts it once, from the place the node has now. Is that right?</li>
 </ol>
@@ -34,26 +34,24 @@
 <h2>15. Who holds what</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 300" role="img" aria-label="A node holds its ref, its pairs in, its selected pair, its one sum in ticks, and its scene polar coordinates converted from the sum. Pairs holds each node's vector and its pairs, only to draw; it holds no places, follows or sums.">
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="A node holds its ref, its pairs in, its selected pair and its one sum, which is its global scene vector. Pairs holds each node's vector and its pairs, only to draw; it holds no places, follows or sums.">
   <rect class="node-box" x="20" y="20" width="480" height="100" rx="10"/>
   <text class="title n" x="36" y="46">node — owns its sum</text>
-  <rect class="plain-box" x="36" y="62" width="84" height="40" rx="5"/><text x="78" y="87" text-anchor="middle">ref</text>
-  <rect class="plain-box" x="126" y="62" width="84" height="40" rx="5"/><text x="168" y="87" text-anchor="middle">pairs in</text>
-  <rect class="plain-box" x="216" y="62" width="84" height="40" rx="5"/><text x="258" y="87" text-anchor="middle">selected</text>
-  <rect class="node-box" x="306" y="62" width="84" height="40" rx="5"/><text class="n" x="348" y="80" text-anchor="middle">1 sum</text><text class="small n" x="348" y="95" text-anchor="middle">ticks</text>
-  <rect class="node-box" x="400" y="62" width="84" height="40" rx="5"/><text class="n" x="442" y="80" text-anchor="middle">scene φ θ r</text><text class="small n" x="442" y="95" text-anchor="middle">from the sum</text>
-  <path class="arrow-node" d="M390,82 L398,82"/>
+  <rect class="plain-box" x="36" y="62" width="106" height="40" rx="5"/><text x="89" y="87" text-anchor="middle">ref</text>
+  <rect class="plain-box" x="150" y="62" width="106" height="40" rx="5"/><text x="203" y="87" text-anchor="middle">pairs in</text>
+  <rect class="plain-box" x="264" y="62" width="106" height="40" rx="5"/><text x="317" y="87" text-anchor="middle">selected</text>
+  <rect class="node-box" x="378" y="62" width="106" height="40" rx="5"/><text class="n" x="431" y="80" text-anchor="middle">1 sum</text><text class="small n" x="431" y="95" text-anchor="middle">= global vector</text>
 
   <rect class="link-box" x="20" y="150" width="480" height="130" rx="10"/>
   <text class="title l" x="36" y="176">Pairs — only draws</text>
-  <rect class="plain-box" x="36" y="194" width="106" height="40" rx="5"/><text x="89" y="212" text-anchor="middle">each node's</text><text x="89" y="227" text-anchor="middle">scene φ θ r</text>
+  <rect class="plain-box" x="36" y="194" width="106" height="40" rx="5"/><text x="89" y="212" text-anchor="middle">each node's</text><text x="89" y="227" text-anchor="middle">vector</text>
   <rect class="plain-box" x="150" y="194" width="106" height="40" rx="5"/><text x="203" y="219" text-anchor="middle">pairs</text>
   <rect class="plain-box dash" x="264" y="194" width="68" height="40" rx="5"/><text class="small" x="298" y="218" text-anchor="middle" style="text-decoration: line-through">places</text>
   <rect class="plain-box dash" x="340" y="194" width="68" height="40" rx="5"/><text class="small" x="374" y="218" text-anchor="middle" style="text-decoration: line-through">follows</text>
   <rect class="plain-box dash" x="416" y="194" width="68" height="40" rx="5"/><text class="small" x="450" y="218" text-anchor="middle" style="text-decoration: line-through">sums</text>
-  <text class="small" x="36" y="262">The coordinates are what the node sent last. Pairs never adds to them.</text>
+  <text class="small" x="36" y="262">The vector is what the node sent last. Pairs never adds to it.</text>
 </svg>
-<figcaption>Only B holds B's sum and B's scene coordinates. The sum is stored in B's node.bin. Nobody keeps a list of sums.</figcaption>
+<figcaption>Only B holds B's sum, and it is stored in B's node.bin. Nobody keeps a list of sums.</figcaption>
 </figure>
 
 <h2>16. A press on A→B</h2>
@@ -62,8 +60,8 @@
 <svg class="v" viewBox="0 0 520 440" role="img" aria-label="φ+ on A→B sends B an Amount. B adds it to its one sum and writes node.bin. B sends Pairs its vector. Pairs draws A→B as B minus A and C→B as B minus C, and writes block.bin for the screen.">
   <rect class="ui-box" x="180" y="10" width="160" height="36" rx="6"/><text x="260" y="33" text-anchor="middle">φ+ on A→B</text>
   <rect class="plain-box" x="180" y="64" width="160" height="36" rx="6"/><text x="260" y="87" text-anchor="middle">Amount</text>
-  <rect class="node-box" x="180" y="118" width="160" height="36" rx="6"/><text class="n" x="260" y="134" text-anchor="middle">B: sum += amount</text><text class="small n" x="260" y="149" text-anchor="middle">sum → scene φ θ r</text>
-  <rect class="plain-box" x="180" y="172" width="160" height="36" rx="6"/><text x="260" y="195" text-anchor="middle">Change: B's φ θ r</text>
+  <rect class="node-box" x="180" y="118" width="160" height="36" rx="6"/><text class="n" x="260" y="141" text-anchor="middle">B: sum += amount</text>
+  <rect class="plain-box" x="180" y="172" width="160" height="36" rx="6"/><text x="260" y="195" text-anchor="middle">Change: B's vector</text>
   <rect class="link-box" x="150" y="226" width="220" height="74" rx="6"/>
   <text class="l" x="260" y="250" text-anchor="middle">Pairs</text>
   <text class="small mono" x="260" y="270" text-anchor="middle">A→B = B − A</text>
