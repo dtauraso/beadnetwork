@@ -144,9 +144,13 @@ func (p *Peer) Handle(msg any) []Envelope {
 		return p.refSet(m)
 	case Connect:
 		return p.connect(m)
+	case Disconnect:
+		return p.disconnect(m)
 	case Linked:
 		p.out[m.From] = true
 		p.heard[m.From] = p.round
+	case Unlinked:
+		delete(p.out, m.From)
 	default:
 		panic(fmt.Sprintf("Links.Peer.Handle: node %s was handed a %T, which no case takes — every message a node can be sent has a case here, so an unhandled one is a sender naming the wrong thing", p.ID, msg))
 	}

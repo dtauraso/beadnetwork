@@ -48,10 +48,10 @@ func (m *Model) PressMenu(a Act) {
 }
 
 func (m Model) allLinks() []Link.Link {
-	var out []Link.Link
-	for _, id := range m.Nodes {
-		out = append(out, m.Node(id).Links()...)
+	if m.Pairs == nil {
+		return nil
 	}
+	out := m.Pairs.Read()
 	Store.SortLinks(out)
 	return out
 }

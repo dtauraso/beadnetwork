@@ -1,6 +1,7 @@
 package Dispatch
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder"
@@ -136,27 +137,18 @@ func DeleteNode(scenes *Scenes.SceneSwitch, ui *View.UIState, id string, row int
 	scenes.Reload()
 }
 
-func removeLink(md *MoveDispatch, from, to string) {
+func removeLink(ctx context.Context, md *MoveDispatch, from, to string) {
 	m := &md.UI.Builder
-	root := md.Scenes.NodesRoot
-	if root == "" || md.Scenes.Reload == nil {
-		m.Refused = fmt.Sprintf("%s→%s: this scene was opened with no nodes root to reload from, so the link stays", from, to)
+	if m.Pairs == nil {
+		m.Refused = fmt.Sprintf("%s→%s: this scene has no Pairs to take the link away, so it stays", from, to)
 		return
 	}
-	if err := Store.RemoveLinksTo(Files.NodeDir(root, to), from); err != nil {
-		m.Refused = fmt.Sprintf("could not remove %s→%s: %v", from, to, err)
-		return
-	}
+	m.Pairs.Disconnect(ctx, from, to)
 	if err := m.RemoveEdges(func(e Builder.Edge) bool { return e.From == from && e.To == to }); err != nil {
 		m.Refused = fmt.Sprintf("could not remove the amounts of %s→%s: %v", from, to, err)
 		return
 	}
 	md.persistStep()
-	if err := writeCounts(md.Scenes.TreeRoot, largestNodeID(root), countEdgeFiles(root)); err != nil {
-		m.Refused = fmt.Sprintf("could not update the counts: %v", err)
-		return
-	}
-	md.Scenes.Reload()
 }
 
 func removeLinkNode(md *MoveDispatch, id string) {

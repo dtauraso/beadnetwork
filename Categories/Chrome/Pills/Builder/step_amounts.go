@@ -92,9 +92,7 @@ func (m Model) target(e Edge) Axis.Ints {
 
 func (m *Model) sends(want func(Edge) Axis.Ints) []Links.Envelope {
 	var out []Links.Envelope
-	if m.Sent == nil {
-		m.Sent = map[Edge]Axis.Ints{}
-	}
+	m.SeedSent()
 	for _, l := range m.allLinks() {
 		e := Edge{From: l.From, To: l.To}
 		t := want(e)

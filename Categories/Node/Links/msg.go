@@ -33,7 +33,15 @@ type Connect struct {
 	At   Place
 }
 
+type Disconnect struct {
+	From string
+}
+
 type Linked struct {
+	From string
+}
+
+type Unlinked struct {
 	From string
 }
 

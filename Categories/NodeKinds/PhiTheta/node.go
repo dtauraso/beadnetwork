@@ -107,8 +107,12 @@ func (n *PhiTheta) tellPairs(c Links.Changes) {
 		ref := *n.peer.Ref
 		m.Ref = &ref
 	}
-	if l, ok := n.peer.In(); ok && c.Link {
-		m.In = &l
+	if c.Link {
+		if l, ok := n.peer.In(); ok {
+			m.In = &l
+		} else {
+			m.Dropped = true
+		}
 	}
 	select {
 	case n.toPairs <- m:

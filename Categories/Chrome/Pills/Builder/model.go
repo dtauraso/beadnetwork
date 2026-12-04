@@ -1,8 +1,10 @@
 package Builder
 
 import (
+	"context"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
@@ -30,9 +32,16 @@ var (
 	Field   = Sheet.Field
 )
 
+type PairsDesk interface {
+	Read() []Link.Link
+	Connect(ctx context.Context, from, to string)
+	Disconnect(ctx context.Context, from, to string)
+}
+
 type Model struct {
 	Nodes   []string
 	Read    func(id string) Links.Node
+	Pairs   PairsDesk
 	Frame   Link.Frame
 	S       int
 	Refused string
@@ -78,17 +87,16 @@ func (m *Model) SeedSent() {
 	if m.Sent == nil {
 		m.Sent = map[Edge]Axis.Ints{}
 	}
+	pairs := m.allLinks()
 	for e := range m.Sent {
-		if _, ok := m.Node(e.To).InFrom(e.From); !ok {
+		if !slices.ContainsFunc(pairs, func(l Link.Link) bool { return l.From == e.From && l.To == e.To }) {
 			delete(m.Sent, e)
 		}
 	}
-	for _, id := range m.Nodes {
-		if in := m.Node(id).In; in != nil {
-			e := Edge{From: in.Link.From, To: id}
-			if _, ok := m.Sent[e]; !ok {
-				m.Sent[e] = m.target(e)
-			}
+	for _, l := range pairs {
+		e := Edge{From: l.From, To: l.To}
+		if _, ok := m.Sent[e]; !ok {
+			m.Sent[e] = m.target(e)
 		}
 	}
 }
@@ -106,8 +114,12 @@ func (m Model) SumOf(l Link.Link) Link.Angles {
 }
 
 func (m Model) Link(from, to string) (Link.Link, bool) {
-	in, ok := m.Node(to).InFrom(from)
-	return in.Link, ok
+	for _, l := range m.allLinks() {
+		if l.From == from && l.To == to {
+			return l, true
+		}
+	}
+	return Link.Link{}, false
 }
 
 func (m Model) RefOf(id string) Link.Turn { return Links.RefTurn(m.Node(id).Ref) }

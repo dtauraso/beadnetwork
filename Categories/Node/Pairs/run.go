@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
@@ -54,6 +55,8 @@ func (p *Pairs) Update(ctx context.Context) {
 	p.trace.truncate()
 	p.check()
 	p.publish()
+	close(p.started)
+	defer close(p.gone)
 	for {
 		select {
 		case <-ctx.Done():
@@ -61,6 +64,9 @@ func (p *Pairs) Update(ctx context.Context) {
 		case c := <-p.nodesToPairs:
 			p.take(c)
 			p.publish()
+		case e := <-p.uiToPairs:
+			p.pass(ctx, e)
+		case p.pairsToUI <- slices.Clone(p.pairs):
 		}
 	}
 }

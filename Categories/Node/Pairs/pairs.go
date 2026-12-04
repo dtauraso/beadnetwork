@@ -1,8 +1,10 @@
 package Pairs
 
 import (
+	"context"
 	"fmt"
 	"maps"
+	"slices"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -11,11 +13,12 @@ import (
 const mismatchTolerance = 1e-6
 
 type Change struct {
-	ID    string
-	Ref   *Links.Ref
-	In    *Link.Link
-	Moved bool
-	At    Links.Place
+	ID      string
+	Ref     *Links.Ref
+	In      *Link.Link
+	Dropped bool
+	Moved   bool
+	At      Links.Place
 }
 
 type Pairs struct {
@@ -29,9 +32,15 @@ type Pairs struct {
 	rows         map[string]int32
 	out          *BlobWriter
 	centersOut   chan map[string]Link.Vec3
+	mesh         *Links.Mesh
+	uiToPairs    chan Links.Envelope
+	pairsToUI    chan []Link.Link
+	seeded       []Link.Link
+	started      chan struct{}
+	gone         chan struct{}
 }
 
-func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[string]int32) *Pairs {
+func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[string]int32, mesh *Links.Mesh) *Pairs {
 	s := Link.ShownS(seed.S)
 	pairs := make([]Link.Link, len(seed.Links))
 	for i, l := range seed.Links {
@@ -53,7 +62,55 @@ func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[stri
 		rows:         rows,
 		out:          newBlockWriter(sceneRoot),
 		centersOut:   make(chan map[string]Link.Vec3, 1),
+		mesh:         mesh,
+		uiToPairs:    make(chan Links.Envelope, Links.InboxDepth),
+		pairsToUI:    make(chan []Link.Link),
+		seeded:       slices.Clone(pairs),
+		started:      make(chan struct{}),
+		gone:         make(chan struct{}),
 	}
+}
+
+func (p *Pairs) Connect(ctx context.Context, from, to string) {
+	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Connect{From: from}})
+}
+
+func (p *Pairs) Disconnect(ctx context.Context, from, to string) {
+	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Disconnect{From: from}})
+}
+
+func (p *Pairs) fromUI(ctx context.Context, e Links.Envelope) {
+	select {
+	case p.uiToPairs <- e:
+	case <-ctx.Done():
+	}
+}
+
+func (p *Pairs) Read() []Link.Link {
+	select {
+	case <-p.started:
+	default:
+		return slices.Clone(p.seeded)
+	}
+	select {
+	case got := <-p.pairsToUI:
+		return got
+	case <-p.gone:
+		return nil
+	}
+}
+
+func (p *Pairs) pass(ctx context.Context, e Links.Envelope) {
+	if c, ok := e.Msg.(Links.Connect); ok {
+		at, known := p.places[c.From]
+		if !known {
+			p.trace.breadcrumb("pairs-no-place", fmt.Sprintf("%s→%s: %s has no place, so the pair is not made", c.From, e.To, c.From), Link.Vec3{})
+			return
+		}
+		c.At = at
+		e.Msg = c
+	}
+	p.mesh.Send(ctx, "", e)
 }
 
 func (p *Pairs) Inbox() chan<- Change { return p.nodesToPairs }
@@ -77,12 +134,14 @@ func (p *Pairs) take(c Change) {
 	if c.Ref != nil {
 		p.refs[c.ID] = *c.Ref
 	}
-	if c.In != nil {
-		if i, ok := p.pairInto(c.ID); ok {
-			p.pairs[i] = *c.In
-		} else {
-			p.pairs = append(p.pairs, *c.In)
-		}
+	i, had := p.pairInto(c.ID)
+	switch {
+	case c.In != nil && had:
+		p.pairs[i] = *c.In
+	case c.In != nil:
+		p.pairs = append(p.pairs, *c.In)
+	case c.Dropped && had:
+		p.pairs = slices.Delete(p.pairs, i, i+1)
 	}
 	if c.Moved {
 		p.move(c.ID, c.At)

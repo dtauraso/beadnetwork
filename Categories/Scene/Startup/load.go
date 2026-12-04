@@ -3,7 +3,6 @@ package Startup
 import (
 	"context"
 
-
 	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 	Ports "github.com/dtauraso/beadnetwork/Categories/Node/Ports"
 
@@ -70,7 +69,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 			rows[id] = int32(row)
 		}
 	}
-	pairs := Pairs.New(seed, scenePath, sphere.Center, rows)
+	pairs := Pairs.New(seed, scenePath, sphere.Center, rows, md.Links)
 	md.MR.FollowCenters(pairs.Centers())
 	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, seed, pairs.Inbox(), clk, &speedSinks)
 	if err != nil {
@@ -80,6 +79,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 	md.MR.Bind(outSink, destRun, md.RT.EdgeRowForPair)
 	md.UI.Builder.Nodes = md.Links.IDs()
 	md.UI.Builder.Read = md.ReadNode
+	md.UI.Builder.Pairs = pairs
 	md.UI.Builder.ReadNodeSteps()
 	md.ShowStep(ctx)
 
