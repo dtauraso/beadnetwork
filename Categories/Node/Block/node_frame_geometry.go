@@ -56,12 +56,7 @@ func DeriveFrameGeometry(in FrameGeometryInputs) FrameGeometryOutputs {
 
 	out.PolePhi, out.PoleTheta = polar.WorldAxisPole()
 
-	ringAxisPhi, ringAxisTheta := Ring.TorusDefaultAxisAngles()
-	nodeR := Geom.NodeRadius(in.Geom.Kind)
-	out.RingMatrix = Ring.RingInstanceMatrixColumnMajor(Ring.Vec3(out.Center), nodeR, ringAxisPhi, ringAxisTheta)
-	out.BodyMatrix = bodyInstanceMatrixColumnMajor(out.Center, nodeR)
-
-	out.LabelAnchor = out.Center.Add(Vec3{Y: nodeR})
+	out.RingMatrix, out.BodyMatrix, out.LabelAnchor = NodeShape(out.Center, in.Geom.Kind)
 
 	if in.UpAxis && in.Geom.HasPos {
 		out.TopTiltVectorLen = Geom.NodeRadius(in.Geom.Kind)
@@ -98,6 +93,14 @@ func DeriveFrameGeometry(in FrameGeometryInputs) FrameGeometryOutputs {
 	}
 
 	return out
+}
+
+func NodeShape(center Vec3, kind string) (ring, body [16]float32, label Vec3) {
+	ringAxisPhi, ringAxisTheta := Ring.TorusDefaultAxisAngles()
+	nodeR := Geom.NodeRadius(kind)
+	ring = Ring.RingInstanceMatrixColumnMajor(Ring.Vec3(center), nodeR, ringAxisPhi, ringAxisTheta)
+	body = bodyInstanceMatrixColumnMajor(center, nodeR)
+	return ring, body, center.Add(Vec3{Y: nodeR})
 }
 
 func bodyInstanceMatrixColumnMajor(center Vec3, radius float64) [16]float32 {

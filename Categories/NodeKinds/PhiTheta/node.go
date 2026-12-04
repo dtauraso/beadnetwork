@@ -6,7 +6,6 @@ import (
 
 	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 )
@@ -42,7 +41,6 @@ func (n *PhiTheta) breadcrumb(label, value string) {
 func (n *PhiTheta) Update(ctx context.Context) {
 	n.ctx = ctx
 	n.peer.SetGeom(n.nodeGeom())
-	n.postTicks()
 	n.publish()
 	out := n.mesh.StateOut(n.peer.ID)
 	n.mesh.Started(n.peer.ID)
@@ -97,12 +95,6 @@ func (n *PhiTheta) take(ctx context.Context, msg any) bool {
 func (n *PhiTheta) apply() {
 	c := n.peer.TakeChanges()
 	n.tellPairs(c)
-	if c.Place {
-		n.geom.KindPosts().PostPlace(*n.peer.At)
-	}
-	if c.S {
-		n.postTicks()
-	}
 	n.publishWith(c.Refused)
 }
 
@@ -122,10 +114,6 @@ func (n *PhiTheta) tellPairs(c Links.Changes) {
 	case n.toPairs <- m:
 	case <-n.ctx.Done():
 	}
-}
-
-func (n *PhiTheta) postTicks() {
-	n.geom.KindPosts().PostTicks(int32(Link.TurnTicks * n.peer.S))
 }
 
 func (n *PhiTheta) publish() { n.publishWith("") }

@@ -29,8 +29,6 @@ type FrameInputs struct {
 
 	Selected   uint8
 	LatchedSel uint8
-
-	TickCount int32
 }
 
 func BuildFrame(in FrameInputs) NodeFrameInput {
@@ -78,7 +76,6 @@ func BuildFrame(in FrameInputs) NodeFrameInput {
 		TopTiltVectorLen: float32(fg.TopTiltVectorLen),
 		TopTiltVectorIdx: fg.TopTiltVectorIdx,
 		TiltArrows:       fg.TiltArrows,
-		TickMarks:        TickMarks(fg.Center, in.Geom.Kind, in.TickCount),
 		Selected:         in.Selected,
 		KindID:           in.KindID,
 		LatchedSel:       in.LatchedSel,

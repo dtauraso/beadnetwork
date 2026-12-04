@@ -2,6 +2,7 @@ package Dispatch
 
 import (
 	"context"
+	"maps"
 	"sync"
 
 	"github.com/dtauraso/beadnetwork/Categories/Scene/View"
@@ -28,7 +29,12 @@ type Movers struct {
 	edgeOut map[string]*beadanimation.Sender
 
 	centerMirror map[string]Vec3
+
+	placed       <-chan map[string]Vec3
+	placedLatest map[string]Vec3
 }
+
+func (m *Movers) FollowCenters(placed <-chan map[string]Vec3) { m.placed = placed }
 
 func NewMovers() Movers {
 	return Movers{
@@ -56,6 +62,12 @@ func (m *Movers) drainCenterMirror() {
 			m.centerMirror[id] = Vec3(c)
 		}
 	}
+	select {
+	case c := <-m.placed:
+		m.placedLatest = c
+	default:
+	}
+	maps.Copy(m.centerMirror, m.placedLatest)
 }
 
 func (m *Movers) CenterOfNode(id string) (Vec3, bool) {

@@ -26,10 +26,12 @@ type Pairs struct {
 	nodesToPairs chan Change
 	trace        trace
 	sceneCenter  Link.Vec3
-	arrowsOut    *BlobWriter
+	rows         map[string]int32
+	out          *BlobWriter
+	centersOut   chan map[string]Link.Vec3
 }
 
-func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3) *Pairs {
+func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[string]int32) *Pairs {
 	s := Link.ShownS(seed.S)
 	pairs := make([]Link.Link, len(seed.Links))
 	for i, l := range seed.Links {
@@ -48,11 +50,15 @@ func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3) *Pairs {
 		nodesToPairs: make(chan Change, Links.InboxDepth),
 		trace:        newTrace(sceneRoot),
 		sceneCenter:  sceneCenter,
-		arrowsOut:    newArrowsWriter(sceneRoot),
+		rows:         rows,
+		out:          newBlockWriter(sceneRoot),
+		centersOut:   make(chan map[string]Link.Vec3, 1),
 	}
 }
 
 func (p *Pairs) Inbox() chan<- Change { return p.nodesToPairs }
+
+func (p *Pairs) Centers() <-chan map[string]Link.Vec3 { return p.centersOut }
 
 func (p *Pairs) Vec(l Link.Link) Link.Vec3 {
 	return p.frame.LinkVec(l, Links.RefTurn(p.refs[l.From]))

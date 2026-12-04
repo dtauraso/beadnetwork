@@ -38,6 +38,4 @@ type NodeState struct {
 	Label string
 
 	TiltArrows []TiltB.TiltArrow
-
-	TickMarks []TickMark
 }

@@ -86,12 +86,6 @@ export const NODE_VALUE_NAMES = [
   "tiltHeadM13",
   "tiltHeadM14",
   "tiltHeadM15",
-  "tickX0",
-  "tickY0",
-  "tickZ0",
-  "tickX1",
-  "tickY1",
-  "tickZ1",
 ] as const;
 
 export type NodeValueName = (typeof NODE_VALUE_NAMES)[number];

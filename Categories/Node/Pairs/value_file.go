@@ -24,6 +24,10 @@ func (w *BlobWriter) F32(name string, v float32) {
 	w.put(name, binary.LittleEndian.AppendUint32(w.pending[name], math.Float32bits(v)))
 }
 
+func (w *BlobWriter) I32(name string, v int32) {
+	w.put(name, binary.LittleEndian.AppendUint32(w.pending[name], uint32(v)))
+}
+
 func (w *BlobWriter) U8(name string, v uint8) {
 	w.put(name, append(w.pending[name], v))
 }

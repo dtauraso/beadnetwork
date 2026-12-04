@@ -22,9 +22,7 @@ type KindPost struct {
 	Tilt        *TiltIndexPost
 	Received    *ReceivedVectorPost
 	Lattice     *int32
-	Ticks       *int32
 	Center      *polarindex.Index
-	Place       *polarindex.Place
 	FromPartner *PartnerVectorPost
 }
 
@@ -83,16 +81,8 @@ func (k *KindPosts) PostLatticePoints(points int32) {
 	k.post(func(p *KindPost) { p.Lattice = &points })
 }
 
-func (k *KindPosts) PostTicks(count int32) {
-	k.post(func(p *KindPost) { p.Ticks = &count })
-}
-
 func (k *KindPosts) PostCenter(center polarindex.Index) {
 	k.post(func(p *KindPost) { p.Center = &center })
-}
-
-func (k *KindPosts) PostPlace(place polarindex.Place) {
-	k.post(func(p *KindPost) { p.Place = &place })
 }
 
 func (k *KindPosts) PostVectorFrom(partnerID string, vec polarindex.Offset) {

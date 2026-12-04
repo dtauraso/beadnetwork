@@ -86,16 +86,9 @@ func (g *NodeGeometry) applyKindPosts() {
 	if p.Lattice != nil {
 		g.tilt.SetLatticePoints(*p.Lattice)
 	}
-	if p.Ticks != nil {
-		g.tilt.SetTickCount(*p.Ticks)
-	}
 	if p.Center != nil {
 
 		g.msg.ApplyDerived(g.id, *p.Center)
-	}
-	if p.Place != nil {
-		g.geom.Rest = polarindex.Rest(*p.Place)
-		g.ApplyCenter(polarindex.Nearest(*p.Place, g.Constants()))
 	}
 	if p.FromPartner != nil {
 

@@ -39,8 +39,6 @@ type NodeFrameInput struct {
 
 	TiltArrows []TiltVectors.TiltArrow
 
-	TickMarks []TickMark
-
 	Selected, KindID, LatchedSel uint8
 
 	LatticePoints uint8
