@@ -56,7 +56,7 @@
 <h2>2. What each one holds</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 320" role="img" aria-label="A node holds its ref, its pairs in, the selected pair and the followed pair, and no place. Pairs holds every node's refs, pairs, follows and places.">
+<svg class="v" viewBox="0 0 520 440" role="img" aria-label="A node holds its ref, its pairs in, the selected pair and the followed pair, and no place. Pairs holds every node's refs, pairs, follows and places. The UI holds the step amounts, the shown step and the play, and no Δ sum.">
   <rect class="node-box" x="20" y="20" width="480" height="100" rx="10"/>
   <text class="title n" x="36" y="46">node</text>
   <rect class="plain-box" x="36" y="62" width="106" height="40" rx="5"/><text x="89" y="87" text-anchor="middle">ref</text>
@@ -76,8 +76,15 @@
   <rect class="plain-box" x="150" y="244" width="106" height="40" rx="5"/><text x="203" y="269" text-anchor="middle">pairs</text>
   <rect class="plain-box" x="264" y="244" width="106" height="40" rx="5"/><text x="317" y="269" text-anchor="middle">follows</text>
   <rect class="plain-box" x="378" y="244" width="106" height="40" rx="5"/><text x="431" y="269" text-anchor="middle">places</text>
+
+  <rect class="ui-box" x="20" y="320" width="480" height="100" rx="10"/>
+  <text class="title" x="36" y="346" style="fill: var(--ui)">UI</text>
+  <rect class="plain-box" x="36" y="362" width="106" height="40" rx="5"/><text x="89" y="380" text-anchor="middle">step</text><text x="89" y="395" text-anchor="middle">amounts</text>
+  <rect class="plain-box" x="150" y="362" width="106" height="40" rx="5"/><text x="203" y="387" text-anchor="middle">shown step</text>
+  <rect class="plain-box" x="264" y="362" width="106" height="40" rx="5"/><text x="317" y="387" text-anchor="middle">play</text>
+  <rect class="plain-box dash" x="378" y="362" width="106" height="40" rx="5"/><text class="small" x="431" y="386" text-anchor="middle" style="text-decoration: line-through">Δ sums</text>
 </svg>
-<figcaption>A node holds no place; Pairs does. A node holds no timer.</figcaption>
+<figcaption>A node holds no place; Pairs does. A node holds no timer. The UI holds no Δ sum; B does.</figcaption>
 </figure>
 
 <h2>3. A node's loop</h2>
