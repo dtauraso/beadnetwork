@@ -8,7 +8,6 @@ import (
 
 type InCell struct {
 	Link Link.Link
-	Sum  Link.Angles
 }
 
 type Node struct {
@@ -60,7 +59,7 @@ func (p *Peer) Snap() {
 		if in.link.Delta.S != p.S {
 			in.link.SetS(p.S)
 		}
-		n.In = append(n.In, InCell{Link: in.link, Sum: p.Frame.Sum(in.link, in.ref)})
+		n.In = append(n.In, InCell{Link: in.link})
 	}
 	p.node = n
 }

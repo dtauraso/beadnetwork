@@ -36,6 +36,7 @@ type PairsDesk interface {
 	Read() []Link.Link
 	Connect(ctx context.Context, from, to string)
 	Disconnect(ctx context.Context, from, to string)
+	StepAll(ctx context.Context, round int, h int64)
 }
 
 type Model struct {
@@ -106,11 +107,6 @@ func (m Model) Node(id string) Links.Node {
 		return Links.Node{}
 	}
 	return m.Read(id)
-}
-
-func (m Model) SumOf(l Link.Link) Link.Angles {
-	in, _ := m.Node(l.To).InFrom(l.From)
-	return in.Sum
 }
 
 func (m Model) Link(from, to string) (Link.Link, bool) {

@@ -58,12 +58,6 @@ const (
 	RowDeltaR   = "r Δ tick"
 )
 
-var sumRows = []row[Link.Angles]{
-	floatRow("φ sum", func(s *Link.Angles) *float64 { return &s.Phi }),
-	floatRow("θ sum", func(s *Link.Angles) *float64 { return &s.Theta }),
-	floatRow("r sum", func(s *Link.Angles) *float64 { return &s.R }),
-}
-
 var nodeRows = append([]row[Col]{
 	boolRow("counted", func(c *Col) *bool { return &c.Counted }),
 	intRow("ref Δφ", func(c *Col) *int { return &c.Ref.Phi }),

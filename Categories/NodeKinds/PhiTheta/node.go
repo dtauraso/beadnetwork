@@ -18,7 +18,6 @@ type PhiTheta struct {
 	mesh    *Links.Mesh
 	peer    *Links.Peer
 	tickMs  int
-	showAt  int64
 	refused string
 	ctx     context.Context
 }
@@ -64,7 +63,7 @@ func (n *PhiTheta) Update(ctx context.Context) {
 		}
 		if now := clock.HumanTick(n.tickMs); now != h {
 			h = now
-			if pending && n.peer.Ready() && h >= n.showAt {
+			if pending && n.peer.Ready() {
 				n.apply()
 				pending = false
 			}
@@ -78,9 +77,6 @@ func (n *PhiTheta) take(ctx context.Context, msg any) bool {
 		n.tickMs = max(t.V, 1)
 		n.geom.RunOnHumanTicks(n.tickMs)
 		return false
-	}
-	if s, ok := msg.(Links.StepAll); ok {
-		n.showAt = s.H + 2
 	}
 	out := n.peer.Handle(msg)
 	n.send(out)

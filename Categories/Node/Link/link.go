@@ -1,8 +1,6 @@
 package Link
 
 import (
-	"math"
-
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
@@ -50,40 +48,4 @@ func (l *Link) SetS(s int) { l.Delta.Rescale(s) }
 func (d Sum) Drawn() (int, Angles) {
 	p := d.per()
 	return p, Angles{Phi: float64(d.Phi), Theta: float64(d.Theta), R: float64(d.R) / float64(p)}
-}
-
-func Measure(f Frame, was Angles, p, t Vec3) Angles {
-	const s = 1
-	was = Angles{Phi: Wrap(s, was.Phi), Theta: Wrap(s, was.Theta), R: was.R}
-	v := t.Sub(p)
-	n := v.Length()
-	tick := 2 * math.Pi / float64(TurnTicks*s)
-	if n < 1e-9 {
-		return Angles{Phi: was.Phi, Theta: was.Theta}
-	}
-	side := math.Hypot(v.X, v.Z)
-	phi := math.Atan2(side, v.Y) / tick
-	theta := was.Theta
-	if side >= 1e-9*n {
-		theta = math.Atan2(v.Z, v.X) / tick
-	}
-	gap := func(a, b float64) float64 {
-		d := Wrap(s, a-b)
-		return math.Min(d, float64(TurnTicks*s)-d)
-	}
-	nearer := func(c, b Angles) bool {
-		if dt := gap(c.Theta, was.Theta) - gap(b.Theta, was.Theta); math.Abs(dt) > 1e-9 {
-			return dt < 0
-		}
-		return gap(c.Phi, was.Phi) < gap(b.Phi, was.Phi)
-	}
-	half := float64(TurnTicks) * s / 2
-	best := Angles{Phi: phi, Theta: theta}
-	for _, c := range []Angles{{Phi: -phi, Theta: theta + half}, {Phi: theta, Theta: theta}, {Phi: theta + half, Theta: theta + half}} {
-		d := f.Vec(s, Angles{Phi: c.Phi, Theta: c.Theta, R: n / f.Rho}).Sub(v)
-		if d.Length() < 1e-6*n && nearer(c, best) {
-			best = c
-		}
-	}
-	return Angles{Phi: Wrap(s, best.Phi), Theta: Wrap(s, best.Theta), R: n / f.Rho}
 }

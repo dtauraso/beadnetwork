@@ -37,16 +37,13 @@ func rowsOf[T any](band string, rs []row[T], at func(c *Col) (T, bool), cols []C
 	return out
 }
 
-func bandRows[C any](band string, cols []Col, cell func(c *Col) (C, bool), link func(C) Link.Link, sum func(C) Link.Angles, extra []row[C]) []GridRow {
+func bandRows(band string, cols []Col, cell func(c *Col) (Link.Link, bool)) []GridRow {
 	present := newRow(band, rowPresent, true, len(cols))
 	for i := range cols {
 		_, ok := cell(&cols[i])
 		present.I[i] = b2i(ok)
 	}
-	out := []GridRow{present}
-	out = append(out, rowsOf(band, linkRows, func(c *Col) (Link.Link, bool) { x, ok := cell(c); return link(x), ok }, cols)...)
-	out = append(out, rowsOf(band, sumRows, func(c *Col) (Link.Angles, bool) { x, ok := cell(c); return sum(x), ok }, cols)...)
-	return append(out, rowsOf(band, extra, cell, cols)...)
+	return append([]GridRow{present}, rowsOf(band, linkRows, cell, cols)...)
 }
 
 func colRows(cols []Col) []GridRow {
@@ -61,8 +58,8 @@ func colRows(cols []Col) []GridRow {
 		}
 	}
 	for _, from := range ins {
-		cell := func(c *Col) (Links.InCell, bool) { return c.InFrom(from) }
-		rows = append(rows, bandRows(BandIn+from, cols, cell, func(x Links.InCell) Link.Link { return x.Link }, func(x Links.InCell) Link.Angles { return x.Sum }, nil)...)
+		cell := func(c *Col) (Link.Link, bool) { in, ok := c.InFrom(from); return in.Link, ok }
+		rows = append(rows, bandRows(BandIn+from, cols, cell)...)
 		sel := newRow(BandIn+from, rowSelected, true, len(cols))
 		for i, c := range cols {
 			in, ok := c.InFrom(from)
@@ -96,18 +93,14 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 				continue
 			}
 			var l Link.Link
-			var sum Link.Angles
 			for _, r := range linkRows {
 				r.put(&l, at(vs, r.name, i))
-			}
-			for _, r := range sumRows {
-				r.put(&sum, at(vs, r.name, i))
 			}
 			c := &cols[i]
 			switch {
 			case strings.HasPrefix(band, BandIn):
 				l.From, l.To = strings.TrimPrefix(band, BandIn), id
-				c.In = append(c.In, Links.InCell{Link: l, Sum: sum})
+				c.In = append(c.In, Links.InCell{Link: l})
 				if !at(vs, rowSelected, i).Zero() {
 					c.Selected = l.Name()
 				}
@@ -136,11 +129,7 @@ func sortIn(in []Links.InCell) {
 		ls[i] = c.Link
 	}
 	SortLinks(ls)
-	sums := map[string]Link.Angles{}
-	for _, c := range in {
-		sums[c.Link.From] = c.Sum
-	}
 	for i, l := range ls {
-		in[i] = Links.InCell{Link: l, Sum: sums[l.From]}
+		in[i] = Links.InCell{Link: l}
 	}
 }

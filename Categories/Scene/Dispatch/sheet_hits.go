@@ -140,8 +140,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 func (md *MoveDispatch) Settle(ctx context.Context) {
 	m := &md.UI.Builder
 	m.Step.Round++
-	h := clock.HumanTick(m.TickMs)
-	for _, id := range m.Nodes {
-		md.sendLink(ctx, id, Links.StepAll{Round: m.Step.Round, H: h})
+	if m.Pairs != nil {
+		m.Pairs.StepAll(ctx, m.Step.Round, clock.HumanTick(m.TickMs))
 	}
 }

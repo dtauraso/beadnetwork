@@ -87,11 +87,6 @@ func (f Frame) Vec(s int, t Angles) Vec3 {
 	return f.cart(s, t.R, Wrap(s, t.Phi), Wrap(s, t.Theta))
 }
 
-func (f Frame) Sum(l Link, ref Turn) Angles {
-	d, a := l.Dir(), ref.In(1)
-	return Measure(f, Angles{Phi: d.Phi + a.Phi, Theta: d.Theta + a.Theta}, Vec3{}, f.LinkVec(l, ref))
-}
-
 func Normalized(l Link, s int) Link {
 	l.SetS(s)
 	return l

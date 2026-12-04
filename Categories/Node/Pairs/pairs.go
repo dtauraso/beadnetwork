@@ -82,6 +82,10 @@ func (p *Pairs) Disconnect(ctx context.Context, from, to string) {
 	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Disconnect{From: from}})
 }
 
+func (p *Pairs) StepAll(ctx context.Context, round int, h int64) {
+	p.fromUI(ctx, Links.Envelope{Msg: Links.StepAll{Round: round, H: h}})
+}
+
 func (p *Pairs) fromUI(ctx context.Context, e Links.Envelope) {
 	select {
 	case p.uiToPairs <- e:
@@ -104,6 +108,9 @@ func (p *Pairs) Read() []Link.Link {
 }
 
 func (p *Pairs) pass(ctx context.Context, e Links.Envelope) {
+	if _, ok := e.Msg.(Links.StepAll); ok {
+		return
+	}
 	if c, ok := e.Msg.(Links.Connect); ok {
 		at, known := p.places[c.From]
 		if !known {
