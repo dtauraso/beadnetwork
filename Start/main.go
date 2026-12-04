@@ -69,12 +69,8 @@ func openScene(processCtx context.Context, router *Startup.SceneRouter, topology
 	md.Scenes.Open = func(i int) { router.Open(processCtx, i) }
 	md.Scenes.Loaded = idx
 
-	tickMs := md.UI.Builder.TickMs
 	moverWG := md.Start(ctx)
 	inbox, gestureWG := Startup.StartGestureActor(ctx, md, speedSinks, clk, Scenes.InputDirPath(scenePath))
-	if *actsPath != "" {
-		go playActs(ctx, inbox, *actsPath, tickMs)
-	}
 	nodesWG := launchNodes(ctx, append(sc.Nodes, sc.Pairs))
 	wait := func() { joinAll(nodesWG, moverWG, gestureWG) }
 	return Startup.OpenedScene{
@@ -113,8 +109,6 @@ func RunTest(dur time.Duration, topologyPath string) {
 	defer cancel()
 	run(ctx, cancel, topologyPath, clock.NewRealClock())
 }
-
-var actsPath = flag.String("acts", "", "a file of UI actions to play into the opened scene, one per line: an op with key=value (node, to, k, i, sign), or wait N human ticks")
 
 func main() {
 	dur := flag.Duration("duration", 0, "if non-zero, run for this duration then exit (test mode)")

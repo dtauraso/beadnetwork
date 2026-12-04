@@ -1,9 +1,0 @@
-wait 3
-step-show sign=1
-wait 60
-node-ref node=1 k=phi sign=1
-wait 60
-link-press i=2 node=1 to=2 k=phi sign=1
-wait 60
-step-show sign=-1
-wait 60

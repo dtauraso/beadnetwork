@@ -7,7 +7,6 @@ import (
 
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Dispatch"
 
-	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/SliderPanel"
 
 	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
@@ -20,7 +19,6 @@ const (
 	GestureMsgEdit gestureMsgKind = iota
 	GestureMsgSave
 	GestureMsgCommand
-	GestureMsgAct
 )
 
 type GestureInboxMsg struct {
@@ -32,9 +30,6 @@ type GestureInboxMsg struct {
 	Payload []byte
 
 	Command Drag.RawInputMsg
-
-	Act  Sheet.Act
-	Sign int
 }
 
 const gestureInboxDepth = 64
@@ -74,8 +69,6 @@ func StartGestureActor(ctx context.Context, md *Dispatch.MoveDispatch, speedSink
 					case GestureMsgCommand:
 						readFiles()
 						Dispatch.HandleRawInputMsg(ctx, gm.Command, md, speedSinks)
-					case GestureMsgAct:
-						Dispatch.RunAct(ctx, md, gm.Act, gm.Sign)
 					}
 				default:
 					break drain
