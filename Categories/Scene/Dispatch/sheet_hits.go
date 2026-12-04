@@ -136,6 +136,11 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 	}
 }
 
+func RunAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int) {
+	runSheetAct(ctx, md, a, sign, nil)
+	md.UI.EmitViewFrame(nil)
+}
+
 func (md *MoveDispatch) Settle(ctx context.Context) {
 	m := &md.UI.Builder
 	m.Step.Round++
