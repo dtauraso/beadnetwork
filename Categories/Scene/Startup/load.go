@@ -64,7 +64,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 	}
 
 	seed := Topology.LinkSeed(spec, md.UI.Builder.S, md.UI.Builder.TickMs)
-	pairs := Pairs.New(seed, scenePath)
+	pairs := Pairs.New(seed, scenePath, sphere.Center)
 	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, seed, pairs.Inbox(), clk, &speedSinks)
 	if err != nil {
 		return Scene{}, err

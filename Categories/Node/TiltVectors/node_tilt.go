@@ -2,7 +2,6 @@ package TiltVectors
 
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/TiltVectors/tiltring"
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
 
@@ -14,18 +13,7 @@ type Tilt struct {
 	latticePoints int32
 
 	tickCount int32
-
-	inVectors  []polar.Polar
-	refVectors []Vec3
 }
-
-func (t *Tilt) SetInVectors(v []polar.Polar) { t.inVectors = v }
-
-func (t *Tilt) InVectors() []polar.Polar { return t.inVectors }
-
-func (t *Tilt) SetRefVectors(v []Vec3) { t.refVectors = v }
-
-func (t *Tilt) RefVectors() []Vec3 { return t.refVectors }
 
 func (t *Tilt) SetTickCount(count int32) { t.tickCount = count }
 

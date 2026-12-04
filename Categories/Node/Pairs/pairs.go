@@ -25,21 +25,30 @@ type Pairs struct {
 	pairs        []Link.Link
 	nodesToPairs chan Change
 	trace        trace
+	sceneCenter  Link.Vec3
+	arrowsOut    *BlobWriter
 }
 
-func New(seed Links.Seed, sceneRoot string) *Pairs {
+func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3) *Pairs {
 	s := Link.ShownS(seed.S)
 	pairs := make([]Link.Link, len(seed.Links))
 	for i, l := range seed.Links {
 		pairs[i] = Link.Normalized(l, s)
 	}
+	refs := maps.Clone(seed.Refs)
+	for id, r := range refs {
+		r.S = s
+		refs[id] = r
+	}
 	return &Pairs{
 		frame:        seed.Frame,
 		places:       maps.Clone(seed.Places),
-		refs:         maps.Clone(seed.Refs),
+		refs:         refs,
 		pairs:        pairs,
 		nodesToPairs: make(chan Change, Links.InboxDepth),
 		trace:        newTrace(sceneRoot),
+		sceneCenter:  sceneCenter,
+		arrowsOut:    newArrowsWriter(sceneRoot),
 	}
 }
 

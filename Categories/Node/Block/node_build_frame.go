@@ -3,7 +3,6 @@ package Block
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors"
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 	"math"
 )
@@ -32,9 +31,6 @@ type FrameInputs struct {
 	LatchedSel uint8
 
 	TickCount int32
-
-	InVectors  []polar.Polar
-	RefVectors []Vec3
 }
 
 func BuildFrame(in FrameInputs) NodeFrameInput {
@@ -81,7 +77,7 @@ func BuildFrame(in FrameInputs) NodeFrameInput {
 		BodyMatrix:       fg.BodyMatrix,
 		TopTiltVectorLen: float32(fg.TopTiltVectorLen),
 		TopTiltVectorIdx: fg.TopTiltVectorIdx,
-		TiltArrows:       append(fg.TiltArrows, append(inArrows(in.Geom, fg.Center, in.InVectors), refArrows(in.Geom, fg.Center, in.RefVectors)...)...),
+		TiltArrows:       fg.TiltArrows,
 		TickMarks:        TickMarks(fg.Center, in.Geom.Kind, in.TickCount),
 		Selected:         in.Selected,
 		KindID:           in.KindID,

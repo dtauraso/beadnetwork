@@ -86,12 +86,6 @@ func (g *NodeGeometry) applyKindPosts() {
 	if p.Lattice != nil {
 		g.tilt.SetLatticePoints(*p.Lattice)
 	}
-	if p.Ins != nil {
-		g.tilt.SetInVectors(*p.Ins)
-	}
-	if p.Refs != nil {
-		g.tilt.SetRefVectors(*p.Refs)
-	}
 	if p.Ticks != nil {
 		g.tilt.SetTickCount(*p.Ticks)
 	}

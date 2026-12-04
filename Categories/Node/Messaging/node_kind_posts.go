@@ -1,7 +1,6 @@
 package Messaging
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
 
@@ -24,8 +23,6 @@ type KindPost struct {
 	Received    *ReceivedVectorPost
 	Lattice     *int32
 	Ticks       *int32
-	Ins         *[]polar.Polar
-	Refs        *[]Vec3
 	Center      *polarindex.Index
 	Place       *polarindex.Place
 	FromPartner *PartnerVectorPost
@@ -85,12 +82,6 @@ func (k *KindPosts) PostReceivedVector(theta int32, set bool) {
 func (k *KindPosts) PostLatticePoints(points int32) {
 	k.post(func(p *KindPost) { p.Lattice = &points })
 }
-
-func (k *KindPosts) PostInVectors(v []polar.Polar) {
-	k.post(func(p *KindPost) { p.Ins = &v })
-}
-
-func (k *KindPosts) PostRefVectors(v []Vec3) { k.post(func(p *KindPost) { p.Refs = &v }) }
 
 func (k *KindPosts) PostTicks(count int32) {
 	k.post(func(p *KindPost) { p.Ticks = &count })

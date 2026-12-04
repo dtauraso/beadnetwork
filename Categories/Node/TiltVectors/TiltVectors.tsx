@@ -3,8 +3,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { ownerCounts } from "../../Scene/read/owner-counts";
 import {
-  tiltArrowBytes, TILT_SHAFT_NAMES, TILT_HEAD_NAMES,
+  tiltArrowBytes, pairsArrowBytes, TILT_SHAFT_NAMES, TILT_HEAD_NAMES,
 } from "./tilt-leaves";
+import type { TiltValueName } from "./tilt-values-gen";
 
 const VECTOR_COLOR = "#FF2E88";
 
@@ -57,12 +58,11 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
     let drawn = 0;
     let receivedDrawn = 0;
 
-    const { nodes } = ownerCounts();
-    for (let row = 0; row < nodes; row++) {
-      const received = tiltArrowBytes(row, "received");
-      if (!received || received.byteLength === 0) continue;
-      const shaftCols = TILT_SHAFT_NAMES.map((n) => tiltArrowBytes(row, n));
-      const headCols = TILT_HEAD_NAMES.map((n) => tiltArrowBytes(row, n));
+    const draw = (bytes: (name: TiltValueName) => DataView | undefined): void => {
+      const received = bytes("received");
+      if (!received || received.byteLength === 0) return;
+      const shaftCols = TILT_SHAFT_NAMES.map(bytes);
+      const headCols = TILT_HEAD_NAMES.map(bytes);
 
       for (let arrow = 0; arrow < received.byteLength; arrow++) {
         const kind = received.getUint8(arrow);
@@ -92,7 +92,11 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
         copyMatrix(headCols, arrow, head, drawn);
         drawn++;
       }
-    }
+    };
+
+    const { nodes } = ownerCounts();
+    for (let row = 0; row < nodes; row++) draw((name) => tiltArrowBytes(row, name));
+    draw(pairsArrowBytes);
 
     shaft.count = drawn;
     head.count = drawn;

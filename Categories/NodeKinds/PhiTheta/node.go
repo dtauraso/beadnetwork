@@ -6,6 +6,7 @@ import (
 
 	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 )
@@ -123,12 +124,15 @@ func (n *PhiTheta) tellPairs(c Links.Changes) {
 	}
 }
 
+func (n *PhiTheta) postTicks() {
+	n.geom.KindPosts().PostTicks(int32(Link.TurnTicks * n.peer.S))
+}
+
 func (n *PhiTheta) publish() { n.publishWith("") }
 
 func (n *PhiTheta) publishWith(refused string) {
 	n.peer.Snap()
 	n.writeNode()
-	n.postVectors()
 	if refused != "" {
 		n.refused = refused
 	}

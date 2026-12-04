@@ -57,8 +57,6 @@ func (m *NodeGeometry) frameInputs(row int32) Block.FrameInputs {
 		Selected:   selected,
 		LatchedSel: latchedSel,
 
-		TickCount:  m.tilt.TickCount(),
-		InVectors:  m.tilt.InVectors(),
-		RefVectors: m.tilt.RefVectors(),
+		TickCount: m.tilt.TickCount(),
 	}
 }
