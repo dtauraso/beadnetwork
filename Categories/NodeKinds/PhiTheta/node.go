@@ -16,8 +16,8 @@ type PhiTheta struct {
 	In      Links.Inbox
 	toPairs chan<- Pairs.Change
 	mesh    *Links.Mesh
-	peer   *Links.Peer
-	tickMs int
+	peer    *Links.Peer
+	tickMs  int
 	showAt  int64
 	refused string
 	ctx     context.Context
@@ -84,11 +84,11 @@ func (n *PhiTheta) take(ctx context.Context, msg any) bool {
 	}
 	out := n.peer.Handle(msg)
 	n.send(out)
-	in := ""
-	if l, ok := n.peer.In(); ok {
-		in = l.Name()
+	var in []string
+	for _, l := range n.peer.Ins() {
+		in = append(in, l.Name())
 	}
-	n.breadcrumb("msg", fmt.Sprintf("%T %+v | at=%+v in=[%s] sent=%d", msg, msg, *n.peer.At, in, len(out)))
+	n.breadcrumb("msg", fmt.Sprintf("%T %+v | at=%+v in=%v selected=%s follows=%s sent=%d", msg, msg, *n.peer.At, in, n.peer.Selected(), n.peer.Follows(), len(out)))
 	return true
 }
 
@@ -102,17 +102,13 @@ func (n *PhiTheta) tellPairs(c Links.Changes) {
 	if !c.Ref && !c.Link && !c.Place {
 		return
 	}
-	m := Pairs.Change{ID: n.peer.ID, Moved: c.Place, At: *n.peer.At}
+	m := Pairs.Change{ID: n.peer.ID, Moved: c.Place, At: *n.peer.At, Follows: n.peer.Follows()}
 	if c.Ref {
 		ref := *n.peer.Ref
 		m.Ref = &ref
 	}
 	if c.Link {
-		if l, ok := n.peer.In(); ok {
-			m.In = &l
-		} else {
-			m.Dropped = true
-		}
+		m.Linked, m.Ins = true, n.peer.Ins()
 	}
 	select {
 	case n.toPairs <- m:

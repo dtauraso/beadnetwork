@@ -34,6 +34,9 @@ func (k *col) link(lk Fill.Link) {
 	l.Spot(row, k.clip, Sheet.Cell{Act: lk.Fold}, Sheet.PartBody)
 	x := k.x + lindent + dotPx + 6
 	mid := k.y + lrowH/2
+	if lk.Selected {
+		l.Add(Board.Mark{Kind: Board.KCircle, R: Rect{X: k.x + lindent, Y: mid - dotPx/2, W: dotPx, H: dotPx}, Clip: k.clip, Fill: Board.Accent, Alpha: 1})
+	}
 	x += l.Text(x, k.y, lrowH, k.clip, lk.Label, Board.Px, Board.Ink, false, Board.Left) + 6
 	l.Dial(Rect{X: x, Y: mid - miniPx/2, W: miniPx, H: miniPx}, k.clip, lk.Dial)
 	l.Text(k.x+k.w-cpad, k.y, lrowH, k.clip, lk.Sum, 12, Board.Mute, false, Board.Right)

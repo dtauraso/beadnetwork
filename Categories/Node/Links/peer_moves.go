@@ -4,7 +4,7 @@ import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
 
 func (p *Peer) stepAll(m StepAll) []Envelope {
 	shifted := p.shift()
-	p.round, p.point, p.placed = m.Round, p.Pos(), p.in == nil
+	p.round, p.point, p.placed = m.Round, p.Pos(), p.followed() == nil
 	out := shifted
 	if p.placed {
 		out = append(append(out, p.tell()...), p.movedTo(Link.Vec3{})...)
@@ -28,11 +28,12 @@ func (p *Peer) tell() []Envelope {
 }
 
 func (p *Peer) recover(m Put) []Envelope {
-	if !p.from(m.From) {
+	in := p.pairFrom(m.From)
+	if in == nil {
 		return nil
 	}
-	p.senderAt = m.At
-	if p.placed {
+	in.at = m.At
+	if p.placed || !p.follows(m.From) {
 		return nil
 	}
 	p.placed = true
@@ -56,17 +57,18 @@ func (p *Peer) movedTo(by Link.Vec3) []Envelope {
 
 func (p *Peer) moved(m Moved) []Envelope {
 	p.heard[m.ID] = max(p.heard[m.ID], m.Round)
-	if p.from(m.ID) {
-		p.senderAt = m.At
+	if in := p.pairFrom(m.ID); in != nil {
+		in.at = m.At
 	}
 	return nil
 }
 
 func (p *Peer) shift() []Envelope {
-	if p.in == nil {
+	in := p.followed()
+	if in == nil {
 		return nil
 	}
-	return p.moveBy(p.toEnd())
+	return p.moveBy(p.toEnd(in))
 }
 
 func (p *Peer) moveBy(d Link.Vec3) []Envelope {

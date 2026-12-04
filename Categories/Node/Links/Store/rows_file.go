@@ -10,9 +10,10 @@ import (
 )
 
 const (
-	BandNode   = "node"
-	BandIn     = "in "
-	rowPresent = "present"
+	BandNode    = "node"
+	BandIn      = "in "
+	rowPresent  = "present"
+	rowSelected = "selected"
 )
 
 type GridRow struct {
@@ -62,6 +63,12 @@ func colRows(cols []Col) []GridRow {
 	for _, from := range ins {
 		cell := func(c *Col) (Links.InCell, bool) { return c.InFrom(from) }
 		rows = append(rows, bandRows(BandIn+from, cols, cell, func(x Links.InCell) Link.Link { return x.Link }, func(x Links.InCell) Link.Angles { return x.Sum }, nil)...)
+		sel := newRow(BandIn+from, rowSelected, true, len(cols))
+		for i, c := range cols {
+			in, ok := c.InFrom(from)
+			sel.I[i] = b2i(ok && in.Link.Name() == c.Selected)
+		}
+		rows = append(rows, sel)
 	}
 	return rows
 }
@@ -101,6 +108,9 @@ func colsOf(id string, rows []GridRow, cols []Col) error {
 			case strings.HasPrefix(band, BandIn):
 				l.From, l.To = strings.TrimPrefix(band, BandIn), id
 				c.In = append(c.In, Links.InCell{Link: l, Sum: sum})
+				if !at(vs, rowSelected, i).Zero() {
+					c.Selected = l.Name()
+				}
 			}
 		}
 	}

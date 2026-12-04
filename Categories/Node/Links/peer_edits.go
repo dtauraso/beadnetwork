@@ -1,6 +1,10 @@
 package Links
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+import (
+	"slices"
+
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+)
 
 func (p *Peer) setS(m SetS) []Envelope {
 	if m.V < 1 {
@@ -15,8 +19,8 @@ func (p *Peer) setS(m SetS) []Envelope {
 		return nil
 	}
 	p.S = m.V
-	if p.in != nil {
-		p.in.SetS(m.V)
+	for i := range p.ins {
+		p.ins[i].link.SetS(m.V)
 		p.Changed.Link = true
 	}
 	return nil
@@ -26,28 +30,33 @@ func (p *Peer) connect(m Connect) []Envelope {
 	if p.from(m.From) || m.From == p.ID {
 		return nil
 	}
-	out := p.unlink()
 	p.heard[m.From] = p.round
-	p.senderAt = p.Frame.At(m.At)
-	p.in, p.inRef = Link.NewLink(m.From, p.ID), Link.Turn{}
-	p.in.SetS(p.S)
+	l := Link.NewLink(m.From, p.ID)
+	l.SetS(p.S)
+	p.ins = append(p.ins, pairIn{link: *l, at: p.Frame.At(m.At)})
+	p.keepSelected()
 	p.Changed.Link = true
-	return append(out, Envelope{To: m.From, Msg: Linked{From: p.ID}})
+	return []Envelope{{To: m.From, Msg: Linked{From: p.ID}}}
 }
 
 func (p *Peer) disconnect(m Disconnect) []Envelope {
 	if !p.from(m.From) {
 		return nil
 	}
+	p.ins = slices.DeleteFunc(p.ins, func(in pairIn) bool { return in.link.From == m.From })
+	p.keepSelected()
 	p.Changed.Link = true
-	return p.unlink()
+	return []Envelope{{To: m.From, Msg: Unlinked{From: p.ID}}}
 }
 
-func (p *Peer) unlink() []Envelope {
-	if p.in == nil {
-		return nil
+func (p *Peer) choose(m Select) {
+	if m.Name == p.selected {
+		return
 	}
-	from := p.in.From
-	p.in = nil
-	return []Envelope{{To: from, Msg: Unlinked{From: p.ID}}}
+	if p.named(m.Name) == nil {
+		p.Changed.Refused = p.ID + " has no pair in named " + m.Name + ", so " + p.selected + " stays selected"
+		return
+	}
+	p.selected = m.Name
+	p.Changed.Link = true
 }

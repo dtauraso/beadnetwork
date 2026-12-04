@@ -15,8 +15,9 @@ const mismatchTolerance = 1e-6
 type Change struct {
 	ID      string
 	Ref     *Links.Ref
-	In      *Link.Link
-	Dropped bool
+	Ins     []Link.Link
+	Linked  bool
+	Follows string
 	Moved   bool
 	At      Links.Place
 }
@@ -26,6 +27,7 @@ type Pairs struct {
 	places       map[string]Links.Place
 	refs         map[string]Links.Ref
 	pairs        []Link.Link
+	follows      map[string]string
 	nodesToPairs chan Change
 	trace        trace
 	sceneCenter  Link.Vec3
@@ -56,6 +58,7 @@ func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[stri
 		places:       maps.Clone(seed.Places),
 		refs:         refs,
 		pairs:        pairs,
+		follows:      map[string]string{},
 		nodesToPairs: make(chan Change, Links.InboxDepth),
 		trace:        newTrace(sceneRoot),
 		sceneCenter:  sceneCenter,
@@ -122,27 +125,29 @@ func (p *Pairs) Vec(l Link.Link) Link.Vec3 {
 }
 
 func (p *Pairs) pairInto(id string) (int, bool) {
+	first, found := 0, false
 	for i, l := range p.pairs {
-		if l.To == id {
+		if l.To != id {
+			continue
+		}
+		if l.Name() == p.follows[id] {
 			return i, true
 		}
+		if !found {
+			first, found = i, true
+		}
 	}
-	return 0, false
+	return first, found
 }
 
 func (p *Pairs) take(c Change) {
 	if c.Ref != nil {
 		p.refs[c.ID] = *c.Ref
 	}
-	i, had := p.pairInto(c.ID)
-	switch {
-	case c.In != nil && had:
-		p.pairs[i] = *c.In
-	case c.In != nil:
-		p.pairs = append(p.pairs, *c.In)
-	case c.Dropped && had:
-		p.pairs = slices.Delete(p.pairs, i, i+1)
+	if c.Linked {
+		p.pairs = append(slices.DeleteFunc(p.pairs, func(l Link.Link) bool { return l.To == c.ID }), c.Ins...)
 	}
+	p.follows[c.ID] = c.Follows
 	if c.Moved {
 		p.move(c.ID, c.At)
 	}

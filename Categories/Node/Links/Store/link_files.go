@@ -6,9 +6,9 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
-func ReadLinks(nodeDir string) ([]Link.Link, error) {
+func ReadIn(nodeDir string) ([]Link.Link, string, error) {
 	n, _, err := ReadNode(NodePath(nodeDir))
-	return n.Links(), err
+	return n.Links(), n.Selected, err
 }
 
 func SortLinks(ls []Link.Link) {

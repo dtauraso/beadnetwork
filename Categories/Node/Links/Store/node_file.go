@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -96,8 +97,6 @@ func removeFromNode(nodeDir, from string) error {
 	if err != nil || !ok {
 		return err
 	}
-	if n.In != nil && n.In.Link.From == from {
-		n.In = nil
-	}
+	n.In = slices.DeleteFunc(n.In, func(in Links.InCell) bool { return in.Link.From == from })
 	return WriteNode(path, n)
 }

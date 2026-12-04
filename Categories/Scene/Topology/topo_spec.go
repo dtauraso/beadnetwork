@@ -74,8 +74,9 @@ type TopoSpec struct {
 
 	Constants polarindex.SceneConstants
 
-	Links []Link.Link
-	Rho   float64
+	Links    []Link.Link
+	Selected map[string]string
+	Rho      float64
 }
 
 func ParseSpec(path string) (TopoSpec, error) {

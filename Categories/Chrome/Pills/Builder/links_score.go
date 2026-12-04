@@ -112,7 +112,7 @@ func (m Model) linkOf(step int, l Link.Link) Fill.Link {
 	e := StepEdge{step, l.From, l.To}
 	sl, ok := m.stepLink(e)
 	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
-		Dial: boardDial(dialOf(sl.D)), Sum: notTurned, Hot: m.hot(l)}
+		Dial: boardDial(dialOf(sl.D)), Sum: notTurned, Hot: m.hot(l), Selected: m.Node(l.To).Selected == l.Name()}
 	if !ok {
 		return lk
 	}

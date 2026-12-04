@@ -20,8 +20,12 @@ type StepAll struct {
 const KBoth = "both"
 
 type Amount struct {
-	From string
+	Pair string
 	D    Axis.Ints
+}
+
+type Select struct {
+	Name string
 }
 
 type SetS struct{ V int }

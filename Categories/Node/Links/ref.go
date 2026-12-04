@@ -33,19 +33,16 @@ func (p *Peer) setRef(m SetRef) []Envelope {
 }
 
 func (p *Peer) refSet(m RefSet) []Envelope {
-	if !p.from(m.From) {
+	in := p.pairFrom(m.From)
+	if in == nil {
 		return nil
 	}
-	p.inRef = m.Ref
+	in.ref = m.Ref
 	p.Changed.Link = true
-	return p.shift()
-}
-
-func (p *Peer) RefOf(id string) Link.Turn {
-	if id == p.ID {
-		return RefTurn(*p.Ref)
+	if !p.follows(m.From) {
+		return nil
 	}
-	return p.inRef
+	return p.shift()
 }
 
 func (p *Peer) RefVecs() (phi, theta Link.Vec3) {

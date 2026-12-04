@@ -1,10 +1,12 @@
 package Links
 
 func (p *Peer) amount(m Amount) []Envelope {
-	if !p.from(m.From) {
+	in := p.named(m.Pair)
+	if in == nil {
 		return nil
 	}
-	p.in.Delta = p.in.Delta.Add(m.D)
+	in.link.Delta = in.link.Delta.Add(m.D)
+	p.follow = m.Pair
 	p.Changed.Link = true
 	return p.shift()
 }

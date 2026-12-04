@@ -46,13 +46,14 @@ type Card struct {
 }
 
 type Link struct {
-	Label string
-	Open  bool
-	Fold  Act
-	Dial  Board.Dial
-	Sum   string
-	Hot   bool
-	Card  *Card
+	Label    string
+	Open     bool
+	Fold     Act
+	Dial     Board.Dial
+	Sum      string
+	Hot      bool
+	Selected bool
+	Card     *Card
 }
 
 type Node struct {

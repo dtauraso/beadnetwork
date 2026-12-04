@@ -70,11 +70,11 @@ func LoadTree(root string) (TopoSpec, error) {
 		}
 		spec.Edges = append(spec.Edges, edges...)
 
-		links, err := Store.ReadLinks(filepath.Join(nodesDir, nodeID))
+		links, selected, err := Store.ReadIn(filepath.Join(nodesDir, nodeID))
 		if err != nil {
 			return spec, fmt.Errorf("loadTree: node %q links: %w", nodeID, err)
 		}
-		spec.Links = append(spec.Links, links...)
+		spec.addIn(nodeID, links, selected)
 	}
 	spec.Rho = SceneBuf.LoadRho(root)
 	if !placed {

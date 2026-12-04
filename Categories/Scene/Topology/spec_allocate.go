@@ -1,9 +1,9 @@
 package Topology
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
 	beadanimation "github.com/dtauraso/beadnetwork/Categories/Node/BeadAnimation"
 	edge "github.com/dtauraso/beadnetwork/Categories/Node/Edge"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
 )
 
 func NodeTypes(spec TopoSpec) map[string]string {

@@ -97,7 +97,7 @@ func (m *Model) sends(want func(Edge) Axis.Ints) []Links.Envelope {
 		e := Edge{From: l.From, To: l.To}
 		t := want(e)
 		if d := t.Sub(m.Sent[e]); !d.Zero() {
-			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{From: l.From, D: d}})
+			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{Pair: l.Name(), D: d}})
 			m.Sent[e] = t
 		}
 	}

@@ -138,7 +138,7 @@ func loadSequence(root string, k int, constants polarindex.SceneConstants) (Topo
 			n.At = &at
 		}
 		spec.Nodes = append(spec.Nodes, n)
-		links, err := Store.ReadLinks(nodeDir)
+		links, _, err := Store.ReadIn(nodeDir)
 		if err != nil {
 			return spec, fmt.Errorf("node %s links: %w", id, err)
 		}

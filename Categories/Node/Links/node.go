@@ -1,6 +1,10 @@
 package Links
 
-import "github.com/dtauraso/beadnetwork/Categories/Node/Link"
+import (
+	"slices"
+
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+)
 
 type InCell struct {
 	Link Link.Link
@@ -12,7 +16,8 @@ type Node struct {
 	Ref        Ref
 	At         Place
 	Pos, Label Link.Vec3
-	In         *InCell
+	In         []InCell
+	Selected   string
 }
 
 type NodeGeom struct {
@@ -20,24 +25,24 @@ type NodeGeom struct {
 }
 
 func (n Node) Links() []Link.Link {
-	if n.In == nil {
-		return nil
+	out := make([]Link.Link, len(n.In))
+	for i, in := range n.In {
+		out[i] = in.Link
 	}
-	return []Link.Link{n.In.Link}
+	return out
 }
 
 func (n Node) InFrom(from string) (InCell, bool) {
-	if n.In == nil || n.In.Link.From != from {
-		return InCell{}, false
+	for _, in := range n.In {
+		if in.Link.From == from {
+			return in, true
+		}
 	}
-	return *n.In, true
+	return InCell{}, false
 }
 
 func (n Node) Clone() Node {
-	if n.In != nil {
-		in := *n.In
-		n.In = &in
-	}
+	n.In = slices.Clone(n.In)
 	return n
 }
 
@@ -48,13 +53,14 @@ func (p *Peer) Round() int { return p.round }
 func (p *Peer) Node() Node { return p.node.Clone() }
 
 func (p *Peer) Snap() {
-	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos()}
+	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos(), Selected: p.selected}
 	n.Label = n.Pos.Add(Link.Vec3{Y: p.geom.NodeR})
-	if l := p.in; l != nil {
-		if l.Delta.S != p.S {
-			l.SetS(p.S)
+	for i := range p.ins {
+		in := &p.ins[i]
+		if in.link.Delta.S != p.S {
+			in.link.SetS(p.S)
 		}
-		n.In = &InCell{Link: *l, Sum: p.Frame.Sum(*l, p.inRef)}
+		n.In = append(n.In, InCell{Link: in.link, Sum: p.Frame.Sum(in.link, in.ref)})
 	}
 	p.node = n
 }

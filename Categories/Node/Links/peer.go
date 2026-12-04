@@ -16,6 +16,12 @@ type Changes struct {
 	Refused string
 }
 
+type pairIn struct {
+	link Link.Link
+	ref  Link.Turn
+	at   Link.Vec3
+}
+
 type Peer struct {
 	ID    string
 	S     int
@@ -23,9 +29,9 @@ type Peer struct {
 	Frame Link.Frame
 	Ref   *Ref
 
-	in       *Link.Link
-	inRef    Link.Turn
-	senderAt Link.Vec3
+	ins      []pairIn
+	selected string
+	follow   string
 
 	out    map[string]bool
 	round  int
@@ -40,12 +46,13 @@ type Peer struct {
 }
 
 type Seed struct {
-	Frame  Link.Frame
-	Places map[string]Place
-	S      int
-	Refs   map[string]Ref
-	Links  []Link.Link
-	TickMs int
+	Frame    Link.Frame
+	Places   map[string]Place
+	S        int
+	Refs     map[string]Ref
+	Links    []Link.Link
+	Selected map[string]string
+	TickMs   int
 }
 
 func NewPeer(id string, seed Seed) *Peer {
@@ -55,38 +62,32 @@ func NewPeer(id string, seed Seed) *Peer {
 	p.Ref.S = p.S
 	for _, l := range seed.Links {
 		switch {
-		case l.To == id && p.in != nil:
-			panic(fmt.Sprintf("Links.NewPeer: node %s was seeded with %s and %s — a node holds one link in, so a scene that stores two into one node was written before that and needs migrating to one", id, p.in.Name(), l.Name()))
+		case l.To == id && p.pairFrom(l.From) != nil:
+			panic(fmt.Sprintf("Links.NewPeer: node %s was seeded with %s twice — there is one pair per sender and receiver, so the scene lists it twice", id, l.Name()))
 		case l.To == id:
 			c := l
 			c.SetS(p.S)
-			p.in = &c
-			p.senderAt = seed.Frame.At(seed.Places[l.From])
-			p.inRef = RefTurn(seed.Refs[l.From])
+			p.ins = append(p.ins, pairIn{link: c, ref: RefTurn(seed.Refs[l.From]), at: seed.Frame.At(seed.Places[l.From])})
 		case l.From == id:
 			p.out[l.To] = true
 		}
 	}
+	p.selected = seed.Selected[id]
+	p.keepSelected()
 	return p
 }
 
-func (p *Peer) In() (Link.Link, bool) {
-	if p.in == nil {
-		return Link.Link{}, false
+func (p *Peer) Ins() []Link.Link {
+	out := make([]Link.Link, len(p.ins))
+	for i, in := range p.ins {
+		out[i] = in.link
 	}
-	return *p.in, true
+	return out
 }
+
+func (p *Peer) Selected() string { return p.selected }
 
 func (p *Peer) Pos() Link.Vec3 { return p.Frame.At(*p.At) }
-
-func (p *Peer) InRef() Link.Turn { return p.inRef }
-
-func (p *Peer) InVecs() []Link.Vec3 {
-	if p.in == nil {
-		return nil
-	}
-	return []Link.Vec3{p.vecOf()}
-}
 
 func (p *Peer) Outs() map[string]bool { return maps.Clone(p.out) }
 
@@ -108,16 +109,66 @@ func (p *Peer) Ready() bool {
 	return true
 }
 
-func (p *Peer) vecOf() Link.Vec3 { return p.Frame.LinkVec(*p.in, p.inRef) }
+func (p *Peer) pairFrom(id string) *pairIn {
+	for i := range p.ins {
+		if p.ins[i].link.From == id {
+			return &p.ins[i]
+		}
+	}
+	return nil
+}
 
-func (p *Peer) toEnd() Link.Vec3 { return p.senderAt.Add(p.vecOf()).Sub(p.Pos()) }
+func (p *Peer) named(name string) *pairIn {
+	for i := range p.ins {
+		if p.ins[i].link.Name() == name {
+			return &p.ins[i]
+		}
+	}
+	return nil
+}
 
-func (p *Peer) from(id string) bool { return p.in != nil && p.in.From == id }
+func (p *Peer) keepSelected() {
+	if p.named(p.selected) != nil {
+		return
+	}
+	p.selected = ""
+	if len(p.ins) > 0 {
+		p.selected = p.ins[0].link.Name()
+	}
+}
+
+func (p *Peer) followed() *pairIn {
+	if in := p.named(p.follow); in != nil {
+		return in
+	}
+	if len(p.ins) > 0 {
+		return &p.ins[0]
+	}
+	return nil
+}
+
+func (p *Peer) Follows() string {
+	if in := p.followed(); in != nil {
+		return in.link.Name()
+	}
+	return ""
+}
+
+func (p *Peer) follows(id string) bool {
+	in := p.followed()
+	return in != nil && in.link.From == id
+}
+
+func (p *Peer) vecOf(in *pairIn) Link.Vec3 { return p.Frame.LinkVec(in.link, in.ref) }
+
+func (p *Peer) toEnd(in *pairIn) Link.Vec3 { return in.at.Add(p.vecOf(in)).Sub(p.Pos()) }
+
+func (p *Peer) from(id string) bool { return p.pairFrom(id) != nil }
 
 func (p *Peer) neighbours() []string {
 	ids := maps.Clone(p.out)
-	if p.in != nil {
-		ids[p.in.From] = true
+	for _, in := range p.ins {
+		ids[in.link.From] = true
 	}
 	return slices.Sorted(maps.Keys(ids))
 }
@@ -126,6 +177,8 @@ func (p *Peer) Handle(msg any) []Envelope {
 	switch m := msg.(type) {
 	case Amount:
 		return p.amount(m)
+	case Select:
+		p.choose(m)
 	case StepAll:
 		return p.stepAll(m)
 	case Put:

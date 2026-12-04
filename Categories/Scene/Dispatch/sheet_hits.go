@@ -118,6 +118,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		md.runFolderPlay(ctx)
 	case Builder.OpCardFold:
 		md.UI.Builder.ToggleCard(a)
+		md.sendLink(ctx, a.To, Links.Select{Name: a.Node + "→" + a.To})
 	case Builder.OpStepFold:
 		md.UI.Builder.ToggleStepFold(a.I)
 	case Builder.OpStepShow:
