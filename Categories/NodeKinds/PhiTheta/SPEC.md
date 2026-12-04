@@ -100,16 +100,10 @@ Nothing on this tab sleeps: not the node's goroutine, not its geometry goroutine
 block files once per human tick), and not the gesture actor while the tab is open (it reads
 input every pass and refreshes the pills once per human tick); a node has no bead animation.
 
-Each pass of the node's loop takes at most one message and counts one machine tick `k`. When `h = ⌊(now − epoch) / Δt⌋` changes, it applies, persists and publishes
-what changed during that tick, then posts `(h, k)` to its timing slot. A StepAll carries the human
-tick `H` it was sent on, and a node holds what the step changed until it is placed, it
-has a **Moved** for that step from every node it is linked with (a node nothing rotates sends
-its unchanged place), and `h ≥ H + 2`, so every node shows a step's links and points on the
-same human tick — never new angles drawn from a point not yet recovered, and never an arrow
-drawn to where a neighbour was before the step. So a node shows at most one
-step per human tick whatever its `n` (machine ticks per human tick); `n` differs between nodes and
-between ticks and changes nothing the node computes. The Frame pill shows Δt, `h`, the slowest
-node's `n` and which node it is, and how many nodes are behind `h − 1`; Node places shows each node's `n`.
+The node's loop has no timer: it waits on a message, a state read or shutdown, and nothing
+else, so with nothing happening it never wakes. A message is applied, persisted and told to
+Pairs when it arrives. Δt reaches the node only to set its geometry goroutine's tick
+(`SetTickMs`); the geometry goroutine, not the node, is what draws once per human tick.
 
 ## Description
 

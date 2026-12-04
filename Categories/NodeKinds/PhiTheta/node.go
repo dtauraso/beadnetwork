@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
@@ -17,7 +16,6 @@ type PhiTheta struct {
 	toPairs chan<- Pairs.Change
 	mesh    *Links.Mesh
 	peer    *Links.Peer
-	tickMs  int
 	refused string
 	ctx     context.Context
 }
@@ -38,27 +36,15 @@ func (n *PhiTheta) Update(ctx context.Context) {
 	n.mesh.Started(n.peer.ID)
 	defer n.mesh.Gone(n.peer.ID)
 
-	h := clock.HumanTick(n.tickMs)
-	pending := false
 	for {
-		t := clock.NextHumanTickTimer(n.tickMs)
 		select {
 		case <-ctx.Done():
-			t.Stop()
 			return
 		case out <- Links.State{Node: n.peer.Node(), Refused: n.refused}:
-			t.Stop()
 			n.refused = ""
 		case msg := <-n.In.In:
-			t.Stop()
-			pending = n.take(msg) || pending
-		case <-t.C:
-		}
-		if now := clock.HumanTick(n.tickMs); now != h {
-			h = now
-			if pending {
+			if n.take(msg) {
 				n.apply()
-				pending = false
 			}
 		}
 	}
@@ -66,8 +52,7 @@ func (n *PhiTheta) Update(ctx context.Context) {
 
 func (n *PhiTheta) take(msg any) bool {
 	if t, ok := msg.(Links.SetTickMs); ok {
-		n.tickMs = max(t.V, 1)
-		n.geom.RunOnHumanTicks(n.tickMs)
+		n.geom.RunOnHumanTicks(max(t.V, 1))
 		return false
 	}
 	n.peer.Handle(msg)
@@ -132,8 +117,7 @@ var Builder = BuilderFor("PhiTheta",
 			return nil, fmt.Errorf("PhiTheta: node %q has no float place (base/at-r.bin, at-phi.bin, at-theta.bin) — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one", a.Name)
 		}
 		n.peer = Links.NewPeer(a.Name, seed)
-		n.tickMs = max(seed.TickMs, 1)
-		n.geom.HumanTicksOnly(n.tickMs)
+		n.geom.HumanTicksOnly(max(seed.TickMs, 1))
 		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d in=%+v", a.Name, n.peer.S, n.peer.Ins()))
 		return n, nil
 	})
