@@ -10,7 +10,6 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/AngleDropdown"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
-	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/View"
 )
@@ -138,9 +137,5 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 }
 
 func (md *MoveDispatch) Settle(ctx context.Context) {
-	m := &md.UI.Builder
-	m.Step.Round++
-	if m.Pairs != nil {
-		m.Pairs.StepAll(ctx, m.Step.Round, clock.HumanTick(m.TickMs))
-	}
+	md.UI.Builder.Step.Round++
 }

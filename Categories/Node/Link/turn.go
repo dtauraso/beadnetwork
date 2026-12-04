@@ -18,13 +18,6 @@ func (r Turn) Rotate(v Vec3) Vec3 {
 	return Vec3{X: x*ca + v.Y*sa, Y: v.Y*ca - x*sa, Z: z}
 }
 
-func (r Turn) Unrotate(v Vec3) Vec3 {
-	sb, cb := math.Sincos(2 * math.Pi * r.Theta)
-	sa, ca := math.Sincos(2 * math.Pi * r.Phi)
-	x, y := v.X*ca-v.Y*sa, v.X*sa+v.Y*ca
-	return Vec3{X: x*cb + v.Z*sb, Y: y, Z: v.Z*cb - x*sb}
-}
-
 func (f Frame) LinkVec(l Link, ref Turn) Vec3 {
 	p, d := l.Delta.Drawn()
 	return ref.Rotate(f.Vec(p, d))

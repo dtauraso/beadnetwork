@@ -6,9 +6,9 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 )
 
-func (p *Peer) setS(m SetS) []Envelope {
+func (p *Peer) setS(m SetS) {
 	if m.V < 1 {
-		return nil
+		return
 	}
 	p.Changed.S = true
 	if p.Ref.S != m.V {
@@ -16,37 +16,33 @@ func (p *Peer) setS(m SetS) []Envelope {
 		p.Changed.Ref = true
 	}
 	if m.V == p.S {
-		return nil
+		return
 	}
 	p.S = m.V
 	for i := range p.ins {
-		p.ins[i].link.SetS(m.V)
+		p.ins[i].SetS(m.V)
 		p.Changed.Link = true
 	}
-	return nil
 }
 
-func (p *Peer) connect(m Connect) []Envelope {
+func (p *Peer) connect(m Connect) {
 	if p.from(m.From) || m.From == p.ID {
-		return nil
+		return
 	}
-	p.heard[m.From] = p.round
 	l := Link.NewLink(m.From, p.ID)
 	l.SetS(p.S)
-	p.ins = append(p.ins, pairIn{link: *l, at: p.Frame.At(m.At)})
+	p.ins = append(p.ins, *l)
 	p.keepSelected()
 	p.Changed.Link = true
-	return []Envelope{{To: m.From, Msg: Linked{From: p.ID}}}
 }
 
-func (p *Peer) disconnect(m Disconnect) []Envelope {
+func (p *Peer) disconnect(m Disconnect) {
 	if !p.from(m.From) {
-		return nil
+		return
 	}
-	p.ins = slices.DeleteFunc(p.ins, func(in pairIn) bool { return in.link.From == m.From })
+	p.ins = slices.DeleteFunc(p.ins, func(in Link.Link) bool { return in.From == m.From })
 	p.keepSelected()
 	p.Changed.Link = true
-	return []Envelope{{To: m.From, Msg: Unlinked{From: p.ID}}}
 }
 
 func (p *Peer) choose(m Select) {

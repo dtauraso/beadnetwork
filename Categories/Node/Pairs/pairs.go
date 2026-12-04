@@ -19,7 +19,6 @@ type Change struct {
 	Linked  bool
 	Follows string
 	Moved   bool
-	At      Links.Place
 }
 
 type Pairs struct {
@@ -82,10 +81,6 @@ func (p *Pairs) Disconnect(ctx context.Context, from, to string) {
 	p.fromUI(ctx, Links.Envelope{To: to, Msg: Links.Disconnect{From: from}})
 }
 
-func (p *Pairs) StepAll(ctx context.Context, round int, h int64) {
-	p.fromUI(ctx, Links.Envelope{Msg: Links.StepAll{Round: round, H: h}})
-}
-
 func (p *Pairs) fromUI(ctx context.Context, e Links.Envelope) {
 	select {
 	case p.uiToPairs <- e:
@@ -108,17 +103,11 @@ func (p *Pairs) Read() []Link.Link {
 }
 
 func (p *Pairs) pass(ctx context.Context, e Links.Envelope) {
-	if _, ok := e.Msg.(Links.StepAll); ok {
-		return
-	}
 	if c, ok := e.Msg.(Links.Connect); ok {
-		at, known := p.places[c.From]
-		if !known {
+		if _, known := p.places[c.From]; !known {
 			p.trace.breadcrumb("pairs-no-place", fmt.Sprintf("%s→%s: %s has no place, so the pair is not made", c.From, e.To, c.From), Link.Vec3{})
 			return
 		}
-		c.At = at
-		e.Msg = c
 	}
 	p.mesh.Send(ctx, "", e)
 }
@@ -148,7 +137,9 @@ func (p *Pairs) pairInto(id string) (int, bool) {
 }
 
 func (p *Pairs) take(c Change) {
+	turned := false
 	if c.Ref != nil {
+		turned = Links.RefTurn(*c.Ref) != Links.RefTurn(p.refs[c.ID])
 		p.refs[c.ID] = *c.Ref
 	}
 	if c.Linked {
@@ -156,14 +147,21 @@ func (p *Pairs) take(c Change) {
 	}
 	p.follows[c.ID] = c.Follows
 	if c.Moved {
-		p.move(c.ID, c.At)
+		p.move(c.ID)
+	}
+	if !turned {
+		return
+	}
+	for _, l := range slices.Clone(p.pairs) {
+		if i, ok := p.pairInto(l.To); ok && l.From == c.ID && p.pairs[i].Name() == l.Name() {
+			p.move(l.To)
+		}
 	}
 }
 
-func (p *Pairs) move(id string, nodeAt Links.Place) {
+func (p *Pairs) move(id string) {
 	i, ok := p.pairInto(id)
 	if !ok {
-		p.places[id] = nodeAt
 		return
 	}
 	l := p.pairs[i]
@@ -173,12 +171,11 @@ func (p *Pairs) move(id string, nodeAt Links.Place) {
 		return
 	}
 	p.places[id] = p.frame.GridNear(got, p.places[id])
-	at := p.frame.At(nodeAt)
-	if d := got.Sub(at); d.Length() > mismatchTolerance {
-		p.trace.breadcrumb("pairs-place-mismatch", fmt.Sprintf("%s moved: pairs=%+v node=%+v", l.Name(), got, at), d)
-		return
-	}
 	p.trace.breadcrumb("pairs-moved", l.Name(), got)
+}
+
+func Place(f Link.Frame, from Links.Place, ref Links.Ref, l Link.Link, near Links.Place) Links.Place {
+	return f.GridNear(f.At(from).Add(f.LinkVec(l, Links.RefTurn(ref))), near)
 }
 
 func (p *Pairs) PlaceOf(l Link.Link) (Link.Vec3, bool) {

@@ -45,21 +45,25 @@ func (n Node) Clone() Node {
 	return n
 }
 
-func (p *Peer) SetGeom(g NodeGeom) { p.geom = g }
+type Shown struct {
+	At         Place
+	Pos, Label Link.Vec3
+}
 
-func (p *Peer) Round() int { return p.round }
+func ShownAt(f Link.Frame, at Place, g NodeGeom) Shown {
+	pos := f.At(at)
+	return Shown{At: at, Pos: pos, Label: pos.Add(Link.Vec3{Y: g.NodeR})}
+}
 
 func (p *Peer) Node() Node { return p.node.Clone() }
 
-func (p *Peer) Snap() {
-	n := Node{ID: p.ID, Ref: *p.Ref, At: *p.At, Pos: p.Pos(), Selected: p.selected}
-	n.Label = n.Pos.Add(Link.Vec3{Y: p.geom.NodeR})
+func (p *Peer) Snap(shown Shown) {
+	n := Node{ID: p.ID, Ref: *p.Ref, At: shown.At, Pos: shown.Pos, Label: shown.Label, Selected: p.selected}
 	for i := range p.ins {
-		in := &p.ins[i]
-		if in.link.Delta.S != p.S {
-			in.link.SetS(p.S)
+		if p.ins[i].Delta.S != p.S {
+			p.ins[i].SetS(p.S)
 		}
-		n.In = append(n.In, InCell{Link: in.link})
+		n.In = append(n.In, InCell{Link: p.ins[i]})
 	}
 	p.node = n
 }

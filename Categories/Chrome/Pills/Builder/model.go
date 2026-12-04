@@ -36,7 +36,6 @@ type PairsDesk interface {
 	Read() []Link.Link
 	Connect(ctx context.Context, from, to string)
 	Disconnect(ctx context.Context, from, to string)
-	StepAll(ctx context.Context, round int, h int64)
 }
 
 type Model struct {
