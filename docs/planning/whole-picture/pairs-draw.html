@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html" aria-current="page">Plan: Pairs draws</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
+<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html" aria-current="page">Plan: Pairs draws</a><a href="now.html">What the code does now</a><a href="now-load.html">Now: files, refs, connect</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
 
 <h1>Plan: Pairs draws</h1>
 <p class="lede">One goroutine, Pairs, holds the A→B pairs and works out every place and vector from A's ref and B's angles. It also writes the drawing for every pair to block files of its own: each node's place, its in-arrow, its ref arrows and its ticks. Nothing global goes back into a node. A node holds its ref and its angles and draws nothing.</p>

@@ -1,0 +1,116 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the code does now: files, refs, connect</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="priority.html">Priority</a><a href="pairs-draw.html">Plan: Pairs draws</a><a href="now.html">What the code does now</a><a href="now-load.html" aria-current="page">Now: files, refs, connect</a><a href="index.html">What the code does</a><a href="sum.html">Why so many files touch the Δ sum</a></nav>
+
+<h1>What the code does now: files, refs, connect</h1>
+<p class="lede">Continued from "What the code does now", which has diagrams 1–3. Drawn from the code after plan step 12 (commit <code>116c7e387</code>).</p>
+<div class="key">
+  <span class="kn"><i></i><b class="n">node</b> a goroutine per node: its ref and its pairs in</span>
+  <span class="kl"><i></i><b class="l">Pairs</b> one goroutine per scene: every place, every pair, the drawing</span>
+  <span class="ku"><i></i><b class="u">UI</b> steps and their amounts</span>
+  <span class="ks"><i></i><b class="s">webview</b> draws the block file, computes nothing</span>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>4. The files, and what load reads</h2>
+<table>
+<tr><th>file</th><th>holds</th><th>written by</th><th>read by</th></tr>
+<tr><td><code>steps/k/pairs.bin</code></td><td>every node's place (φ, θ, r cell) and every pair (From, To, Δ sum φ, θ, r, s); magic <code>PAIR</code>, version 1</td><td>Pairs, at load and after each change, when the bytes differ</td><td>the loader; <code>readscene</code></td></tr>
+<tr><td><code>steps/k/nodes/B/node.bin</code></td><td>version 2: ref Δφ, Δθ, s; per pair in: present, s, Δ φ, θ, r ticks, selected</td><td>node B, after each change</td><td>the loader; <code>readscene</code>, <code>readgrid</code></td></tr>
+<tr><td><code>steps/k/nodes/B/base/</code>, <code>drag/</code></td><td>B's type and its older place files</td><td>scene creation and drags</td><td>the loader, under pairs.bin</td></tr>
+<tr><td><code>steps/…/amounts/A→B/</code></td><td>a leaf step's amount for one pair: D and inc for φ, θ, r</td><td>the UI</td><td>the UI</td></tr>
+<tr><td><code>view/pairs/block.bin</code></td><td>the drawing: arrows, rings, tick marks</td><td>Pairs</td><td>the webview</td></tr>
+<tr><td><code>view/pairs/trace.bin</code></td><td>breadcrumbs: pairs-loaded, pairs-moved, pairs-no-place, pairs-place-mismatch</td><td>Pairs</td><td><code>scripts/readtrace</code></td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 860 210" role="img" aria-label="At load a node's place is its base place, overridden by its drag place, overridden by its place in pairs.bin. That place and node.bin's ref, pairs in and selected pair make the Seed, which builds a Peer for every node and Pairs once.">
+  <rect class="plain-box" x="20" y="24" width="170" height="64" rx="5"/>
+  <text class="mono" x="32" y="48">base/at-*.bin</text>
+  <text class="small" x="32" y="70">place, if nothing else</text>
+  <path class="arrow" d="M192,56 L216,56"/>
+  <rect class="plain-box" x="220" y="24" width="170" height="64" rx="5"/>
+  <text class="mono" x="232" y="48">drag/at-*.bin</text>
+  <text class="small" x="232" y="70">overrides base</text>
+  <path class="arrow" d="M392,56 L416,56"/>
+  <rect class="link-box" x="420" y="24" width="170" height="64" rx="5"/>
+  <text class="mono" x="432" y="48">pairs.bin</text>
+  <text class="small" x="432" y="70">overrides both</text>
+  <path class="arrow" d="M592,56 L646,56"/>
+  <text class="small" x="598" y="48">place</text>
+
+  <rect class="node-box" x="20" y="120" width="570" height="64" rx="5"/>
+  <text class="mono" x="32" y="144">node.bin</text>
+  <text class="small" x="32" y="166">ref, pairs in, selected pair (a node.bin without a ref falls back to drag/ref-*.bin)</text>
+  <path class="arrow" d="M592,152 L646,152"/>
+
+  <rect class="plain-box" x="650" y="24" width="190" height="160" rx="6"/>
+  <text class="title" x="664" y="50">Seed</text>
+  <text class="small" x="664" y="74">places, refs, pairs,</text>
+  <text class="small" x="664" y="92">selected, Frame, s, Δt</text>
+  <text class="small n" x="664" y="126">→ a Peer for each node</text>
+  <text class="small l" x="664" y="148">→ Pairs, once</text>
+</svg>
+<figcaption>Nothing converts on read: the saved scenes were rewritten once in step 10, with backups. <code>Topology/loader_tree.go</code>, <code>Topology/places.go</code>, <code>Links/Store/node_file.go</code>, <code>Pairs/file.go</code>, <code>Scene/Startup/load.go</code>.</figcaption>
+</figure>
+
+<h2>5. Turning a ref, and connecting a pair</h2>
+<figure>
+<svg viewBox="0 0 860 420" role="img" aria-label="Left: SetRef reaches node A, which sends Pairs its new ref; Pairs re-places every node that follows a pair from A, then redraws. Right: Connect goes to Pairs, which refuses it if A has no place and otherwise passes it to B; B makes the pair and sends Pairs its pairs in; Pairs redraws and saves, without moving B.">
+  <text class="title" x="20" y="22">Turning A's ref</text>
+  <rect class="ui-box" x="20" y="36" width="400" height="64" rx="6"/>
+  <text class="title" x="34" y="60" style="fill: var(--ui)">UI: SetRef{K φ, V} to A</text>
+  <text class="small" x="34" y="82">the ref's Δφ is set to V, not added to</text>
+  <path class="arrow-ui" d="M60,104 L60,128"/>
+  <rect class="node-box" x="20" y="132" width="400" height="64" rx="6"/>
+  <text class="title n" x="34" y="156">node A</text>
+  <text class="small" x="34" y="178">writes node.bin; sends Pairs Change{ID A, Ref}</text>
+  <path class="arrow-node" d="M60,200 L60,224"/>
+  <rect class="link-box" x="20" y="228" width="400" height="82" rx="6"/>
+  <text class="title l" x="34" y="252">Pairs</text>
+  <text class="small" x="34" y="274">refs[A] = the new ref; if A's turn changed, each node</text>
+  <text class="small" x="34" y="292">that follows a pair from A is re-placed (diagram 3)</text>
+  <path class="arrow-link" d="M60,314 L60,338"/>
+  <rect class="screen-box" x="20" y="342" width="400" height="64" rx="6"/>
+  <text class="title" x="34" y="366" style="fill: var(--screen)">block.bin, pairs.bin rewritten</text>
+  <text class="small" x="34" y="388">A's ref arrows turn; the nodes it places move</text>
+
+  <text class="title" x="440" y="22">Connecting A→B (Disconnect is the same, dropping it)</text>
+  <rect class="ui-box" x="440" y="36" width="400" height="64" rx="6"/>
+  <text class="title" x="454" y="60" style="fill: var(--ui)">UI: Pairs.Connect(A, B)</text>
+  <text class="small" x="454" y="82">from the pair menu</text>
+  <path class="arrow-ui" d="M480,104 L480,128"/>
+  <rect class="link-box" x="440" y="132" width="400" height="64" rx="6"/>
+  <text class="title l" x="454" y="156">Pairs</text>
+  <text class="small" x="454" y="178">A has no place: refused (pairs-no-place); else Connect to B</text>
+  <path class="arrow-link" d="M480,200 L480,224"/>
+  <rect class="node-box" x="440" y="228" width="400" height="82" rx="6"/>
+  <text class="title n" x="454" y="252">node B</text>
+  <text class="small" x="454" y="274">new pair A→B with Δ sum r = 2 (at s); selected kept</text>
+  <text class="small" x="454" y="292">writes node.bin; sends Pairs Change{Linked, Ins}</text>
+  <path class="arrow-node" d="M480,314 L480,338"/>
+  <rect class="link-box" x="440" y="342" width="400" height="64" rx="6"/>
+  <text class="title l" x="454" y="366">Pairs</text>
+  <text class="small" x="454" y="388">B's pairs in replaced; B not moved; redraw, save</text>
+</svg>
+<figcaption>Select and SetS go straight to a node too: Select changes which pair's card is open and moves nothing; SetS rescales every Δ sum to the new s. <code>Links/ref.go</code>, <code>Links/peer_edits.go</code>, <code>Pairs/ui.go</code> (<code>pass</code>), <code>Pairs/pairs.go</code> (<code>take</code>), <code>Scene/Dispatch/sheet_structure.go</code>, <code>create_delete.go</code>.</figcaption>
+</figure>
+
+</main>
+</body>
+</html>
