@@ -7,13 +7,15 @@ import (
 	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 )
 
 type PhiTheta struct {
 	geom *NodeCat.NodeGeometry
 
-	In     Links.Inbox
-	mesh   *Links.Mesh
+	In      Links.Inbox
+	toPairs chan<- Pairs.Change
+	mesh    *Links.Mesh
 	peer   *Links.Peer
 	tickMs int
 	showAt  int64
@@ -93,6 +95,7 @@ func (n *PhiTheta) take(ctx context.Context, msg any) bool {
 
 func (n *PhiTheta) apply() {
 	c := n.peer.TakeChanges()
+	n.tellPairs(c)
 	if c.Place {
 		n.geom.KindPosts().PostPlace(*n.peer.At)
 	}
@@ -100,6 +103,24 @@ func (n *PhiTheta) apply() {
 		n.postTicks()
 	}
 	n.publishWith(c.Refused)
+}
+
+func (n *PhiTheta) tellPairs(c Links.Changes) {
+	if !c.Ref && !c.Link && !c.Place {
+		return
+	}
+	m := Pairs.Change{ID: n.peer.ID, Moved: c.Place, At: *n.peer.At}
+	if c.Ref {
+		ref := *n.peer.Ref
+		m.Ref = &ref
+	}
+	if l, ok := n.peer.In(); ok && c.Link {
+		m.In = &l
+	}
+	select {
+	case n.toPairs <- m:
+	case <-n.ctx.Done():
+	}
 }
 
 func (n *PhiTheta) publish() { n.publishWith("") }
@@ -126,6 +147,7 @@ var Builder = BuilderFor("PhiTheta",
 		n := &PhiTheta{}
 		n.geom = a.Geom()
 		n.In, n.mesh = a.Inbox(), a.Mesh()
+		n.toPairs = a.PairsInbox()
 		seed := a.Seed()
 		if _, ok := seed.Places[a.Name]; !ok {
 			return nil, fmt.Errorf("PhiTheta: node %q has no float place (base/at-r.bin, at-phi.bin, at-theta.bin) — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one", a.Name)

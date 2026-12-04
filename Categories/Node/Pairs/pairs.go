@@ -3,7 +3,6 @@ package Pairs
 import (
 	"fmt"
 	"maps"
-	"slices"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -11,28 +10,89 @@ import (
 
 const mismatchTolerance = 1e-6
 
+type Change struct {
+	ID    string
+	Ref   *Links.Ref
+	In    *Link.Link
+	Moved bool
+	At    Links.Place
+}
+
 type Pairs struct {
-	frame  Link.Frame
-	s      int
-	places map[string]Links.Place
-	refs   map[string]Links.Ref
-	pairs  []Link.Link
-	trace  trace
+	frame        Link.Frame
+	places       map[string]Links.Place
+	refs         map[string]Links.Ref
+	pairs        []Link.Link
+	nodesToPairs chan Change
+	trace        trace
 }
 
 func New(seed Links.Seed, sceneRoot string) *Pairs {
+	s := Link.ShownS(seed.S)
+	pairs := make([]Link.Link, len(seed.Links))
+	for i, l := range seed.Links {
+		pairs[i] = Link.Normalized(l, s)
+	}
 	return &Pairs{
-		frame:  seed.Frame,
-		s:      Link.ShownS(seed.S),
-		places: maps.Clone(seed.Places),
-		refs:   maps.Clone(seed.Refs),
-		pairs:  slices.Clone(seed.Links),
-		trace:  newTrace(sceneRoot),
+		frame:        seed.Frame,
+		places:       maps.Clone(seed.Places),
+		refs:         maps.Clone(seed.Refs),
+		pairs:        pairs,
+		nodesToPairs: make(chan Change, Links.InboxDepth),
+		trace:        newTrace(sceneRoot),
 	}
 }
 
+func (p *Pairs) Inbox() chan<- Change { return p.nodesToPairs }
+
 func (p *Pairs) Vec(l Link.Link) Link.Vec3 {
-	return p.frame.LinkVec(Link.Normalized(l, p.s), Links.RefTurn(p.refs[l.From]))
+	return p.frame.LinkVec(l, Links.RefTurn(p.refs[l.From]))
+}
+
+func (p *Pairs) pairInto(id string) (int, bool) {
+	for i, l := range p.pairs {
+		if l.To == id {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+func (p *Pairs) take(c Change) {
+	if c.Ref != nil {
+		p.refs[c.ID] = *c.Ref
+	}
+	if c.In != nil {
+		if i, ok := p.pairInto(c.ID); ok {
+			p.pairs[i] = *c.In
+		} else {
+			p.pairs = append(p.pairs, *c.In)
+		}
+	}
+	if c.Moved {
+		p.move(c.ID, c.At)
+	}
+}
+
+func (p *Pairs) move(id string, nodeAt Links.Place) {
+	i, ok := p.pairInto(id)
+	if !ok {
+		p.places[id] = nodeAt
+		return
+	}
+	l := p.pairs[i]
+	got, ok := p.PlaceOf(l)
+	if !ok {
+		p.trace.breadcrumb("pairs-no-place", fmt.Sprintf("%s: %s has no place", l.Name(), l.From), Link.Vec3{})
+		return
+	}
+	p.places[id] = p.frame.GridNear(got, p.places[id])
+	at := p.frame.At(nodeAt)
+	if d := got.Sub(at); d.Length() > mismatchTolerance {
+		p.trace.breadcrumb("pairs-place-mismatch", fmt.Sprintf("%s moved: pairs=%+v node=%+v", l.Name(), got, at), d)
+		return
+	}
+	p.trace.breadcrumb("pairs-moved", l.Name(), got)
 }
 
 func (p *Pairs) PlaceOf(l Link.Link) (Link.Vec3, bool) {
@@ -44,7 +104,7 @@ func (p *Pairs) PlaceOf(l Link.Link) (Link.Vec3, bool) {
 }
 
 func (p *Pairs) check() {
-	p.trace.breadcrumb("pairs-loaded", fmt.Sprintf("pairs=%d places=%d s=%d", len(p.pairs), len(p.places), p.s), Link.Vec3{})
+	p.trace.breadcrumb("pairs-loaded", fmt.Sprintf("pairs=%d places=%d", len(p.pairs), len(p.places)), Link.Vec3{})
 	for _, l := range p.pairs {
 		got, ok := p.PlaceOf(l)
 		if !ok {

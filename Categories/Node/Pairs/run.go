@@ -53,5 +53,12 @@ func (t trace) breadcrumb(label, text string, v Link.Vec3) {
 func (p *Pairs) Update(ctx context.Context) {
 	p.trace.truncate()
 	p.check()
-	<-ctx.Done()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case c := <-p.nodesToPairs:
+			p.take(c)
+		}
+	}
 }

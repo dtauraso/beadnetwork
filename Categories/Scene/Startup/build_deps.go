@@ -15,6 +15,8 @@ type BuildDeps struct {
 
 	Seed any
 
+	NodesToPairs any
+
 	loadShared map[string]any
 }
 
@@ -46,6 +48,8 @@ func (d BuildDeps) LinkInbox(name string) any {
 func (d BuildDeps) LinkMesh() any { return d.Mesh }
 
 func (d BuildDeps) LinkSeed() any { return d.Seed }
+
+func (d BuildDeps) PairsInbox() any { return d.NodesToPairs }
 
 func (d BuildDeps) SelfDriveGeom(name string) any {
 	if d.ClaimSelfDriveGeom == nil {
