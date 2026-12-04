@@ -55,6 +55,7 @@ func (p *Pairs) Update(ctx context.Context) {
 	p.trace.truncate()
 	p.check()
 	p.publish()
+	p.save()
 	close(p.started)
 	defer close(p.gone)
 	for {
@@ -64,6 +65,7 @@ func (p *Pairs) Update(ctx context.Context) {
 		case c := <-p.nodesToPairs:
 			p.take(c)
 			p.publish()
+			p.save()
 		case e := <-p.uiToPairs:
 			p.pass(ctx, e)
 		case p.pairsToUI <- slices.Clone(p.pairs):

@@ -39,9 +39,10 @@ type Pairs struct {
 	seeded       []Link.Link
 	started      chan struct{}
 	gone         chan struct{}
+	file         string
 }
 
-func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[string]int32, mesh *Links.Mesh) *Pairs {
+func New(seed Links.Seed, sceneRoot, stepRoot string, sceneCenter Link.Vec3, rows map[string]int32, mesh *Links.Mesh) *Pairs {
 	s := Link.ShownS(seed.S)
 	pairs := make([]Link.Link, len(seed.Links))
 	for i, l := range seed.Links {
@@ -70,6 +71,7 @@ func New(seed Links.Seed, sceneRoot string, sceneCenter Link.Vec3, rows map[stri
 		seeded:       slices.Clone(pairs),
 		started:      make(chan struct{}),
 		gone:         make(chan struct{}),
+		file:         FilePath(stepRoot),
 	}
 }
 

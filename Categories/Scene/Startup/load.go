@@ -69,7 +69,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 			rows[id] = int32(row)
 		}
 	}
-	pairs := Pairs.New(seed, scenePath, sphere.Center, rows, md.Links)
+	pairs := Pairs.New(seed, scenePath, Scenes.NodesRoot(scenePath), sphere.Center, rows, md.Links)
 	md.MR.FollowCenters(pairs.Centers())
 	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, seed, pairs.Inbox(), clk, &speedSinks)
 	if err != nil {

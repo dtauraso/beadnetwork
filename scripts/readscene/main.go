@@ -174,6 +174,8 @@ func dumpSequence(out *bufio.Writer, root string, k int, constants polarindex.Sc
 			n.ID, num(p.Phi), num(p.Theta), num(p.R), num(v.X), num(v.Y), num(v.Z))
 	}
 
+	dumpPairsFile(out, Scenes.TopStepDir(root, k), seed)
+
 	for _, l := range spec.Links {
 
 		d := l.Dir()
