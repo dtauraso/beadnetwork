@@ -12,7 +12,6 @@
 
 <h1>Now: one press of φ+ on A→B</h1>
 <p class="lede">The code after plan step 12.</p>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span></div>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -25,6 +24,7 @@
 
 <h2>5. The whole path</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 110" role="img" aria-label="φ+ in the UI, Sync, an Amount message, node B, a Change message, Pairs, block.bin, the screen. Node B also writes node.bin; Pairs also writes pairs.bin.">
   <rect class="ui-box" x="20" y="30" width="88" height="44" rx="6"/><text x="64" y="57" text-anchor="middle">φ+</text>
   <rect class="ui-box" x="125" y="30" width="88" height="44" rx="6"/><text x="169" y="57" text-anchor="middle">Sync</text>
@@ -44,23 +44,26 @@
 
 <h2>6. Sync: send only the difference</h2>
 <figure>
-<svg viewBox="0 0 860 470" role="img" aria-label="Target, the sum of the leaf steps' amounts up to the shown step, is what B should hold. Sent is the UI's copy of what B holds. d = target − Sent goes to B in an Amount, then Sent = target. An example over four events, and what happens at start.">
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg viewBox="0 0 860 470" role="img" aria-label="The UI owns both: target, computed from the leaf steps' amounts up to the shown step, and Sent, the sum of the Amounts it has sent, kept in Model.Sent. The UI sends d = target − Sent to node B in an Amount, then sets Sent = target. An example over four events, and what happens at start.">
   <text class="small" x="20" y="22">leaf steps ≤ shown</text>
   <rect class="ui-box" x="20" y="34" width="52" height="52" rx="5"/><text x="46" y="65" text-anchor="middle">1</text>
   <rect class="ui-box" x="78" y="34" width="52" height="52" rx="5"/><text x="104" y="65" text-anchor="middle">2</text>
   <rect class="ui-box" x="136" y="34" width="52" height="52" rx="5"/><text x="162" y="65" text-anchor="middle">3</text>
   <path class="arrow-ui" d="M192,60 L236,60"/>
   <text class="title" x="214" y="52" text-anchor="middle" style="fill: var(--ui)">Σ D</text>
-  <rect class="plain-box" x="240" y="34" width="110" height="52" rx="5"/><text x="295" y="56" text-anchor="middle">target</text>
-  <text class="small" x="295" y="74" text-anchor="middle">B should hold</text>
+  <text class="small" x="295" y="26" text-anchor="middle" style="fill: var(--ui)">UI, computed</text>
+  <rect class="ui-box" x="240" y="34" width="110" height="52" rx="5"/><text x="295" y="56" text-anchor="middle">target</text>
+  <text class="small" x="295" y="74" text-anchor="middle">Σ step amounts</text>
   <text class="title" x="368" y="66" text-anchor="middle">−</text>
-  <rect class="plain-box" x="385" y="34" width="110" height="52" rx="5"/><text x="440" y="56" text-anchor="middle">Sent</text>
-  <text class="small" x="440" y="74" text-anchor="middle">B holds now</text>
+  <text class="small" x="440" y="26" text-anchor="middle" style="fill: var(--ui)">UI, Model.Sent</text>
+  <rect class="ui-box" x="385" y="34" width="110" height="52" rx="5"/><text x="440" y="56" text-anchor="middle">Sent</text>
+  <text class="small" x="440" y="74" text-anchor="middle">Σ Amounts sent</text>
   <text class="title" x="513" y="66" text-anchor="middle">=</text>
   <rect class="ui-box" x="530" y="34" width="80" height="52" rx="5"/><text x="570" y="56" text-anchor="middle">d</text>
   <text class="small" x="570" y="74" text-anchor="middle">the gap</text>
   <path class="arrow-ui" d="M614,60 L686,60"/>
-  <text class="small" x="650" y="52" text-anchor="middle">Amount</text>
+  <text class="small" x="650" y="36" text-anchor="middle" style="fill: var(--ui)">UI sends</text><text class="small" x="650" y="52" text-anchor="middle">Amount</text>
   <rect class="node-box" x="690" y="34" width="150" height="52" rx="5"/><text class="n" x="765" y="56" text-anchor="middle">node B</text>
   <text class="small mono" x="765" y="74" text-anchor="middle">Δ += d</text>
   <path class="arrow dash" d="M295,90 Q368,150 440,90"/>
@@ -88,17 +91,18 @@
   <path class="arrow dash" d="M444,262 L516,290"/><path class="arrow dash" d="M564,262 L636,290"/><path class="arrow dash" d="M684,262 L756,290"/>
   <text class="small" x="340" y="334" text-anchor="end">d sent</text>
   <text class="title" x="410" y="334" text-anchor="middle" style="fill: var(--muted)">none</text><text class="title" x="530" y="334" text-anchor="middle" style="fill: var(--ui)">+1</text><text class="title" x="650" y="334" text-anchor="middle" style="fill: var(--ui)">+3</text><text class="title" x="770" y="334" text-anchor="middle" style="fill: var(--ui)">−5</text>
-  <text class="small" x="340" y="368" text-anchor="end">B's Δφ after</text>
+  <text class="small" x="340" y="368" text-anchor="end">B's Δφ (base 0)</text>
   <text class="n" x="410" y="368" text-anchor="middle">3</text><text class="n" x="530" y="368" text-anchor="middle">4</text><text class="n" x="650" y="368" text-anchor="middle">7</text><text class="n" x="770" y="368" text-anchor="middle">2</text>
 
   <rect class="plain-box dash" x="20" y="396" width="820" height="60" rx="5"/>
-  <text x="34" y="420">At start: Sent = target for every pair, and nothing is sent.</text>
-  <text class="small" x="34" y="442">That trusts node.bin to hold target already; if it does not, every later d builds on the wrong total.</text>
+  <text x="34" y="420">At start: the UI sets Sent = target for every pair, and sends nothing.</text>
+  <text class="small" x="34" y="442">B's Δ sum is B's alone; the UI keeps only its own two sums, target (computed each time) and Sent (stored).</text>
 </svg>
 </figure>
 
 <h2>7. Node B takes it</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 210" role="img" aria-label="Pair A→B's Δφ moves round the dial by d times s ticks. Node B follows A→B and tells Pairs with a Change.">
   <circle class="dial" cx="130" cy="110" r="70"/>
   <path class="tick" d="M194,110 L206,110 M185.4,78 L195.8,72 M162,54.6 L168,44.2 M130,46 L130,34 M98,54.6 L92,44.2 M74.6,78 L64.2,72 M66,110 L54,110 M74.6,142 L64.2,148 M98,165.4 L92,175.8 M130,174 L130,186 M162,165.4 L168,175.8 M185.4,142 L195.8,148"/>
@@ -123,6 +127,7 @@
 
 <h2>8. Pairs places B</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 290" role="img" aria-label="From A's place, A's ref arrows, and the pair's vector turned by A's ref; B goes to the grid cell nearest the vector's end.">
   <path class="arrow-node" d="M140,240 L240,240"/>
   <text class="small n" x="246" y="244">ref φ</text>
@@ -148,6 +153,7 @@
 
 <h2>9. Turning A's ref moves B</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 230" role="img" aria-label="A's ref turns by one twelfth; the pair turns with it, and Pairs moves B. The path: SetRef to A, a Change to Pairs, B's place.">
   <path class="arrow dash" d="M200,180 L296,180"/>
   <path class="arrow-node" d="M200,180 L283,132"/>

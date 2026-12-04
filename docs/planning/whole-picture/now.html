@@ -12,7 +12,6 @@
 
 <h1>Now: who holds what</h1>
 <p class="lede">The code after plan step 12.</p>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span></div>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -25,6 +24,7 @@
 
 <h2>1. Three kinds of goroutine</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 280" role="img" aria-label="The UI sends nodes Amount, Select, SetRef and SetS and sends Pairs Connect and Disconnect. A node sends Pairs a Change; Pairs passes Connect on to a node. The UI reads both.">
   <rect class="ui-box" x="330" y="10" width="200" height="50" rx="8"/>
   <text class="title" x="430" y="40" text-anchor="middle" style="fill: var(--ui)">UI</text>
@@ -54,6 +54,7 @@
 
 <h2>2. What each one holds</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 222" role="img" aria-label="A node holds its ref, its pairs in, the selected pair and the followed pair, and no place. Pairs holds every node's place, ref, pairs and follow.">
   <rect class="node-box" x="20" y="20" width="400" height="110" rx="10"/>
   <text class="title n" x="36" y="46">node</text>
@@ -80,6 +81,7 @@
 
 <h2>3. A node's loop</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 230" role="img" aria-label="A node waits on three things: shutdown, which stops it; a state read, which goes to the UI; a message, which it applies, writing node.bin and sending Pairs a Change.">
   <circle class="node-box" cx="140" cy="110" r="50"/>
   <text class="title n" x="140" y="115" text-anchor="middle">wait</text>
@@ -105,6 +107,7 @@
 
 <h2>4. Who writes which file</h2>
 <figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg viewBox="0 0 860 190" role="img" aria-label="Node B writes node.bin. Pairs writes pairs.bin and block.bin. The webview draws block.bin. node.bin and pairs.bin are read at the next load.">
   <rect class="node-box" x="20" y="20" width="140" height="40" rx="6"/><text class="n" x="90" y="45" text-anchor="middle">node B</text>
   <path class="arrow-node" d="M164,40 L216,40"/>
