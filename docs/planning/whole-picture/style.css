@@ -44,4 +44,5 @@
   main a { color: var(--node); text-underline-offset: 3px; } main a:visited { color: var(--link); } main a:hover { color: var(--fg); }
   nav.tabs a, nav.tabs a:visited { color: var(--muted); } nav.tabs a:hover, nav.tabs a[aria-current="page"] { color: var(--fg); }
   nav.tabs a[aria-current="page"] { color: var(--fg); background: var(--card); border-color: var(--line); font-weight: 600; }
+  svg.v { max-width: 540px; margin: 0 auto; }
   svg.roomy text { font-size: 26px; } svg.roomy .small { font-size: 24px; } svg.roomy .title { font-size: 28px; }
