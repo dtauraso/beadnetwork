@@ -2,7 +2,6 @@ package Builder
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"slices"
 	"strconv"
@@ -77,9 +76,8 @@ type Model struct {
 	Tree        []StepRow
 	TreeFind    string
 
-	TickMs  int
-	Now     int64
-	Timings map[string]NodeTiming
+	TickMs int
+	Now    int64
 }
 
 func (m Model) On() bool { return len(m.Nodes) > 0 }
@@ -144,29 +142,4 @@ func Num(v float64) string {
 		return strconv.Itoa(int(v))
 	}
 	return strconv.FormatFloat(math.Round(v*100)/100, 'f', 2, 64)
-}
-
-type NodeTiming struct {
-	H int64
-}
-
-func (m *Model) TakeTiming(t Links.Timing) {
-	if m.Timings == nil {
-		m.Timings = map[string]NodeTiming{}
-	}
-	m.Timings[t.ID] = NodeTiming{H: t.H}
-}
-
-func (m Model) Behind() int {
-	b := 0
-	for _, id := range m.Nodes {
-		if t, ok := m.Timings[id]; !ok || t.H < m.Now-1 {
-			b++
-		}
-	}
-	return b
-}
-
-func (m Model) TimeKey() string {
-	return fmt.Sprintf("%d|%d", m.Now, m.Behind())
 }

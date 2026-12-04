@@ -148,13 +148,10 @@ func DrainLinkReports(md *MoveDispatch) {
 	}
 	m := &md.UI.Builder
 	m.SeedSent()
-	before := m.TimeKey()
-	for _, t := range md.Links.TakeTimings() {
-		m.TakeTiming(t)
-	}
+	before := m.Now
 	m.Now = clock.HumanTick(m.TickMs)
 	played := md.playTick(context.TODO())
-	if m.On() || m.TimeKey() != before || played {
+	if m.On() || m.Now != before || played {
 		md.UI.EmitViewFrame(nil)
 	}
 }

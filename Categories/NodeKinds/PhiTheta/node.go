@@ -60,7 +60,6 @@ func (n *PhiTheta) Update(ctx context.Context) {
 				n.apply()
 				pending = false
 			}
-			n.mesh.PostTiming(Links.Timing{ID: n.peer.ID, H: h})
 		}
 	}
 }

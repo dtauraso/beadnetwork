@@ -23,14 +23,13 @@ type stateOut struct {
 }
 
 type Mesh struct {
-	in      map[string]Inbox
-	order   []string
-	state   map[string]stateOut
-	timings map[string]chan Timing
+	in    map[string]Inbox
+	order []string
+	state map[string]stateOut
 }
 
 func NewMesh() *Mesh {
-	return &Mesh{in: map[string]Inbox{}, state: map[string]stateOut{}, timings: map[string]chan Timing{}}
+	return &Mesh{in: map[string]Inbox{}, state: map[string]stateOut{}}
 }
 
 func (m *Mesh) Claim(id string) Inbox {
@@ -41,7 +40,6 @@ func (m *Mesh) Claim(id string) Inbox {
 	m.in[id] = in
 	m.order = append(m.order, id)
 	m.state[id] = stateOut{ch: make(chan State), started: make(chan struct{}), gone: make(chan struct{})}
-	m.timings[id] = make(chan Timing, 1)
 	return in
 }
 
