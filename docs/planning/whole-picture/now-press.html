@@ -44,23 +44,56 @@
 
 <h2>6. Sync: send only the difference</h2>
 <figure>
-<svg viewBox="0 0 860 170" role="img" aria-label="The amounts of the leaf steps up to the shown one sum to a target; target minus Sent is d, sent to node B; then Sent becomes the target.">
+<svg viewBox="0 0 860 470" role="img" aria-label="Target, the sum of the leaf steps' amounts up to the shown step, is what B should hold. Sent is the UI's copy of what B holds. d = target − Sent goes to B in an Amount, then Sent = target. An example over four events, and what happens at start.">
   <text class="small" x="20" y="22">leaf steps ≤ shown</text>
-  <rect class="ui-box" x="20" y="34" width="52" height="40" rx="5"/><text x="46" y="59" text-anchor="middle">1</text>
-  <rect class="ui-box" x="78" y="34" width="52" height="40" rx="5"/><text x="104" y="59" text-anchor="middle">2</text>
-  <rect class="ui-box" x="136" y="34" width="52" height="40" rx="5"/><text x="162" y="59" text-anchor="middle">3</text>
-  <path class="arrow-ui" d="M192,54 L236,54"/>
-  <text class="title" x="214" y="46" text-anchor="middle" style="fill: var(--ui)">Σ</text>
-  <rect class="plain-box" x="240" y="34" width="100" height="40" rx="5"/><text x="290" y="59" text-anchor="middle">target</text>
-  <text class="title" x="360" y="60" text-anchor="middle">−</text>
-  <rect class="plain-box" x="380" y="34" width="100" height="40" rx="5"/><text x="430" y="59" text-anchor="middle">Sent</text>
-  <text class="title" x="500" y="60" text-anchor="middle">=</text>
-  <rect class="ui-box" x="520" y="34" width="70" height="40" rx="5"/><text x="555" y="59" text-anchor="middle">d</text>
-  <path class="arrow-ui" d="M594,54 L676,54"/>
-  <text class="small" x="635" y="46" text-anchor="middle">Amount</text>
-  <rect class="node-box" x="680" y="34" width="120" height="40" rx="5"/><text class="n" x="740" y="59" text-anchor="middle">node B</text>
-  <path class="arrow dash" d="M290,78 Q360,140 430,78"/>
-  <text class="small" x="360" y="140" text-anchor="middle">then Sent = target</text>
+  <rect class="ui-box" x="20" y="34" width="52" height="52" rx="5"/><text x="46" y="65" text-anchor="middle">1</text>
+  <rect class="ui-box" x="78" y="34" width="52" height="52" rx="5"/><text x="104" y="65" text-anchor="middle">2</text>
+  <rect class="ui-box" x="136" y="34" width="52" height="52" rx="5"/><text x="162" y="65" text-anchor="middle">3</text>
+  <path class="arrow-ui" d="M192,60 L236,60"/>
+  <text class="title" x="214" y="52" text-anchor="middle" style="fill: var(--ui)">Σ D</text>
+  <rect class="plain-box" x="240" y="34" width="110" height="52" rx="5"/><text x="295" y="56" text-anchor="middle">target</text>
+  <text class="small" x="295" y="74" text-anchor="middle">B should hold</text>
+  <text class="title" x="368" y="66" text-anchor="middle">−</text>
+  <rect class="plain-box" x="385" y="34" width="110" height="52" rx="5"/><text x="440" y="56" text-anchor="middle">Sent</text>
+  <text class="small" x="440" y="74" text-anchor="middle">B holds now</text>
+  <text class="title" x="513" y="66" text-anchor="middle">=</text>
+  <rect class="ui-box" x="530" y="34" width="80" height="52" rx="5"/><text x="570" y="56" text-anchor="middle">d</text>
+  <text class="small" x="570" y="74" text-anchor="middle">the gap</text>
+  <path class="arrow-ui" d="M614,60 L686,60"/>
+  <text class="small" x="650" y="52" text-anchor="middle">Amount</text>
+  <rect class="node-box" x="690" y="34" width="150" height="52" rx="5"/><text class="n" x="765" y="56" text-anchor="middle">node B</text>
+  <text class="small mono" x="765" y="74" text-anchor="middle">Δ += d</text>
+  <path class="arrow dash" d="M295,90 Q368,150 440,90"/>
+  <text class="small" x="368" y="146" text-anchor="middle">then Sent = target</text>
+  <text class="small" x="20" y="146">per pair; φ, θ, r each</text>
+
+  <path class="tick" d="M20,172 L840,172"/>
+  <text class="title" x="20" y="200">Example: φ of A→B</text>
+  <rect class="ui-box" x="20" y="224" width="52" height="40" rx="5"/><text x="46" y="249" text-anchor="middle">+2</text>
+  <rect class="ui-box" x="78" y="224" width="52" height="40" rx="5"/><text x="104" y="249" text-anchor="middle">+1</text>
+  <rect class="ui-box" x="136" y="224" width="52" height="40" rx="5"/><text x="162" y="249" text-anchor="middle">+3</text>
+  <text class="small" x="46" y="282" text-anchor="middle">step 1</text>
+  <text class="small" x="104" y="282" text-anchor="middle">step 2</text>
+  <text class="small" x="162" y="282" text-anchor="middle">step 3</text>
+
+  <rect class="ui-box" x="355" y="194" width="110" height="44" rx="5"/><text class="small" x="410" y="220" text-anchor="middle" style="fill: var(--fg)">show step 2</text>
+  <rect class="ui-box" x="475" y="194" width="110" height="44" rx="5"/><text class="small" x="530" y="212" text-anchor="middle" style="fill: var(--fg)">φ+ in step 2</text><text class="small" x="530" y="228" text-anchor="middle">+1 → +2</text>
+  <rect class="ui-box" x="595" y="194" width="110" height="44" rx="5"/><text class="small" x="650" y="220" text-anchor="middle" style="fill: var(--fg)">show step 3</text>
+  <rect class="ui-box" x="715" y="194" width="110" height="44" rx="5"/><text class="small" x="770" y="220" text-anchor="middle" style="fill: var(--fg)">back to step 1</text>
+
+  <text class="small" x="340" y="266" text-anchor="end">target</text>
+  <text x="410" y="266" text-anchor="middle">2+1 = 3</text><text x="530" y="266" text-anchor="middle">2+2 = 4</text><text x="650" y="266" text-anchor="middle">4+3 = 7</text><text x="770" y="266" text-anchor="middle">2</text>
+  <text class="small" x="340" y="300" text-anchor="end">Sent before</text>
+  <text x="410" y="300" text-anchor="middle">3</text><text x="530" y="300" text-anchor="middle">3</text><text x="650" y="300" text-anchor="middle">4</text><text x="770" y="300" text-anchor="middle">7</text>
+  <path class="arrow dash" d="M444,262 L516,290"/><path class="arrow dash" d="M564,262 L636,290"/><path class="arrow dash" d="M684,262 L756,290"/>
+  <text class="small" x="340" y="334" text-anchor="end">d sent</text>
+  <text class="title" x="410" y="334" text-anchor="middle" style="fill: var(--muted)">none</text><text class="title" x="530" y="334" text-anchor="middle" style="fill: var(--ui)">+1</text><text class="title" x="650" y="334" text-anchor="middle" style="fill: var(--ui)">+3</text><text class="title" x="770" y="334" text-anchor="middle" style="fill: var(--ui)">−5</text>
+  <text class="small" x="340" y="368" text-anchor="end">B's Δφ after</text>
+  <text class="n" x="410" y="368" text-anchor="middle">3</text><text class="n" x="530" y="368" text-anchor="middle">4</text><text class="n" x="650" y="368" text-anchor="middle">7</text><text class="n" x="770" y="368" text-anchor="middle">2</text>
+
+  <rect class="plain-box dash" x="20" y="396" width="820" height="60" rx="5"/>
+  <text x="34" y="420">At start: Sent = target for every pair, and nothing is sent.</text>
+  <text class="small" x="34" y="442">That trusts node.bin to hold target already; if it does not, every later d builds on the wrong total.</text>
 </svg>
 </figure>
 
