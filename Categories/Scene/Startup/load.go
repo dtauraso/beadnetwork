@@ -81,7 +81,7 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 	md.UI.Builder.Read = md.ReadNode
 	md.UI.Builder.Pairs = pairs
 	md.UI.Builder.ReadNodeSteps()
-	md.ShowStep(ctx)
+	md.Refresh()
 
 	return Scene{
 		Nodes:      nodes,

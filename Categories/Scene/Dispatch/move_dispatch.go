@@ -93,13 +93,23 @@ func (md *MoveDispatch) persistStep() {
 	}
 }
 
-func (md *MoveDispatch) ShowStep(ctx context.Context) {
+func (md *MoveDispatch) Refresh() {
 	m := &md.UI.Builder
 	if err := m.SaveOpen(); err != nil {
 		View.LogPersistErr("sync_open", m.Scene, err)
 	}
 	m.ReadTree()
-	md.send(ctx, m.Sync())
+}
+
+func (md *MoveDispatch) ShowStep(ctx context.Context, was Builder.Shown) {
+	md.Refresh()
+	md.send(ctx, md.UI.Builder.Changes(was))
+}
+
+func (md *MoveDispatch) change(ctx context.Context, do func()) {
+	was := md.UI.Builder.Shown()
+	do()
+	md.send(ctx, md.UI.Builder.Changes(was))
 }
 
 func (md *MoveDispatch) send(ctx context.Context, es []Links.Envelope) {
@@ -122,7 +132,8 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 	if md.runPlay(ctx, a) {
 		return
 	}
-	refused, starts, err := m.StepHeadEdit(a, sign)
+	was := m.Shown()
+	refused, err := m.StepHeadEdit(a, sign)
 	if err != nil {
 		View.LogPersistErr("sheet_step_amount", m.Root, err)
 	}
@@ -130,8 +141,7 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 	if refused != "" {
 		m.Refused = refused
 	}
-	md.ShowStep(ctx)
-	md.send(ctx, starts)
+	md.ShowStep(ctx, was)
 }
 
 func (md *MoveDispatch) ReadNode(id string) Links.Node {
@@ -147,7 +157,6 @@ func DrainLinkReports(md *MoveDispatch) {
 		return
 	}
 	m := &md.UI.Builder
-	m.SeedSent()
 	before := m.Now
 	m.Now = clock.HumanTick(m.TickMs)
 	played := md.playTick(context.TODO())
@@ -159,7 +168,7 @@ func DrainLinkReports(md *MoveDispatch) {
 func (md *MoveDispatch) runFolderPlay(ctx context.Context) {
 	m := &md.UI.Builder
 	if !md.stopPlay(ctx) {
-		md.send(ctx, m.StartFolder(clock.HumanTick(m.TickMs)))
+		md.change(ctx, func() { m.StartFolder(clock.HumanTick(m.TickMs)) })
 	}
 }
 
@@ -169,27 +178,20 @@ func (md *MoveDispatch) runPlay(ctx context.Context, a Sheet.Act) bool {
 	}
 	m := &md.UI.Builder
 	if !md.stopPlay(ctx) {
-		md.send(ctx, m.StartPlay(a.I, clock.HumanTick(m.TickMs)))
+		md.change(ctx, func() { m.StartPlay(a.I, clock.HumanTick(m.TickMs)) })
 	}
 	return true
 }
 
 func (md *MoveDispatch) playTick(ctx context.Context) bool {
 	m := &md.UI.Builder
-	if es, ok := m.NextFolderStep(m.Now); ok {
-		md.send(ctx, es)
-		return true
-	}
-	edits, ok := m.PlayTick(m.Now)
-	if !ok {
-		return false
-	}
-	md.send(ctx, edits)
-	return true
+	ticked := false
+	md.change(ctx, func() { ticked = m.NextFolderStep(m.Now) || m.PlayTick(m.Now) })
+	return ticked
 }
 
 func (md *MoveDispatch) stopPlay(ctx context.Context) bool {
-	end, was := md.UI.Builder.StopPlay()
-	md.send(ctx, end)
+	was := false
+	md.change(ctx, func() { was = md.UI.Builder.StopPlay() })
 	return was
 }

@@ -72,39 +72,53 @@ func (m Model) upTo(shown []int, all bool) [][]int {
 	return out
 }
 
-func (m Model) sumOver(leaves [][]int, e Edge) Axis.Ints {
-	var s Axis.Ints
-	for _, p := range leaves {
-		s = s.Add(m.amountAt(p, e).D)
-	}
-	return s
-}
-
-func (m Model) Through(step int, e Edge) Axis.Ints {
-	return m.sumOver(m.upTo(m.stepPath(step), true), e)
-}
-
 func (m Model) shownPath() []int { return m.stepPath(m.StepShown()) }
 
-func (m Model) target(e Edge) Axis.Ints {
-	return m.sumOver(m.upTo(m.shownPath(), true), e)
-}
+type Shown map[string]map[Edge]Axis.Ints
 
-func (m *Model) sends(want func(Edge) Axis.Ints) []Links.Envelope {
-	var out []Links.Envelope
-	m.SeedSent()
-	for _, l := range m.allLinks() {
-		e := Edge{From: l.From, To: l.To}
-		t := want(e)
-		if d := t.Sub(m.Sent[e]); !d.Zero() {
-			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{Pair: l.Name(), D: d}})
-			m.Sent[e] = t
+func (m Model) Shown() Shown {
+	out := Shown{}
+	put := func(p []int, d func(Amount) Axis.Ints) {
+		k := StepStore.PathKey(p)
+		out[k] = map[Edge]Axis.Ints{}
+		for e, a := range m.Amts[k] {
+			out[k][e] = d(a)
 		}
+	}
+	full := func(a Amount) Axis.Ints { return a.D }
+	if p := m.Play; p != nil {
+		for _, l := range p.Before {
+			put(l, full)
+		}
+		put(p.Path, func(a Amount) Axis.Ints { return a.After(p.K / max(1, p.Scale)) })
+		return out
+	}
+	for _, l := range m.upTo(m.shownPath(), true) {
+		put(l, full)
 	}
 	return out
 }
 
-func (m *Model) Sync() []Links.Envelope { return m.sends(m.target) }
+func (m Model) Changes(was Shown) []Links.Envelope {
+	now := m.Shown()
+	var out []Links.Envelope
+	for _, l := range m.allLinks() {
+		e := Edge{From: l.From, To: l.To}
+		var d Axis.Ints
+		for k := range now {
+			d = d.Add(now[k][e].Sub(was[k][e]))
+		}
+		for k := range was {
+			if _, ok := now[k]; !ok {
+				d = d.Sub(was[k][e])
+			}
+		}
+		if !d.Zero() {
+			out = append(out, Links.Envelope{To: l.To, Msg: Links.Amount{Pair: l.Name(), D: d}})
+		}
+	}
+	return out
+}
 
 func (m *Model) setAmount(p []int, e Edge, a Amount) error {
 	key := StepStore.PathKey(p)

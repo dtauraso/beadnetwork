@@ -27,14 +27,6 @@ func (m Model) stepLink(e StepEdge) (StepLink, bool) {
 	return StepLink{Link: l, D: a.D, Inc: a.Inc}, true
 }
 
-func (m Model) baseR(l Link.Link) int {
-	return l.Delta.R - m.Sent[Edge{From: l.From, To: l.To}].R*Link.ShownS(l.Delta.S)
-}
-
-func (m Model) rAfter(l Link.Link, steps int) int {
-	return m.baseR(l) + steps*Link.ShownS(l.Delta.S)
-}
-
 func IsAmountEdit(a Act) bool {
 	return a.I > 0 && (a.Op == OpLinkPress || a.Op == OpIncrement)
 }
@@ -62,12 +54,6 @@ func (m *Model) AmountEdit(a Act, sign int, typed *float64) (string, error) {
 			sign = a.Sign
 		}
 		cur.Step(a.K, sign)
-		if a.K == Axis.R {
-			l, _ := m.Link(e.From, e.To)
-			for m.rAfter(l, m.Through(step, e).R-m.amountAt(p, e).D.R+cur.D.R) < 0 {
-				cur.D.R++
-			}
-		}
 	case OpIncrement:
 		if refused := incEdit(&cur, a.K, sign, typed, name); refused != "" {
 			return refused, nil
@@ -100,29 +86,19 @@ func way(all StepStore.Lock, k string) int {
 	return 1
 }
 
-func (m *Model) headEdit(step int, op, k string, sign int, locks StepStore.Lock) (string, []Links.Envelope, error) {
+func (m *Model) headEdit(step int, op, k string, sign int, locks StepStore.Lock) (string, error) {
 	if sign == 0 {
-		return "", nil, nil
+		return "", nil
 	}
 	if m.StepIsParent(step) {
-		return m.refuseStep(step), nil, nil
+		return m.refuseStep(step), nil
 	}
 	p := m.stepPath(step)
 	refused := ""
-	var out []Links.Envelope
 	for _, e := range m.stepActive(step) {
-		l, _ := m.Link(e.From, e.To)
 		edge := Edge{From: e.From, To: e.To}
 		a := m.amountAt(p, edge)
 		name := m.name(step, edge)
-		stepR := func(sign int) {
-			switch {
-			case m.rAfter(l, m.Through(step, edge).R+sign*a.Inc.R) < 0:
-				refused = fmt.Sprintf("%s Δr: r + Δr would be below 0, so Δr stays at %v", name, a.D.R)
-			default:
-				a.Step(Axis.R, sign)
-			}
-		}
 		switch op {
 		case OpAllInc:
 			if r := incEdit(&a, k, sign, nil, name); r != "" {
@@ -133,17 +109,15 @@ func (m *Model) headEdit(step int, op, k string, sign int, locks StepStore.Lock)
 			case Links.KBoth:
 				a.Step(Axis.Phi, sign*way(locks, Axis.Phi))
 				a.Step(Axis.Theta, sign*way(locks, Axis.Theta))
-				stepR(sign * way(locks, Axis.R))
-			case Axis.R:
-				stepR(sign)
+				a.Step(Axis.R, sign*way(locks, Axis.R))
 			default:
 				a.Step(k, sign)
 			}
 		}
 		if err := m.setAmount(p, edge, a); err != nil {
-			return refused, out, err
+			return refused, err
 		}
 	}
 	m.ShownStep, m.StepClosed = step, false
-	return refused, out, nil
+	return refused, nil
 }

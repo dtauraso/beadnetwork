@@ -78,6 +78,7 @@ func (md *MoveDispatch) stopPlayFor(ctx context.Context, a Sheet.Act) {
 
 func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, typed *float64) {
 	md.stopPlayFor(ctx, a)
+	was := md.UI.Builder.Shown()
 	if a.Op != Builder.OpToastClose {
 		md.UI.Builder.Pressed = a
 	}
@@ -91,7 +92,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 			m.Refused = refused
 		}
 		md.persistStep()
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 		return
 	}
 	if Builder.IsStepHead(a) {
@@ -104,7 +105,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		if err != nil {
 			View.LogPersistErr("sheet_step_dir", md.UI.Builder.Root, err)
 		}
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 		return
 	}
 	if runSheetStructure(ctx, md, a, sign, typed) || runSheetTree(ctx, md, a) || runTreeStepOp(ctx, md, a) || runFramePop(md, a, typed) {
@@ -122,7 +123,7 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		md.UI.Builder.ToggleStepFold(a.I)
 	case Builder.OpStepShow:
 		md.UI.Builder.ShowStep(a, sign)
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 	case Builder.OpToastClose:
 		md.UI.Builder.Refused = ""
 	case Builder.OpNetFold:

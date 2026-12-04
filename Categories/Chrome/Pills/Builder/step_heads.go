@@ -8,7 +8,6 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type StepNode struct {
@@ -35,7 +34,7 @@ func IsStepHead(a Act) bool {
 	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllScale || a.Op == OpAllPlay)
 }
 
-func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) {
+func (m *Model) StepHeadEdit(a Act, sign int) (string, error) {
 	st := m.StepHead(a.I)
 	switch a.Op {
 	case OpAllLockCycle:
@@ -49,13 +48,13 @@ func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) 
 			*on, *way = false, 1
 		}
 		st.Both = st.Both && !*on
-		return "", nil, nil
+		return "", nil
 	case OpAllLocks:
 		st.ToggleBoth()
-		return "", nil, nil
+		return "", nil
 	case OpAllScale:
 		st.Scale = max(1, st.PlayScale()+sign)
-		return "", nil, nil
+		return "", nil
 	case OpAllInc:
 		return m.headEdit(a.I, a.Op, a.K, sign, StepStore.Lock{})
 	case OpAllLock:
@@ -73,7 +72,7 @@ func (m *Model) StepHeadEdit(a Act, sign int) (string, []Links.Envelope, error) 
 		if *way == 0 {
 			*way = 1
 		}
-		return "", nil, nil
+		return "", nil
 	}
 	if sign == 0 {
 		sign = a.Sign
@@ -103,12 +102,6 @@ func (m Model) presses(p []int) int {
 
 func (m Model) PlayPresses(step int) int { return m.presses(m.stepPath(step)) }
 
-func (m *Model) playTo(p *Play, presses int) []Links.Envelope {
-	return m.sends(func(e Edge) Axis.Ints {
-		return m.sumOver(p.Before, e).Add(m.amountAt(p.Path, e).After(presses))
-	})
-}
-
 func (m Model) Playing(step int) bool {
 	return m.Play != nil && slices.Equal(m.Play.Path, m.stepPath(step))
 }
@@ -130,7 +123,7 @@ func (m Model) scaleAt(p []int) int {
 	return StepStore.ReadStep(m.stepDir(p)).PlayScale()
 }
 
-func (m *Model) startRun(p []int, now int64) []Links.Envelope {
+func (m *Model) startRun(p []int, now int64) {
 	before := m.upTo(p, false)
 	before = slices.DeleteFunc(before, func(l []int) bool { return slices.Equal(l, p) })
 	if level := StepStore.LevelOf(p[:len(p)-1]); level == m.Level {
@@ -138,14 +131,14 @@ func (m *Model) startRun(p []int, now int64) []Links.Envelope {
 	}
 	scale := m.scaleAt(p)
 	m.Play = &Play{Path: slices.Clone(p), Before: before, N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
-	return m.playTo(m.Play, 0)
 }
 
-func (m *Model) StartPlay(step int, now int64) []Links.Envelope {
+func (m *Model) StartPlay(step int, now int64) {
 	if m.StepIsParent(step) {
-		return m.runFolder(m.leavesUnder(m.stepPath(step)), now)
+		m.runFolder(m.leavesUnder(m.stepPath(step)), now)
+		return
 	}
-	return m.startRun(m.stepPath(step), now)
+	m.startRun(m.stepPath(step), now)
 }
 
 const FileNetworkOpen = "network-open.bin"

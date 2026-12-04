@@ -30,10 +30,11 @@ func runSheetTree(ctx context.Context, md *MoveDispatch, a Sheet.Act) bool {
 			crossTo(md, p)
 			return true
 		}
+		was := m.Shown()
 		if err := m.TreeGo(p); err != nil {
 			View.LogPersistErr("sheet_tree_go", m.Root, err)
 		}
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 	default:
 		return false
 	}
@@ -96,6 +97,7 @@ func runTreeStepOp(ctx context.Context, md *MoveDispatch, a Sheet.Act) bool {
 	}
 	m := &md.UI.Builder
 	p := StepStore.ParsePath(a.Node)
+	was := m.Shown()
 	switch {
 	case len(p) == 0:
 	case m.OpenTop > 0 && len(p) == 1 && a.Op != Builder.OpTreeInner:
@@ -110,7 +112,7 @@ func runTreeStepOp(ctx context.Context, md *MoveDispatch, a Sheet.Act) bool {
 		if err != nil {
 			View.LogPersistErr("sheet_tree_inner", m.Root, err)
 		}
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 	default:
 		dropped, err := false, error(nil)
 		if a.Op == Builder.OpTreeDrop {
@@ -125,7 +127,7 @@ func runTreeStepOp(ctx context.Context, md *MoveDispatch, a Sheet.Act) bool {
 		if err != nil {
 			View.LogPersistErr("sheet_tree_step", m.Root, err)
 		}
-		md.ShowStep(ctx)
+		md.ShowStep(ctx, was)
 	}
 	return true
 }

@@ -3,14 +3,12 @@ package Builder
 import (
 	"context"
 	"math"
-	"slices"
 	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 type (
@@ -50,7 +48,6 @@ type Model struct {
 
 	Amts      map[string]map[Edge]Amount
 	Leaves    [][]int
-	Sent      map[Edge]Axis.Ints
 	Play      *Play
 	Folder    *FolderRun
 	CardsOpen map[StepEdge]bool
@@ -81,24 +78,6 @@ type Model struct {
 }
 
 func (m Model) On() bool { return len(m.Nodes) > 0 }
-
-func (m *Model) SeedSent() {
-	if m.Sent == nil {
-		m.Sent = map[Edge]Axis.Ints{}
-	}
-	pairs := m.allLinks()
-	for e := range m.Sent {
-		if !slices.ContainsFunc(pairs, func(l Link.Link) bool { return l.From == e.From && l.To == e.To }) {
-			delete(m.Sent, e)
-		}
-	}
-	for _, l := range pairs {
-		e := Edge{From: l.From, To: l.To}
-		if _, ok := m.Sent[e]; !ok {
-			m.Sent[e] = m.target(e)
-		}
-	}
-}
 
 func (m Model) Node(id string) Links.Node {
 	if m.Read == nil {

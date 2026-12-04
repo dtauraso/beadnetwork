@@ -3,7 +3,6 @@ package Builder
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
 func (m Model) leavesUnder(p []int) [][]int {
@@ -16,12 +15,12 @@ func (m Model) leavesUnder(p []int) [][]int {
 	return out
 }
 
-func (m *Model) runFolder(paths [][]int, now int64) []Links.Envelope {
+func (m *Model) runFolder(paths [][]int, now int64) {
 	if len(paths) == 0 {
-		return nil
+		return
 	}
 	m.Folder = &FolderRun{Paths: paths}
-	return m.startRun(paths[0], now)
+	m.startRun(paths[0], now)
 }
 
 const OpFolderPlay = "folder-play"
@@ -39,43 +38,38 @@ func (m Model) folderPlayChip() *Board.Chip {
 	return &c
 }
 
-func (m *Model) StartFolder(now int64) []Links.Envelope {
-	return m.runFolder(m.leavesUnder(StepStore.LevelPath(m.Level)), now)
+func (m *Model) StartFolder(now int64) {
+	m.runFolder(m.leavesUnder(StepStore.LevelPath(m.Level)), now)
 }
 
-func (m *Model) NextFolderStep(now int64) ([]Links.Envelope, bool) {
+func (m *Model) NextFolderStep(now int64) bool {
 	f := m.Folder
 	if f == nil || m.Play != nil {
-		return nil, false
+		return false
 	}
 	if f.I++; f.I >= len(f.Paths) {
 		m.Folder = nil
-		return nil, false
+		return false
 	}
-	return m.startRun(f.Paths[f.I], now), true
+	m.startRun(f.Paths[f.I], now)
+	return true
 }
 
-func (m *Model) StopPlay() (end []Links.Envelope, was bool) {
-	folder := m.Folder != nil
-	m.Folder = nil
-	p := m.Play
-	if p == nil {
-		return nil, folder
-	}
-	m.Play = nil
-	return m.playTo(p, p.N), true
+func (m *Model) StopPlay() bool {
+	was := m.Folder != nil || m.Play != nil
+	m.Folder, m.Play = nil, nil
+	return was
 }
 
-func (m *Model) PlayTick(now int64) ([]Links.Envelope, bool) {
+func (m *Model) PlayTick(now int64) bool {
 	p := m.Play
 	if p == nil || now < p.At {
-		return nil, false
+		return false
 	}
 	p.At = now + 1
 	p.K++
-	edits := m.playTo(p, p.K/max(1, p.Scale))
 	if p.K >= p.N {
 		m.Play = nil
 	}
-	return edits, true
+	return true
 }

@@ -20,16 +20,13 @@ func (m Model) stepCard(step int, l StepLink) *Fill.Card {
 }
 
 func (m Model) turnCard(step int, l StepLink) *Fill.Card {
-	c := &Fill.Card{Heads: [3]string{"this step turns", "one press", "ends at"}}
+	c := &Fill.Card{Heads: [3]string{"this step turns", "one press", ""}}
 	act := func(op, k string) Act { return Act{Op: op, Node: l.From, To: l.To, K: k, I: step} }
-	through := m.Through(step, Edge{From: l.From, To: l.To})
 	for _, a := range axes {
 		press := act(OpLinkPress, a.k)
-		r := Fill.CardRow{Axis: a.label, A: stepper(signed(a.delta(l)), press, false), B: stepper(itoa(a.times(l)), act(OpIncrement, a.k), true), Total: itoa(*through.At(a.k))}
+		r := Fill.CardRow{Axis: a.label, A: stepper(signed(a.delta(l)), press, false), B: stepper(itoa(a.times(l)), act(OpIncrement, a.k), true)}
 		r.A.Faded = a.delta(l) == 0
-		if a.k == Axis.R {
-			m.rRow(c, &r, l, through)
-		} else {
+		if a.k != Axis.R {
 			d := boardDial(axisDial(l.D, a.k))
 			d.Inc = float32(a.times(l))
 			r.Dial = &d
@@ -37,14 +34,4 @@ func (m Model) turnCard(step int, l StepLink) *Fill.Card {
 		c.Rows = append(c.Rows, r)
 	}
 	return c
-}
-
-func (m Model) rRow(c *Fill.Card, r *Fill.CardRow, l StepLink, through Axis.Ints) {
-	start, end := m.rAfter(l.Link, through.R-l.D.R), m.rAfter(l.Link, through.R)
-	r.Ruler = &Board.Ruler{Start: float32(start), Delta: float32(end - start), Most: float32(max(start, end)) * 1.25}
-	atZero := end <= 0
-	r.A.DownDim = atZero
-	if atZero {
-		c.Foot = "r is at 0, the closest it can go. " + c.Foot
-	}
 }
