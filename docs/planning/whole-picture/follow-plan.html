@@ -111,7 +111,7 @@
 <li><b>▶ takes back nothing.</b> <code>runFolderPlay</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:158</code>) only starts the play. Make it, for every step under the open level and every pair with non-zero press sums, queue an amount of minus those sums in <code>m.Out</code>, set the sums to zero and write them, then send at once, the same way <code>ShowStep</code> sends a press. These leave at t0, two ticks before the first play tick (diagram 22).</li>
 <li><b>▶ sends nothing.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>. These do not touch the press sums.</li>
 <li><b>A refusal reaches the UI only as a sentence.</b> When B refuses an amount, it sets <code>Refused</code> to a message (<code>Categories/Node/Links/amount.go:12</code>), and the UI only shows it (<code>Categories/Scene/Dispatch/move_dispatch.go:139</code>). The UI cannot tell from that which amount to leave out. Make the refusal also name the pair and the amount, and have the UI take that amount back off the press sums of the step it was pressed in.</li>
-<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 2 asks whether it goes.</li>
+<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 1 asks whether it goes.</li>
 <li><b>Send them on the tick.</b> <code>DrainLinkReports</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:145</code>) calls <code>PlayTick</code> but only redraws. Have it send <code>TakeOut()</code> the same way <code>ShowStep</code> does, so each tick's amounts reach the nodes.</li>
 </ol>
 
@@ -123,7 +123,6 @@
 
 <h2>Questions</h2>
 <ol>
-<li>If C has two pairs in, B→C and E→C, an amount on B→C makes Pairs place C from B from then on, until an amount on E→C. Is that right?</li>
 <li>A ref turn on B today moves the nodes B leads to, one level, without any step (<code>pairs.go:118</code>). That is a move no step asked for. Should it stay, or should a ref turn move only B?</li>
 <li>Should step 2's amount wait until Pairs has stored B's new place from step 1, or is the two-tick gap before step 2 enough (diagram 22)? If Pairs is late, C gets placed from where B was.</li>
 <li>With a loop A→B→C→A, a step on C→A places A from C. Should a node the scene starts from ever be placed from a pair?</li>
