@@ -59,6 +59,22 @@
 <figcaption>Three edges, three pairs. A node connects to the pair of each edge it is on.</figcaption>
 </figure>
 
+<h2>The data in each pair</h2>
+<p>Today one <code>Pairs</code> holds this data for every edge (<code>Categories/Node/Pairs/pairs.go:23</code>). Each piece moves into the pair it belongs to.</p>
+<table>
+<tr><th>In Pairs today</th><th>In pair (A, B)</th></tr>
+<tr><td><code>pairs []Link.Link</code>, every edge</td><td>the link A→B</td></tr>
+<tr><td><code>places map[node]Place</code>, every node</td><td>A's place and B's place</td></tr>
+<tr><td><code>refs map[node]Ref</code>, every node</td><td>A's ref and B's ref</td></tr>
+<tr><td><code>follows map[node]pair</code>, the pair each node last followed</td><td>whether B last followed A→B</td></tr>
+<tr><td><code>seeded</code>, <code>seededAt</code>, the links and places at load</td><td>the link A→B and the places of A and B at load</td></tr>
+</table>
+
+<h2>Questions</h2>
+<ol>
+<li>A node on several edges is in several pairs, so its place and ref are in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
+</ol>
+
 <h2>What is there today</h2>
 <ul>
 <li>There is one <code>Pairs</code> goroutine for all edges, not one pair per edge (<code>Categories/Node/Pairs/run.go</code>).</li>
