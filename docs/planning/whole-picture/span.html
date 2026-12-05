@@ -20,6 +20,7 @@
 <li><b>There are n spans for n edges.</b></li>
 <li><b>A node's ref is in the node, not in a span.</b></li>
 <li><b>The UI does what Pairs was doing.</b> For the edges the user is changing, it uses the span data and the node data.</li>
+<li><b>The UI saves and draws.</b></li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
@@ -79,16 +80,13 @@
 <tr><td>Places B when B reports it moved: A's place plus the A→B vector turned by A's ref, snapped to the grid (<code>pairs.go:128</code>)</td><td>Places B from span (A, B)'s link and places and A's ref from node A</td></tr>
 <tr><td>On a ref turn on A, places the nodes A's pairs lead to (<code>pairs.go:118</code>)</td><td>Moves the spans around A by the ref change, with A's ref from node A</td></tr>
 <tr><td>Takes node reports on <code>nodesToPairs</code> and keeps a copy of every place, ref, pair and follow (<code>pairs.go:23</code>)</td><td>Keeps no copy: it reads the spans and nodes of the edges being changed</td></tr>
-<tr><td>Saves places and pairs to <code>pairs.bin</code> (<code>file.go:134</code>)</td><td>Question 2</td></tr>
-<tr><td>Draws pair lines, ref arrows, ticks and centres (<code>block.go</code>)</td><td>Question 3</td></tr>
+<tr><td>Saves places and pairs to <code>pairs.bin</code> (<code>file.go:134</code>)</td><td>The UI saves the span data</td></tr>
+<tr><td>Draws pair lines, ref arrows, ticks and centres (<code>block.go</code>)</td><td>The UI draws the spans and ref arrows</td></tr>
 </table>
 
 <h2>Questions</h2>
 <ol>
-<li>A node on several edges is in several spans, so its place is in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
-<li>Who saves the span data: each span, or the UI?</li>
-<li>Who draws the spans and ref arrows: each span, each node, or the UI?</li>
-</ol>
+<li>A node on several edges is in several spans, so its place is in each of them. Which copy is the node's, and how do the others learn when it changes?</li></ol>
 
 <h2>What is there today</h2>
 <ul>
