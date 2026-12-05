@@ -22,6 +22,16 @@
 <li>When C gets an amount on B→C, C reports Moved and follows B→C (<code>Categories/Node/Links/amount.go:16</code>), and Pairs places C at B's place plus B→C turned by B's ref (<code>Categories/Node/Pairs/pairs.go:128</code>).</li>
 </ul>
 
+<h2>The zero amount</h2>
+<p>Follow is not a new message. It is the ordinary <code>Links.Amount</code>, sent with a change of zero on every axis.</p>
+<table>
+<tr><th>What</th><td><code>Links.Amount{Pair: "B→C", D: φ0 θ0 r0}</code>, addressed to C, the node at the head of the pair.</td></tr>
+<tr><th>What C does with it</th><td>Exactly what it does with any amount (<code>Categories/Node/Links/amount.go:5</code>). It adds D to its sum on B→C, so the sum stays the same. It sets follow to B→C and reports Moved. The add does nothing. The message exists only for the Moved it triggers, and Moved is what makes Pairs place C again from B's current place.</td></tr>
+<tr><th>Who sends it</th><td>The UI, which here means Go, not the webview. The Builder model queues it in <code>m.Out</code> (<code>Categories/Chrome/Pills/Builder/step_amounts.go</code>), and <code>MoveDispatch.send</code> takes it with <code>TakeOut()</code> and hands it to <code>Links.Send</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:109</code>). The webview only forwards the button press.</td></tr>
+<tr><th>When, today</th><td>Never. <code>press</code> returns before queueing anything when the change is zero (<code>step_amounts.go:67</code>), and ▶ sends no amounts of any size.</td></tr>
+<tr><th>When, proposed</th><td>(a) The moment the user presses the follow chip, the same way a φ+ press goes out now: <code>runStepHead</code> → <code>ShowStep</code> → <code>send</code>.<br>(b) Again on the follow step's one play tick, when ▶ replays the step (diagram 24).</td></tr>
+</table>
+
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
@@ -37,7 +47,7 @@
 <svg class="v" viewBox="0 0 520 300" role="img" aria-label="The folder play runs step 1, which sends B an amount on A→B each tick until its total, so Pairs moves B. Then it runs step 2, which sends C a zero amount on B→C once, so Pairs places C from B's new place.">
   <rect class="ui-box" x="160" y="10" width="200" height="36" rx="6"/><text x="260" y="33" text-anchor="middle">folder ▶</text>
   <rect class="ui-box" x="30" y="76" width="200" height="48" rx="6"/><text x="130" y="96" text-anchor="middle">step 1: A→B φ+3</text><text class="small" x="130" y="114" text-anchor="middle">sends φ+1 each tick, 3 ticks</text>
-  <rect class="ui-box" x="290" y="76" width="200" height="48" rx="6"/><text x="390" y="96" text-anchor="middle">step 2: B→C follow</text><text class="small" x="390" y="114" text-anchor="middle">sends a zero amount, 1 tick</text>
+  <rect class="ui-box" x="290" y="76" width="200" height="48" rx="6"/><text x="390" y="96" text-anchor="middle">step 2: B→C follow</text><text class="small" x="390" y="114" text-anchor="middle">sends C φ0 θ0 r0 once, 1 tick</text>
   <rect class="node-box" x="30" y="156" width="200" height="36" rx="6"/><text class="n" x="130" y="179" text-anchor="middle">B: sum += φ1, Moved</text>
   <rect class="node-box" x="290" y="156" width="200" height="36" rx="6"/><text class="n" x="390" y="179" text-anchor="middle">C: sum unchanged, Moved</text>
   <rect class="link-box" x="30" y="226" width="200" height="48" rx="6"/><text class="l" x="130" y="246" text-anchor="middle">Pairs moves B</text><text class="small" x="130" y="264" text-anchor="middle">arrow B→C comes loose</text>
@@ -47,7 +57,7 @@
   <path class="arrow" d="M130,125 L130,154"/><path class="arrow" d="M390,125 L390,154"/>
   <path class="arrow-node" d="M130,193 L130,224"/><path class="arrow-node" d="M390,193 L390,224"/>
 </svg>
-<figcaption>Step 2 changes none of C's data. It only makes Pairs apply C's same sum again at B's new place.</figcaption>
+<figcaption>Step 2 changes none of C's data. It only makes Pairs apply C's same sum again at B's new place. "UI" in these boxes means the Builder model and MoveDispatch in Go; diagram 24 shows on which tick each amount leaves.</figcaption>
 </figure>
 
 <h2>22. An amount and a zero amount, at C</h2>
@@ -109,6 +119,44 @@
 <figcaption>Today the user can already make C follow B by pressing a pair forward and back, because every amount reports Moved. The step can't keep it: it stores the net amount, zero, which is the same as no press. The follow chip makes "follow" something a step holds and ▶ replays.</figcaption>
 </figure>
 
+<h2>24. When each amount leaves, in a folder play</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">Pairs</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 330" role="img" aria-label="Human ticks t0 to t6. At t0 the folder play starts step 1, which plays from t2. On t2, t3 and t4 the UI sends B an amount of φ+1 on A→B, B adds it and reports Moved, and Pairs moves B. Step 1 ends at t4 and step 2 starts with its tick at t6. On t6 the UI sends C a zero amount on B→C, C adds zero and reports Moved, and Pairs places C from B's new place. Nothing between t4 and t6 waits for Pairs to finish moving B.">
+  <text class="small" x="10" y="64" style="fill: var(--ui)">UI</text>
+  <text class="small n" x="10" y="134">B</text>
+  <text class="small n" x="10" y="194">C</text>
+  <text class="small l" x="10" y="254">Pairs</text>
+  <path class="tick" d="M60,60 L500,60"/><path class="tick" d="M60,130 L500,130"/><path class="tick" d="M60,190 L500,190"/><path class="tick" d="M60,250 L500,250"/>
+  <text class="small" x="80" y="300" text-anchor="middle">t0</text><text class="small" x="142" y="300" text-anchor="middle">t1</text><text class="small" x="204" y="300" text-anchor="middle">t2</text><text class="small" x="266" y="300" text-anchor="middle">t3</text><text class="small" x="328" y="300" text-anchor="middle">t4</text><text class="small" x="390" y="300" text-anchor="middle">t5</text><text class="small" x="452" y="300" text-anchor="middle">t6</text>
+  <text class="small" x="276" y="322" text-anchor="middle">human ticks, read by DrainLinkReports</text>
+
+  <rect class="ui-box" x="62" y="48" width="36" height="24" rx="4"/><text class="small" x="80" y="64" text-anchor="middle">▶</text>
+  <text class="small" x="80" y="38" text-anchor="middle">step 1 At = t0+2</text>
+
+  <circle class="ui-box" cx="204" cy="60" r="6"/><circle class="ui-box" cx="266" cy="60" r="6"/><circle class="ui-box" cx="328" cy="60" r="6"/>
+  <text class="small mono" x="266" y="38" text-anchor="middle">A→B φ+1, ×3</text>
+  <path class="arrow" d="M204,67 L204,124"/><path class="arrow" d="M266,67 L266,124"/><path class="arrow" d="M328,67 L328,124"/>
+  <circle class="node-box" cx="204" cy="130" r="5"/><circle class="node-box" cx="266" cy="130" r="5"/><circle class="node-box" cx="328" cy="130" r="5"/>
+  <text class="small" x="266" y="152" text-anchor="middle">sum +φ1, Moved</text>
+  <path class="arrow-node" d="M210,134 L226,244"/><path class="arrow-node" d="M272,134 L288,244"/><path class="arrow-node" d="M334,134 L350,244"/>
+  <text class="small l" x="290" y="272" text-anchor="middle">moves B, three times</text>
+
+  <circle class="ui-box" cx="452" cy="60" r="6"/>
+  <text class="small mono" x="452" y="38" text-anchor="middle">B→C φ0</text>
+  <path class="arrow" d="M452,67 L452,184"/>
+  <circle class="node-box" cx="452" cy="190" r="5"/>
+  <text class="small" x="452" y="212" text-anchor="middle">sum +0, Moved</text>
+  <path class="arrow-node" d="M452,216 L452,244"/>
+  <text class="small l" x="452" y="272" text-anchor="middle">places C from B</text>
+
+  <path class="tick dash" d="M334,88 L446,88"/>
+  <text class="small" x="390" y="84" text-anchor="middle">step 2 At = t4+2</text>
+  <text class="small" x="390" y="104" text-anchor="middle">nothing waits for Pairs</text>
+</svg>
+<figcaption>Proposed, Steps 4 and 5. Step 1's play waits until t2 (<code>At = now + 2</code>, <code>step_heads.go:130</code>) and then sends one φ+1 per tick. It ends at t4. <code>NextFolderStep</code> starts step 2 with its own <code>At = now + 2</code>, and a follow plays one tick (<code>N = max(1, 0)</code>), so the zero amount leaves at t6. The only thing ordering it after B's moves is that two-tick gap. <code>Settle</code> only increments a counter (<code>Categories/Scene/Dispatch/sheet_hits.go:139</code>), so neither a press nor a play waits for Pairs to store B's new place.</figcaption>
+</figure>
+
 <h2>Steps</h2>
 <ol>
 <li><b>A follow on a pair in a step.</b> Add a "follow" chip to each pair in a step. Pressing it stores the pair in the step with a zero amount and sends the node <code>Links.Amount{Pair: "B→C"}</code> with no change. <code>press</code> no longer drops a zero amount when it is a follow. Nothing in the network changes: <code>amount.go</code> already sets Moved for a zero amount.</li>
@@ -130,6 +178,7 @@
 <li>If C has two pairs in, B→C and E→C, a follow on B→C makes C follow B→C from then on. Is that right?</li>
 <li>A ref turn on B today moves C one level without any step (<code>pairs.go:115</code>). Should that stay, or should a ref turn also wait for a follow step?</li>
 <li>Should a follow be something a step can hold together with an amount on the same pair, or is a pair in a step either an amount or a follow?</li>
+<li>Should step 2's zero amount wait until Pairs has stored B's new place from step 1, or is the two-tick gap before step 2 enough (diagram 24)? If Pairs is late, C gets placed from where B was.</li>
 </ol>
 
 </main>
