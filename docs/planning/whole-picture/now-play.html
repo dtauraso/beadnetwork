@@ -1,0 +1,59 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now: Play</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="who.html">Before: Who</a><a href="press.html">Before: A press</a><a href="load.html">Before: Load, connect</a><a href="one-sum.html">Before: One sum</a><a href="place.html">Before: B's place</a><a href="follow.html">Before: Follow</a><a href="follow-plan.html">Before: Follow plan</a><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-play.html" aria-current="page">Now: Play</a><a href="span.html">Now: A span</a></nav>
+
+<h1>Steps, press sums and ▶</h1>
+<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it.</p>
+
+<h2>The design</h2>
+<ol>
+<li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to. Nothing moves on from there.</li>
+<li><b>Press sums.</b> For each step, the UI holds three sums for each pair: φ, θ and r. A press on a pair in a step sends the node its amount and adds that amount to the step's press sums for that pair. An amount the node refuses is not in the press sums, so the take-back only sends back what the node added. The press sums are separate from the step's content, which is what ▶ plays.</li>
+<li><b>The ▶ belongs to the parent of the visible step cards.</b> A step card has none. The one ▶ sits in the bar above the cards, at the top level too. It plays the steps under that parent: the visible cards in order, and the steps inside any card that holds steps.</li>
+<li><b>▶ takes back, then plays.</b> When ▶ is pressed, the UI goes through every step under it and every pair. It sends the node the inverse of the press sums on that pair, and adds the same inverse to the press sums, so they are back to zero. Then it sends the steps to the nodes, in order.</li>
+<li><b>Play does not add to the press sums.</b> They record presses only, so the user never builds up a queue of changes. There are three numbers per pair per step, and each ▶ clears them.</li>
+<li><b>Each node a step sends to is placed by the UI</b>, as in <a href="now-press.html">Now: A press</a>. In step 2 on B→C, the UI places C from span (B, C)'s link and the place and ref that node B gives it, so C follows B.</li>
+</ol>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>29. Press, then ▶ twice</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 250" role="img" aria-label="Step 1 has φ+3 on A→B. The user presses φ+3: B is at φ3 and the press sums are φ3. The first ▶ sends B −φ3, so B is at φ0 and the press sums are 0, then plays φ+3, so B is at φ3. The second ▶ sends nothing back and plays φ+3, so B is at φ6.">
+  <text class="small" x="120" y="24" text-anchor="middle">the user</text>
+  <text class="small" x="300" y="24" text-anchor="middle">UI sends B</text>
+  <text class="small" x="410" y="24" text-anchor="middle">B</text>
+  <text class="small" x="480" y="24" text-anchor="middle">press sums</text>
+  <rect class="ui-box" x="20" y="40" width="200" height="40" rx="5"/><text x="120" y="65" text-anchor="middle">press φ+3 in step 1</text>
+  <text class="title" x="300" y="65" text-anchor="middle" style="fill: var(--ui)">φ +3</text><text class="n" x="410" y="65" text-anchor="middle">φ3</text><text x="480" y="65" text-anchor="middle">φ3</text>
+  <rect class="ui-box" x="20" y="96" width="200" height="60" rx="5"/><text x="120" y="122" text-anchor="middle">▶</text><text class="small" x="120" y="142" text-anchor="middle">take back, then play</text>
+  <text class="title" x="300" y="116" text-anchor="middle" style="fill: var(--ui)">φ −3</text><text class="n" x="410" y="116" text-anchor="middle">φ0</text><text x="480" y="116" text-anchor="middle">0</text>
+  <text class="title" x="300" y="146" text-anchor="middle" style="fill: var(--ui)">φ +3</text><text class="n" x="410" y="146" text-anchor="middle">φ3</text><text x="480" y="146" text-anchor="middle">0</text>
+  <rect class="ui-box" x="20" y="172" width="200" height="60" rx="5"/><text x="120" y="198" text-anchor="middle">▶ again</text><text class="small" x="120" y="218" text-anchor="middle">nothing to take back</text>
+  <text class="title" x="300" y="192" text-anchor="middle" style="fill: var(--muted)">nothing</text><text class="n" x="410" y="192" text-anchor="middle">φ3</text><text x="480" y="192" text-anchor="middle">0</text>
+  <text class="title" x="300" y="222" text-anchor="middle" style="fill: var(--ui)">φ +3</text><text class="n" x="410" y="222" text-anchor="middle">φ6</text><text x="480" y="222" text-anchor="middle">0</text>
+</svg>
+<figcaption>A second ▶ adds the step again.</figcaption>
+</figure>
+
+<h2>Questions</h2>
+<ol>
+<li>When B refuses an amount, the UI must know which amount to leave out of the press sums. Today a refusal reaches the UI only as a sentence. What should B send back?</li>
+</ol>
+
+</main>
+</body>
+</html>

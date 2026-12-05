@@ -1,0 +1,98 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now: Who</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="who.html">Before: Who</a><a href="press.html">Before: A press</a><a href="load.html">Before: Load, connect</a><a href="one-sum.html">Before: One sum</a><a href="place.html">Before: B's place</a><a href="follow.html">Before: Follow</a><a href="follow-plan.html">Before: Follow plan</a><a href="now-who.html" aria-current="page">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a></nav>
+
+<h1>Who holds what</h1>
+<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it.</p>
+
+<h2>The design</h2>
+<ol>
+<li><b>There is no Pairs.</b> There is one <a href="span.html">span</a> per edge.</li>
+<li><b>A node holds its own ref and place.</b> It gives them to the UI.</li>
+<li><b>A span holds the link A→B and whether B last followed it.</b> It holds no place and no ref.</li>
+<li><b>The UI does the work, saves and draws.</b> For the edges the user is changing, it uses the span data and the node data, and keeps no copy.</li>
+<li><b>The UI holds the steps.</b> That is each step's content, its press sums, the shown step and the play (<a href="now-play.html">Now: Play</a>).</li>
+</ol>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>25. Who sends what</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 330" role="img" aria-label="The UI sends a node the amounts the user enters. A node gives the UI its place and ref. The UI reads the spans of the edges being changed. The UI saves the span data and draws to the webview.">
+  <rect class="ui-box" x="160" y="130" width="200" height="56" rx="8"/>
+  <text class="title" x="260" y="163" text-anchor="middle" style="fill: var(--ui)">UI</text>
+  <rect class="node-box" x="20" y="10" width="170" height="50" rx="8"/>
+  <text class="title n" x="105" y="40" text-anchor="middle">node × N</text>
+  <rect class="link-box" x="330" y="10" width="170" height="50" rx="8"/>
+  <text class="title l" x="415" y="40" text-anchor="middle">span × n</text>
+  <rect class="plain-box" x="20" y="260" width="170" height="50" rx="8"/>
+  <text x="105" y="282" text-anchor="middle">span data file</text><text class="small" x="105" y="299" text-anchor="middle">saved by the UI</text>
+  <rect class="screen-box" x="330" y="260" width="170" height="50" rx="8"/>
+  <text class="title" x="415" y="290" text-anchor="middle" style="fill: var(--screen)">webview</text>
+
+  <path class="arrow-ui" d="M190,128 L110,64"/>
+  <text class="small" x="138" y="112" text-anchor="end" style="fill: var(--ui)">Amount</text>
+  <path class="arrow-node" d="M150,64 L222,126"/>
+  <text class="small n" x="196" y="84">place, ref</text>
+  <path class="arrow dash" d="M370,64 L300,126"/>
+  <text class="small" x="346" y="108">read: link, follow</text>
+  <path class="arrow-ui" d="M210,190 L120,256"/>
+  <text class="small" x="150" y="230" text-anchor="end" style="fill: var(--ui)">saves</text>
+  <path class="arrow-ui" d="M310,190 L400,256"/>
+  <text class="small" x="370" y="230" style="fill: var(--ui)">draws</text>
+</svg>
+<figcaption>"UI" means the Builder model and the dispatch in Go, not the webview. The webview only shows what the UI draws.</figcaption>
+</figure>
+
+<h2>26. What each one holds</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 380" role="img" aria-label="A node holds its ref, its place and its Δ sums. Span (A, B) holds the link A→B and whether B last followed it. The UI holds each step's content, its press sums, the shown step and the play, and no copy of a node or a span.">
+  <rect class="node-box" x="20" y="20" width="480" height="100" rx="10"/>
+  <text class="title n" x="36" y="46">node</text>
+  <rect class="plain-box" x="36" y="62" width="140" height="40" rx="5"/><text x="106" y="87" text-anchor="middle">ref</text>
+  <rect class="plain-box" x="190" y="62" width="140" height="40" rx="5"/><text x="260" y="87" text-anchor="middle">place</text>
+  <rect class="plain-box" x="344" y="62" width="140" height="40" rx="5"/><text x="414" y="87" text-anchor="middle">Δ sums</text>
+
+  <rect class="link-box" x="20" y="140" width="480" height="100" rx="10"/>
+  <text class="title l" x="36" y="166">span (A, B) — one per edge</text>
+  <rect class="plain-box" x="36" y="182" width="217" height="40" rx="5"/><text x="144" y="207" text-anchor="middle">link A→B</text>
+  <rect class="plain-box" x="267" y="182" width="217" height="40" rx="5"/><text x="375" y="207" text-anchor="middle">B last followed A→B?</text>
+
+  <rect class="ui-box" x="20" y="260" width="480" height="100" rx="10"/>
+  <text class="title" x="36" y="286" style="fill: var(--ui)">UI</text>
+  <rect class="plain-box" x="36" y="302" width="106" height="40" rx="5"/><text x="89" y="327" text-anchor="middle">step content</text>
+  <rect class="plain-box" x="150" y="302" width="106" height="40" rx="5"/><text x="203" y="327" text-anchor="middle">press sums</text>
+  <rect class="plain-box" x="264" y="302" width="106" height="40" rx="5"/><text x="317" y="327" text-anchor="middle">shown step</text>
+  <rect class="plain-box" x="378" y="302" width="106" height="40" rx="5"/><text x="431" y="327" text-anchor="middle">play</text>
+</svg>
+<figcaption>Nothing holds a copy of another's data. The UI reads the spans and nodes of the edges being changed when it needs them.</figcaption>
+</figure>
+
+<h2>Questions</h2>
+<ol>
+<li>Where do Connect and Disconnect go now that there is no Pairs?</li>
+<li>At load, where does a node get its place? Before, load read it from <code>base/</code>, <code>drag/</code> and <code>pairs.bin</code>.</li>
+<li>Who saves a node's place, and to which file? The UI saves the span data. Before, <code>pairs.bin</code> held the places.</li>
+<li>Is span (A, B)'s link the same thing as B's Δ sum on A→B, or does B still hold its Δ sums apart from the span?</li>
+</ol>
+
+</main>
+</body>
+</html>
