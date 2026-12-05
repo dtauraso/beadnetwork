@@ -17,7 +17,7 @@
 <ol>
 <li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to. Nothing moves on from there.</li>
 <li><b>Press sums.</b> For each step, the UI holds three sums for each pair: φ, θ and r. A press on a pair in a step sends the node its amount, as now, and adds that amount to the step's press sums for that pair. They are separate from the step's content, which is what ▶ plays.</li>
-<li><b>Only the folder has a ▶.</b> A step card has none. The folder ▶ plays the steps of the open level.</li>
+<li><b>The ▶ belongs to the parent of the visible step cards.</b> A step card has none. The one ▶ sits in the bar above the cards, at the top level too, and plays the steps under that parent: the visible cards, in order, and the steps inside any of them that hold steps.</li>
 <li><b>▶ takes back, then plays.</b> When ▶ is pressed, for every step under it and every pair, the UI sends the node the inverse of the press sums on that pair, and adds the same inverse to the press sums, so they are back to zero. Then it sends the steps to the nodes, in order.</li>
 <li><b>Play does not add to the press sums.</b> They record presses only. So the user never builds up a queue of changes: three numbers per pair per step, cleared by each ▶.</li>
 </ol>
@@ -26,7 +26,7 @@
 <h2>What is there today</h2>
 <ul>
 <li>A press on a pair sends the node an amount at once, and the step stores the total pressed (<code>Categories/Chrome/Pills/Builder/step_amounts.go:64</code>).</li>
-<li>A step card has no ▶; it keeps its ×scale. The folder ▶ is the only play, and it plays each step under the level one after another (<code>step_folder.go:45</code>).</li>
+<li>A step card has no ▶; it keeps its ×scale. The ▶ above the cards is the only play, shown whenever there are cards (<code>links_scope.go:59</code>), and it plays each step under the cards' parent one after another (<code>step_folder.go:45</code>).</li>
 <li>The play only counts presses up to each step's total and shows "■ step i/n". It sends nothing to any node (<code>step_folder.go:64</code>).</li>
 <li>When C gets an amount on B→C, C adds it to its sum on B→C, reports Moved and follows B→C (<code>Categories/Node/Links/amount.go:5</code>). Pairs places C at B's current place plus that sum turned by B's ref (<code>Categories/Node/Pairs/pairs.go:128</code>).</li>
 <li>Pairs places only the node that reported Moved (<code>pairs.go:115</code>). Nothing moves on from there, so a chain or a loop of pairs needs no loop check.</li>
