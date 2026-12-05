@@ -110,7 +110,7 @@
 <li><b>There are no press sums.</b> A step stores only its content, <code>StepStore.Amount{D, Inc}</code> per pair (<code>Categories/Chrome/Pills/Builder/StepStore/amounts.go:28</code>). Add three press sums per pair per step, stored beside <code>D</code> in the pair's folder under <code>amounts/</code>, one file per axis. <code>press</code> (<code>step_amounts.go:64</code>) adds each amount it sends to them.</li>
 <li><b>▶ takes back nothing.</b> <code>runFolderPlay</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:158</code>) only starts the play. Make it, for every step under the open level and every pair with non-zero press sums, queue an amount of minus those sums in <code>m.Out</code>, set the sums to zero and write them, then send at once, the same way <code>ShowStep</code> sends a press. These leave at t0, two ticks before the first play tick (diagram 22).</li>
 <li><b>▶ sends nothing.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>. These do not touch the press sums.</li>
-<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 4 asks whether it goes.</li>
+<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 3 asks whether it goes.</li>
 <li><b>Send them on the tick.</b> <code>DrainLinkReports</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:145</code>) calls <code>PlayTick</code> but only redraws. Have it send <code>TakeOut()</code> the same way <code>ShowStep</code> does, so each tick's amounts reach the nodes.</li>
 </ol>
 
@@ -122,7 +122,6 @@
 
 <h2>Questions</h2>
 <ol>
-<li>The take-back only covers the steps of the open level. If a step in another level was pressed, its node keeps that amount when this level plays. Is that what you want?</li>
 <li>When B refuses a press because it would take r below 0, should that press still be added to the press sums? If it is, the take-back sends B an amount B never added.</li>
 <li>If C has two pairs in, B→C and E→C, an amount on B→C makes Pairs place C from B from then on, until an amount on E→C. Is that right?</li>
 <li>A ref turn on B today moves the nodes B leads to, one level, without any step (<code>pairs.go:118</code>). That is a move no step asked for. Should it stay, or should a ref turn move only B?</li>
