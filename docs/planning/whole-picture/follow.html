@@ -14,7 +14,7 @@
 <p class="lede">How the code works now. C follows B because the user makes a step on B→C after the step on A→B. The network never moves C on its own.</p>
 
 <h2>The plan</h2>
-<p>The user makes a step where A→B rotates. B moves. Then the user makes a step where B→C rotates. C's same data, the sum on B→C, is applied again at B's new place, so C follows B. One step per level of the tree.</p>
+<p>The user makes a step where A→B rotates. B moves. Then the user makes a step where B→C rotates. C adds that amount to its sum on B→C and is placed from B's new place, so C follows B. Each step moves only the node it is sent to.</p>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -50,10 +50,10 @@
 
 <h2>What makes it work</h2>
 <ul>
-<li>Any amount on B→C, even zero, makes C report that it moved. So a step on B→C with no change still makes C follow B.</li>
-<li>Pairs then recomputes C's place from B's current place, plus the same sum on B→C turned by B's ref.</li>
-<li>Between the two steps C stays where it was, and the arrow B→C ends at C but starts where B used to be.</li>
-<li>It needs a tree: each node is placed by the one pair in it follows, back to a root whose place is set directly.</li>
+<li>An amount on B→C makes C report that it moved.</li>
+<li>Pairs then places C from B's current place, plus C's sum on B→C turned by B's ref.</li>
+<li>Between the two steps C stays where it was, and the arrow B→C ends at C but starts where B used to be. A place is where the last amount put a node. Nothing keeps it in step with B, so this is not a state to repair.</li>
+<li>Nothing moves a node the step did not send to, so a chain or a loop of pairs takes one step per pair and needs no loop check.</li>
 </ul>
 
 </main>
