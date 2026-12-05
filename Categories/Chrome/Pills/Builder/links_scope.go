@@ -56,7 +56,7 @@ func boardData(m Model) Fill.Data {
 	}
 	m.treeData(&d)
 	d.Crumbs, d.CrumbName = m.Crumbs()
-	if len(d.Crumbs) > 0 {
+	if len(m.Numbers()) > 0 {
 		d.FolderPlay = m.folderPlayChip()
 	}
 	d.TreeScroll, d.TreeSY = Act{Op: OpTreeScroll}, m.TreeSY
