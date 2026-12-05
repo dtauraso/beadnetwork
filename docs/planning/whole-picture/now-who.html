@@ -16,12 +16,12 @@
 <h2>The design</h2>
 <ol>
 <li><b>There is no Pairs.</b> There is one <a href="span.html">span</a> per edge.</li>
-<li><b>A node holds its own ref and place.</b> It gives them to the UI.</li>
+<li><b>A node holds its own ref and place, from the moment it exists.</b> It gives them to the UI. Only <code>SetPlace</code> changes its place.</li>
 <li><b>A span holds the link A→B and whether B last followed it.</b> It holds no place and no ref.</li>
 <li><b>The UI does the jobs Pairs does today.</b> For the edges the user is changing, it uses the span data and the node data, and keeps no copy.</li>
 <li><b>The UI sends a node:</b> the amounts the user enters; the node's new place, which the UI works out (<code>SetPlace</code>); a new ref (<code>SetRef</code>); Connect and Disconnect.</li>
-<li><b>A node tells the UI:</b> its place and ref; that it moved; that its ref turned; that it added or dropped a pair; that it refused an amount, naming the pair and the amount.</li>
-<li><b>The UI writes the spans.</b> It sets the follow flag when it places B, makes span (A, B) on Connect and removes it on Disconnect.</li>
+<li><b>A node tells the UI:</b> its place and ref; that it moved, naming the pair the amount came on; that its ref turned; that it added or dropped a pair; that it refused an amount, naming the pair and the amount.</li>
+<li><b>The UI writes the spans.</b> When it places B from a pair, it turns that span's follow flag on and the flag of B's other spans off. It makes span (A, B) on Connect and removes it on Disconnect.</li>
 <li><b>The UI saves the places and the span data in one file, and draws.</b> Load reads that file, gives each node its place and makes the spans (<a href="now-load.html">Now: Load, connect</a>).</li>
 <li><b>The UI holds the steps.</b> That is each step's content, its press sums, the shown step and the play (<a href="now-play.html">Now: Play</a>).</li>
 </ol>
@@ -55,7 +55,7 @@
 
   <path class="arrow-node" d="M150,64 L225,156"/>
   <text class="small n" x="180" y="88">place, ref</text>
-  <text class="small n" x="191" y="102">moved, pair added/dropped</text>
+  <text class="small n" x="191" y="102">moved: pair; pair added/dropped</text>
   <text class="small n" x="203" y="116">ref turned</text>
   <text class="small n" x="214" y="130">refused:</text>
   <text class="small n" x="225" y="144">pair, amount</text>
@@ -64,7 +64,7 @@
   <text class="small" x="337" y="128" text-anchor="end">read:</text>
   <text class="small" x="328" y="142" text-anchor="end">link, follow</text>
   <path class="arrow-ui" d="M345,156 L420,64"/>
-  <text class="small" x="404" y="100" style="fill: var(--ui)">set follow</text>
+  <text class="small" x="404" y="100" style="fill: var(--ui)">follow on/off</text>
   <text class="small" x="392" y="114" style="fill: var(--ui)">make, remove</text>
 
   <rect class="plain-box" x="20" y="300" width="190" height="56" rx="8"/>

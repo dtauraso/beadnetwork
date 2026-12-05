@@ -22,6 +22,7 @@
 <li><b>A node's place is in the node.</b> A span stores neither the place nor a reference to it. The node gives its place to the UI.</li>
 <li><b>The UI does what Pairs was doing.</b> For the edges the user is changing, it uses the span data and the node data.</li>
 <li><b>The UI saves and draws.</b></li>
+<li><b>At most one span into a node has its follow flag on:</b> the pair the UI last placed that node from. When the UI places B from another pair, it turns that span's flag on and the old one's off (<a href="now-press.html">Now: A press</a>, diagram 34).</li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
