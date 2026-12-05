@@ -46,3 +46,5 @@
   nav.tabs a[aria-current="page"] { color: var(--fg); background: var(--card); border-color: var(--line); font-weight: 600; }
   svg.v { max-width: 540px; margin: 0 auto; }
   svg.roomy text { font-size: 26px; } svg.roomy .small { font-size: 24px; } svg.roomy .title { font-size: 28px; }
+  .now { background: var(--link-bg); border-left: 3px solid var(--link); border-radius: 6px; padding: 10px 14px; margin: 0 0 24px; }
+  .now p { margin: 0; } .now b:first-child { color: var(--link); }
