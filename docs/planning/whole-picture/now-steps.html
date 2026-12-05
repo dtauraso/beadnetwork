@@ -8,69 +8,72 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="who.html">Before: Who</a><a href="press.html">Before: A press</a><a href="load.html">Before: Load, connect</a><a href="one-sum.html">Before: One sum</a><a href="place.html">Before: B's place</a><a href="follow.html">Before: Follow</a><a href="follow-plan.html">Before: Follow plan</a><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html" aria-current="page">Now: Steps</a></nav>
+<main><nav class="tabs"><a href="who.html">Before: Who</a><a href="press.html">Before: A press</a><a href="load.html">Before: Load, connect</a><a href="one-sum.html">Before: One sum</a><a href="place.html">Before: B's place</a><a href="follow.html">Before: Follow</a><a href="follow-plan.html">Before: Follow plan</a><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html" aria-current="page">Now: Steps</a></nav>
 
 <h1>The steps to build the design</h1>
-<p class="lede">Each step is one commit of 100 changed lines or fewer. The counts are estimates from today's file sizes, and a step that runs over is split before it lands. Each step leaves the editor working.</p>
+<p class="lede">Each step is one commit of 100 changed lines or fewer, and leaves the editor working. The line counts are estimates from today's file sizes; a step that runs over is split before it lands.</p>
 
-<h2>One conflict to settle before step 6</h2>
-<p>Today the link A→B, with B's Δ sums, is in node B (<code>Categories/Node/Links/node.go:13</code>, saved in B's <code>node.bin</code>). B checks it when it refuses r below 0 (<code>Categories/Node/Links/amount.go:10</code>). <a href="span.html">A span</a> puts the link in span (A, B). So either the link moves out of B and B can no longer check r, or B keeps it and the span holds a second copy. Steps 6 and 7 are written as the span tab says: the span holds the link.</p>
-
-<h2>A node holds its place</h2>
+<h2>A node holds its place and tells the UI what changed</h2>
 <table>
 <tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>1</td><td>A node holds its place. <code>Links.Node</code> gets a <code>Place</code>, and the node writes it to its own <code>node.bin</code> and reads it back.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Node/Links/node.go</code>, <code>Links/peer.go</code>, <code>Links/Store/node_file.go</code></td><td>~70</td></tr>
-<tr><td>2</td><td>Load gives each node its place from its <code>node.bin</code>. For a <code>node.bin</code> that has no place yet, it uses the place load finds today (<code>base/</code>, <code>drag/</code>, <code>pairs.bin</code>) once.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Scene/Topology/places.go</code>, <code>Scene/Startup/build_nodes.go</code>, <code>NodeKinds/PhiTheta/kb_build_args.go</code></td><td>~60</td></tr>
-<tr><td>3</td><td>A node takes a new place. There's a new <code>SetPlace</code> message: the node replaces its place and writes <code>node.bin</code>.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Node/Links/msg.go</code>, <code>Links/peer_edits.go</code>, <code>Links/peer.go</code></td><td>~30</td></tr>
-<tr><td>4</td><td>A refusal is data. When B refuses an amount, it reports the pair and the amount, not only a sentence.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Node/Links/amount.go</code>, <code>Links/peer.go</code> (<code>Changes</code>), <code>NodeKinds/PhiTheta/node.go</code>, <code>Scene/Dispatch/move_dispatch.go:139</code></td><td>~40</td></tr>
+<tr><td>1</td><td>A node holds its place. <code>Links.Node</code> gets a <code>Place</code>, so reading a node gives its place with its ref. Load gives each node the place it finds today.</td><td><a href="now-who.html">Now: Who</a>, <a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Node/Links/node.go</code>, <code>Links/peer.go</code>, <code>NodeKinds/PhiTheta/kb_build_args.go</code>, <code>Scene/Startup/build_nodes.go</code></td><td>~50</td></tr>
+<tr><td>2</td><td>A node takes a new place: a <code>SetPlace</code> message, which the node takes with no check.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Node/Links/msg.go</code>, <code>Links/peer_edits.go</code>, <code>Links/peer.go</code></td><td>~30</td></tr>
+<tr><td>3</td><td>A node's report names what changed: moved, ref turned, pair added or dropped, and a refusal as the pair and the amount, not only a sentence.</td><td><a href="now-who.html">Now: Who</a>, <a href="now-play.html">Now: Play</a></td><td><code>Categories/Node/Links/amount.go</code>, <code>Links/peer.go</code> (<code>Changes</code>), <code>NodeKinds/PhiTheta/node.go:67</code>, <code>Scene/Dispatch/move_dispatch.go:139</code></td><td>~50</td></tr>
 </table>
 
 <h2>Spans</h2>
 <table>
 <tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>5</td><td>The span file. Each span (A, B) is saved as one file under the open top step, holding the link A→B and whether B last followed it. Write and Read sit side by side.</td><td><a href="span.html">Now: A span</a></td><td>new <code>Categories/Node/Span/</code> (<code>span.go</code>, <code>file.go</code>)</td><td>~90</td></tr>
-<tr><td>6</td><td>Load reads the span files. If there are none, it makes them once from <code>pairs.bin</code>'s pairs.</td><td><a href="span.html">Now: A span</a></td><td><code>Categories/Scene/Startup/load.go:66</code>, <code>Scene/Topology/places.go</code>, <code>Node/Span/</code></td><td>~60</td></tr>
-<tr><td>7</td><td>The UI reads links from the spans and places from the nodes, not from Pairs.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Chrome/Pills/Builder/pill_links.go:49</code> (<code>allLinks</code>), <code>Builder/model.go:89</code> (<code>Places</code>)</td><td>~50</td></tr>
+<tr><td>4</td><td>A span: the link A→B and the follow flag, one per edge. Load makes one per link in the saved file, with the follow flag off.</td><td><a href="span.html">Now: A span</a>, <a href="now-load.html">Now: Load, connect</a></td><td>new <code>Categories/Node/Span/span.go</code>, <code>Scene/Startup/load.go:66</code></td><td>~70</td></tr>
+<tr><td>5</td><td>The UI reads links from the spans and places from the nodes, not from Pairs.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Chrome/Pills/Builder/pill_links.go:49</code> (<code>allLinks</code>), <code>Builder/model.go:89</code> (<code>Places</code>)</td><td>~50</td></tr>
 </table>
 
 <h2>The UI does Pairs' jobs</h2>
 <table>
 <tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>8</td><td>A node reports its change to the UI too, on an inbox the UI drains every tick. Pairs still gets the report until step 13.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/NodeKinds/PhiTheta/node.go:73</code>, <code>PhiTheta/kb_build_args.go:52</code>, <code>Scene/Startup/build_nodes.go:27</code>, <code>Scene/Dispatch/move_dispatch.go:146</code> (<code>DrainLinkReports</code>)</td><td>~70</td></tr>
-<tr><td>9</td><td>The UI places B. When B reports it moved, the UI takes span (A, B)'s link, A's place and ref, and B's current place. It works out B's new place (today's <code>Pairs.Place</code>), sends B <code>SetPlace</code>, and sets the span's follow flag.</td><td><a href="now-press.html">Now: A press</a>, <a href="span.html">Now: A span</a></td><td>new <code>Categories/Scene/Dispatch/place.go</code>; the calculation moves from <code>Node/Pairs/pairs.go:128–147</code></td><td>~90</td></tr>
-<tr><td>10</td><td>The UI handles a ref turn. When A reports its ref turned, the UI re-places each node that follows a pair from A, as <code>pairs.go:118</code> does today.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Scene/Dispatch/place.go</code></td><td>~40</td></tr>
-<tr><td>11</td><td>The UI handles Connect and Disconnect. It refuses a Connect if A has no place; otherwise it sends B the Connect and writes span (A, B). A Disconnect removes the span.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Scene/Dispatch/sheet_structure.go:42</code>, <code>Dispatch/create_delete.go:146</code>, <code>Node/Span/</code></td><td>~50</td></tr>
-<tr><td>12</td><td>The UI saves and draws. It writes the span files and the pair block (lines, ref arrows, ticks, centres) from its own goroutine when something changes, instead of Pairs' loop.</td><td><a href="now-who.html">Now: Who</a>, <a href="span.html">Now: A span</a></td><td><code>Categories/Node/Pairs/block.go</code>, <code>Pairs/ticks.go</code> (called from Dispatch), <code>Scene/Dispatch/move_dispatch.go</code>, <code>Scene/Startup/load.go:73</code> (<code>FollowCenters</code>)</td><td>~80</td></tr>
+<tr><td>6</td><td>A node's report reaches the UI, on an inbox the UI drains every tick.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/NodeKinds/PhiTheta/node.go:73</code> (<code>tellPairs</code>), <code>PhiTheta/kb_build_args.go:52</code>, <code>Scene/Startup/build_nodes.go:27</code>, <code>Scene/Dispatch/move_dispatch.go:146</code> (<code>DrainLinkReports</code>)</td><td>~70</td></tr>
+<tr><td>7</td><td>The UI places B. On "moved", it takes span (A, B)'s link, A's place and ref, and B's current place, works out B's place, sends B <code>SetPlace</code>, and sets the span's follow flag.</td><td><a href="now-press.html">Now: A press</a>, <a href="span.html">Now: A span</a></td><td>new <code>Categories/Scene/Dispatch/place.go</code>; the calculation moves from <code>Node/Pairs/pairs.go:128–147</code></td><td>~90</td></tr>
+<tr><td>8</td><td>The UI handles a ref turn. It sends A <code>SetRef</code>; on "ref turned" it places again each node that follows a pair from A.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Scene/Dispatch/place.go</code>, <code>Dispatch/sheet_structure.go:41</code></td><td>~40</td></tr>
+<tr><td>9</td><td>Connect and Disconnect go to the UI. It refuses a Connect if A has no place, otherwise sends it to B. On "pair added" it makes span (A, B); on "pair dropped" it removes it.</td><td><a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Scene/Dispatch/sheet_structure.go:42</code>, <code>Dispatch/create_delete.go:146</code>, <code>Node/Span/span.go</code></td><td>~50</td></tr>
+<tr><td>10</td><td>The UI saves the places, read from the nodes, and the span data in one file.</td><td><a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Node/Pairs/file.go:133</code> (<code>save</code>) moves to <code>Scene/Dispatch/</code></td><td>~40</td></tr>
+<tr><td>11</td><td>The UI draws the pair lines, ref arrows, ticks and centres.</td><td><a href="now-who.html">Now: Who</a>, <a href="span.html">Now: A span</a></td><td><code>Categories/Node/Pairs/block.go:108</code> (<code>publish</code>), <code>Pairs/ticks.go</code>, <code>Scene/Dispatch/move_dispatch.go</code>, <code>Scene/Startup/load.go:73</code> (<code>FollowCenters</code>)</td><td>~80</td></tr>
 </table>
 
 <h2>Pairs goes</h2>
 <table>
 <tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>13</td><td>Stop starting Pairs. Take it out of the Scene, the Builder model and the node build.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Scene/Startup/load.go:25,72,85</code>, <code>Chrome/Pills/Builder/model.go</code>, <code>NodeKinds/PhiTheta/node.go:16</code>, <code>PhiTheta/kb_build_args.go</code></td><td>~50</td></tr>
-<tr><td>14a</td><td>Delete Pairs' loop.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/run.go</code></td><td>~76 deleted</td></tr>
-<tr><td>14b</td><td>Delete Pairs' UI entry points: <code>Connect</code>, <code>Disconnect</code>, <code>Read</code>, <code>Places</code>.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/ui.go</code></td><td>~64 deleted</td></tr>
+<tr><td>12</td><td>Stop starting Pairs: take it out of the Scene, the Builder model and the node build.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Scene/Startup/load.go:25,72,85</code>, <code>Chrome/Pills/Builder/model.go</code>, <code>NodeKinds/PhiTheta/node.go:16</code>, <code>PhiTheta/kb_build_args.go</code></td><td>~50</td></tr>
+<tr><td>13</td><td>Delete Pairs' loop.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/run.go</code></td><td>~76 deleted</td></tr>
+<tr><td>14</td><td>Delete Pairs' UI entry points: <code>Connect</code>, <code>Disconnect</code>, <code>Read</code>, <code>Places</code>.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/ui.go</code></td><td>~64 deleted</td></tr>
 <tr><td>15</td><td>Delete Pairs' state: the struct, <code>take</code>, <code>move</code>, <code>check</code>.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Node/Pairs/pairs.go</code></td><td>~100 deleted</td></tr>
-<tr><td>16</td><td>Rename what is left of <code>Categories/Node/Pairs/</code>, the block writer, its layout and the TS leaves, to the span's drawing. Regenerate.</td><td><a href="span.html">Now: A span</a></td><td><code>Node/Pairs/</code> → <code>Node/Span/</code>, <code>Pairs/layout/main.go</code>, <code>pairs-leaves.ts</code>, <code>pairs-values-gen.ts</code>, <code>TickMarks.tsx</code></td><td>a rename, ~40 edited</td></tr>
-<tr><td>17</td><td><code>readscene</code> dumps the spans and node places, not <code>pairs.bin</code>.</td><td><a href="span.html">Now: A span</a></td><td><code>scripts/readscene/pairs_file.go</code>, <code>readscene/steps.go:71</code>, <code>readscene/main.go:121,179</code></td><td>~60</td></tr>
-<tr><td>18</td><td>Stop reading <code>pairs.bin</code> once every scene has spans and node places on disk. Delete its reader.</td><td><a href="span.html">Now: A span</a></td><td><code>Categories/Node/Pairs/file.go</code>, <code>Scene/Topology/places.go:24</code></td><td>~100 deleted</td></tr>
+<tr><td>16</td><td>Move what is left of <code>Categories/Node/Pairs/</code> (the file, the block writer, its layout and TS leaves) to the span's package, and regenerate.</td><td><a href="span.html">Now: A span</a></td><td><code>Node/Pairs/</code> → <code>Node/Span/</code>, <code>Pairs/layout/main.go</code>, <code>pairs-leaves.ts</code>, <code>pairs-values-gen.ts</code>, <code>Node/TickMarks/TickMarks.tsx</code>, <code>scripts/readscene/pairs_file.go</code>, <code>readscene/steps.go:71</code>, <code>Scene/Topology/places.go</code></td><td>a move, ~50 edited</td></tr>
 </table>
 
 <h2>Press sums and ▶</h2>
 <table>
 <tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>19</td><td>Press sums. Each step holds three sums (φ, θ and r) for each pair, saved beside D in the pair's folder under <code>amounts/</code>.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/StepStore/amounts.go</code>, <code>Builder/step_amounts.go</code></td><td>~80</td></tr>
-<tr><td>20</td><td>A press adds to the press sums. A refused amount (step 4) is not added.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_amounts.go:64</code>, <code>Scene/Dispatch/move_dispatch.go</code></td><td>~40</td></tr>
-<tr><td>21</td><td>▶ takes back. For every step under ▶ and every pair, the UI sends the node the inverse of the press sums and sets them to zero.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Scene/Dispatch/move_dispatch.go:158</code> (<code>runFolderPlay</code>), <code>Chrome/Pills/Builder/step_folder.go</code></td><td>~60</td></tr>
-<tr><td>22</td><td>▶ plays. On each play tick it sends the playing step's amounts to the nodes. Play does not add to the press sums.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_folder.go:64</code>, <code>Builder/step_heads.go</code> (<code>PlayTick</code>)</td><td>~60</td></tr>
+<tr><td>17</td><td>Press sums: each step holds three sums (φ, θ and r) for each pair.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/StepStore/amounts.go</code>, <code>Builder/step_amounts.go</code></td><td>~80</td></tr>
+<tr><td>18</td><td>A press adds to the press sums; a refused amount (step 3) is not added.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_amounts.go:64</code>, <code>Scene/Dispatch/move_dispatch.go</code></td><td>~40</td></tr>
+<tr><td>19</td><td>▶ takes back: for every step under ▶ and every pair, the UI sends the node the inverse of the press sums and sets them to zero.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Scene/Dispatch/move_dispatch.go:158</code> (<code>runFolderPlay</code>), <code>Chrome/Pills/Builder/step_folder.go</code></td><td>~60</td></tr>
+<tr><td>20</td><td>▶ plays: on each play tick it sends the playing step's amounts to the nodes, and play does not add to the press sums.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_folder.go:64</code>, <code>Builder/step_heads.go</code> (<code>PlayTick</code>)</td><td>~60</td></tr>
 </table>
 
 <h2>The order</h2>
 <ul>
-<li>Steps 1–4 change only the node. Pairs still runs, and the editor works as it does today.</li>
-<li>Steps 5–7 add the spans next to Pairs, so the UI can read them before it does any of Pairs' work.</li>
-<li>Steps 8–12 move Pairs' jobs to the UI one at a time. From step 9 both Pairs and the UI place a node. Pairs' copy is the one drawn until step 12, so the two can be compared in the editor before Pairs goes.</li>
-<li>Steps 13–18 remove Pairs once nothing uses it.</li>
-<li>Steps 19–22 need only step 4, so they can go before or after the rest.</li>
+<li>Steps 1–3 change only the node; Pairs still runs.</li>
+<li>Steps 4–5 add the spans next to Pairs, so the UI reads them before it does Pairs' work.</li>
+<li>Steps 6–11 move Pairs' jobs to the UI one at a time.</li>
+<li>Steps 12–16 remove Pairs once nothing uses it.</li>
+<li>Steps 17–20 need only step 3, so they can go before or after the rest.</li>
+</ul>
+
+<h2>Choices that are mine, not the design's</h2>
+<p>These are how I keep the editor working between steps or where I put code. The design does not say them.</p>
+<ul>
+<li>During steps 7–10 both Pairs and the UI place a node, and Pairs' result is the one drawn until step 11, so the two can be compared in the editor.</li>
+<li>The saved file keeps <code>pairs.bin</code>'s name and format. Only its writer changes.</li>
+<li>The leftover drawing and file code moves to <code>Categories/Node/Span/</code> (step 16).</li>
+<li>The press sums are saved beside D in each pair's folder under <code>amounts/</code> (step 17).</li>
 </ul>
 
 </main>
