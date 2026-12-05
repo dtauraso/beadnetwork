@@ -15,7 +15,7 @@
 
 <h2>The design</h2>
 <ol>
-<li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to. Nothing moves on from there.</li>
+<li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to. Nothing moves on from there. A ref turn on A moves the nodes A's pairs lead to, one level, because their places are measured from A's ref.</li>
 <li><b>Press sums.</b> For each step, the UI holds three sums for each pair: φ, θ and r. A press on a pair in a step sends the node its amount, as now, and adds that amount to the step's press sums for that pair. An amount the node refuses is not in the press sums, so the take-back only sends back what the node added. They are separate from the step's content, which is what ▶ plays.</li>
 <li><b>The ▶ belongs to the parent of the visible step cards.</b> A step card has none. The one ▶ sits in the bar above the cards, at the top level too, and plays the steps under that parent: the visible cards, in order, and the steps inside any of them that hold steps.</li>
 <li><b>▶ takes back, then plays.</b> When ▶ is pressed, for every step under it and every pair, the UI sends the node the inverse of the press sums on that pair, and adds the same inverse to the press sums, so they are back to zero. Then it sends the steps to the nodes, in order.</li>
@@ -29,7 +29,7 @@
 <li>A step card has no ▶; it keeps its ×scale. The ▶ above the cards is the only play, shown whenever there are cards (<code>links_scope.go:59</code>), and it plays each step under the cards' parent one after another (<code>step_folder.go:45</code>).</li>
 <li>The play only counts presses up to each step's total and shows "■ step i/n". It sends nothing to any node (<code>step_folder.go:64</code>).</li>
 <li>When C gets an amount on B→C, C adds it to its sum on B→C, reports Moved and follows B→C (<code>Categories/Node/Links/amount.go:5</code>). Pairs places C at B's current place plus that sum turned by B's ref (<code>Categories/Node/Pairs/pairs.go:128</code>).</li>
-<li>Pairs places only the node that reported Moved (<code>pairs.go:115</code>). Nothing moves on from there, so a chain or a loop of pairs needs no loop check.</li>
+<li>Pairs places only the node that reported Moved (<code>pairs.go:115</code>), and on a ref turn the nodes that node's pairs lead to (<code>pairs.go:118</code>). Nothing moves on from there, so a chain or a loop of pairs needs no loop check.</li>
 </ul>
 
 <h2>A place is not kept in step</h2>
@@ -111,7 +111,6 @@
 <li><b>▶ takes back nothing.</b> <code>runFolderPlay</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:158</code>) only starts the play. Make it, for every step under the open level and every pair with non-zero press sums, queue an amount of minus those sums in <code>m.Out</code>, set the sums to zero and write them, then send at once, the same way <code>ShowStep</code> sends a press. These leave at t0, two ticks before the first play tick (diagram 22).</li>
 <li><b>▶ sends nothing.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>. These do not touch the press sums.</li>
 <li><b>A refusal reaches the UI only as a sentence.</b> When B refuses an amount, it sets <code>Refused</code> to a message (<code>Categories/Node/Links/amount.go:12</code>), and the UI only shows it (<code>Categories/Scene/Dispatch/move_dispatch.go:139</code>). The UI cannot tell from that which amount to leave out. Make the refusal also name the pair and the amount, and have the UI take that amount back off the press sums of the step it was pressed in.</li>
-<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 1 asks whether it goes.</li>
 <li><b>Send them on the tick.</b> <code>DrainLinkReports</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:145</code>) calls <code>PlayTick</code> but only redraws. Have it send <code>TakeOut()</code> the same way <code>ShowStep</code> does, so each tick's amounts reach the nodes.</li>
 </ol>
 
@@ -123,7 +122,6 @@
 
 <h2>Questions</h2>
 <ol>
-<li>A ref turn on B today moves the nodes B leads to, one level, without any step (<code>pairs.go:118</code>). That is a move no step asked for. Should it stay, or should a ref turn move only B?</li>
 <li>Should step 2's amount wait until Pairs has stored B's new place from step 1, or is the two-tick gap before step 2 enough (diagram 22)? If Pairs is late, C gets placed from where B was.</li>
 <li>With a loop A→B→C→A, a step on C→A places A from C. Should a node the scene starts from ever be placed from a pair?</li>
 </ol>
