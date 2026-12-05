@@ -82,7 +82,7 @@ func (m Model) stepCol(n int) Fill.Column {
 		{Label: "Duplicate", Act: Act{Op: OpStepCopy, I: n}},
 	}
 	c.Drop = Board.Chip{Label: "Delete step", Act: Act{Op: OpStepDrop, I: n}}
-	hd := &Fill.Head{Links: itoa(len(m.stepActive(n))) + " links", Play: playOf(m, n)}
+	hd := &Fill.Head{Links: itoa(len(m.stepActive(n))) + " links", Scale: scaleOf(m, n)}
 	for _, a := range axes {
 		hd.Locks = append(hd.Locks, lockOf(m, n, a))
 	}

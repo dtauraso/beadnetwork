@@ -123,9 +123,6 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 		md.persistStep()
 		return
 	}
-	if md.runPlay(a) {
-		return
-	}
 	refused, err := m.StepHeadEdit(a, sign)
 	if err != nil {
 		View.LogPersistErr("sheet_step_amount", m.Root, err)
@@ -163,15 +160,4 @@ func (md *MoveDispatch) runFolderPlay() {
 	if !m.StopPlay() {
 		m.StartFolder(clock.HumanTick(m.TickMs))
 	}
-}
-
-func (md *MoveDispatch) runPlay(a Sheet.Act) bool {
-	if a.Op != Builder.OpAllPlay {
-		return false
-	}
-	m := &md.UI.Builder
-	if !m.StopPlay() {
-		m.StartPlay(a.I, clock.HumanTick(m.TickMs))
-	}
-	return true
 }

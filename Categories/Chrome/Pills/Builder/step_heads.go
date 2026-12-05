@@ -31,7 +31,7 @@ func (m Model) stepActive(step int) []StepEdge {
 }
 
 func IsStepHead(a Act) bool {
-	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllScale || a.Op == OpAllPlay)
+	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllScale)
 }
 
 func (m *Model) StepHeadEdit(a Act, sign int) (string, error) {
@@ -80,10 +80,7 @@ func (m *Model) StepHeadEdit(a Act, sign int) (string, error) {
 	return m.headEdit(a.I, OpAllBoth, Links.KBoth, sign, st.Locks())
 }
 
-const (
-	OpAllPlay  = "all-play"
-	OpAllScale = "all-scale"
-)
+const OpAllScale = "all-scale"
 
 type Play struct {
 	Path        []int
@@ -99,19 +96,9 @@ func (m Model) presses(p []int) int {
 	return n
 }
 
-func (m Model) PlayPresses(step int) int { return m.presses(m.stepPath(step)) }
-
-func (m Model) Playing(step int) bool {
-	return m.Play != nil && slices.Equal(m.Play.Path, m.stepPath(step))
-}
-
-func playOf(m Model, step int) Fill.Lock {
-	glyph := "▶"
-	if m.Playing(step) {
-		glyph = "■ " + itoa(m.Play.K) + "/" + itoa(m.Play.N)
-	}
-	return Fill.Lock{Label: glyph, Axis: "×" + itoa(m.HeadOf(step).PlayScale()), Value: itoa(m.HeadOf(step).PlayScale()), On: m.Playing(step),
-		Cycle: Act{Op: OpAllPlay, I: step}, Press: Act{Op: OpAllScale, I: step}}
+func scaleOf(m Model, step int) Fill.Lock {
+	s := itoa(m.HeadOf(step).PlayScale())
+	return Fill.Lock{Axis: "×" + s, Value: s, Press: Act{Op: OpAllScale, I: step}}
 }
 
 func (m Model) scaleAt(p []int) int {
@@ -128,14 +115,6 @@ func (m *Model) startRun(p []int, now int64) {
 	}
 	scale := m.scaleAt(p)
 	m.Play = &Play{Path: slices.Clone(p), N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
-}
-
-func (m *Model) StartPlay(step int, now int64) {
-	if m.StepIsParent(step) {
-		m.runFolder(m.leavesUnder(m.stepPath(step)), now)
-		return
-	}
-	m.startRun(m.stepPath(step), now)
 }
 
 const FileNetworkOpen = "network-open.bin"

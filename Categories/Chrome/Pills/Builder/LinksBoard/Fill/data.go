@@ -17,7 +17,7 @@ type Lock struct {
 }
 
 type Head struct {
-	Play  Lock
+	Scale Lock
 	Locks []Lock
 	Links string
 }

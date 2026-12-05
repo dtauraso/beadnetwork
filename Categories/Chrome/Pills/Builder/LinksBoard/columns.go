@@ -128,9 +128,9 @@ func (k *col) headRow(c Fill.Column) {
 	case c.Head != nil:
 		label := "press all " + c.Head.Links + ":"
 		f := flow{x0: x, right: k.x + k.w - cpad, x: x, y: y + 4, h: btnH + 2, gap: 6}
-		if c.Head.Play.Cycle.Op != "" {
-			px, py := f.at(lockW(c.Head.Play))
-			k.lock(px, py, c.Head.Play)
+		if c.Head.Scale.Press.Op != "" {
+			px, py := f.at(lockW(c.Head.Scale))
+			k.lock(px, py, c.Head.Scale)
 		}
 		lx, ly := f.at(Board.W(label, 12))
 		l.Text(lx, ly, f.h, k.clip, label, 12, Board.Mute, false, Board.Left)
@@ -152,21 +152,29 @@ const lockGap = 3
 
 func pressW() float32 { return Board.W("−", 11) + 10 }
 
+func glyphW(lk Fill.Lock) float32 {
+	if lk.Label == "" {
+		return 0
+	}
+	return Board.W(lk.Label, 12) + 10 + lockGap
+}
+
 func lockW(lk Fill.Lock) float32 {
-	return Board.W(lk.Label, 12) + 10 + lockGap + 2*pressW() + Board.W(lk.Axis, 12) + 10
+	return glyphW(lk) + 2*pressW() + Board.W(lk.Axis, 12) + 10
 }
 
 func (k *col) lock(x, y float32, lk Fill.Lock) float32 {
 	l, h := k.l, float32(btnH+2)
-	gw := Board.W(lk.Label, 12) + 10
-	fill, ink := Board.White, Board.Ink
-	if lk.On {
-		fill, ink = Board.On, Board.Accent
+	if gw := glyphW(lk) - lockGap; gw > 0 {
+		fill, ink := Board.White, Board.Ink
+		if lk.On {
+			fill, ink = Board.On, Board.Accent
+		}
+		l.Box(Rect{X: x, Y: y, W: gw, H: h}, k.clip, fill, Board.Edge)
+		l.Text(x+gw/2, y, h, k.clip, lk.Label, 12, ink, lk.On, Board.Center)
+		l.Spot(Rect{X: x, Y: y, W: gw, H: h}, k.clip, Sheet.Cell{Act: lk.Cycle}, Sheet.PartBody)
 	}
-	l.Box(Rect{X: x, Y: y, W: gw, H: h}, k.clip, fill, Board.Edge)
-	l.Text(x+gw/2, y, h, k.clip, lk.Label, 12, ink, lk.On, Board.Center)
-	l.Spot(Rect{X: x, Y: y, W: gw, H: h}, k.clip, Sheet.Cell{Act: lk.Cycle}, Sheet.PartBody)
-	sx := x + gw + lockGap
+	sx := x + glyphW(lk)
 	ew, mw := pressW(), Board.W(lk.Axis, 12)+10
 	l.Box(Rect{X: sx, Y: y, W: 2*ew + mw, H: h}, k.clip, Board.Card, Board.Edge)
 	l.Add(Board.Mark{Kind: Board.KBox, R: Rect{X: sx + ew, Y: y + 1, W: mw, H: h - 2}, Clip: k.clip, Fill: Board.White, Alpha: 1})
@@ -188,5 +196,5 @@ func (k *col) lock(x, y float32, lk Fill.Lock) float32 {
 		l.Text(a.at+ew/2, y, h, k.clip, a.glyph, 12, Board.Mute, false, Board.Center)
 		l.Spot(Rect{X: a.at, Y: y, W: ew, H: h}, k.clip, Sheet.Cell{Act: lk.Press}, a.part)
 	}
-	return gw + lockGap + 2*ew + mw
+	return glyphW(lk) + 2*ew + mw
 }

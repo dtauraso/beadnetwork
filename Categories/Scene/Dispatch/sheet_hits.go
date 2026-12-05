@@ -70,7 +70,7 @@ func applySheetKey(ctx context.Context, md *MoveDispatch, key string) bool {
 }
 
 func (md *MoveDispatch) stopPlayFor(a Sheet.Act) {
-	if a.Op == Builder.OpAllPlay || a.Op == Builder.OpAllScale || a.Op == Builder.OpToastClose || a.Op == Builder.OpFolderPlay {
+	if a.Op == Builder.OpAllScale || a.Op == Builder.OpToastClose || a.Op == Builder.OpFolderPlay {
 		return
 	}
 	md.UI.Builder.StopPlay()
