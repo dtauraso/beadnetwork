@@ -4,21 +4,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A pair</title>
+<title>A span</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="who.html">Who</a><a href="press.html">A press</a><a href="load.html">Load, connect</a><a href="one-sum.html">One sum</a><a href="place.html">B's place</a><a href="follow.html">Follow</a><a href="follow-plan.html">Follow plan</a><a href="pair.html" aria-current="page">A pair</a></nav>
+<main><nav class="tabs"><a href="who.html">Who</a><a href="press.html">A press</a><a href="load.html">Load, connect</a><a href="one-sum.html">One sum</a><a href="place.html">B's place</a><a href="follow.html">Follow</a><a href="follow-plan.html">Follow plan</a><a href="span.html" aria-current="page">A span</a></nav>
 
-<h1>A pair</h1>
-<p class="lede">The design: one pair for each edge.</p>
+<h1>A span</h1>
+<p class="lede">The design: one span for each edge.</p>
 
 <h2>The design</h2>
 <ol>
-<li><b>A pair holds the global data for (A, B).</b></li>
+<li><b>A span holds the global data for (A, B).</b></li>
 <li><b>A and B connect to it.</b></li>
-<li><b>There are n pairs for n edges.</b></li>
-<li><b>A node's ref is in the node, not in a pair.</b></li>
+<li><b>There are n spans for n edges.</b></li>
+<li><b>A node's ref is in the node, not in a span.</b></li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
@@ -27,29 +27,29 @@
   </defs>
 </svg>
 
-<h2>23. One edge, one pair</h2>
+<h2>23. One edge, one span</h2>
 <figure>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">pair</b></span></div>
-<svg class="v" viewBox="0 0 520 130" role="img" aria-label="Node A and node B each connect to the pair (A, B), which holds the global data for that edge.">
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span></div>
+<svg class="v" viewBox="0 0 520 130" role="img" aria-label="Node A and node B each connect to the span (A, B), which holds the global data for that edge.">
   <rect class="node-box" x="20" y="45" width="90" height="40" rx="6"/><text class="n" x="65" y="70" text-anchor="middle">A</text>
-  <rect class="link-box" x="185" y="35" width="150" height="60" rx="8"/><text class="l" x="260" y="60" text-anchor="middle">pair (A, B)</text><text class="small" x="260" y="78" text-anchor="middle">global data for (A, B)</text>
+  <rect class="link-box" x="185" y="35" width="150" height="60" rx="8"/><text class="l" x="260" y="60" text-anchor="middle">span (A, B)</text><text class="small" x="260" y="78" text-anchor="middle">global data for (A, B)</text>
   <rect class="node-box" x="410" y="45" width="90" height="40" rx="6"/><text class="n" x="455" y="70" text-anchor="middle">B</text>
   <line x1="110" y1="65" x2="185" y2="65" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="335" y1="65" x2="410" y2="65" stroke="var(--line)" stroke-width="1.5"/>
 </svg>
-<figcaption>A and B connect to the pair.</figcaption>
+<figcaption>A and B connect to the span.</figcaption>
 </figure>
 
-<h2>24. n edges, n pairs</h2>
+<h2>24. n edges, n spans</h2>
 <figure>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">pair</b></span></div>
-<svg class="v" viewBox="0 0 520 220" role="img" aria-label="Three nodes A, B and C with three edges A-B, B-C and A-C. Each edge has its own pair; each node connects to the pairs of its edges.">
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span></div>
+<svg class="v" viewBox="0 0 520 220" role="img" aria-label="Three nodes A, B and C with three edges A-B, B-C and A-C. Each edge has its own span; each node connects to the spans of its edges.">
   <rect class="node-box" x="20" y="20" width="80" height="36" rx="6"/><text class="n" x="60" y="43" text-anchor="middle">A</text>
   <rect class="node-box" x="420" y="20" width="80" height="36" rx="6"/><text class="n" x="460" y="43" text-anchor="middle">B</text>
   <rect class="node-box" x="220" y="170" width="80" height="36" rx="6"/><text class="n" x="260" y="193" text-anchor="middle">C</text>
-  <rect class="link-box" x="200" y="18" width="120" height="40" rx="8"/><text class="l" x="260" y="43" text-anchor="middle">pair (A, B)</text>
-  <rect class="link-box" x="350" y="100" width="120" height="40" rx="8"/><text class="l" x="410" y="125" text-anchor="middle">pair (B, C)</text>
-  <rect class="link-box" x="50" y="100" width="120" height="40" rx="8"/><text class="l" x="110" y="125" text-anchor="middle">pair (A, C)</text>
+  <rect class="link-box" x="200" y="18" width="120" height="40" rx="8"/><text class="l" x="260" y="43" text-anchor="middle">span (A, B)</text>
+  <rect class="link-box" x="350" y="100" width="120" height="40" rx="8"/><text class="l" x="410" y="125" text-anchor="middle">span (B, C)</text>
+  <rect class="link-box" x="50" y="100" width="120" height="40" rx="8"/><text class="l" x="110" y="125" text-anchor="middle">span (A, C)</text>
   <line x1="100" y1="38" x2="200" y2="38" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="320" y1="38" x2="420" y2="38" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="460" y1="56" x2="430" y2="100" stroke="var(--line)" stroke-width="1.5"/>
@@ -57,28 +57,28 @@
   <line x1="60" y1="56" x2="90" y2="100" stroke="var(--line)" stroke-width="1.5"/>
   <line x1="130" y1="140" x2="220" y2="180" stroke="var(--line)" stroke-width="1.5"/>
 </svg>
-<figcaption>Three edges, three pairs. A node connects to the pair of each edge it is on.</figcaption>
+<figcaption>Three edges, three spans. A node connects to the span of each edge it is on.</figcaption>
 </figure>
 
-<h2>The data in each pair</h2>
-<p>Today one <code>Pairs</code> holds this data for every edge (<code>Categories/Node/Pairs/pairs.go:23</code>). Each piece moves into the pair it belongs to.</p>
+<h2>The data in each span</h2>
+<p>Today one <code>Pairs</code> holds this data for every edge (<code>Categories/Node/Pairs/pairs.go:23</code>). Each piece moves into the span it belongs to.</p>
 <table>
-<tr><th>In Pairs today</th><th>In pair (A, B)</th></tr>
+<tr><th>In Pairs today</th><th>In span (A, B)</th></tr>
 <tr><td><code>pairs []Link.Link</code>, every edge</td><td>the link A→B</td></tr>
 <tr><td><code>places map[node]Place</code>, every node</td><td>A's place and B's place</td></tr>
-<tr><td><code>refs map[node]Ref</code>, every node</td><td>not in the pair: a node's ref is in the node</td></tr>
+<tr><td><code>refs map[node]Ref</code>, every node</td><td>not in the span: a node's ref is in the node</td></tr>
 <tr><td><code>follows map[node]pair</code>, the pair each node last followed</td><td>whether B last followed A→B</td></tr>
 <tr><td><code>seeded</code>, <code>seededAt</code>, the links and places at load</td><td>the link A→B and the places of A and B at load</td></tr>
 </table>
 
 <h2>Questions</h2>
 <ol>
-<li>A node on several edges is in several pairs, so its place is in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
+<li>A node on several edges is in several spans, so its place is in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
 </ol>
 
 <h2>What is there today</h2>
 <ul>
-<li>There is one <code>Pairs</code> goroutine for all edges, not one pair per edge (<code>Categories/Node/Pairs/run.go</code>).</li>
+<li>There is one <code>Pairs</code> goroutine for all edges, not one span per edge (<code>Categories/Node/Pairs/run.go</code>).</li>
 <li>It holds every node's place, every pair, every ref and the pair each node last followed, for the whole network, in one struct (<code>Categories/Node/Pairs/pairs.go:26</code>).</li>
 <li>Every node reports to it on one shared channel, <code>nodesToPairs</code>, and the UI sends to it on <code>uiToPairs</code> (<code>run.go</code>).</li>
 </ul>
