@@ -18,6 +18,7 @@
 <li><b>A pair holds the global data for (A, B).</b></li>
 <li><b>A and B connect to it.</b></li>
 <li><b>There are n pairs for n edges.</b></li>
+<li><b>A node's ref is in the node, not in a pair.</b></li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
@@ -65,14 +66,14 @@
 <tr><th>In Pairs today</th><th>In pair (A, B)</th></tr>
 <tr><td><code>pairs []Link.Link</code>, every edge</td><td>the link A→B</td></tr>
 <tr><td><code>places map[node]Place</code>, every node</td><td>A's place and B's place</td></tr>
-<tr><td><code>refs map[node]Ref</code>, every node</td><td>A's ref and B's ref</td></tr>
+<tr><td><code>refs map[node]Ref</code>, every node</td><td>not in the pair: a node's ref is in the node</td></tr>
 <tr><td><code>follows map[node]pair</code>, the pair each node last followed</td><td>whether B last followed A→B</td></tr>
 <tr><td><code>seeded</code>, <code>seededAt</code>, the links and places at load</td><td>the link A→B and the places of A and B at load</td></tr>
 </table>
 
 <h2>Questions</h2>
 <ol>
-<li>A node on several edges is in several pairs, so its place and ref are in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
+<li>A node on several edges is in several pairs, so its place is in each of them. Which copy is the node's, and how do the others learn when it changes?</li>
 </ol>
 
 <h2>What is there today</h2>
