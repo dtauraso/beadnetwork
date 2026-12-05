@@ -11,7 +11,16 @@
 <main><nav class="tabs"><a href="who.html">Who</a><a href="press.html">A press</a><a href="load.html">Load, connect</a><a href="one-sum.html">One sum</a><a href="place.html">B's place</a><a href="follow.html">Follow</a><a href="follow-plan.html" aria-current="page">Follow plan</a></nav>
 
 <h1>Getting Follow into the UI</h1>
-<p class="lede">Proposed, not built. The step list is the only intent. ▶ sends each step's amounts on its ticks, in order, and each amount moves only the node it is sent to. The network already does its part. What is missing is ▶ sending.</p>
+<p class="lede">Proposed, not built. The design below is the spec. The code is changed to match it, not the other way round.</p>
+
+<h2>The design</h2>
+<ol>
+<li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to. Nothing moves on from there.</li>
+<li><b>Press sums.</b> For each step, the UI holds three sums for each pair: φ, θ and r. A press on a pair in a step sends the node its amount, as now, and adds that amount to the step's press sums for that pair. They are separate from the step's content, which is what ▶ plays.</li>
+<li><b>▶ takes back, then plays.</b> When ▶ is pressed, for every step under it and every pair, the UI sends the node the inverse of the press sums on that pair, and adds the same inverse to the press sums, so they are back to zero. Then it sends the steps to the nodes, in order.</li>
+<li><b>Play does not add to the press sums.</b> They record presses only. So the user never builds up a queue of changes: three numbers per pair per step, cleared by each ▶.</li>
+</ol>
+<p>What that means: press φ+3 on A→B in step 1, and B is at φ3, press sums φ3. ▶ sends B −φ3, so B is at φ0 and the press sums are 0, then plays φ+3, so B is at φ3. ▶ again sends nothing back, because the press sums are 0, and plays φ+3, so B is at φ6. A second ▶ adds the step again.</p>
 
 <h2>What is there today</h2>
 <ul>
@@ -92,17 +101,19 @@
   <text class="small" x="390" y="84" text-anchor="middle">step 2 At = t4+2</text>
   <text class="small" x="390" y="104" text-anchor="middle">nothing waits for Pairs</text>
 </svg>
-<figcaption>Proposed, Steps 1–3. At t0, when ▶ is pressed, the UI sends the negation of every press under it, so B and C go back to where they were before the steps were pressed. Step 1's play waits until t2 (<code>At = now + 2</code>, <code>step_heads.go:130</code>) and then sends one φ+1 per tick. It ends at t4. <code>NextFolderStep</code> starts step 2 with its own <code>At = now + 2</code>, and its one press plays one tick, so its amount leaves at t6. The only thing ordering it after B's moves is that two-tick gap. <code>Settle</code> only increments a counter (<code>Categories/Scene/Dispatch/sheet_hits.go:139</code>), so neither a press nor a play waits for Pairs to store B's new place.</figcaption>
+<figcaption>Proposed, changes 2–4. At t0, when ▶ is pressed, the UI sends the inverse of the press sums of every step under it and sets them to zero, so B and C go back to where they were before the steps were pressed. Step 1's play waits until t2 (<code>At = now + 2</code>, <code>step_heads.go:130</code>) and then sends one φ+1 per tick. It ends at t4. <code>NextFolderStep</code> starts step 2 with its own <code>At = now + 2</code>, and its one press plays one tick, so its amount leaves at t6. The only thing ordering it after B's moves is that two-tick gap. <code>Settle</code> only increments a counter (<code>Categories/Scene/Dispatch/sheet_hits.go:139</code>), so neither a press nor a play waits for Pairs to store B's new place.</figcaption>
 </figure>
 
-<h2>Steps</h2>
+<h2>Where the code disagrees, and what changes</h2>
 <ol>
-<li><b>▶ first takes back what was pressed.</b> A press sends its amount the moment it is pressed, so before ▶ the nodes already hold every press in the steps under it. When ▶ is pressed, the UI first sends the negation of all those presses: for each pair, minus the stored amount <code>D</code> added up over every step under the ▶ (one step for a step's ▶, every substep for a folder's ▶). It queues these in <code>m.Out</code> in <code>runPlay</code> and sends them at once, the same way <code>ShowStep</code> sends a press. They leave at t0, two ticks before the first play tick (diagram 22).</li>
-<li><b>▶ sends amounts.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>. This is what makes a step a step in the UI, not only a count.</li>
+<li><b>There are no press sums.</b> A step stores only its content, <code>StepStore.Amount{D, Inc}</code> per pair (<code>Categories/Chrome/Pills/Builder/StepStore/amounts.go:28</code>). Add three press sums per pair per step, stored beside <code>D</code> in the pair's folder under <code>amounts/</code>, one file per axis. <code>press</code> (<code>step_amounts.go:64</code>) adds each amount it sends to them.</li>
+<li><b>▶ takes back nothing.</b> <code>runPlay</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:168</code>) only starts the play. Make it, for every step under the ▶ (one step for a step's ▶, every substep for a folder's ▶) and every pair with non-zero press sums, queue an amount of minus those sums in <code>m.Out</code>, set the sums to zero and write them, then send at once, the same way <code>ShowStep</code> sends a press. These leave at t0, two ticks before the first play tick (diagram 22).</li>
+<li><b>▶ sends nothing.</b> On each play tick k, for each pair in the playing step whose presses are more than k, append its increment on each axis to <code>m.Out</code>. These do not touch the press sums.</li>
+<li><b>A ref turn moves nodes no step addressed.</b> A ref turn on B moves the nodes B leads to, one level (<code>Categories/Node/Pairs/pairs.go:118</code>). That goes against design point 1. Question 5 asks whether it goes.</li>
 <li><b>Send them on the tick.</b> <code>DrainLinkReports</code> (<code>Categories/Scene/Dispatch/move_dispatch.go:148</code>) calls <code>PlayTick</code> but only redraws. Have it send <code>TakeOut()</code> the same way <code>ShowStep</code> does, so each tick's amounts reach the nodes.</li>
 <li><b>Order.</b> Nothing new: the folder ▶ already runs step 1 to its end before step 2 starts (<code>NextFolderStep</code> waits until <code>Play</code> is nil).</li>
 <li><b>Between steps.</b> Nothing new: after step 1, Pairs draws B→C with its tail at C minus the vector (<code>Categories/Node/Pairs/block.go:59</code>), so it shows loose from B until a step on B→C.</li>
-<li><b>Verify in the editor.</b> In a scene A→B→C, make step 1 with φ+3 on A→B and step 2 with φ+1 on B→C. Press the folder ▶. B should jump back to where it was before step 1's presses and C back to before step 2's, then B should turn over 3 ticks, the arrow B→C should come loose, then C should land on the end of B→C from B's new place, one tick further round B. The trace should show <code>pairs-moved A→B</code> and <code>pairs-moved B→C</code> once each for the take-back, then <code>pairs-moved A→B</code> three times, then <code>pairs-moved B→C</code> once. Press ▶ again: it should end in the same place, not further round.</li>
+<li><b>Verify in the editor.</b> In a scene A→B→C, make step 1 with φ+3 on A→B and step 2 with φ+1 on B→C. Press the folder ▶. B should jump back to where it was before step 1's presses and C back to before step 2's, then B should turn over 3 ticks, the arrow B→C should come loose, then C should land on the end of B→C from B's new place, one tick further round B. The trace should show <code>pairs-moved A→B</code> and <code>pairs-moved B→C</code> once each for the take-back, then <code>pairs-moved A→B</code> three times, then <code>pairs-moved B→C</code> once. Press ▶ again: nothing is taken back, and B ends a further φ3 round A.</li>
 </ol>
 
 <h2>Not in this plan</h2>
@@ -110,9 +121,9 @@
 
 <h2>Questions</h2>
 <ol>
-<li>Decided: ▶ takes back every press in the steps under it, then plays them in order (Steps item 1).</li>
+<li>Decided: press sums are per pair, and a play does not add to them (The design, points 2–4).</li>
 <li>The take-back only covers the steps under the ▶. If step 2 was also pressed and the user presses ▶ on step 1 alone, C keeps step 2's amount, and step 1's play moves B out from under it. Is that what you want?</li>
-<li>When B refuses a press because it would take r below 0, does the step still store that press? If so, the take-back would subtract an amount B never added.</li>
+<li>When B refuses a press because it would take r below 0, should that press still be added to the press sums? If it is, the take-back sends B an amount B never added.</li>
 <li>If C has two pairs in, B→C and E→C, an amount on B→C makes Pairs place C from B from then on, until an amount on E→C. Is that right?</li>
 <li>A ref turn on B today moves the nodes B leads to, one level, without any step (<code>pairs.go:118</code>). That is a move no step asked for. Should it stay, or should a ref turn move only B?</li>
 <li>Should step 2's amount wait until Pairs has stored B's new place from step 1, or is the two-tick gap before step 2 enough (diagram 22)? If Pairs is late, C gets placed from where B was.</li>
