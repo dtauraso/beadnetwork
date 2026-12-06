@@ -1,0 +1,40 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beads and the node kinds</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html" aria-current="page">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>Beads and the node kinds</h1>
+<p class="lede">The bead process, then each node kind, one phase per kind directory. 14 phases, 71 steps. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. Paths under Becomes are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code> unless they start with swift/ or scripts/. Line counts are today's Go and TS; a phase that runs over its steps is split before it lands.</p>
+<table>
+<tr><th>#</th><th>Phase</th><th>Ports</th><th>Becomes</th><th>Lines</th><th>Steps</th></tr>
+<tr id="p62"><td>P62</td><td><b>BeadLine and the bead in flight</b><br><span class="muted">The line a bead travels and the beads on it, a state with no task of its own.</span></td><td><code>Categories/Node/BeadAnimation/ (bead_line and inflight)</code></td><td><code>Node/BeadAnimation/BeadLine.swift</code></td><td>~400</td><td>4</td></tr>
+<tr id="p63"><td>P63</td><td><b>Slots</b><br><span class="muted">The slot lattice and step counts.</span></td><td><code>Categories/Node/BeadAnimation/lattice/, Categories/Node/Edge/edgegeom/chain_length.go</code></td><td><code>Node/BeadAnimation/Lattice/</code></td><td>~150</td><td>2</td></tr>
+<tr id="p64"><td>P64</td><td><b>Sender, Receiver, the animation task</b><br><span class="muted">The source node&#x27;s animation task owns a bead from placement to delivery and steps it on the pulse.</span></td><td><code>the rest of Categories/Node/BeadAnimation/</code></td><td><code>Node/BeadAnimation/</code></td><td>~450</td><td>5</td></tr>
+<tr id="p65"><td>P65</td><td><b>Bead drawing</b></td><td><code>Categories/Node/BeadAnimation/ TS</code></td><td><code>Node/BeadAnimation/BeadView.swift</code></td><td>102 TS</td><td>2</td></tr>
+<tr id="p66"><td>P66</td><td><b>The kind registry</b><br><span class="muted">One enum NodeKind with a case per kind directory; building a scene that names a kind with no case fails saying so.</span></td><td><code>Categories/NodeKinds/*.go, node-defs.ts</code></td><td><code>NodeKinds/NodeKind.swift</code></td><td>56 Go + 78 TS</td><td>1</td></tr>
+<tr id="p67"><td>P67</td><td><b>input</b></td><td><code>Categories/NodeKinds/input/</code></td><td><code>NodeKinds/input/</code></td><td>730</td><td>8</td></tr>
+<tr id="p68"><td>P68</td><td><b>pulse</b></td><td><code>Categories/NodeKinds/pulse/</code></td><td><code>NodeKinds/pulse/</code></td><td>576</td><td>6</td></tr>
+<tr id="p69"><td>P69</td><td><b>PulseLeft</b></td><td><code>Categories/NodeKinds/PulseLeft/</code></td><td><code>NodeKinds/PulseLeft/</code></td><td>565</td><td>6</td></tr>
+<tr id="p70"><td>P70</td><td><b>PulseRight</b><br><span class="muted">Ported as its own kind, as in Go: a kind is a leaf and imports no shared kind code.</span></td><td><code>Categories/NodeKinds/PulseRight/</code></td><td><code>NodeKinds/PulseRight/</code></td><td>565</td><td>6</td></tr>
+<tr id="p71"><td>P71</td><td><b>Time</b></td><td><code>Categories/NodeKinds/Time/</code></td><td><code>NodeKinds/Time/</code></td><td>553</td><td>6</td></tr>
+<tr id="p72"><td>P72</td><td><b>TimeStart</b></td><td><code>Categories/NodeKinds/TimeStart/</code></td><td><code>NodeKinds/TimeStart/</code></td><td>553</td><td>6</td></tr>
+<tr id="p73"><td>P73</td><td><b>TimeEnd</b></td><td><code>Categories/NodeKinds/TimeEnd/</code></td><td><code>NodeKinds/TimeEnd/</code></td><td>499</td><td>5</td></tr>
+<tr id="p74"><td>P74</td><td><b>selectleft</b></td><td><code>Categories/NodeKinds/selectleft/</code></td><td><code>NodeKinds/selectleft/</code></td><td>700</td><td>7</td></tr>
+<tr id="p75"><td>P75</td><td><b>selectright</b></td><td><code>Categories/NodeKinds/selectright/</code></td><td><code>NodeKinds/selectright/</code></td><td>700</td><td>7</td></tr>
+</table>
+</main>
+</body>
+</html>

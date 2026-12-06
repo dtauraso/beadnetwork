@@ -1,0 +1,40 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Links tab and the steps</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html" aria-current="page">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>The Links tab and the steps</h1>
+<p class="lede">The Links panel in SwiftUI, the step store and ▶; then the check that both editors agree, then the span design. 14 phases, 52 steps. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. Paths under Becomes are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code> unless they start with swift/ or scripts/. Line counts are today's Go and TS; a phase that runs over its steps is split before it lands.</p>
+<table>
+<tr><th>#</th><th>Phase</th><th>Ports</th><th>Becomes</th><th>Lines</th><th>Steps</th></tr>
+<tr id="p30"><td>P30</td><td><b>The Links panel</b><br><span class="muted">A SwiftUI side panel and the parts of Builder.Model that are state (nodes, frame, s, refused, the step store, shown step, open cards). The layout fields (splitX0, TreeSY, Hot, Pressed …) are not ported: SwiftUI lays out and hit-tests.</span></td><td><code>Categories/Chrome/Pills/Builder/model.go, pill_links.go</code></td><td><code>Chrome/Pills/Builder/Model.swift, LinksPanel.swift</code></td><td>~140 of 141</td><td>2</td></tr>
+<tr id="p31"><td>P31</td><td><b>Rows and columns</b><br><span class="muted">Each node, the pairs into it and their values, as a SwiftUI Grid. What LinksBoard computes for the canvas, Grid does.</span></td><td><code>Categories/Chrome/Pills/Builder/LinksBoard/rows.go, columns.go, graph.go, Fill/data.go</code></td><td><code>Chrome/Pills/Builder/LinksBoard/</code></td><td>~400 of 1492</td><td>4</td></tr>
+<tr id="p32"><td>P32</td><td><b>Press</b><br><span class="muted">φ, θ, r buttons with their increments; a press sends the amount to the node at the end of the pair; a refusal shows the node&#x27;s sentence.</span></td><td><code>Categories/Chrome/Pills/Builder/amount_edits.go, links_inspector.go</code></td><td><code>Chrome/Pills/Builder/AmountEdits.swift, Inspector.swift</code></td><td>217</td><td>3</td></tr>
+<tr id="p33"><td>P33</td><td><b>Select, s, frame, tick ms</b><br><span class="muted">Select a pair; s for every node; the frame popover (ρ, Tφ, Tθ, Cr, s); the human tick in ms.</span></td><td><code>the OpFrame and OpTickMs parts of Categories/Chrome/Pills/Builder/</code></td><td><code>Chrome/Pills/Builder/FramePopover.swift</code></td><td>~150</td><td>2</td></tr>
+<tr id="p34"><td>P34</td><td><b>Network: connect, unlink</b><br><span class="muted">The network card: each node, the nodes it feeds; tap to unlink, pick two to connect.</span></td><td><code>Categories/Chrome/Pills/Builder/LinksBoard/network.go, fit_card.go</code></td><td><code>Chrome/Pills/Builder/LinksBoard/Network.swift</code></td><td>~150</td><td>2</td></tr>
+<tr id="p35"><td>P35</td><td><b>New node</b><br><span class="muted">Make a PhiTheta node where it is dropped, and delete one.</span></td><td><code>Categories/Chrome/Pills/Builder/pill_new_node.go, the PhiTheta part of Categories/Scene/Dispatch/create_delete.go</code></td><td><code>Chrome/Pills/Builder/NewNode.swift, Scene/Dispatch/CreateDelete.swift</code></td><td>~180</td><td>2</td></tr>
+<tr id="p36"><td>P36</td><td><b>Score and scope</b><br><span class="muted">Which links a step reaches and how they are scored.</span></td><td><code>Categories/Chrome/Pills/Builder/links_score.go, links_scope.go</code></td><td><code>Chrome/Pills/Builder/LinksScore.swift</code></td><td>117</td><td>2</td></tr>
+<tr id="p37"><td>P37</td><td><b>Step store: steps on disk</b><br><span class="muted">Step folders, numbers, heads, names, shift and move.</span></td><td><code>Categories/Chrome/Pills/Builder/StepStore/disk.go, step.go</code></td><td><code>Chrome/Pills/Builder/StepStore/</code></td><td>~350</td><td>4</td></tr>
+<tr id="p38"><td>P38</td><td><b>Step amounts and locks</b><br><span class="muted">Per pair, per step: from, to, φ, θ, r and the increments; the locks.</span></td><td><code>Categories/Chrome/Pills/Builder/StepStore/amounts.go, lock.go, Categories/Chrome/Pills/Builder/step_amounts.go</code></td><td><code>Chrome/Pills/Builder/StepStore/Amounts.swift, StepAmounts.swift</code></td><td>239</td><td>3</td></tr>
+<tr id="p39"><td>P39</td><td><b>The step tree</b><br><span class="muted">The tree pane of steps and their folders, and find.</span></td><td><code>Categories/Chrome/Pills/Builder/step_tree.go, tree_pane.go, links_tree.go</code></td><td><code>Chrome/Pills/Builder/StepTree.swift</code></td><td>~120</td><td>2</td></tr>
+<tr id="p40"><td>P40</td><td><b>Step cards and the shown step</b><br><span class="muted">A card per pair in the shown step; showing a step; the picks.</span></td><td><code>Categories/Chrome/Pills/Builder/step_heads.go, step_picks.go, pill_link_cards.go</code></td><td><code>Chrome/Pills/Builder/StepCards.swift</code></td><td>297</td><td>3</td></tr>
+<tr id="p41"><td>P41</td><td><b>▶</b><br><span class="muted">Folder play: the play bar over the cards and the play tick from the Clock.</span></td><td><code>Categories/Chrome/Pills/Builder/step_folder.go, PlayTick in step_heads.go, runFolderPlay in Categories/Scene/Dispatch/move_dispatch.go</code></td><td><code>Chrome/Pills/Builder/FolderPlay.swift</code></td><td>~150</td><td>2</td></tr>
+<tr id="p42"><td>P42</td><td><b>One scene, both editors</b><br><span class="muted">Open one scene in VS Code and on the iPad and compare: each node&#x27;s place, ref and pairs, shown as numbers on both sides; then press the same amounts on both and compare again. This is the check that the port is the same program. It is a readout, not a test (CLAUDE.md: there are no tests).</span></td><td>—</td><td><code>a numbers readout in the Links panel</code></td><td>~60</td><td>1</td></tr>
+<tr id="p43"><td>P43</td><td><b>The span design, in Swift</b><br><span class="muted">The 20 steps on the Swift: Steps tab. Each Go step that lands before its code is ported is ported as built, and the Swift step is then skipped.</span></td><td>—</td><td><code>see Swift: Steps</code></td><td>~1000</td><td>20</td></tr>
+</table>
+</main>
+</body>
+</html>

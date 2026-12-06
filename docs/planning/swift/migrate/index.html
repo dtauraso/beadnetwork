@@ -1,0 +1,101 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating to Swift</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html" aria-current="page">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>Migrating beadnetwork to Swift</h1>
+<p class="lede">The whole program, Go and TS, becomes one Swift iPad app, in 108 phases and about 390 steps. PhiTheta and Links come first; then the span design from the Now tabs, in Swift; then everything else; and last, the Go, the TS and the VS Code extension are deleted.</p>
+
+<h2>The order</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">PhiTheta and Links</b></span><span class="kl"><i></i><b class="l">span design</b></span><span class="kp"><i></i><b>everything else</b></span></div>
+<svg class="v" viewBox="0 0 520 464" role="img" aria-label="The migration order: nine groups of phases from P0 to P107, PhiTheta and Links first, then the span design, then the rest, ending with removing Go and TS.">
+<a href="ground.html"><rect class="node-box" x="60" y="14" width="400" height="36" rx="6"/><text x="80" y="37" class="title">P0–P14</text><text x="170" y="37">ground, math, links node</text></a>
+<path class="arrow" d="M260,50 L260,63"/>
+<a href="files.html"><rect class="node-box" x="60" y="64" width="400" height="36" rx="6"/><text x="80" y="87" class="title">P15–P20</text><text x="170" y="87">files, load a PhiTheta scene</text></a>
+<path class="arrow" d="M260,100 L260,113"/>
+<a href="pairs-view.html"><rect class="node-box" x="60" y="114" width="400" height="36" rx="6"/><text x="80" y="137" class="title">P21–P29</text><text x="170" y="137">Pairs, the 3D view</text></a>
+<path class="arrow" d="M260,150 L260,163"/>
+<a href="links-tab.html"><rect class="node-box" x="60" y="164" width="400" height="36" rx="6"/><text x="80" y="187" class="title">P30–P42</text><text x="170" y="187">Links tab, steps, ▶, both editors agree</text></a>
+<path class="arrow" d="M260,200 L260,213"/>
+<a href="../now/steps.html"><rect class="link-box" x="60" y="214" width="400" height="36" rx="6"/><text x="80" y="237" class="title">P43</text><text x="170" y="237">the span design (Swift: Steps)</text></a>
+<path class="arrow" d="M260,250 L260,263"/>
+<a href="rings-node.html"><rect class="plain-box" x="60" y="264" width="400" height="36" rx="6"/><text x="80" y="287" class="title">P44–P61</text><text x="170" y="287">rings, materials, the node core</text></a>
+<path class="arrow" d="M260,300 L260,313"/>
+<a href="beads-kinds.html"><rect class="plain-box" x="60" y="314" width="400" height="36" rx="6"/><text x="80" y="337" class="title">P62–P75</text><text x="170" y="337">beads, every node kind</text></a>
+<path class="arrow" d="M260,350 L260,363"/>
+<a href="scene.html"><rect class="plain-box" x="60" y="364" width="400" height="36" rx="6"/><text x="80" y="387" class="title">P76–P91</text><text x="170" y="387">the scene: topology to dispatch</text></a>
+<path class="arrow" d="M260,400 L260,413"/>
+<a href="retire.html"><rect class="plain-box" x="60" y="414" width="400" height="36" rx="6"/><text x="80" y="437" class="title">P92–P107</text><text x="170" y="437">chrome, tools, guards, remove Go and TS</text></a>
+</svg>
+<figcaption>Each box links to its phases. The Go editor keeps working until P104–P106, and both read the same scene folders.</figcaption>
+</figure>
+<ul>
+<li><b>P0–P42 port today's PhiTheta and Links as they are, Pairs included.</b> That way the iPad can be checked against the Go editor on the same scene (P42) before anything changes.</li>
+<li><b>P43 is the span design</b>, done in Swift by the steps on <a href="../now/steps.html">Swift: Steps</a>. Each Go step that lands before its code is ported is ported as built, and its Swift step is skipped.</li>
+<li><b>P44–P91 port the rest of the network and the scene</b>, in the order the code depends on: rings and the node core, then beads, then the kinds, then the scene that loads them.</li>
+<li><b>P92–P107 finish the chrome, port the tools and guards, then remove Go and TS.</b></li>
+</ul>
+
+<h2>What carries over</h2>
+<ul>
+<li><b>The model.</b> Nodes and edges; a node as three tasks paced by three things; an edge with no task of its own; a bead owned by its source node's animation task from placement to delivery; the polar triangle A + D = B; one clock. MODEL.md holds in Swift with "task" for "goroutine".</li>
+<li><b>No shared memory.</b> A task's state is local to its loop. What one task gives another is a message. No locks, no atomics in the network (P103 ports the guard).</li>
+<li><b>The files.</b> The scene folder and every binary format stay byte for byte, so the Go editor and the iPad open the same scene until P104–P106.</li>
+<li><b>Loud failure.</b> A Go panic with a site tag becomes a preconditionFailure with the same text.</li>
+<li><b>No tests</b>, as CLAUDE.md says. The check is the two editors agreeing on one scene (P42) and the app failing loudly when it is wrong.</li>
+</ul>
+
+<h2>What changes</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node (Go → Swift)</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">drawn</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="A goroutine becomes a Task that owns its state; a channel becomes an AsyncStream inbox; select becomes one message enum; a block file becomes a value the owner publishes to the main actor; the webview becomes SwiftUI and RealityKit.">
+  <text class="title" x="20" y="24">Go</text><text class="title" x="290" y="24">Swift</text>
+  <rect class="node-box" x="20" y="38" width="220" height="40" rx="6"/><text x="130" y="63" text-anchor="middle">goroutine + its state</text>
+  <rect class="node-box" x="290" y="38" width="210" height="40" rx="6"/><text x="395" y="63" text-anchor="middle">Task + its local state</text>
+  <rect class="plain-box" x="20" y="90" width="220" height="40" rx="6"/><text x="130" y="115" text-anchor="middle">chan, depth 1024</text>
+  <rect class="plain-box" x="290" y="90" width="210" height="40" rx="6"/><text x="395" y="115" text-anchor="middle">AsyncStream, 1024, drop = crash</text>
+  <rect class="plain-box" x="20" y="142" width="220" height="40" rx="6"/><text x="130" y="167" text-anchor="middle">select over channels</text>
+  <rect class="plain-box" x="290" y="142" width="210" height="40" rx="6"/><text x="395" y="167" text-anchor="middle">one inbox, one message enum</text>
+  <rect class="plain-box" x="20" y="194" width="220" height="40" rx="6"/><text x="130" y="219" text-anchor="middle">block file, one writer</text>
+  <rect class="ui-box" x="290" y="194" width="210" height="40" rx="6"/><text x="395" y="219" text-anchor="middle">value on the main actor, one writer</text>
+  <rect class="screen-box" x="20" y="246" width="220" height="40" rx="6"/><text x="130" y="271" text-anchor="middle">webview: React, three.js</text>
+  <rect class="screen-box" x="290" y="246" width="210" height="40" rx="6"/><text x="395" y="271" text-anchor="middle">SwiftUI, RealityKit</text>
+  <path class="arrow" d="M242,58 L286,58"/><path class="arrow" d="M242,110 L286,110"/><path class="arrow" d="M242,162 L286,162"/><path class="arrow" d="M242,214 L286,214"/><path class="arrow" d="M242,266 L286,266"/>
+</svg>
+<figcaption>Each Go piece and what it becomes. A node is still three tasks with no shared memory (P52); a PhiTheta node is one, as it is one loop in Go today.</figcaption>
+</figure>
+<ul>
+<li><b>One process.</b> There is no VS Code host, no webview, no stdin bridge, no host pushing bytes. So the block-file layouts, the generated value files, the TS readers and senders, the raw-input record, the wire format and the edit-op attributes are not ported. What a block file holds becomes a value its owner publishes to the main actor, with one writer per value as now.</li>
+<li><b>A goroutine is a Task, not an actor.</b> An actor's state can be reached by any caller with await, which is request and response; a Task looping over its own inbox keeps one owner reached only by messages, which is what a goroutine is here.</li>
+<li><b>A channel is an AsyncStream</b>, buffered like the Go channel. A Go send blocks when the buffer is full and a Swift yield cannot, so a dropped message is a preconditionFailure: the same loud failure Go gives at its pending-send bound.</li>
+<li><b>A select is one inbox.</b> Each task merges what it waits on into one enum. A Go state rendezvous (a send case in the select) is a read message carrying a continuation, answered inside the loop, so it comes after every earlier message to that task.</li>
+<li><b>Drawing is RealityKit, chrome is SwiftUI.</b> Both are what Apple's platforms settled on. The canvas widgets the chrome is drawn with today (Panel, Sheet, Board) are not ported (P98).</li>
+<li><b>go generate is a SwiftPM build-tool plugin</b> for the one thing that still needs generating: a kind's ports from its SPEC.md table (P53–P54).</li>
+</ul>
+
+<h2>Choices that are mine, not the model's</h2>
+<ul>
+<li>One Swift module, BeadNetworkKit, with folders copying Categories/ and a caseless enum per Go package as its namespace (P1). One module per directory, as Go does, would be ~150 modules.</li>
+<li>Pairs is ported before the span design removes it (P21–P23), so P42 can compare the two editors.</li>
+<li>Scenes live in the app's Documents folder and move between the Mac and the iPad through the Files app (P19).</li>
+<li>PulseLeft and PulseRight, and selectleft and selectright, are ported as separate kinds, as they are in Go.</li>
+<li>The handoff that started this suggested Go-written test vectors and Swift tests. They are left out: this repo has no tests.</li>
+</ul>
+
+</main>
+</body>
+</html>

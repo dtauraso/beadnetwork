@@ -1,0 +1,42 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rest of the chrome, tools, and removing Go and TS</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html" aria-current="page">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>The rest of the chrome, tools, and removing Go and TS</h1>
+<p class="lede">The remaining pills and panels as SwiftUI, the trace and scene readers, the Swift build and guards, then the Go, the TS and the VS Code extension are deleted. 16 phases, 43 steps. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. Paths under Becomes are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code> unless they start with swift/ or scripts/. Line counts are today's Go and TS; a phase that runs over its steps is split before it lands.</p>
+<table>
+<tr><th>#</th><th>Phase</th><th>Ports</th><th>Becomes</th><th>Lines</th><th>Steps</th></tr>
+<tr id="p92"><td>P92</td><td><b>Scene tabs</b></td><td><code>Categories/Chrome/Tabs/</code></td><td><code>Chrome/Tabs/</code></td><td>358 Go + 311 TS</td><td>3</td></tr>
+<tr id="p93"><td>P93</td><td><b>Fit button</b></td><td><code>Categories/Chrome/Pills/FitButton/</code></td><td><code>Chrome/Pills/FitButton/</code></td><td>276 Go + 262 TS</td><td>2</td></tr>
+<tr id="p94"><td>P94</td><td><b>Nodes dropdown</b></td><td><code>Categories/Chrome/Pills/NodesDropdown/</code></td><td><code>Chrome/Pills/NodesDropdown/</code></td><td>549 Go + 466 TS</td><td>4</td></tr>
+<tr id="p95"><td>P95</td><td><b>Tilt ring dropdown</b></td><td><code>Categories/Chrome/Pills/AngleDropdown/</code></td><td><code>Chrome/Pills/AngleDropdown/</code></td><td>542 Go + 331 TS</td><td>4</td></tr>
+<tr id="p96"><td>P96</td><td><b>Overlays</b></td><td><code>Categories/Chrome/Pills/*.go, *.ts</code></td><td><code>Chrome/Pills/Overlays/</code></td><td>716 Go + 424 TS</td><td>5</td></tr>
+<tr id="p97"><td>P97</td><td><b>Speed slider panel</b></td><td><code>Categories/Chrome/Panels/SliderPanel/</code></td><td><code>Chrome/Panels/SliderPanel/</code></td><td>675 Go + 450 TS</td><td>4</td></tr>
+<tr id="p98"><td>P98</td><td><b>Panel, Sheet, Board</b><br><span class="muted">The canvas widgets the chrome is drawn with. Check that no domain state lives in them, then do not port them: SwiftUI controls replace them.</span></td><td><code>Categories/Chrome/Panels/Panel/, Sheet/, Board/</code></td><td>—</td><td>3446 Go + 1229 TS</td><td>1</td></tr>
+<tr id="p99"><td>P99</td><td><b>Theme and boot</b></td><td><code>Categories/Chrome/*.go, Categories/Chrome/Boot/</code></td><td><code>Chrome/Theme.swift</code></td><td>209 Go + 114 TS</td><td>1</td></tr>
+<tr id="p100"><td>P100</td><td><b>Trace events</b><br><span class="muted">Each owner appends its own events to its own trace file, as now; os.Logger for live viewing.</span></td><td><code>each owner&#x27;s RowEvent, scripts/readtrace/</code></td><td><code>a trace writer per owner, Tools/ReadTrace</code></td><td>244 + owners</td><td>3</td></tr>
+<tr id="p101"><td>P101</td><td><b>Scene reader</b></td><td><code>scripts/readscene/, scripts/readgrid/</code></td><td><code>Tools/ReadScene</code></td><td>623</td><td>4</td></tr>
+<tr id="p102"><td>P102</td><td><b>Swift build in stop-checks</b><br><span class="muted">stop-checks.sh builds the package and the app with xcodebuild when a .swift file changed.</span></td><td><code>scripts/stop-checks.sh</code></td><td><code>scripts/stop-checks.sh</code></td><td>~30</td><td>1</td></tr>
+<tr id="p103"><td>P103</td><td><b>Swift guards</b><br><span class="muted">The guards that guard the model, rewritten over swift/: no locks or atomics in the network tasks; only Clock/ waits; every preconditionFailure names its site.</span></td><td><code>Categories/Node/checks/, Categories/Clock/ guard, scripts/checks/</code></td><td><code>the same names, beside what they guard</code></td><td>~150</td><td>3</td></tr>
+<tr id="p104"><td>P104</td><td><b>Remove the VS Code extension</b><br><span class="muted">Start/, esbuild, the webview, the host&#x27;s block push.</span></td><td><code>Start/</code></td><td>—</td><td>272 Go + 2446 TS deleted</td><td>1</td></tr>
+<tr id="p105"><td>P105</td><td><b>Remove the Go</b><br><span class="muted">Every .go file, go.mod, the generators, scripts/genpaths/.</span></td><td><code>Categories/**/*.go, scripts/</code></td><td>—</td><td>~43k deleted</td><td>2</td></tr>
+<tr id="p106"><td>P106</td><td><b>Remove the TS</b><br><span class="muted">Every .ts and .tsx, package.json, tsconfig, eslint, node_modules.</span></td><td><code>Categories/**/*.ts(x)</code></td><td>—</td><td>~11k deleted</td><td>1</td></tr>
+<tr id="p107"><td>P107</td><td><b>The docs</b><br><span class="muted">CLAUDE.md, MODEL.md, docs/model/ and .claude/rules/ rewritten for Swift: a task where they say goroutine, a published value where they say block file.</span></td><td><code>CLAUDE.md, MODEL.md, docs/model/, .claude/rules/</code></td><td><code>the same files</code></td><td>~400</td><td>4</td></tr>
+</table>
+</main>
+</body>
+</html>
