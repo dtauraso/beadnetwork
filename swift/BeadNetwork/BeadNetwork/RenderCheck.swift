@@ -8,12 +8,30 @@ struct RenderCheck: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             RealityView { content in
+                print("CHECK scene built")
                 content.camera = .virtual
                 content.add(makeScene())
             }
             .ignoresSafeArea()
-            InputCatcher(log: $input)
+            Color.clear
+                .contentShape(Rectangle())
                 .ignoresSafeArea()
+                .simultaneousGesture(DragGesture(minimumDistance: 0)
+                    .onChanged { v in input.touch = "\(Int(v.location.x)), \(Int(v.location.y))"; print("CHECK touch", v.location) }
+                    .onEnded { _ in input.touch = "lifted" })
+                .simultaneousGesture(MagnifyGesture()
+                    .onChanged { v in input.pinch = String(format: "%.2f", v.magnification); print("CHECK pinch", v.magnification) }
+                    .onEnded { v in input.pinch = String(format: "%.2f (ended)", v.magnification) })
+                .gesture(WheelGesture { t, f in
+                    input.wheel = "dx \(Int(t.x)) dy \(Int(t.y))"
+                    print("CHECK wheel", t, f.rawValue)
+                    input.mods = modNames(f)
+                })
+                .gesture(HoverGesture { p, f, ended in
+                    input.hover = ended ? "left" : "\(Int(p.x)), \(Int(p.y))"
+                    print("CHECK hover", p, f.rawValue, ended)
+                    input.mods = modNames(f)
+                })
             VStack(alignment: .leading, spacing: 6) {
                 Text("1  translucent ring, depthWrite off: the red bead inside it shows")
                 Text("2  label, depthTest off: \"AXIS\" shows through the grey wall")
@@ -21,6 +39,7 @@ struct RenderCheck: View {
                 Text("4  camera: fov from FocalPixels, the ring is round, not stretched")
                 Text("5  instancing: 200 small rings at the bottom, GPU instancing")
                 Divider()
+                Text("touch: \(input.touch)")
                 Text("hover: \(input.hover)")
                 Text("wheel / two-finger scroll: \(input.wheel)")
                 Text("modifiers: \(input.mods)")
@@ -138,67 +157,45 @@ private func torusMesh(major R: Float, minor r: Float, seg: Int = 48, side: Int 
 }
 
 struct InputLog {
+    var touch = "—"
     var hover = "—"
     var wheel = "—"
     var mods = "—"
     var pinch = "—"
 }
 
-struct InputCatcher: UIViewRepresentable {
-    @Binding var log: InputLog
+private func modNames(_ f: UIKeyModifierFlags) -> String {
+    var s: [String] = []
+    if f.contains(.control) { s.append("ctrl") }
+    if f.contains(.shift) { s.append("shift") }
+    if f.contains(.alternate) { s.append("alt") }
+    if f.contains(.command) { s.append("cmd") }
+    return s.isEmpty ? "none" : s.joined(separator: "+")
+}
 
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView()
-        v.backgroundColor = .clear
-        let hover = UIHoverGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.hover(_:)))
-        let scroll = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.scroll(_:)))
-        scroll.allowedScrollTypesMask = .all
-        scroll.allowedTouchTypes = []
-        let pinch = UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pinch(_:)))
-        for g in [hover, scroll, pinch] as [UIGestureRecognizer] {
-            g.delegate = context.coordinator
-            v.addGestureRecognizer(g)
-        }
-        return v
+struct WheelGesture: UIGestureRecognizerRepresentable {
+    var onChange: (CGPoint, UIKeyModifierFlags) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.allowedScrollTypesMask = .all
+        g.allowedTouchTypes = []
+        return g
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
+        onChange(g.translation(in: g.view), g.modifierFlags)
+    }
+}
 
-    func makeCoordinator() -> Coordinator { Coordinator(log: $log) }
+struct HoverGesture: UIGestureRecognizerRepresentable {
+    var onChange: (CGPoint, UIKeyModifierFlags, Bool) -> Void
 
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var log: Binding<InputLog>
-        var wheelTotal = CGPoint.zero
-        init(log: Binding<InputLog>) { self.log = log }
+    func makeUIGestureRecognizer(context: Context) -> UIHoverGestureRecognizer {
+        UIHoverGestureRecognizer()
+    }
 
-        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
-
-        private func mods(_ g: UIGestureRecognizer) {
-            let f = g.modifierFlags
-            var s: [String] = []
-            if f.contains(.control) { s.append("ctrl") }
-            if f.contains(.shift) { s.append("shift") }
-            if f.contains(.alternate) { s.append("alt") }
-            if f.contains(.command) { s.append("cmd") }
-            log.wrappedValue.mods = s.isEmpty ? "none" : s.joined(separator: "+")
-        }
-
-        @objc func hover(_ g: UIHoverGestureRecognizer) {
-            let p = g.location(in: g.view)
-            log.wrappedValue.hover = g.state == .ended ? "left" : "\(Int(p.x)), \(Int(p.y))"
-            mods(g)
-        }
-
-        @objc func scroll(_ g: UIPanGestureRecognizer) {
-            let t = g.translation(in: g.view)
-            if g.state == .began { wheelTotal = .zero }
-            log.wrappedValue.wheel = "dx \(Int(wheelTotal.x + t.x)) dy \(Int(wheelTotal.y + t.y))"
-            mods(g)
-        }
-
-        @objc func pinch(_ g: UIPinchGestureRecognizer) {
-            log.wrappedValue.pinch = String(format: "%.2f", g.scale)
-            mods(g)
-        }
+    func handleUIGestureRecognizerAction(_ g: UIHoverGestureRecognizer, context: Context) {
+        onChange(g.location(in: g.view), g.modifierFlags, g.state == .ended || g.state == .cancelled)
     }
 }
