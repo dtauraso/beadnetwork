@@ -46,6 +46,7 @@ struct RenderCheck: View {
                 Text("3  draw order: green drawn after blue, on top where they overlap")
                 Text("4  camera: fov from FocalPixels, the ring is round, not stretched")
                 Text("5  instancing: 200 small rings at the bottom, GPU instancing")
+                Text("6  canvas label: \"θ phi\" drawn into an image, through the wall, facing you")
                 Divider()
                 Text("touch: \(input.touch)")
                 Text("hover: \(input.hover)")
@@ -107,6 +108,12 @@ private func makeScene() -> Entity {
     label.position = [20, 45, -60]
     root.addChild(label)
 
+    if let sprite = canvasLabel("θ phi", color: .systemPink, height: 26) {
+        sprite.position = [60, 88, -60]
+        sprite.orientation = simd_quatf(angle: 70 * .pi / 180, axis: [0, 1, 0])
+        root.addChild(sprite)
+    }
+
     let group = ModelSortGroup(depthPass: nil)
     let blue = ModelEntity(mesh: .generatePlane(width: 90, height: 60), materials: [UnlitMaterial(color: .systemBlue)])
     blue.position = [170, -20, 0]
@@ -142,6 +149,30 @@ private func makeInstances(_ ts: [Transform], mesh: MeshResource) throws -> Mesh
     return try MeshInstancesComponent(mesh: mesh, instances: data)
 }
 
+
+private func canvasLabel(_ text: String, color: UIColor, height: Float) -> Entity? {
+    let fontPx: CGFloat = 44, heightPx: CGFloat = 64, padPx: CGFloat = 12
+    let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: fontPx), .foregroundColor: color]
+    let textSize = (text as NSString).size(withAttributes: attrs)
+    let widthPx = max(ceil(textSize.width) + padPx * 2, heightPx)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 2
+    format.opaque = false
+    let image = UIGraphicsImageRenderer(size: CGSize(width: widthPx, height: heightPx), format: format).image { _ in
+        (text as NSString).draw(at: CGPoint(x: (widthPx - textSize.width) / 2, y: (heightPx - textSize.height) / 2), withAttributes: attrs)
+    }
+    guard let cg = image.cgImage,
+          let tex = try? TextureResource(image: cg, options: .init(semantic: .color)) else { return nil }
+    var mat = UnlitMaterial()
+    mat.color = .init(texture: .init(tex))
+    mat.blending = .transparent(opacity: 1.0)
+    mat.readsDepth = false
+    mat.writesDepth = false
+    let aspect = Float(widthPx / heightPx)
+    let e = ModelEntity(mesh: .generatePlane(width: height * aspect, height: height), materials: [mat])
+    e.components.set(BillboardComponent())
+    return e
+}
 
 private func torusMesh(major R: Float, minor r: Float, seg: Int = 48, side: Int = 16) -> MeshResource {
     var pos: [SIMD3<Float>] = []
