@@ -5,6 +5,12 @@ import UIKit
 struct RenderCheck: View {
     @State private var input = InputLog()
 
+    private func press(_ key: String) {
+        input.keyCount += 1
+        input.key = "\(key) (\(input.keyCount))"
+        print("CHECK key", key)
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             RealityView { content in
@@ -22,19 +28,17 @@ struct RenderCheck: View {
                 .simultaneousGesture(MagnifyGesture()
                     .onChanged { v in input.pinch = String(format: "%.2f", v.magnification); print("CHECK pinch", v.magnification) }
                     .onEnded { v in input.pinch = String(format: "%.2f (ended)", v.magnification) })
-                .gesture(WheelGesture { t, f in
+                .gesture(WheelGesture { t in
                     input.wheel = "dx \(Int(t.x)) dy \(Int(t.y))"
-                    print("CHECK wheel", t, f.rawValue)
-                    input.mods = modNames(f)
+                    print("CHECK wheel", t)
                 })
                 .gesture(TwoFingerDrag { t in
                     input.twoFinger = "dx \(Int(t.x)) dy \(Int(t.y))"
                     print("CHECK twofinger", t)
                 })
-                .gesture(HoverGesture { p, f, ended in
+                .gesture(HoverGesture { p, ended in
                     input.hover = ended ? "left" : "\(Int(p.x)), \(Int(p.y))"
-                    print("CHECK hover", p, f.rawValue, ended)
-                    input.mods = modNames(f)
+                    print("CHECK hover", p, ended)
                 })
             VStack(alignment: .leading, spacing: 6) {
                 Text("1  translucent ring, depthWrite off: the red bead inside it shows")
@@ -47,14 +51,20 @@ struct RenderCheck: View {
                 Text("hover: \(input.hover)")
                 Text("wheel / two-finger scroll: \(input.wheel)")
                 Text("two-finger drag: \(input.twoFinger)")
-                Text("modifiers: \(input.mods)")
                 Text("pinch: \(input.pinch)")
+                Text("key: \(input.key)")
             }
             .font(.system(size: 15, design: .monospaced))
             .padding(12)
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
             .padding()
             .allowsHitTesting(false)
+            HStack(spacing: 12) {
+                KeyButton(title: "Backspace", symbol: "delete.left") { press("Backspace") }
+                KeyButton(title: "Delete", symbol: "delete.right") { press("Delete") }
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
     }
 }
@@ -161,13 +171,30 @@ private func torusMesh(major R: Float, minor r: Float, seg: Int = 48, side: Int 
     return try! MeshResource.generate(from: [d])
 }
 
+struct KeyButton: View {
+    var title: String
+    var symbol: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 17, weight: .medium))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+        }
+        .buttonStyle(.bordered)
+    }
+}
+
 struct InputLog {
+    var key = "—"
     var touch = "—"
     var hover = "—"
     var wheel = "—"
-    var mods = "—"
     var pinch = "—"
     var twoFinger = "—"
+    var keyCount = 0
 }
 
 struct TwoFingerDrag: UIGestureRecognizerRepresentable {
@@ -192,17 +219,8 @@ struct TwoFingerDrag: UIGestureRecognizerRepresentable {
     }
 }
 
-private func modNames(_ f: UIKeyModifierFlags) -> String {
-    var s: [String] = []
-    if f.contains(.control) { s.append("ctrl") }
-    if f.contains(.shift) { s.append("shift") }
-    if f.contains(.alternate) { s.append("alt") }
-    if f.contains(.command) { s.append("cmd") }
-    return s.isEmpty ? "none" : s.joined(separator: "+")
-}
-
 struct WheelGesture: UIGestureRecognizerRepresentable {
-    var onChange: (CGPoint, UIKeyModifierFlags) -> Void
+    var onChange: (CGPoint) -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
         let g = UIPanGestureRecognizer()
@@ -212,18 +230,18 @@ struct WheelGesture: UIGestureRecognizerRepresentable {
     }
 
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
-        onChange(g.translation(in: g.view), g.modifierFlags)
+        onChange(g.translation(in: g.view))
     }
 }
 
 struct HoverGesture: UIGestureRecognizerRepresentable {
-    var onChange: (CGPoint, UIKeyModifierFlags, Bool) -> Void
+    var onChange: (CGPoint, Bool) -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UIHoverGestureRecognizer {
         UIHoverGestureRecognizer()
     }
 
     func handleUIGestureRecognizerAction(_ g: UIHoverGestureRecognizer, context: Context) {
-        onChange(g.location(in: g.view), g.modifierFlags, g.state == .ended || g.state == .cancelled)
+        onChange(g.location(in: g.view), g.state == .ended || g.state == .cancelled)
     }
 }
