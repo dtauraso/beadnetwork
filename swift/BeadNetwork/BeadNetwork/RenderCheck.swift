@@ -27,6 +27,10 @@ struct RenderCheck: View {
                     print("CHECK wheel", t, f.rawValue)
                     input.mods = modNames(f)
                 })
+                .gesture(TwoFingerDrag { t in
+                    input.twoFinger = "dx \(Int(t.x)) dy \(Int(t.y))"
+                    print("CHECK twofinger", t)
+                })
                 .gesture(HoverGesture { p, f, ended in
                     input.hover = ended ? "left" : "\(Int(p.x)), \(Int(p.y))"
                     print("CHECK hover", p, f.rawValue, ended)
@@ -42,6 +46,7 @@ struct RenderCheck: View {
                 Text("touch: \(input.touch)")
                 Text("hover: \(input.hover)")
                 Text("wheel / two-finger scroll: \(input.wheel)")
+                Text("two-finger drag: \(input.twoFinger)")
                 Text("modifiers: \(input.mods)")
                 Text("pinch: \(input.pinch)")
             }
@@ -162,6 +167,29 @@ struct InputLog {
     var wheel = "—"
     var mods = "—"
     var pinch = "—"
+    var twoFinger = "—"
+}
+
+struct TwoFingerDrag: UIGestureRecognizerRepresentable {
+    var onChange: (CGPoint) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.minimumNumberOfTouches = 2
+        g.maximumNumberOfTouches = 2
+        g.delegate = context.coordinator
+        return g
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
+    }
+
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
+        onChange(g.translation(in: g.view))
+    }
 }
 
 private func modNames(_ f: UIKeyModifierFlags) -> String {
