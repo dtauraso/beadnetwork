@@ -1,0 +1,4 @@
+BeadNetwork/DerivedData/
+xcuserdata/
+.build/
+.swiftpm/
