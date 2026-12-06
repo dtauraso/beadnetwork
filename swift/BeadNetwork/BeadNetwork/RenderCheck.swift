@@ -19,7 +19,7 @@ struct RenderCheck: View {
                 Text("2  label, depthTest off: \"AXIS\" shows through the grey wall")
                 Text("3  draw order: green drawn after blue, on top where they overlap")
                 Text("4  camera: fov from FocalPixels, the ring is round, not stretched")
-                Text("5  instancing: 200 small rings at the bottom (\(instancingMode))")
+                Text("5  instancing: 200 small rings at the bottom, GPU instancing")
                 Divider()
                 Text("hover: \(input.hover)")
                 Text("wheel / two-finger scroll: \(input.wheel)")
@@ -37,10 +37,6 @@ struct RenderCheck: View {
 
 private let focalPx: Float = 900
 
-private var instancingMode: String {
-    if #available(iOS 26.0, *) { return "GPU instancing" }
-    return "one entity each: iPadOS 18 has no MeshInstancesComponent"
-}
 
 private func makeScene() -> Entity {
     let root = Entity()
@@ -98,21 +94,12 @@ private func makeScene() -> Entity {
         let y = Float(i / 40) * 14 - 190
         transforms.append(Transform(scale: .one, rotation: simd_quatf(angle: Float(i) * 0.2, axis: [1, 0, 0]), translation: [x, y, 0]))
     }
-    if #available(iOS 26.0, *), let inst = try? makeInstances(transforms, mesh: small) {
-        instanced.components.set(inst)
-        root.addChild(instanced)
-    } else {
-        for t in transforms {
-            let e = ModelEntity(mesh: small, materials: [UnlitMaterial(color: .systemOrange)])
-            e.transform = t
-            root.addChild(e)
-        }
-    }
+    instanced.components.set(try! makeInstances(transforms, mesh: small))
+    root.addChild(instanced)
 
     return root
 }
 
-@available(iOS 26.0, *)
 private func makeInstances(_ ts: [Transform], mesh: MeshResource) throws -> MeshInstancesComponent {
     let data = try LowLevelInstanceData(instanceCount: ts.count)
     data.withMutableTransforms { m in
