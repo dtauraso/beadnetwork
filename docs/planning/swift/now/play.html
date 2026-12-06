@@ -17,21 +17,63 @@
   </defs>
 </svg>
 <h1>Steps, press sums and ▶, in Swift</h1>
-<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/now-play.html">Now: Play</a>; its diagram 29 holds here as drawn.</p>
-<h2>The design</h2>
-<ol>
-<li><b>The step list is the only intent.</b> Each amount moves only the node it is sent to.</li>
-<li><b>Press sums:</b> the UI holds, per step and per pair, an <code>Axis.Ints</code> of φ, θ and r. A press yields the amount and adds it to the sums; a <code>.refused</code> report takes it back out, so the sums hold only what nodes added.</li>
-<li><b>The ▶ belongs to the parent of the visible step cards:</b> one button in the bar above the cards, at the top level too. It plays the steps under that parent, in order, and the steps inside any card that holds steps.</li>
-<li><b>▶ takes back, then plays.</b> For every step under it and every pair, the UI yields the inverse of the press sums and sets them to zero; then it plays the steps in order.</li>
-<li><b>Play does not add to the press sums.</b></li>
-<li><b>Each node a step sends to is placed by the UI</b>, as in <a href="press.html">Swift: A press</a>.</li>
-</ol>
-<h2>Choices that are mine, not the design's</h2>
-<ul>
-<li>Play advances on the human tick from <code>Clock/</code> (P10), in a Task the UI owns and cancels when ▶ is pressed again or the scene closes. It is the only play loop.</li>
-<li>The press sums are saved as in Go: beside D in each pair's folder under <code>amounts/</code>.</li>
-</ul>
+<p class="lede">Same design as <a href="../../whole-picture/now-play.html">Now: Play</a>; its diagram 29 holds here as drawn. The step list is the only intent, and each amount moves only the node it is sent to.</p>
+
+<h2>46. Press sums</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 200" role="img" aria-label="The UI holds press sums per step and per pair. A press adds its amount; a refused report takes it back out; play adds nothing; ▶ takes back the inverse and zeroes the sums.">
+  <rect class="ui-box" x="190" y="66" width="140" height="68" rx="8"/>
+  <text class="title" x="260" y="92" text-anchor="middle" style="fill: var(--ui)">press sums</text>
+  <text class="small" x="260" y="110" text-anchor="middle">per step, per pair</text><text class="small" x="260" y="124" text-anchor="middle">φ, θ, r</text>
+  <rect class="ui-box" x="10" y="16" width="140" height="40" rx="6"/><text x="80" y="41" text-anchor="middle">a press</text>
+  <rect class="node-box" x="10" y="144" width="140" height="40" rx="6"/><text x="80" y="169" text-anchor="middle">.refused</text>
+  <rect class="ui-box" x="370" y="16" width="140" height="40" rx="6"/><text x="440" y="41" text-anchor="middle">▶ plays a step</text>
+  <rect class="ui-box" x="370" y="144" width="140" height="40" rx="6"/><text x="440" y="169" text-anchor="middle">▶ takes back</text>
+  <path class="arrow-ui" d="M150,40 L194,70"/><text class="small" x="150" y="76" text-anchor="middle" style="fill: var(--ui)">+ amount</text>
+  <path class="arrow-node" d="M150,160 L194,130"/><text class="small n" x="150" y="128" text-anchor="middle">− amount</text>
+  <path class="tick dash" d="M370,40 L330,70"/><text class="small" x="342" y="80">adds nothing</text>
+  <path class="arrow-ui" d="M330,130 L370,160"/><text class="small" x="342" y="128" style="fill: var(--ui)">inverse, then 0</text>
+</svg>
+<figcaption>So the sums hold only what nodes added. They are saved as in Go, beside D in each pair's folder under <code>amounts/</code>.</figcaption>
+</figure>
+
+<h2>47. Where ▶ sits, and what it plays</h2>
+<figure>
+<div class="key"><span class="ku"><i></i><b class="u">▶</b></span><span class="kp"><i></i><b>step card</b></span></div>
+<svg class="v" viewBox="0 0 520 180" role="img" aria-label="One ▶ in the bar above the visible step cards. It plays step 1, then the two steps inside a card of steps, then step 3.">
+  <rect class="plain-box" x="20" y="10" width="480" height="36" rx="6"/>
+  <rect class="ui-box" x="30" y="16" width="40" height="24" rx="5"/><text x="50" y="33" text-anchor="middle" style="fill: var(--ui)">▶</text>
+  <text class="small" x="84" y="33">the parent of the cards below, at the top level too</text>
+  <rect class="plain-box" x="20" y="70" width="120" height="54" rx="6"/><text x="80" y="102" text-anchor="middle">step</text>
+  <rect class="plain-box" x="160" y="70" width="220" height="100" rx="6"/><text class="small" x="270" y="90" text-anchor="middle">a card that holds steps</text>
+  <rect class="plain-box" x="172" y="104" width="95" height="54" rx="6"/><text x="219" y="136" text-anchor="middle">step</text>
+  <rect class="plain-box" x="275" y="104" width="95" height="54" rx="6"/><text x="322" y="136" text-anchor="middle">step</text>
+  <rect class="plain-box" x="400" y="70" width="100" height="54" rx="6"/><text x="450" y="102" text-anchor="middle">step</text>
+  <circle class="ui-box" cx="132" cy="78" r="11"/><text class="small" x="132" y="82" text-anchor="middle" style="fill: var(--ui)">1</text>
+  <circle class="ui-box" cx="259" cy="112" r="11"/><text class="small" x="259" y="116" text-anchor="middle" style="fill: var(--ui)">2</text>
+  <circle class="ui-box" cx="362" cy="112" r="11"/><text class="small" x="362" y="116" text-anchor="middle" style="fill: var(--ui)">3</text>
+  <circle class="ui-box" cx="492" cy="78" r="11"/><text class="small" x="492" y="82" text-anchor="middle" style="fill: var(--ui)">4</text>
+</svg>
+<figcaption>The numbers are the order ▶ plays them in.</figcaption>
+</figure>
+
+<h2>48. ▶ in time</h2>
+<figure>
+<div class="key"><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 160" role="img" aria-label="▶ first takes back: for every step under it and every pair, it yields the inverse of the press sums and zeroes them. Then it plays the steps in order, one per human tick.">
+  <rect class="ui-box" x="20" y="30" width="160" height="66" rx="8"/>
+  <text class="title" x="100" y="54" text-anchor="middle" style="fill: var(--ui)">take back</text>
+  <text class="small" x="100" y="72" text-anchor="middle">yield each sum's inverse</text><text class="small" x="100" y="86" text-anchor="middle">sums := 0</text>
+  <rect class="ui-box" x="210" y="42" width="80" height="42" rx="6"/><text x="250" y="68" text-anchor="middle">step 1</text>
+  <rect class="ui-box" x="310" y="42" width="80" height="42" rx="6"/><text x="350" y="68" text-anchor="middle">step 2</text>
+  <rect class="ui-box" x="410" y="42" width="80" height="42" rx="6"/><text x="450" y="68" text-anchor="middle">step 3</text>
+  <path class="arrow" d="M20,124 L506,124"/><text class="small" x="506" y="146" text-anchor="end">time</text>
+  <path class="tick" d="M250,118 L250,130 M350,118 L350,130 M450,118 L450,130"/>
+  <text class="small" x="350" y="146" text-anchor="middle">a human tick each (Clock/, P10)</text>
+</svg>
+<figcaption>Each node a step sends to is placed by the UI, as in <a href="press.html">Swift: A press</a>. The play runs in a Task the UI owns and cancels when ▶ is pressed again or the scene closes.</figcaption>
+</figure>
 
 </main>
 </body>
