@@ -148,6 +148,7 @@ topology*/view/input/
 # and committing them would commit a moment mid-animation.
 topology*/view/nodes/
 topology*/view/edges/
+topology*/view/pairs/
 topology*/view/owner-counts.bin
 topology*/view/pointer-target.bin
 topology*/view/node-ring-points.bin
