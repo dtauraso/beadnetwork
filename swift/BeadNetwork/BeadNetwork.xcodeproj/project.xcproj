@@ -13,7 +13,7 @@
   "packages": [
     {
       "kind": "local",
-      "path": "../BeadLinks",
+      "path": "../BeadNetworkKit",
     },
   ],
   "files": [
@@ -39,8 +39,8 @@
       ],
       "package-product-members": [
         {
-          "package": "BeadLinks",
-          "product-name": "BeadLinks",
+          "package": "BeadNetworkKit",
+          "product-name": "BeadNetworkKit",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
@@ -74,7 +74,7 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "2",
       },
     },
