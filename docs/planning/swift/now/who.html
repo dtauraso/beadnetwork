@@ -82,7 +82,7 @@
   <path class="arrow-ui" d="M210,230 L125,306"/><text class="small" x="160" y="266" text-anchor="end" style="fill: var(--ui)">saves</text>
   <path class="arrow-ui" d="M310,230 L395,306"/><text class="small" x="364" y="266" style="fill: var(--ui)">publishes</text>
 </svg>
-<figcaption>Every arrow out of the UI is a yield: it returns at once and the UI does not wait. The one wait is .read, which carries a continuation the node resumes from inside its loop, after every earlier message to it.</figcaption>
+<figcaption>Every arrow out of the UI is a yield: it returns at once and the UI does not wait. The one wait is .read, which carries a continuation the node resumes from inside its loop, after every earlier message to it. Every message and report is a <code>Sendable</code> enum of values, so Swift 6's strict checking passes with nothing shared.</figcaption>
 </figure>
 
 <h2>38. What each one holds</h2>
