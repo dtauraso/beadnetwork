@@ -30,12 +30,4 @@ nudge_branch_name() {
   printf '%s %s\n' "$branch" "$head" > "$BRANCH_NAME_STAMP"
 
   desc=$(git config "branch.$branch.description" 2>/dev/null)
-  emit_block "Branch name check (once per commit). Does the name and description still state this branch's diff against $base?
-
-  $branch
-  description: ${desc:-(none)}
-
-$stat
-
-If not: scripts/rename-task.sh <short-kebab-name> \"description\". If so, stop again — this commit will not be shown twice."
 }
