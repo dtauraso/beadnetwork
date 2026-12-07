@@ -19,7 +19,7 @@ nudge_branch_name() {
 
   base=main
   git rev-parse --verify -q origin/main >/dev/null 2>&1 && base=origin/main
-  stat=$(git diff --shortstat "$base...HEAD" 2>/dev/null)
+  stat=$(git diff --stat "$base...HEAD" 2>/dev/null)
   [ -n "$stat" ] || return 0
 
   head=$(git rev-parse HEAD 2>/dev/null)
@@ -30,6 +30,4 @@ nudge_branch_name() {
   printf '%s %s\n' "$branch" "$head" > "$BRANCH_NAME_STAMP"
 
   desc=$(git config "branch.$branch.description" 2>/dev/null)
-  [ -n "$desc" ] && return 0
-  emit_block "Branch $branch has no description. Set one that states its diff against $base: scripts/rename-task.sh ${branch#task/} \"description\"."
 }
