@@ -59,15 +59,6 @@ and none is a source of truth.
   the turn around that pole, its `r` the distance — so the out-angle constraint is read off
   the very number it is applied to.
 
-  **`D` is NOT `B − A` component-wise.** That is a difference of two coordinates which both
-  start at the scene centre, and it is a different quantity: clamping it pinned exactly
-  90.0000° while the angle in the triangle measured 99.79°, always past π/2. No constant
-  closes that gap, because the real angle also depends on how far out the source sits and
-  where its neighbour lies around the pole. `polar.Compose` (a followed by b) and
-  `polar.Between` (from one point to another) resolve onto common axes — the one operation
-  the three numbers cannot do separately. `Neg` is arithmetic on the numbers (`r`, `π−φ`,
-  `θ+π`) and is exact to 1e-13.
-
   Placement WALKS: a node's point is its source's point composed with `D`, outward from each
   seed (a node no edge reaches, or the first node of a ring), which is the only point read as
   final.
