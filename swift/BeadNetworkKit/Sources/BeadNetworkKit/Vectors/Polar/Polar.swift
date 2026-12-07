@@ -11,34 +11,6 @@ public enum polar {
             self.phi = phi
             self.theta = theta
         }
-
-        public func neg() -> Polar {
-            Polar(r: -r, phi: -phi, theta: wrapTurn(-theta))
-        }
-    }
-
-    public static func compose(_ p: Polar, _ q: Polar) -> Polar {
-        Polar(r: p.r + q.r, phi: p.phi + q.phi, theta: wrapTurn(p.theta + q.theta))
-    }
-
-    public static func between(_ from: Polar, _ to: Polar) -> Polar {
-        Polar(r: to.r - from.r, phi: to.phi - from.phi, theta: wrapTurn(to.theta - from.theta))
-    }
-
-    public static func snapDeltaTheta(_ d: Polar) -> Polar {
-        Polar(r: d.r, phi: d.phi, theta: wrapTurn((d.theta / .pi).rounded() * .pi))
-    }
-
-    static func wrapTurn(_ a: Double) -> Double {
-        let twoPi = 2 * Double.pi
-        var a = a
-        while a > .pi {
-            a -= twoPi
-        }
-        while a <= -.pi {
-            a += twoPi
-        }
-        return a
     }
 
     public static func polar2cart(_ p: Polar) -> Vectors.Vec3 {
