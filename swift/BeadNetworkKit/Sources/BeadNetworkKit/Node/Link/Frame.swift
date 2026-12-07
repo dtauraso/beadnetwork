@@ -1,5 +1,7 @@
 import Foundation
 
+public typealias LinkSpace = Link
+
 public enum Link {
     public typealias Vec3 = Vectors.Vec3
     public typealias Place = polarindex.Place
@@ -23,7 +25,7 @@ public enum Link {
         var cellTheta: Double { 2 * .pi / Double(ttheta) }
 
         public func at(_ i: Place) -> Vec3 {
-            Link.cart(i.r * cr, i.phi * cellPhi, i.theta * cellTheta)
+            LinkSpace.cart(i.r * cr, i.phi * cellPhi, i.theta * cellTheta)
         }
 
         public func indexOf(_ p: Vec3) -> Place {
@@ -66,9 +68,13 @@ public enum Link {
             return j
         }
 
+        public func vec(_ s: Int, _ t: Angles) -> Vec3 {
+            cart(s, t.r, wrap(s, t.phi), wrap(s, t.theta))
+        }
+
         func cart(_ s: Int, _ r: Double, _ phi: Double, _ theta: Double) -> Vec3 {
             func ang(_ x: Double) -> Double { x * 2 * .pi / Double(turnTicks * s) }
-            var v = Link.cart(r * rho, ang(phi), ang(theta))
+            var v = LinkSpace.cart(r * rho, ang(phi), ang(theta))
             if phi > half(s) && abs(phi - theta) < 1e-9 {
                 v.z = -v.z
             }
