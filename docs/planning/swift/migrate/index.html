@@ -81,11 +81,31 @@
 <ul>
 <li><b>One process.</b> There is no VS Code host, no webview, no stdin bridge, no host pushing bytes. So the block-file layouts, the generated value files, the TS readers and senders, the raw-input record, the wire format and the edit-op attributes are not ported. What a block file holds becomes a value its owner publishes to the main actor, with one writer per value as now.</li>
 <li><b>A goroutine is a Task, not an actor.</b> An actor's state can be reached by any caller with await, which is request and response; a Task looping over its own inbox keeps one owner reached only by messages, which is what a goroutine is here.</li>
+<li><b>Swift 6, strict.</b> The package and the app build in Swift 6 language mode, so a data race is a compile error, not a warning. That costs little here, because nothing is shared: a task's state is the locals of its loop, and what crosses a task line is a value. So every message, report, link, place and amount is a <code>Sendable</code> struct or enum, and a class that crosses is a design error to fix, not to annotate. The package has no default isolation, since its tasks run off the main thread; the app keeps <code>MainActor</code> as its default, as the UI is the main actor. <code>@unchecked Sendable</code>, <code>nonisolated(unsafe)</code> and <code>@preconcurrency</code> are not used: each turns the check off where it matters, and a guard fails on any of them (P1).</li>
 <li><b>A channel is an AsyncStream</b>, buffered like the Go channel. A Go send blocks when the buffer is full and a Swift yield cannot, so a dropped message is a preconditionFailure: the same loud failure Go gives at its pending-send bound.</li>
 <li><b>A select is one inbox.</b> Each task merges what it waits on into one enum. A Go state rendezvous (a send case in the select) is a read message carrying a continuation, answered inside the loop, so it comes after every earlier message to that task.</li>
 <li><b>Drawing is RealityKit, chrome is SwiftUI.</b> Both are what Apple's platforms settled on. The canvas widgets the chrome is drawn with today (Panel, Sheet, Board) are not ported (P98).</li>
 <li><b>go generate is a SwiftPM build-tool plugin</b> for the one thing that still needs generating: a kind's ports from its SPEC.md table (P53–P54).</li>
 </ul>
+
+<h2>Checked on the iPad</h2>
+<p>Before any phase lands, each RealityKit and SwiftUI feature today's TS relies on was run on the iPad (iPad Pro 13-inch M4, iPadOS 27.2.1), never the simulator, on one check screen: <code>swift/BeadNetwork/BeadNetwork/RenderCheck.swift</code> on <code>task/swift-render-check</code>. The app targets iPadOS 27.2.</p>
+<table>
+<tr><th>Today's TS</th><th>In Swift</th><th>On the iPad</th><th>Used by</th></tr>
+<tr><td>Translucent ring, <code>depthWrite={false}</code></td><td><code>PhysicallyBasedMaterial</code>, <code>.transparent</code> blending, <code>writesDepth = false</code></td><td>Works: the bead inside the ring shows</td><td><a href="rings-node.html#p45">P45</a>, <a href="rings-node.html#p46">P46</a></td></tr>
+<tr><td>Label drawn through walls, <code>depthTest={false}</code></td><td><code>readsDepth = false</code>, <code>writesDepth = false</code></td><td>Works: 3D text shows through a wall</td><td><a href="pairs-view.html#p29">P29</a></td></tr>
+<tr><td>Canvas-texture sprite label (<code>axis-label.tsx</code>)</td><td>Text drawn with <code>UIGraphicsImageRenderer</code> at 2×, a <code>TextureResource</code> on a plane, <code>UnlitMaterial</code>, depth off, <code>BillboardComponent</code></td><td>Works: sharp, through the wall, turned to face the camera from 70° off</td><td><a href="pairs-view.html#p29">P29</a></td></tr>
+<tr><td><code>renderOrder</code></td><td><code>ModelSortGroup</code> + <code>ModelSortGroupComponent(order:)</code></td><td>Works: the later order draws on top</td><td>every drawn layer</td></tr>
+<tr><td>Camera fov from FocalPixels</td><td><code>PerspectiveCameraComponent(fieldOfViewInDegrees:)</code>, <code>content.camera = .virtual</code></td><td>Works: the ring is round, not stretched</td><td><a href="pairs-view.html#p25">P25</a></td></tr>
+<tr><td><code>instancedMesh</code></td><td><code>MeshInstancesComponent</code> with <code>LowLevelInstanceData</code> (iPadOS 26 and later)</td><td>Works: 200 rings, one mesh, GPU instancing</td><td><a href="rings-node.html#p45">P45</a>, <a href="rings-node.html#p46">P46</a></td></tr>
+<tr><td>Pointer down, move, up</td><td><code>DragGesture(minimumDistance: 0)</code></td><td>Works with one finger</td><td><a href="pairs-view.html#p26">P26</a>, <a href="scene.html#p85">P85</a></td></tr>
+<tr><td>Wheel pans</td><td>Two-finger drag: <code>UIPanGestureRecognizer</code>, two touches, through <code>UIGestureRecognizerRepresentable</code></td><td>Works, alongside pinch</td><td><a href="scene.html#p86">P86</a></td></tr>
+<tr><td>Ctrl+wheel zooms toward a node</td><td><code>MagnifyGesture</code></td><td>Works. A <code>UIViewRepresentable</code> overlay caught no pinch; SwiftUI gestures do</td><td><a href="pairs-view.html#p26">P26</a>, <a href="scene.html#p86">P86</a></td></tr>
+<tr><td>Pointer hover</td><td><code>UIHoverGestureRecognizer</code></td><td>Works with Apple Pencil hover</td><td><a href="rings-node.html#p60">P60</a></td></tr>
+<tr><td>Delete and Backspace keys</td><td>On-screen buttons</td><td>Works: each tap logs once</td><td><a href="scene.html#p88">P88</a></td></tr>
+<tr><td>Ctrl, Shift, Alt, Meta</td><td>Not ported</td><td>Nothing reads them once pinch and two-finger drag take the wheel's two jobs</td><td><a href="scene.html#p85">P85</a></td></tr>
+</table>
+<p>Not checked: a mouse wheel or trackpad scroll (the recognizer is on the check screen, <code>allowedScrollTypesMask = .all</code>), since it needs a trackpad, and two-finger drag replaces it.</p>
 
 <h2>Choices that are mine, not the model's</h2>
 <ul>

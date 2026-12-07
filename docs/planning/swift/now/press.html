@@ -17,19 +17,9 @@
   </defs>
 </svg>
 <h1>One press of φ+ on A→B, and a ref turn, in Swift</h1>
-<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/now-press.html">Now: A press</a>, whose diagrams 27, 28, 34 and 35 hold here as drawn.</p>
-<h2>The design</h2>
-<ol>
-<li><b>The UI yields only what the user enters:</b> <code>.amount(pair, Axis.Ints)</code> into the inbox of the node at the end of the pair. Showing a step sends nothing.</li>
-<li><b>B refuses r below 0.</b> Its Δ sums stay; it yields <code>.refused(B, pair, amount)</code>; the UI shows the error and does nothing else: no <code>.setPlace</code>, no follow flag, no press sum.</li>
-<li><b>B yields <code>.moved(B, pair)</code>.</b></li>
-<li><b>The UI places B from that pair.</b> It reads A and B with <code>.read</code>, works out <code>Frame.GridNear(At(A.place) + LinkVec(link, RefTurn(A.ref)), near: B.place)</code>, yields <code>.setPlace</code> to B, and turns span (A, B)'s follow flag on and B's other spans' off.</li>
-<li><b>B with two pairs in</b> is placed from whichever pair was pressed; span (A, B)'s link stays (Go diagram 34).</li>
-<li><b>Each amount moves only the node it is sent to.</b></li>
-<li><b>A ref turn on A:</b> the UI yields <code>.setRef</code> to A; on <code>.refTurned(A)</code> it reads A once, then places again each node whose span from A has its follow flag on. A node following another pair stays (Go diagram 28).</li>
-<li><b>The UI saves <code>pairs.bin</code> and publishes what is drawn.</b></li>
-</ol>
-<h2>37. A press, in Swift</h2>
+<p class="lede">Same design as <a href="../../whole-picture/now-press.html">Now: A press</a>; its diagrams 27, 28, 34 and 35 hold here as drawn. The UI sends only what the user enters; showing a step sends nothing.</p>
+
+<h2>39. A press</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
 <svg class="v" viewBox="0 0 520 430" role="img" aria-label="Sequence of one press of φ+ on A→B in Swift: the UI yields amount to B; B reports moved; the UI reads A and B; the UI sends B setPlace; the UI turns span (A, B)'s follow flag on; the UI saves and publishes.">
@@ -60,20 +50,82 @@
 <text class="small" x="200.0" y="259" text-anchor="middle">resume(place, ref)</text>
 <path class="arrow-ui" d="M74,304 L324,304"/>
 <text class="small" x="200.0" y="299" text-anchor="middle">.setPlace(p)</text>
-<text class="small" x="200.0" y="318" text-anchor="middle" style="fill: var(--muted)">p = GridNear(At(A) + LinkVec(link, A&#x27;s ref), B&#x27;s place)</text>
+<text class="small" x="200.0" y="318" text-anchor="middle" style="fill: var(--muted)">p from diagram 40</text>
 <path class="arrow-ui" d="M74,344 L444,344"/>
 <text class="small" x="260.0" y="339" text-anchor="middle">follows = true</text>
 <text class="small" x="260.0" y="358" text-anchor="middle" style="fill: var(--muted)">and B&#x27;s other spans false</text>
 <path class="arrow-ui" d="M74,384 L444,384"/>
 <text class="small" x="260.0" y="379" text-anchor="middle">save, publish</text>
 </svg>
-<figcaption>Every UI arrow but the two reads is a yield that returns at once. B does nothing between .moved and .setPlace but answer the read, so it stays where it was until the UI places it.</figcaption>
+<figcaption>Every UI arrow but the two reads is a yield that returns at once. B stays where it was until the UI places it. With two pairs in, B is placed from the pair pressed (Go diagram 34).</figcaption>
 </figure>
-<h2>Choices that are mine, not the design's</h2>
-<ul>
-<li>The UI reads B too, to snap near B's current place, instead of keeping B's place from the last report.</li>
-<li>On a ref turn the UI reads the nodes it re-places one at a time, in span order; each <code>.setPlace</code> is yielded as soon as that node's place is worked out.</li>
-</ul>
+
+<h2>40. Where the UI puts B</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI sends</b></span><span class="kp"><i></i><b>grid point</b></span></div>
+<svg class="v" viewBox="0 0 520 250" role="img" aria-label="From A's place, the link vector turned by A's ref points to a target. GridNear snaps the target to the grid point near B's current place, and the UI sends B setPlace with that point.">
+  <text class="small" x="340" y="22" text-anchor="middle">target = At(A) + LinkVec</text>
+  <circle cx="300" cy="40" r="3" class="tick"/><circle cx="340" cy="40" r="3" class="tick"/><circle cx="380" cy="40" r="3" class="tick"/>
+  <circle cx="300" cy="80" r="3" class="tick"/><circle cx="380" cy="80" r="3" class="tick"/>
+  <circle cx="300" cy="120" r="3" class="tick"/><circle cx="340" cy="120" r="3" class="tick"/><circle cx="380" cy="120" r="3" class="tick"/>
+  <circle cx="326" cy="70" r="7" class="tick dash"/>
+  <circle class="node-box" cx="80" cy="200" r="16"/><text x="80" y="205" text-anchor="middle" class="title n">A</text>
+  <path class="arrow-node" d="M96,200 L160,200"/><text class="small n" x="128" y="222" text-anchor="middle">A's ref</text>
+  <path class="arrow" d="M94,190 L318,74"/>
+  <text class="small" x="200" y="124" text-anchor="end">LinkVec(link, RefTurn(A.ref))</text>
+  <circle class="node-box" cx="340" cy="80" r="13"/><text x="340" y="85" text-anchor="middle" class="title n">B</text>
+  <circle class="node-box dash" cx="450" cy="200" r="16" style="opacity: .55"/><text x="450" y="205" text-anchor="middle" class="title n" style="opacity: .55">B</text>
+  <text class="small" x="450" y="236" text-anchor="middle">B before</text>
+  <path class="arrow-ui dash" d="M439,188 L352,92"/><text class="small" x="410" y="132" style="fill: var(--ui)">.setPlace(p)</text>
+</svg>
+<figcaption>p = GridNear(target, near: B's place before): the grid point by the target, the tie going to the one nearer where B was.</figcaption>
+</figure>
+
+<h2>41. A refused press</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 230" role="img" aria-label="The UI yields amount r minus 1 to B whose r is 0. B refuses: its Δ sums stay, and it yields refused. The UI shows the error and sends nothing else.">
+<rect class="ui-box" x="40" y="10" width="100" height="30" rx="6"/><text x="90" y="30" text-anchor="middle" class="title">UI</text>
+<line x1="90" y1="40" x2="90" y2="220" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="node-box" x="350" y="10" width="100" height="30" rx="6"/><text x="400" y="30" text-anchor="middle" class="title">B</text>
+<line x1="400" y1="40" x2="400" y2="220" stroke="var(--line)" stroke-dasharray="4 4"/>
+<path class="arrow-ui" d="M94,70 L394,70"/>
+<text class="small" x="245" y="65" text-anchor="middle">.amount(&quot;A→B&quot;, r −1)</text>
+<text class="small" x="245" y="84" text-anchor="middle" style="fill: var(--muted)">B's r on A→B is 0</text>
+<path class="arrow-node" d="M396,124 L96,124"/>
+<text class="small" x="245" y="119" text-anchor="middle">.refused(B, &quot;A→B&quot;, r −1)</text>
+<text class="small" x="245" y="138" text-anchor="middle" style="fill: var(--muted)">r would go below 0: B's Δ sums stay</text>
+<rect class="ui-box" x="20" y="160" width="250" height="50" rx="6"/>
+<text x="145" y="181" text-anchor="middle">the UI shows the error</text>
+<text class="small" x="145" y="199" text-anchor="middle">no .setPlace, no flag, no press sum</text>
+</svg>
+</figure>
+
+<h2>42. A ref turn on A</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 370" role="img" aria-label="The UI yields setRef to A. A reports refTurned. The UI reads A once, then reads and re-places B, whose span from A has its flag on. C follows another pair and is not placed.">
+<rect class="ui-box" x="10" y="8" width="100" height="44" rx="6"/><text x="60" y="35" text-anchor="middle" class="title">UI</text>
+<line x1="60" y1="52" x2="60" y2="360" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="node-box" x="140" y="8" width="100" height="44" rx="6"/><text x="190" y="35" text-anchor="middle" class="title">A</text>
+<line x1="190" y1="52" x2="190" y2="360" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="node-box" x="260" y="8" width="100" height="44" rx="6"/><text x="310" y="27" text-anchor="middle" class="title">B</text><text class="small" x="310" y="44" text-anchor="middle">follows A→B</text>
+<line x1="310" y1="52" x2="310" y2="360" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="node-box" x="390" y="8" width="100" height="44" rx="6"/><text x="440" y="27" text-anchor="middle" class="title">C</text><text class="small" x="440" y="44" text-anchor="middle">follows D→C</text>
+<line x1="440" y1="52" x2="440" y2="360" stroke="var(--line)" stroke-dasharray="4 4"/>
+<path class="arrow-ui" d="M64,84 L184,84"/><text class="small" x="124" y="79" text-anchor="middle">.setRef(φ, +1)</text>
+<path class="arrow-node" d="M186,124 L66,124"/><text class="small" x="124" y="119" text-anchor="middle">.refTurned(A)</text>
+<path class="arrow-ui" d="M64,164 L184,164"/><text class="small" x="124" y="159" text-anchor="middle">.read, once</text>
+<path class="arrow-node" d="M186,204 L66,204"/><text class="small" x="124" y="199" text-anchor="middle">resume(place, ref)</text>
+<path class="arrow-ui" d="M64,244 L304,244"/><text class="small" x="184" y="239" text-anchor="middle">.read</text>
+<path class="arrow-node" d="M306,284 L66,284"/><text class="small" x="184" y="279" text-anchor="middle">resume(place, ref)</text>
+<path class="arrow-ui" d="M64,324 L304,324"/><text class="small" x="184" y="319" text-anchor="middle">.setPlace(p)</text>
+<text class="small" x="184" y="338" text-anchor="middle" style="fill: var(--muted)">as in diagram 40, with A's new ref</text>
+<text class="small" x="440" y="190" text-anchor="middle">not placed:</text>
+<text class="small" x="440" y="206" text-anchor="middle">its flag is on D→C</text>
+</svg>
+<figcaption>Every node whose span from A has its flag on is read and placed in turn, in span order, as B is here (Go diagram 28).</figcaption>
+</figure>
 
 </main>
 </body>

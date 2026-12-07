@@ -14,29 +14,50 @@
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
     <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
     <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+    <marker id="head-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--link)"/></marker>
   </defs>
 </svg>
 <h1>A span, in Swift</h1>
-<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/span.html">Now: A span</a>; its diagrams 23 and 24 hold here as drawn.</p>
-<h2>The design</h2>
-<ol>
-<li><b>A span holds the global data for (A, B):</b> <code>struct Span {{ var link: Link.Link; var follows: Bool }}</code>.</li>
-<li><b>There are n spans for n edges</b>, in the UI's <code>spans: [SpanKey: Span]</code>, <code>SpanKey</code> being (from, to).</li>
-<li><b>A node's ref and place are in the node task</b>, not in a span.</li>
-<li><b>At most one span into a node has its flag on</b>: the pair the UI last placed that node from. The UI checks this every time it sets a flag, with a <code>precondition</code> naming the node.</li>
-<li><b>The UI does what Pairs does</b>, from the span and the two nodes, and keeps no copy.</li>
-</ol>
-<h2>The data, from the Swift Pairs to the span</h2>
-<p>After P21–P23 the Swift <code>Pairs</code> holds what the Go one does. Each piece moves:</p>
-<table>
-<tr><th>In Pairs (Swift, P21)</th><th>Goes to</th></tr>
-<tr><td><code>pairs: [Link.Link]</code>, every edge</td><td><code>Span.link</code>, one per edge</td></tr>
-<tr><td><code>places: [String: Place]</code></td><td>the node task's place</td></tr>
-<tr><td><code>refs: [String: Ref]</code></td><td>the node task's ref</td></tr>
-<tr><td><code>follows: [String: String]</code></td><td><code>Span.follows</code></td></tr>
-<tr><td><code>seeded</code>, <code>seededAt</code></td><td>the spans and node places Load makes</td></tr>
-<tr><td>the Pairs task and its inbox</td><td>nothing: reports go to the UI's report stream</td></tr>
-</table>
+<p class="lede">Same design as <a href="../../whole-picture/span.html">Now: A span</a>; its diagrams 23 and 24 hold here as drawn. One span per edge, <code>struct Span { var link: Link.Link; var follows: Bool }</code>, in the UI's <code>spans: [SpanKey: Span]</code> keyed by (from, to).</p>
+
+<h2>49. From the Swift Pairs to spans and nodes</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="kp"><i></i><b>other</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="Pairs' links go to Span.link, one per edge; its places and refs to the node tasks; its follows to Span.follows; seeded and seededAt to what Load makes; the Pairs task and its inbox to nothing, as reports go to the UI.">
+  <text class="small" x="120" y="14" text-anchor="middle">in Pairs (Swift, P21)</text><text class="small" x="400" y="14" text-anchor="middle">goes to</text>
+  <rect class="plain-box" x="20" y="24" width="200" height="36" rx="6"/><text x="120" y="47" text-anchor="middle">pairs: [Link.Link]</text>
+  <rect class="link-box" x="300" y="24" width="200" height="36" rx="6"/><text x="400" y="47" text-anchor="middle">Span.link, one per edge</text>
+  <rect class="plain-box" x="20" y="70" width="200" height="36" rx="6"/><text x="120" y="93" text-anchor="middle">places</text>
+  <rect class="node-box" x="300" y="70" width="200" height="36" rx="6"/><text x="400" y="93" text-anchor="middle">the node task's place</text>
+  <rect class="plain-box" x="20" y="116" width="200" height="36" rx="6"/><text x="120" y="139" text-anchor="middle">refs</text>
+  <rect class="node-box" x="300" y="116" width="200" height="36" rx="6"/><text x="400" y="139" text-anchor="middle">the node task's ref</text>
+  <rect class="plain-box" x="20" y="162" width="200" height="36" rx="6"/><text x="120" y="185" text-anchor="middle">follows</text>
+  <rect class="link-box" x="300" y="162" width="200" height="36" rx="6"/><text x="400" y="185" text-anchor="middle">Span.follows</text>
+  <rect class="plain-box" x="20" y="208" width="200" height="36" rx="6"/><text x="120" y="231" text-anchor="middle">seeded, seededAt</text>
+  <rect class="plain-box" x="300" y="208" width="200" height="36" rx="6"/><text class="small" x="400" y="231" text-anchor="middle">the spans and places Load makes</text>
+  <rect class="plain-box" x="20" y="254" width="200" height="36" rx="6"/><text x="120" y="277" text-anchor="middle">the Pairs task, its inbox</text>
+  <rect class="plain-box dash" x="300" y="254" width="200" height="36" rx="6"/><text class="small" x="400" y="277" text-anchor="middle">nothing: reports go to the UI</text>
+  <path class="arrow" d="M220,42 L296,42"/><path class="arrow" d="M220,88 L296,88"/><path class="arrow" d="M220,134 L296,134"/><path class="arrow" d="M220,180 L296,180"/><path class="arrow" d="M220,226 L296,226"/><path class="arrow" d="M220,272 L296,272"/>
+</svg>
+</figure>
+
+<h2>50. The spans into B</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span></div>
+<svg class="v" viewBox="0 0 520 290" role="img" aria-label="Three spans into B, from A, C and D. Only A→B has follows on: the pair the UI last placed B from. A precondition naming B checks at most one is on.">
+  <circle class="node-box" cx="90" cy="50" r="20"/><text x="90" y="55" text-anchor="middle" class="title n">A</text>
+  <circle class="node-box" cx="90" cy="150" r="20"/><text x="90" y="155" text-anchor="middle" class="title n">C</text>
+  <circle class="node-box" cx="90" cy="250" r="20"/><text x="90" y="255" text-anchor="middle" class="title n">D</text>
+  <circle class="node-box" cx="330" cy="150" r="22"/><text x="330" y="155" text-anchor="middle" class="title n">B</text>
+  <path class="arrow-link" d="M110,58 L308,140"/><text class="small l" x="230" y="76" text-anchor="middle">follows = true</text>
+  <path class="arrow-link dash" d="M112,150 L304,150" style="stroke-width: 1.5"/><text class="small" x="210" y="142" text-anchor="middle">false</text>
+  <path class="arrow-link dash" d="M110,242 L308,160" style="stroke-width: 1.5"/><text class="small" x="200" y="230" text-anchor="middle">false</text>
+  <text x="440" y="132" text-anchor="middle">at most one on</text>
+  <text class="small" x="440" y="152" text-anchor="middle">the pair B was last</text><text class="small" x="440" y="166" text-anchor="middle">placed from</text>
+  <text class="small" x="440" y="190" text-anchor="middle">a precondition names B</text>
+</svg>
+<figcaption>The UI sets the flags every time it places a node, and checks them as it does. A span holds no place and no ref: those are the node tasks'.</figcaption>
+</figure>
 
 </main>
 </body>

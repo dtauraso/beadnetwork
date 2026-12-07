@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "BeadLinks",
-    platforms: [.iOS(.v18), .macOS(.v15)],
+    platforms: [.iOS("27.2"), .macOS(.v15)],
     products: [.library(name: "BeadLinks", targets: ["BeadLinks"])],
     targets: [.target(name: "BeadLinks")]
 )

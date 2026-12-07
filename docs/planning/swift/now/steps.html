@@ -17,12 +17,28 @@
   </defs>
 </svg>
 <h1>The steps to build the design, in Swift</h1>
-<p class="lede">P43 of the migration. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. They follow the Go steps on <a href="../../whole-picture/now-steps.html">Now: Steps</a> one for one. Paths are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code>, as the migration names them.</p>
+<p class="lede">P43 of the migration. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. They follow the Go steps on <a href="../../whole-picture/now-steps.html">Now: Steps</a> one for one. Paths are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code>.</p>
+<h2>51. The order</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="kl"><i></i><b class="l">spans</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>Pairs</b></span></div>
+<svg class="v" viewBox="0 0 520 210" role="img" aria-label="Steps 1–3 change the node task; 4–5 add spans beside Pairs; 6–11 move Pairs' jobs to the UI; 12–16 remove Pairs. Steps 17–20 need only step 3. Pairs runs until step 12.">
+  <rect class="node-box" x="20" y="30" width="90" height="44" rx="6"/><text class="title n" x="65" y="49" text-anchor="middle">1–3</text><text class="small" x="65" y="65" text-anchor="middle">node task</text>
+  <rect class="link-box" x="126" y="30" width="70" height="44" rx="6"/><text class="title l" x="161" y="49" text-anchor="middle">4–5</text><text class="small" x="161" y="65" text-anchor="middle">spans</text>
+  <rect class="ui-box" x="212" y="30" width="160" height="44" rx="6"/><text class="title" x="292" y="49" text-anchor="middle" style="fill: var(--ui)">6–11</text><text class="small" x="292" y="65" text-anchor="middle">the UI does Pairs' jobs</text>
+  <rect class="plain-box" x="388" y="30" width="112" height="44" rx="6"/><text class="title" x="444" y="49" text-anchor="middle">12–16</text><text class="small" x="444" y="65" text-anchor="middle">Pairs goes</text>
+  <path class="arrow" d="M110,52 L122,52"/><path class="arrow" d="M196,52 L208,52"/><path class="arrow" d="M372,52 L384,52"/>
+  <rect class="ui-box" x="212" y="104" width="160" height="44" rx="6"/><text class="title" x="292" y="123" text-anchor="middle" style="fill: var(--ui)">17–20</text><text class="small" x="292" y="139" text-anchor="middle">press sums, ▶</text>
+  <path class="arrow" d="M65,74 L65,126 L208,126"/><text class="small" x="138" y="118" text-anchor="middle">needs only step 3</text>
+  <rect class="plain-box" x="20" y="176" width="368" height="14" rx="3"/><text class="small" x="204" y="187" text-anchor="middle">Pairs runs</text>
+  <text class="small" x="444" y="187" text-anchor="middle">removed</text>
+</svg>
+<figcaption>From step 7 only the UI places a node; Pairs draws from the reported places until step 11, so nothing is placed twice. A Go step that lands before its code is ported is ported as built, and its Swift step is skipped.</figcaption>
+</figure>
 <h2>A node holds its place</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
 <tr><td>1</td><td>A node task holds its place. Links.Node gets a place, so .read answers with place and ref. Load starts each node with the place it finds today.</td><td><a href="who.html">Swift: Who</a>, <a href="load.html">Swift: Load, connect</a></td><td><code>Node/Links/Node.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Build.swift</code>, <code>Scene/Startup/BuildNodes.swift</code></td><td>~50</td></tr>
 <tr><td>2</td><td>A .setPlace case, which the node takes with no check.</td><td><a href="press.html">Swift: A press</a></td><td><code>Node/Links/Msg.swift</code>, <code>Node/Links/Peer+Edits.swift</code></td><td>~30</td></tr>
-<tr><td>3</td><td>The Report enum: moved naming the pair, refTurned, pairAdded, pairDropped, refused as the pair and the amount. Peer&#x27;s Changes become Report cases.</td><td><a href="who.html">Swift: Who</a>, <a href="play.html">Swift: Play</a></td><td><code>Node/Links/Report.swift</code>, <code>Node/Links/Amount.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code></td><td>~60</td></tr>
+<tr><td>3</td><td>The Report enum, <code>Sendable</code>: moved naming the pair, refTurned, pairAdded, pairDropped, refused as the pair and the amount. Peer&#x27;s Changes become Report cases.</td><td><a href="who.html">Swift: Who</a>, <a href="play.html">Swift: Play</a></td><td><code>Node/Links/Report.swift</code>, <code>Node/Links/Amount.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code></td><td>~60</td></tr>
 </table>
 <h2>Spans</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
@@ -53,20 +69,6 @@
 <tr><td>19</td><td>▶ takes back: the inverse of the sums to every pair under it, sums to zero.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/FolderPlay.swift</code>, <code>Scene/Dispatch/MoveDispatch.swift</code></td><td>~60</td></tr>
 <tr><td>20</td><td>▶ plays on the human tick and does not add to the sums.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/FolderPlay.swift</code>, <code>Chrome/Pills/Builder/StepHeads.swift</code></td><td>~60</td></tr>
 </table>
-<h2>The order</h2>
-<ul>
-<li>Steps 1–3 change only the node task; Pairs still runs.</li>
-<li>Steps 4–5 add spans beside Pairs.</li>
-<li>Steps 6–11 move Pairs' jobs to the UI one at a time.</li>
-<li>Steps 12–16 remove Pairs once nothing uses it.</li>
-<li>Steps 17–20 need only step 3.</li>
-<li>A Go step that lands before the migration ports its code is ported as built, and the matching Swift step is skipped.</li>
-</ul>
-<h2>Choices that are mine, not the design's</h2>
-<ul>
-<li>From step 7 only the UI places a node; Pairs draws from the reported places until step 11, so nothing is placed twice.</li>
-<li>The saved file keeps the name <code>pairs.bin</code> and gains the flags in version 2.</li>
-</ul>
 
 </main>
 </body>

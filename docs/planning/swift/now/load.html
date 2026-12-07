@@ -17,19 +17,70 @@
   </defs>
 </svg>
 <h1>Files, load, connect, in Swift</h1>
-<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/now-load.html">Now: Load, connect</a>; its diagrams 30–33 hold here as drawn.</p>
-<h2>The design</h2>
-<ol>
-<li><b>The UI saves places and spans in one file</b>, <code>pairs.bin</code>, version 2: version 1 plus a follow flag per pair. It reads each place from its node with <code>.read</code> when it saves.</li>
-<li><b>Load gives each node its place</b> from <code>base/</code>, then <code>drag/</code>, then <code>pairs.bin</code>, the last one present winning. The node task starts with that place.</li>
-<li><b>Load makes one span per edge</b> from <code>pairs.bin</code>'s links and flags. A version 1 file loads with every flag off.</li>
-<li><b>Every node has a place from the moment it exists.</b> A node made in the Links panel (P35) starts where it is dropped.</li>
-<li><b>Connect:</b> the UI yields <code>.connect(from: A)</code> to B with no check. B adds the pair with r = 2 and yields <code>.pairAdded(B, A)</code>; the UI makes span (A, B) with its flag off. B does not move.</li>
-<li><b>Disconnect:</b> the UI yields <code>.disconnect(from: A)</code> to B. B drops the pair and yields <code>.pairDropped(B, A)</code>; the UI removes span (A, B). B keeps its place.</li>
-<li><b>Select and SetS</b> go straight from the UI to the nodes.</li>
-</ol>
-<h2>Where the files are</h2>
-<p>A scene is a folder in the app's Documents (P19), the same folder layout as the Go editor's, so a scene copied over in the Files app loads as it is. The Go editor reads version 2 of <code>pairs.bin</code> once its own Go step 10 lands; until then a scene saved on the iPad is opened on the Mac only after that step.</p>
+<p class="lede">Same design as <a href="../../whole-picture/now-load.html">Now: Load, connect</a>; its diagrams 30–33 hold here as drawn. A scene is a folder in the app's Documents (P19), laid out as the Go editor's, so the Files app moves it either way.</p>
+
+<h2>43. Where a node's place comes from</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>file</b></span></div>
+<svg class="v" viewBox="0 0 520 200" role="img" aria-label="Load reads base/, then drag/, then pairs.bin; the last one present gives the node task its place when it starts. A node made in the Links panel starts where it is dropped.">
+  <rect class="plain-box" x="20" y="20" width="120" height="40" rx="6"/><text x="80" y="45" text-anchor="middle">base/</text>
+  <rect class="plain-box" x="200" y="20" width="120" height="40" rx="6"/><text x="260" y="45" text-anchor="middle">drag/</text>
+  <rect class="plain-box" x="380" y="20" width="120" height="40" rx="6"/><text x="440" y="45" text-anchor="middle">pairs.bin</text>
+  <path class="arrow" d="M140,40 L196,40"/><text class="small" x="168" y="32" text-anchor="middle">then</text>
+  <path class="arrow" d="M320,40 L376,40"/><text class="small" x="348" y="32" text-anchor="middle">then</text>
+  <rect class="node-box" x="250" y="130" width="160" height="50" rx="8"/>
+  <text class="title n" x="330" y="152" text-anchor="middle">node Task</text><text class="small" x="330" y="170" text-anchor="middle">has a place from its start</text>
+  <path class="arrow" d="M420,60 L360,126"/><text class="small" x="400" y="102">last present wins</text>
+  <rect class="ui-box" x="20" y="130" width="150" height="50" rx="8"/>
+  <text class="title" x="95" y="152" text-anchor="middle" style="fill: var(--ui)">Links panel</text><text class="small" x="95" y="170" text-anchor="middle">a new node (P35)</text>
+  <path class="arrow-ui" d="M170,155 L246,155"/><text class="small" x="208" y="147" text-anchor="middle" style="fill: var(--ui)">dropped at</text>
+</svg>
+</figure>
+
+<h2>44. pairs.bin, version 2</h2>
+<figure>
+<div class="key"><span class="kl"><i></i><b class="l">new in version 2</b></span><span class="kp"><i></i><b>as in version 1</b></span></div>
+<svg class="v" viewBox="0 0 520 170" role="img" aria-label="pairs.bin: magic PAIR, version, the places (id, r, φ, θ each), then the pairs (from, to, Δφ, Δθ, Δr, Δs each). Version 2 adds a follow flag to each pair. A version 1 file loads with every flag off.">
+  <text class="small" x="20" y="22">file</text>
+  <rect class="plain-box" x="20" y="30" width="60" height="34"/><text class="small" x="50" y="52" text-anchor="middle">PAIR</text>
+  <rect class="plain-box" x="80" y="30" width="50" height="34"/><text class="small" x="105" y="52" text-anchor="middle">ver 2</text>
+  <rect class="plain-box" x="130" y="30" width="170" height="34"/><text class="small" x="215" y="52" text-anchor="middle">places: count, then each</text>
+  <rect class="plain-box" x="300" y="30" width="200" height="34"/><text class="small" x="400" y="52" text-anchor="middle">pairs: count, then each</text>
+  <text class="small" x="20" y="100">a place</text>
+  <rect class="plain-box" x="20" y="108" width="60" height="34"/><text class="small" x="50" y="130" text-anchor="middle">id</text>
+  <rect class="plain-box" x="80" y="108" width="100" height="34"/><text class="small" x="130" y="130" text-anchor="middle">r, φ, θ</text>
+  <text class="small" x="420" y="100" text-anchor="end">a pair</text>
+  <rect class="plain-box" x="210" y="108" width="80" height="34"/><text class="small" x="250" y="130" text-anchor="middle">from, to</text>
+  <rect class="plain-box" x="290" y="108" width="130" height="34"/><text class="small" x="355" y="130" text-anchor="middle">Δφ, Δθ, Δr, Δs</text>
+  <rect class="link-box" x="420" y="108" width="80" height="34"/><text class="small l" x="460" y="130" text-anchor="middle">follows</text>
+  <path class="tick dash" d="M300,64 L210,104 M500,64 L500,104"/>
+</svg>
+<figcaption>The UI writes it, reading each place from its node with <code>.read</code>. Load makes one span per pair with that flag; a version 1 file loads with every flag off. The Go editor reads version 2 from its own step 10.</figcaption>
+</figure>
+
+<h2>45. Connect and disconnect A→B</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span></div>
+<svg class="v" viewBox="0 0 520 330" role="img" aria-label="Connect: the UI yields connect from A to B with no check; B adds the pair with r = 2 and reports pairAdded; the UI makes span (A, B) with its flag off. Disconnect: the UI yields disconnect; B drops the pair and reports pairDropped; the UI removes the span. B does not move either time.">
+<rect class="ui-box" x="20" y="10" width="100" height="30" rx="6"/><text x="70" y="30" text-anchor="middle" class="title">UI</text>
+<line x1="70" y1="40" x2="70" y2="320" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="node-box" x="220" y="10" width="100" height="30" rx="6"/><text x="270" y="30" text-anchor="middle" class="title">B</text>
+<line x1="270" y1="40" x2="270" y2="320" stroke="var(--line)" stroke-dasharray="4 4"/>
+<rect class="link-box" x="400" y="10" width="100" height="30" rx="6"/><text x="450" y="30" text-anchor="middle" class="title">span (A, B)</text>
+<line x1="450" y1="40" x2="450" y2="320" stroke="var(--line)" stroke-dasharray="4 4"/>
+<path class="arrow-ui" d="M74,70 L264,70"/><text class="small" x="170" y="65" text-anchor="middle">.connect(from: A)</text>
+<text class="small" x="170" y="84" text-anchor="middle" style="fill: var(--muted)">no check</text>
+<path class="arrow-node" d="M266,114 L76,114"/><text class="small" x="170" y="109" text-anchor="middle">.pairAdded(B, A)</text>
+<text class="small" x="170" y="128" text-anchor="middle" style="fill: var(--muted)">B adds the pair, r = 2, and stays put</text>
+<path class="arrow-ui" d="M74,154 L444,154"/><text class="small" x="350" y="149" text-anchor="middle">make, follows = false</text>
+<line x1="20" y1="184" x2="500" y2="184" class="tick dash"/>
+<path class="arrow-ui" d="M74,214 L264,214"/><text class="small" x="170" y="209" text-anchor="middle">.disconnect(from: A)</text>
+<path class="arrow-node" d="M266,258 L76,258"/><text class="small" x="170" y="253" text-anchor="middle">.pairDropped(B, A)</text>
+<text class="small" x="170" y="272" text-anchor="middle" style="fill: var(--muted)">B drops the pair and keeps its place</text>
+<path class="arrow-ui" d="M74,298 L444,298"/><text class="small" x="350" y="293" text-anchor="middle">remove</text>
+</svg>
+<figcaption>Select and SetS also go straight from the UI to the nodes.</figcaption>
+</figure>
 
 </main>
 </body>
