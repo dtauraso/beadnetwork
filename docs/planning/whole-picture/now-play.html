@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Now: Play</title>
+<title>Redesign: Play</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html">Now: Load, connect</a><a href="now-play.html" aria-current="page">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html">Now: Steps</a></nav>
+<main><nav class="tabs"><a href="now-who.html">Redesign: Who</a><a href="now-press.html">Redesign: A press</a><a href="now-load.html">Redesign: Load, connect</a><a href="now-play.html" aria-current="page">Redesign: Play</a><a href="span.html">Redesign: A span</a><a href="../swift/now/steps.html">In Swift: Steps</a></nav>
 
 <h1>Steps, press sums and ▶</h1>
-<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it.</p>
+<p class="lede">The redesign, built in Swift after the migration (<a href="../swift/migrate/index.html#after">After the migration</a>). This is the spec; the Swift detail is on <a href="../swift/now/who.html">Redesign, in Swift</a>.</p>
 
 <h2>The design</h2>
 <ol>
@@ -20,7 +20,7 @@
 <li><b>The ▶ belongs to the parent of the visible step cards.</b> A step card has none. The one ▶ sits in the bar above the cards, at the top level too. It plays the steps under that parent: the visible cards in order, and the steps inside any card that holds steps.</li>
 <li><b>▶ takes back, then plays.</b> When ▶ is pressed, the UI goes through every step under it and every pair. It sends the node the inverse of the press sums on that pair, and adds the same inverse to the press sums, so they are back to zero. Then it sends the steps to the nodes, in order.</li>
 <li><b>Play does not add to the press sums.</b> They record presses only, so the user never builds up a queue of changes. There are three numbers per pair per step, and each ▶ clears them.</li>
-<li><b>Each node a step sends to is placed by the UI</b>, as in <a href="now-press.html">Now: A press</a><a href="now-load.html">Now: Load, connect</a>. In step 2 on B→C, the UI places C from span (B, C)'s link and the place and ref that node B gives it, so C follows B.</li>
+<li><b>Each node a step sends to is placed by the UI</b>, as in <a href="now-press.html">Redesign: A press</a><a href="now-load.html">Redesign: Load, connect</a>. In step 2 on B→C, the UI places C from span (B, C)'s link and the place and ref that node B gives it, so C follows B.</li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">

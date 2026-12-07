@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swift: A span</title>
+<title>In Swift: A span</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html" aria-current="page">Swift: A span</a><a href="steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P42 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Redesign, after</span><a href="who.html">In Swift: Who</a><a href="press.html">In Swift: A press</a><a href="load.html">In Swift: Load, connect</a><a href="play.html">In Swift: Play</a><a href="span.html" aria-current="page">In Swift: A span</a><a href="steps.html">In Swift: Steps</a></nav><p class="small-note">The redesign comes after the migration, in Swift. Its design: <a href="../../whole-picture/now-who.html">Redesign tabs</a>.</p>
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
@@ -18,7 +18,7 @@
   </defs>
 </svg>
 <h1>A span, in Swift</h1>
-<p class="lede">Same design as <a href="../../whole-picture/span.html">Now: A span</a>; its diagrams 23 and 24 hold here as drawn. One span per edge, <code>struct Span { var link: Link.Link; var follows: Bool }</code>, in the UI's <code>spans: [SpanKey: Span]</code> keyed by (from, to).</p>
+<p class="lede">The design: <a href="../../whole-picture/span.html">Redesign: A span</a>; its diagrams 23 and 24 hold here as drawn. One span per edge, <code>struct Span { var link: Link.Link; var follows: Bool }</code>, in the UI's <code>spans: [SpanKey: Span]</code> keyed by (from, to).</p>
 
 <h2>49. From the Swift Pairs to spans and nodes</h2>
 <figure>

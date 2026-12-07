@@ -4,24 +4,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Now: A press</title>
+<title>Redesign: A press</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html" aria-current="page">Now: A press</a><a href="now-load.html">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html">Now: Steps</a></nav>
+<main><nav class="tabs"><a href="now-who.html">Redesign: Who</a><a href="now-press.html" aria-current="page">Redesign: A press</a><a href="now-load.html">Redesign: Load, connect</a><a href="now-play.html">Redesign: Play</a><a href="span.html">Redesign: A span</a><a href="../swift/now/steps.html">In Swift: Steps</a></nav>
 
 <h1>One press of φ+ on A→B, and a ref turn</h1>
-<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it.</p>
+<p class="lede">The redesign, built in Swift after the migration (<a href="../swift/migrate/index.html#after">After the migration</a>). This is the spec; the Swift detail is on <a href="../swift/now/who.html">Redesign, in Swift</a>.</p>
 
 <h2>The design</h2>
 <ol>
 <li><b>The UI sends only what the user enters.</b> That is a pair, an axis (φ, θ or r) and a number, sent at once to the node at the end of the pair. Showing a step or moving between steps sends nothing.</li>
-<li><b>B refuses r below 0.</b> Its Δ sums stay as they were. It tells the UI the pair and the amount it refused, and the UI shows the error. Nothing else happens: B does not move, the UI sends no <code>SetPlace</code>, no follow flag changes, and the press sums do not take the amount (diagram 35).</li>
+<li><b>B refuses r below 0.</b> Its Δ sums stay as they were. It tells the UI the pair and the amount it refused, and the UI shows the error. Nothing else happens: B does not move, the UI sends no <code>.setPlace</code>, no follow flag changes, and the press sums do not take the amount (diagram 35).</li>
 <li><b>B tells the UI it moved, naming the pair the amount came on.</b></li>
-<li><b>The UI places B from that pair.</b> For A→B it uses span (A, B)'s link, and A's place and ref, which node A gives it, and snaps to the grid nearest B's current place. It sends B its new place (<code>SetPlace</code>), and B takes it. The UI turns span (A, B)'s follow flag on.</li>
+<li><b>The UI places B from that pair.</b> For A→B it uses span (A, B)'s link, and A's place and ref, which node A gives it, and snaps to the grid nearest B's current place. It sends B its new place (<code>.setPlace</code>), and B takes it. The UI turns span (A, B)'s follow flag on.</li>
 <li><b>B with two pairs in</b>, A→B and D→B, is placed from whichever pair was pressed. A press on D→B places B from D, turns span (D, B)'s follow flag on and span (A, B)'s off. Span (A, B)'s link stays as it is (diagram 34).</li>
 <li><b>Each amount moves only the node it is sent to.</b> Nothing moves on from there.</li>
-<li><b>A ref turn on A moves the spans around A by the ref change.</b> The UI sends A its new ref (<code>SetRef</code>), and A tells the UI its ref turned. The UI then places again each node whose span from A has its follow flag on, and sends each one <code>SetPlace</code>. Those nodes' places change; the spans' links do not. A node after A that follows another pair, say E following D→E, stays where it is, and span (A, E)'s follow flag stays off (diagram 28).</li>
+<li><b>A ref turn on A moves the spans around A by the ref change.</b> The UI sends A its new ref (<code>.setRef</code>), and A tells the UI its ref turned. The UI then places again each node whose span from A has its follow flag on, and sends each one <code>.setPlace</code>. Those nodes' places change; the spans' links do not. A node after A that follows another pair, say E following D→E, stays where it is, and span (A, E)'s follow flag stays off (diagram 28).</li>
 <li><b>The UI saves the span data and draws.</b></li>
 </ol>
 
@@ -35,7 +35,7 @@
 
 <h2>27. The whole path of a press</h2>
 <figure>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">SwiftUI, RealityKit</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg class="v" viewBox="0 0 520 470" role="img" aria-label="The user presses φ+ on A→B. The UI sends B the amount. B adds it, or refuses if r would go below 0 and the UI shows the error. The UI reads span (A, B)'s link and gets A's place and ref from node A, works out B's place, saves the span data and draws.">
   <rect class="ui-box" x="160" y="10" width="200" height="40" rx="6"/><text x="260" y="35" text-anchor="middle">the user: φ+ on A→B</text>
   <path class="arrow-ui" d="M260,54 L260,92"/><text class="small" x="270" y="78" style="fill: var(--ui)">Amount</text>
@@ -52,7 +52,7 @@
   <path class="arrow-ui" d="M364,266 L396,266"/><text class="small" x="455" y="298" text-anchor="middle" style="fill: var(--ui)">UI sets follow</text>
 
   <rect class="node-box" x="185" y="320" width="150" height="40" rx="6"/><text class="n" x="260" y="345" text-anchor="middle">B holds its place</text>
-  <path class="arrow-ui" d="M260,290 L260,316"/><text class="small" x="270" y="308" style="fill: var(--ui)">SetPlace</text>
+  <path class="arrow-ui" d="M260,290 L260,316"/><text class="small" x="270" y="308" style="fill: var(--ui)">.setPlace</text>
   <rect class="plain-box" x="30" y="400" width="190" height="44" rx="6"/><text x="125" y="427" text-anchor="middle">places + span data</text>
   <rect class="screen-box" x="300" y="400" width="190" height="44" rx="6"/><text x="395" y="427" text-anchor="middle" style="fill: var(--screen)">screen</text>
   <path class="arrow-ui" d="M200,290 L130,396"/><text class="small" x="150" y="350" text-anchor="end" style="fill: var(--ui)">saves</text>
@@ -64,10 +64,10 @@
 <h2>28. Turning A's ref</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 330" role="img" aria-label="The user turns A's ref. The UI sends node A SetRef. Node A tells the UI its ref turned, with its ref and place. The UI reads the spans around A, works out the new place of each node that follows a pair from A, and sends node B and node C SetPlace. Node E follows D→E, so span (A, E)'s follow flag is off and E stays. Then the UI saves and draws.">
+<svg class="v" viewBox="0 0 520 330" role="img" aria-label="The user turns A's ref. The UI sends node A .setRef. Node A tells the UI its ref turned, with its ref and place. The UI reads the spans around A, works out the new place of each node that follows a pair from A, and sends node B and node C .setPlace. Node E follows D→E, so span (A, E)'s follow flag is off and E stays. Then the UI saves and draws.">
   <rect class="ui-box" x="160" y="10" width="200" height="40" rx="6"/><text x="260" y="35" text-anchor="middle">the user turns A's ref</text>
   <rect class="node-box" x="10" y="96" width="110" height="56" rx="6"/><text class="n" x="65" y="120" text-anchor="middle">node A</text><text class="small" x="65" y="138" text-anchor="middle">takes the new ref</text>
-  <path class="arrow-ui" d="M170,46 L100,92"/><text class="small" x="128" y="62" text-anchor="end" style="fill: var(--ui)">SetRef</text>
+  <path class="arrow-ui" d="M170,46 L100,92"/><text class="small" x="128" y="62" text-anchor="end" style="fill: var(--ui)">.setRef</text>
   <rect class="ui-box" x="160" y="96" width="220" height="56" rx="6"/><text x="270" y="120" text-anchor="middle">UI places the nodes after A</text><text class="small" x="270" y="139" text-anchor="middle">A's place + link, turned by new ref</text>
   <path class="arrow-node" d="M124,124 L156,124"/><text class="small n" x="140" y="168" text-anchor="middle">ref turned:</text><text class="small n" x="140" y="182" text-anchor="middle">ref, place</text>
   <rect class="link-box" x="400" y="80" width="110" height="40" rx="6"/><text class="l" x="455" y="105" text-anchor="middle">span (A, B)</text>
@@ -78,7 +78,7 @@
   <rect class="node-box" x="150" y="220" width="110" height="44" rx="6"/><text class="n" x="205" y="247" text-anchor="middle">node B</text>
   <rect class="node-box" x="280" y="220" width="110" height="44" rx="6"/><text class="n" x="335" y="247" text-anchor="middle">node C</text>
   <path class="arrow-ui" d="M240,156 L210,216"/><path class="arrow-ui" d="M300,156 L330,216"/>
-  <text class="small" x="270" y="200" text-anchor="middle" style="fill: var(--ui)">SetPlace</text>
+  <text class="small" x="270" y="200" text-anchor="middle" style="fill: var(--ui)">.setPlace</text>
   <rect class="plain-box" x="160" y="284" width="220" height="36" rx="6"/><text x="270" y="307" text-anchor="middle">UI saves, draws</text>
 </svg>
 <figcaption>The links in span (A, B), span (A, C) and span (A, E) stay as they are. The places of B and C change. E stays, because its place comes from D. The UI keeps no list of A's spans: it reads the spans around A when the ref turns.</figcaption>
@@ -87,7 +87,7 @@
 <h2>34. B with two pairs in: a press on D→B</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 330" role="img" aria-label="B has two pairs in, A→B and D→B, and follows A→B. The user presses φ+ on D→B. The UI sends B the amount. B tells the UI it moved on D→B. The UI places B from D's place and ref and span (D, B)'s link, sends B SetPlace, turns span (D, B)'s follow flag on and span (A, B)'s off. Span (A, B)'s link does not change.">
+<svg class="v" viewBox="0 0 520 330" role="img" aria-label="B has two pairs in, A→B and D→B, and follows A→B. The user presses φ+ on D→B. The UI sends B the amount. B tells the UI it moved on D→B. The UI places B from D's place and ref and span (D, B)'s link, sends B .setPlace, turns span (D, B)'s follow flag on and span (A, B)'s off. Span (A, B)'s link does not change.">
   <rect class="ui-box" x="160" y="10" width="200" height="40" rx="6"/><text x="260" y="35" text-anchor="middle">the user: φ+ on D→B</text>
   <path class="arrow-ui" d="M260,54 L260,86"/><text class="small" x="270" y="74" style="fill: var(--ui)">Amount</text>
   <rect class="node-box" x="160" y="90" width="200" height="40" rx="6"/><text class="n" x="260" y="115" text-anchor="middle">B: Δφ on D→B += amount</text>
@@ -98,7 +98,7 @@
   <rect class="link-box" x="400" y="150" width="110" height="40" rx="6"/><text class="l" x="455" y="167" text-anchor="middle">span (D, B)</text><text class="small" x="455" y="182" text-anchor="middle">follow on</text>
   <rect class="link-box" x="400" y="206" width="110" height="40" rx="6"/><text class="l" x="455" y="223" text-anchor="middle">span (A, B)</text><text class="small" x="455" y="238" text-anchor="middle">follow off</text>
   <path class="arrow-ui" d="M364,190 L396,172"/><path class="arrow-ui" d="M364,208 L396,224"/>
-  <path class="arrow-ui" d="M260,230 L260,266"/><text class="small" x="270" y="252" style="fill: var(--ui)">SetPlace</text>
+  <path class="arrow-ui" d="M260,230 L260,266"/><text class="small" x="270" y="252" style="fill: var(--ui)">.setPlace</text>
   <rect class="node-box" x="185" y="270" width="150" height="40" rx="6"/><text class="n" x="260" y="295" text-anchor="middle">B holds its place</text>
 </svg>
 <figcaption>B was following A→B; now it sits where D→B puts it. Span (A, B) keeps its link, and its follow flag goes off, which records that B is not where A→B puts it. At most one span into B has its flag on.</figcaption>
@@ -107,14 +107,14 @@
 <h2>35. B refuses r below 0</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 250" role="img" aria-label="B's r on A→B is 2. The user presses r −3 on A→B. The UI sends B the amount. r would be −1, so B refuses and its Δ sums stay as they were. B tells the UI it refused: A→B, r −3. The UI shows the error and the press sums do not take the amount. B does not move, the UI sends no SetPlace, and no follow flag changes.">
+<svg class="v" viewBox="0 0 520 250" role="img" aria-label="B's r on A→B is 2. The user presses r −3 on A→B. The UI sends B the amount. r would be −1, so B refuses and its Δ sums stay as they were. B tells the UI it refused: A→B, r −3. The UI shows the error and the press sums do not take the amount. B does not move, the UI sends no .setPlace, and no follow flag changes.">
   <rect class="ui-box" x="160" y="10" width="200" height="40" rx="6"/><text x="260" y="35" text-anchor="middle">the user: r −3 on A→B</text>
   <path class="arrow-ui" d="M260,54 L260,86"/><text class="small" x="270" y="74" style="fill: var(--ui)">Amount</text>
   <rect class="node-box" x="160" y="90" width="200" height="56" rx="6"/><text class="n" x="260" y="114" text-anchor="middle">B: r 2 − 3 would be −1</text><text class="small" x="260" y="133" text-anchor="middle">refuses; Δ sums unchanged</text>
   <path class="arrow-node" d="M260,150 L260,182"/><text class="small n" x="270" y="170">refused: A→B, r −3</text>
   <rect class="ui-box" x="160" y="186" width="200" height="56" rx="6"/><text x="260" y="210" text-anchor="middle">UI shows the error</text><text class="small" x="260" y="229" text-anchor="middle">press sums unchanged</text>
   <text class="small" x="384" y="104">B does not move</text>
-  <text class="small" x="384" y="120">no SetPlace</text>
+  <text class="small" x="384" y="120">no .setPlace</text>
   <text class="small" x="384" y="136">no follow flag changes</text>
 </svg>
 <figcaption>A refusal is a whole press: the amount reaches B and B answers. It just changes nothing but the error shown.</figcaption>

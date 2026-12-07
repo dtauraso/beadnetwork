@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Swift: Load, connect</title>
+<title>In Swift: Load, connect</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html" aria-current="page">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html">Swift: A span</a><a href="steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P42 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Redesign, after</span><a href="who.html">In Swift: Who</a><a href="press.html">In Swift: A press</a><a href="load.html" aria-current="page">In Swift: Load, connect</a><a href="play.html">In Swift: Play</a><a href="span.html">In Swift: A span</a><a href="steps.html">In Swift: Steps</a></nav><p class="small-note">The redesign comes after the migration, in Swift. Its design: <a href="../../whole-picture/now-who.html">Redesign tabs</a>.</p>
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
@@ -17,7 +17,7 @@
   </defs>
 </svg>
 <h1>Files, load, connect, in Swift</h1>
-<p class="lede">Same design as <a href="../../whole-picture/now-load.html">Now: Load, connect</a>; its diagrams 30–33 hold here as drawn. A scene is a folder in the app's Documents (P19), laid out as the Go editor's, so the Files app moves it either way.</p>
+<p class="lede">The design: <a href="../../whole-picture/now-load.html">Redesign: Load, connect</a>; its diagrams 30–33 hold here as drawn. A scene is a folder in the app's Documents (P19), laid out as the scene folders are today.</p>
 
 <h2>43. Where a node's place comes from</h2>
 <figure>
@@ -55,7 +55,7 @@
   <rect class="link-box" x="420" y="108" width="80" height="34"/><text class="small l" x="460" y="130" text-anchor="middle">follows</text>
   <path class="tick dash" d="M300,64 L210,104 M500,64 L500,104"/>
 </svg>
-<figcaption>The UI writes it, reading each place from its node with <code>.read</code>. Load makes one span per pair with that flag; a version 1 file loads with every flag off. The Go editor reads version 2 from its own step 10.</figcaption>
+<figcaption>The UI writes it, reading each place from its node with <code>.read</code>. Load makes one span per pair with that flag; a version 1 file loads with every flag off.</figcaption>
 </figure>
 
 <h2>45. Connect and disconnect A→B</h2>
