@@ -1,0 +1,42 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scene</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html" aria-current="page">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>The scene</h1>
+<p class="lede">Topology, scenes, startup, view, input, gestures and dispatch, for every kind. 16 phases, 80 steps. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. Paths under Becomes are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code> unless they start with swift/ or scripts/. Line counts are today's Go and TS; a phase that runs over its steps is split before it lands.</p>
+<table>
+<tr><th>#</th><th>Phase</th><th>Ports</th><th>Becomes</th><th>Lines</th><th>Steps</th></tr>
+<tr id="p76"><td>P76</td><td><b>Topology: spec and seed</b></td><td><code>Categories/Scene/Topology/ (spec_*, topo_spec)</code></td><td><code>Scene/Topology/</code></td><td>~550</td><td>6</td></tr>
+<tr id="p77"><td>P77</td><td><b>Topology: loader tree and places</b></td><td><code>Categories/Scene/Topology/ (loader_tree, places, the rest)</code></td><td><code>Scene/Topology/</code></td><td>~530</td><td>6</td></tr>
+<tr id="p78"><td>P78</td><td><b>Wire definitions</b><br><span class="muted">Message and attribute definitions. With no stdin bridge, a message is a Swift enum case; only the attribute list carries over.</span></td><td><code>Categories/Scene/Topology/wire/</code></td><td><code>Scene/Topology/Wire.swift</code></td><td>189</td><td>2</td></tr>
+<tr id="p79"><td>P79</td><td><b>Scenes</b><br><span class="muted">Scene, UpAxis, ClockDivisor, Editable, Kinds, and the coplanar-rings fork.</span></td><td><code>Categories/Scene/Scenes/</code></td><td><code>Scene/Scenes/</code></td><td>498</td><td>5</td></tr>
+<tr id="p80"><td>P80</td><td><b>Startup: resolve and load</b><br><span class="muted">Resolve the scene and load the graph, for every kind.</span></td><td><code>Categories/Scene/Startup/ (resolve, load)</code></td><td><code>Scene/Startup/</code></td><td>~550</td><td>6</td></tr>
+<tr id="p81"><td>P81</td><td><b>Startup: wire and launch</b><br><span class="muted">Wire every owner&#x27;s values, seed the static columns, start one set of tasks per node. It starts things and coordinates nothing.</span></td><td><code>Categories/Scene/Startup/ (wire, seed, launch)</code></td><td><code>Scene/Startup/</code></td><td>~550</td><td>6</td></tr>
+<tr id="p82"><td>P82</td><td><b>View</b></td><td><code>Categories/Scene/View/*.go</code></td><td><code>Scene/View/</code></td><td>629</td><td>6</td></tr>
+<tr id="p83"><td>P83</td><td><b>View flags</b><br><span class="muted">Each flag a SwiftUI toggle that sends to the flag&#x27;s owner.</span></td><td><code>Categories/Scene/View/Flags/ (Go, TS, flags/, send/, updateattrs/)</code></td><td><code>Scene/View/Flags/</code></td><td>929 Go + 399 TS</td><td>7</td></tr>
+<tr id="p84"><td>P84</td><td><b>Preview</b></td><td><code>Categories/Scene/Preview/</code></td><td><code>Scene/Preview/</code></td><td>167 Go + 148 TS</td><td>3</td></tr>
+<tr id="p85"><td>P85</td><td><b>Touch input and hit testing</b><br><span class="muted">SwiftUI gestures and RealityKit&#x27;s hit test give the world point; Cart2polar and MeasureIndex take it from there, as Go does with the point TS sends. The raw-input record and its wire format go: there is no process boundary to cross.</span></td><td><code>Categories/Scene/Drag/ (Go, TS, build/, inputdefs/)</code></td><td><code>Scene/Drag/</code></td><td>556 Go + 458 TS</td><td>6</td></tr>
+<tr id="p86"><td>P86</td><td><b>The gesture FSM</b><br><span class="muted">Orbits and handholds; P26&#x27;s orbit becomes one state of it.</span></td><td><code>Categories/Scene/Gesture/</code></td><td><code>Scene/Gesture/</code></td><td>542</td><td>6</td></tr>
+<tr id="p87"><td>P87</td><td><b>Dispatch: edits and moves</b></td><td><code>Categories/Scene/Dispatch/ (move_dispatch, movers, edits)</code></td><td><code>Scene/Dispatch/</code></td><td>~1000</td><td>10</td></tr>
+<tr id="p88"><td>P88</td><td><b>Dispatch: create, delete, structure</b><br><span class="muted">Node create and delete, structure edits, tree shape. The sheet hit-testing is not ported: SwiftUI controls hit-test themselves.</span></td><td><code>Categories/Scene/Dispatch/ (create_delete, sheet_structure, tree_shape)</code></td><td><code>Scene/Dispatch/</code></td><td>~600</td><td>6</td></tr>
+<tr id="p89"><td>P89</td><td><b>Dispatch kind ports</b><br><span class="muted">Written by the P53 plugin.</span></td><td><code>Categories/Scene/Dispatch/kindports/</code></td><td><code>Plugins/KindPorts/</code></td><td>874 generated</td><td>1</td></tr>
+<tr id="p90"><td>P90</td><td><b>The scene root</b><br><span class="muted">What is left of the scene root once there are no block files: the scene sphere and its centre. Owner counts, layout and the TS readers are not ported.</span></td><td><code>Categories/Scene/*.go, read/, layout/, ownercounts/, updateattrs/</code></td><td><code>Scene/Scene.swift</code></td><td>~150 of 1263</td><td>2</td></tr>
+<tr id="p91"><td>P91</td><td><b>Camera persistence</b><br><span class="muted">The camera files under view/camera/.</span></td><td><code>Categories/Scene/Camera/blockpath/, read/</code></td><td><code>Scene/Camera/CameraFiles.swift</code></td><td>51 Go + 169 TS</td><td>2</td></tr>
+</table>
+</main>
+</body>
+</html>

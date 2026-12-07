@@ -1,0 +1,85 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift: Who</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html" aria-current="page">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html">Swift: A span</a><a href="steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>Who holds what, in Swift</h1>
+<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/now-who.html">Now: Who</a>; this page names the Swift parts.</p>
+<h2>The design</h2>
+<ol>
+<li><b>There is no Pairs.</b> There is one <code>Span</code> per edge (<a href="span.html">Swift: A span</a>).</li>
+<li><b>A node task holds its own ref and place, from the moment it exists.</b> They are locals of its loop. Only <code>.setPlace</code> changes its place.</li>
+<li><b>A span holds the link A→B and whether B last followed it.</b> No place, no ref.</li>
+<li><b>The UI is a <code>@MainActor @Observable</code> class.</b> It is the Builder model and the dispatch, as "UI" means in the Go tabs. It does the jobs Pairs does today for the edges the user is changing, and keeps no copy of a node.</li>
+<li><b>The UI sends a node</b> <code>NodeMsg</code> cases on the node's inbox: <code>.amount(pair, Axis.Ints)</code>, <code>.setPlace(Place)</code>, <code>.setRef(axis, Int)</code>, <code>.connect(from)</code>, <code>.disconnect(from)</code>, and <code>.select</code> and <code>.setS</code> as now.</li>
+<li><b>A node tells the UI</b> <code>Report</code> cases on one reports stream every node yields into: <code>.moved(node, pair)</code>, <code>.refTurned(node)</code>, <code>.pairAdded(node, from)</code>, <code>.pairDropped(node, from)</code>, <code>.refused(node, pair, amount)</code>.</li>
+<li><b>The UI reads a node's place and ref with <code>.read</code>:</b> a message carrying a <code>CheckedContinuation</code> that the node resumes from inside its loop. It queues behind every earlier message to that node, so the UI sees the node after them.</li>
+<li><b>The UI writes the spans.</b> It makes span (A, B) on <code>.pairAdded</code>, removes it on <code>.pairDropped</code>, and on placing B from a pair turns that span's follow flag on and B's other spans' off.</li>
+<li><b>The UI saves places and spans in <code>pairs.bin</code>, and publishes what is drawn</b>; SwiftUI and RealityKit read it.</li>
+<li><b>The UI holds the steps</b>: content, press sums, the shown step, the play (<a href="play.html">Swift: Play</a>).</li>
+</ol>
+<h2>36. Who sends what</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node task</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI (main actor)</b></span><span class="ks"><i></i><b class="s">drawn</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 390" role="img" aria-label="The UI on the main actor yields NodeMsg cases into each node task's inbox: amount, setPlace, setRef, connect, disconnect, read. Each node task yields Report cases into one reports stream the UI drains: moved, refTurned, pairAdded, pairDropped, refused. The UI holds the spans, saves pairs.bin, and draws with SwiftUI and RealityKit.">
+  <rect class="node-box" x="20" y="10" width="200" height="56" rx="8"/>
+  <text class="title n" x="120" y="34" text-anchor="middle">node Task × N</text><text class="small" x="120" y="52" text-anchor="middle">place, ref, Δ sums, pairs in</text>
+  <rect class="ui-box" x="160" y="170" width="200" height="56" rx="8"/>
+  <text class="title" x="260" y="194" text-anchor="middle" style="fill: var(--ui)">UI</text><text class="small" x="260" y="212" text-anchor="middle">@MainActor @Observable</text>
+  <rect class="link-box" x="330" y="10" width="170" height="56" rx="8"/>
+  <text class="title l" x="415" y="34" text-anchor="middle">Span × n</text><text class="small" x="415" y="52" text-anchor="middle">in the UI's spans</text>
+
+  <path class="arrow-ui" d="M175,166 L95,70"/>
+  <text class="small" x="105" y="96" text-anchor="end" style="fill: var(--ui)">inbox.yield(</text>
+  <text class="small" x="114" y="110" text-anchor="end" style="fill: var(--ui)">.amount, .setPlace,</text>
+  <text class="small" x="126" y="124" text-anchor="end" style="fill: var(--ui)">.setRef, .connect,</text>
+  <text class="small" x="138" y="138" text-anchor="end" style="fill: var(--ui)">.disconnect, .read)</text>
+
+  <path class="arrow-node" d="M150,70 L230,166"/>
+  <text class="small n" x="180" y="92">reports.yield(.moved(pair),</text>
+  <text class="small n" x="192" y="106">.refTurned, .pairAdded,</text>
+  <text class="small n" x="204" y="120">.pairDropped,</text>
+  <text class="small n" x="216" y="134">.refused(pair, amount))</text>
+
+  <path class="arrow-ui" d="M330,166 L410,70"/>
+  <text class="small" x="384" y="110" style="fill: var(--ui)">make, remove,</text>
+  <text class="small" x="372" y="124" style="fill: var(--ui)">follow on/off</text>
+
+  <rect class="plain-box" x="20" y="310" width="190" height="56" rx="8"/>
+  <text x="115" y="334" text-anchor="middle">pairs.bin</text><text class="small" x="115" y="353" text-anchor="middle">places + spans, saved by the UI</text>
+  <rect class="screen-box" x="310" y="310" width="190" height="56" rx="8"/>
+  <text class="title" x="405" y="334" text-anchor="middle" style="fill: var(--screen)">SwiftUI, RealityKit</text><text class="small" x="405" y="353" text-anchor="middle">read the UI's values</text>
+  <path class="arrow-ui" d="M210,230 L125,306"/><text class="small" x="160" y="266" text-anchor="end" style="fill: var(--ui)">saves</text>
+  <path class="arrow-ui" d="M310,230 L395,306"/><text class="small" x="364" y="266" style="fill: var(--ui)">publishes</text>
+</svg>
+<figcaption>Every arrow out of the UI is a yield: it returns at once and the UI does not wait. The one wait is .read, which carries a continuation the node resumes with its place and ref.</figcaption>
+</figure>
+<h2>What each one holds</h2>
+<table>
+<tr><th>Who</th><th>Holds</th><th>Swift</th></tr>
+<tr><td>node</td><td>ref, place, Δ sums, its pairs in</td><td>locals of the node <code>Task</code>'s loop, in its <code>Links.Peer</code></td></tr>
+<tr><td>span (A, B)</td><td>link A→B, whether B last followed it</td><td><code>struct Span</code> in the UI's <code>spans: [SpanKey: Span]</code></td></tr>
+<tr><td>UI</td><td>steps, press sums, shown step, play</td><td>properties of the UI class</td></tr>
+</table>
+<h2>Choices that are mine, not the design's</h2>
+<ul>
+<li>The spans are held by the UI, which is their only writer and reader, in one dictionary keyed by (from, to). The Go steps give them their own package; in Swift they are still a type of their own (<code>Node/Span/Span.swift</code>), held where they are written.</li>
+<li>The UI drains the reports with one main-actor <code>for await</code> loop, so it runs as each report arrives instead of once a tick.</li>
+</ul>
+
+</main>
+</body>
+</html>

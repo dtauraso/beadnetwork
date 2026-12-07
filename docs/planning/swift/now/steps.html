@@ -1,0 +1,73 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift: Steps</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html">Swift: A span</a><a href="steps.html" aria-current="page">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>The steps to build the design, in Swift</h1>
+<p class="lede">P43 of the migration. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. They follow the Go steps on <a href="../../whole-picture/now-steps.html">Now: Steps</a> one for one. Paths are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code>, as the migration names them.</p>
+<h2>A node holds its place</h2>
+<table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>1</td><td>A node task holds its place. Links.Node gets a place, so .read answers with place and ref. Load starts each node with the place it finds today.</td><td><a href="who.html">Swift: Who</a>, <a href="load.html">Swift: Load, connect</a></td><td><code>Node/Links/Node.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Build.swift</code>, <code>Scene/Startup/BuildNodes.swift</code></td><td>~50</td></tr>
+<tr><td>2</td><td>A .setPlace case, which the node takes with no check.</td><td><a href="press.html">Swift: A press</a></td><td><code>Node/Links/Msg.swift</code>, <code>Node/Links/Peer+Edits.swift</code></td><td>~30</td></tr>
+<tr><td>3</td><td>The Report enum: moved naming the pair, refTurned, pairAdded, pairDropped, refused as the pair and the amount. Peer&#x27;s Changes become Report cases.</td><td><a href="who.html">Swift: Who</a>, <a href="play.html">Swift: Play</a></td><td><code>Node/Links/Report.swift</code>, <code>Node/Links/Amount.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code></td><td>~60</td></tr>
+</table>
+<h2>Spans</h2>
+<table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>4</td><td>Span and SpanKey. Load makes one per link in pairs.bin with the flag it holds; a version 1 file loads with every flag off.</td><td><a href="span.html">Swift: A span</a>, <a href="load.html">Swift: Load, connect</a></td><td><code>Node/Span/Span.swift</code>, <code>Scene/Startup/Load.swift</code></td><td>~70</td></tr>
+<tr><td>5</td><td>The UI reads links from the spans and places with .read, not from Pairs.</td><td><a href="who.html">Swift: Who</a></td><td><code>Chrome/Pills/Builder/Model.swift (allLinks</code>, <code>places)</code></td><td>~50</td></tr>
+</table>
+<h2>The UI does Pairs&#x27; jobs</h2>
+<table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>6</td><td>Reports reach the UI: every node task yields into one AsyncStream&lt;Report&gt;, drained by one main-actor for await loop.</td><td><a href="who.html">Swift: Who</a></td><td><code>NodeKinds/PhiTheta/Node.swift (tellPairs)</code>, <code>NodeKinds/PhiTheta/Build.swift</code>, <code>Scene/Startup/BuildNodes.swift</code>, <code>Scene/Dispatch/Reports.swift</code></td><td>~70</td></tr>
+<tr><td>7</td><td>The UI places B on .moved: reads A and B, works out B&#x27;s place, yields .setPlace, sets the flags. A refusal places nothing. In the same commit Pairs stops placing and takes the place B reports.</td><td><a href="press.html">Swift: A press</a>, <a href="span.html">Swift: A span</a></td><td><code>Scene/Dispatch/Place.swift (new; the math moves from Node/Pairs/Pairs.swift move and Place)</code>, <code>Node/Pairs/Pairs.swift (take)</code></td><td>~90</td></tr>
+<tr><td>8</td><td>The ref turn: .setRef to A; on .refTurned, re-place each node whose span from A has its flag on.</td><td><a href="press.html">Swift: A press</a></td><td><code>Scene/Dispatch/Place.swift</code>, <code>Scene/Dispatch/SheetStructure.swift</code></td><td>~40</td></tr>
+<tr><td>9</td><td>Connect and Disconnect go from the UI to B with no check; .pairAdded makes the span, flag off; .pairDropped removes it. Pairs&#x27; has-no-place check goes.</td><td><a href="load.html">Swift: Load, connect</a></td><td><code>Scene/Dispatch/SheetStructure.swift</code>, <code>Scene/Dispatch/CreateDelete.swift</code>, <code>Node/Span/Span.swift</code></td><td>~50</td></tr>
+<tr><td>10</td><td>The UI saves pairs.bin version 2: places read with .read, and each span&#x27;s link and flag.</td><td><a href="load.html">Swift: Load, connect</a></td><td><code>Node/Pairs/File.swift save moves to Scene/Dispatch/Save.swift</code></td><td>~50</td></tr>
+<tr><td>11</td><td>The UI publishes pair lines, ref arrows, ticks and centres; the views read them.</td><td><a href="who.html">Swift: Who</a>, <a href="span.html">Swift: A span</a></td><td><code>Node/Pairs/Drawn.swift</code>, <code>Node/Pairs/Ticks.swift</code>, <code>Scene/Dispatch/</code>, <code>Scene/Startup/Load.swift</code></td><td>~80</td></tr>
+</table>
+<h2>Pairs goes</h2>
+<table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>12</td><td>Stop starting the Pairs task: out of the Scene, the UI and the node build.</td><td><a href="who.html">Swift: Who</a></td><td><code>Scene/Startup/Load.swift</code>, <code>Chrome/Pills/Builder/Model.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code>, <code>NodeKinds/PhiTheta/Build.swift</code></td><td>~50</td></tr>
+<tr><td>13</td><td>Delete Pairs&#x27; loop.</td><td><a href="who.html">Swift: Who</a></td><td><code>Node/Pairs/Run.swift</code></td><td>~70 deleted</td></tr>
+<tr><td>14</td><td>Delete Pairs&#x27; UI calls: connect, disconnect, read, places.</td><td><a href="who.html">Swift: Who</a></td><td><code>Node/Pairs/Run.swift (what is left)</code></td><td>~60 deleted</td></tr>
+<tr><td>15</td><td>Delete Pairs&#x27; state: the struct, take, move, check.</td><td><a href="who.html">Swift: Who</a></td><td><code>Node/Pairs/Pairs.swift</code></td><td>~150 deleted</td></tr>
+<tr><td>16</td><td>Move what is left of Node/Pairs/ (the file, the drawn values) to Node/Span/.</td><td><a href="span.html">Swift: A span</a></td><td><code>Node/Pairs/ to Node/Span/</code></td><td>a move, ~30 edited</td></tr>
+</table>
+<h2>Press sums and ▶</h2>
+<table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>17</td><td>Press sums: each step holds an Axis.Ints per pair.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/StepStore/Amounts.swift</code>, <code>Chrome/Pills/Builder/StepAmounts.swift</code></td><td>~80</td></tr>
+<tr><td>18</td><td>A press adds to the sums; .refused takes it back out.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/StepAmounts.swift</code>, <code>Scene/Dispatch/Reports.swift</code></td><td>~40</td></tr>
+<tr><td>19</td><td>▶ takes back: the inverse of the sums to every pair under it, sums to zero.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/FolderPlay.swift</code>, <code>Scene/Dispatch/MoveDispatch.swift</code></td><td>~60</td></tr>
+<tr><td>20</td><td>▶ plays on the human tick and does not add to the sums.</td><td><a href="play.html">Swift: Play</a></td><td><code>Chrome/Pills/Builder/FolderPlay.swift</code>, <code>Chrome/Pills/Builder/StepHeads.swift</code></td><td>~60</td></tr>
+</table>
+<h2>The order</h2>
+<ul>
+<li>Steps 1–3 change only the node task; Pairs still runs.</li>
+<li>Steps 4–5 add spans beside Pairs.</li>
+<li>Steps 6–11 move Pairs' jobs to the UI one at a time.</li>
+<li>Steps 12–16 remove Pairs once nothing uses it.</li>
+<li>Steps 17–20 need only step 3.</li>
+<li>A Go step that lands before the migration ports its code is ported as built, and the matching Swift step is skipped.</li>
+</ul>
+<h2>Choices that are mine, not the design's</h2>
+<ul>
+<li>From step 7 only the UI places a node; Pairs draws from the reported places until step 11, so nothing is placed twice.</li>
+<li>The saved file keeps the name <code>pairs.bin</code> and gains the flags in version 2.</li>
+</ul>
+
+</main>
+</body>
+</html>

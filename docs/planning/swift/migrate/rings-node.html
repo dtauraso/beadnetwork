@@ -1,0 +1,44 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rings and the node core</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html" aria-current="page">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>Rings and the node core</h1>
+<p class="lede">The torus surfaces, the materials, and the node with its three tasks, its ports, its edges and its interior. 18 phases, 79 steps. Each step is one commit of 100 changed lines or fewer that builds and runs on the iPad. Paths under Becomes are in <code>swift/BeadNetworkKit/Sources/BeadNetworkKit/</code> unless they start with swift/ or scripts/. Line counts are today's Go and TS; a phase that runs over its steps is split before it lands.</p>
+<table>
+<tr><th>#</th><th>Phase</th><th>Ports</th><th>Becomes</th><th>Lines</th><th>Steps</th></tr>
+<tr id="p44"><td>P44</td><td><b>The ring surface</b><br><span class="muted">The canonical unit torus points, computed once.</span></td><td><code>Categories/Ring/*.go</code></td><td><code>Ring/RingSurface.swift</code></td><td>89</td><td>1</td></tr>
+<tr id="p45"><td>P45</td><td><b>Node rings</b><br><span class="muted">The node ring mesh from the canonical points (a RealityKit LowLevelMesh), and one instance transform per node composed in Swift.</span></td><td><code>Categories/Ring/NodeShape/ (Go and TS)</code></td><td><code>Ring/NodeShape/</code></td><td>218 Go + 438 TS</td><td>6</td></tr>
+<tr id="p46"><td>P46</td><td><b>Bead rings</b><br><span class="muted">One bead: its ring, style, instance.</span></td><td><code>Categories/Ring/Bead/ (Go and TS)</code></td><td><code>Ring/Bead/</code></td><td>244 Go + 327 TS</td><td>6</td></tr>
+<tr id="p47"><td>P47</td><td><b>Materials</b><br><span class="muted">Every shading/ generator&#x27;s parameters become RealityKit materials in one place per concern.</span></td><td><code>the shading/ directories under Categories/Node/, Categories/Ring/, Categories/Scene/</code></td><td><code>a Materials.swift beside each concern</code></td><td>~220</td><td>3</td></tr>
+<tr id="p48"><td>P48</td><td><b>Environment and tori</b><br><span class="muted">Lighting and the environment; the tori pass.</span></td><td><code>Categories/Scene/Environment/, Categories/Scene/Tori/</code></td><td><code>Scene/Environment/, Scene/Tori/</code></td><td>41 Go + 76 TS</td><td>1</td></tr>
+<tr id="p49"><td>P49</td><td><b>Poles</b><br><span class="muted">Node poles and the scene&#x27;s navigation poles.</span></td><td><code>Categories/Node/Poles/, Categories/Scene/Poles/ and parts/</code></td><td><code>Node/Poles/, Scene/Poles/</code></td><td>7 Go + 396 TS</td><td>4</td></tr>
+<tr id="p50"><td>P50</td><td><b>Guides and handholds</b></td><td><code>Categories/Scene/Guides/, Categories/Scene/Handholds/</code></td><td><code>Scene/Guides/, Scene/Handholds/</code></td><td>13 Go + 124 TS</td><td>2</td></tr>
+<tr id="p51"><td>P51</td><td><b>Node geometry</b><br><span class="muted">A node&#x27;s polar position and its geometry helpers.</span></td><td><code>Categories/Node/Geom/</code></td><td><code>Node/Geom/</code></td><td>130 Go + 9 TS</td><td>2</td></tr>
+<tr id="p52"><td>P52</td><td><b>The node: three tasks</b><br><span class="muted">A node is three tasks, paced by three things, as MODEL.md says of goroutines: the kind task on the sim clock, the animation task on the pulse, the geometry task on its inbox. They share no memory; what one hands another is a message.</span></td><td><code>Categories/Node/*.go</code></td><td><code>Node/</code></td><td>1040</td><td>11</td></tr>
+<tr id="p53"><td>P53</td><td><b>Ports from SPEC.md</b><br><span class="muted">A kind&#x27;s ports come from its SPEC.md ## Ports table and nowhere else. A SwiftPM build-tool plugin reads the tables and writes each kind&#x27;s port list, which is what go generate does now; a kind binding a name the table lacks fails the build.</span></td><td><code>Categories/Node/Ports/, Ports/kindports/, each kind&#x27;s portsdef/</code></td><td><code>Node/Ports/, Plugins/KindPorts/</code></td><td>162 + 874 + generated</td><td>5</td></tr>
+<tr id="p54"><td>P54</td><td><b>Kind tables</b><br><span class="muted">The kind tables the generator writes, written by the same plugin.</span></td><td><code>Categories/Node/kindtables/</code></td><td><code>Plugins/KindTables/</code></td><td>956</td><td>3</td></tr>
+<tr id="p55"><td>P55</td><td><b>Messaging</b></td><td><code>Categories/Node/Messaging/</code></td><td><code>Node/Messaging/</code></td><td>425</td><td>5</td></tr>
+<tr id="p56"><td>P56</td><td><b>Out-edges and deltas</b><br><span class="muted">Each node&#x27;s stored vectors to its neighbours, kept by composition: told how far a neighbour moved, a node shifts its own vector by that much.</span></td><td><code>Categories/Node/OutEdges/</code></td><td><code>Node/OutEdges/</code></td><td>251</td><td>3</td></tr>
+<tr id="p57"><td>P57</td><td><b>Edges: table, step count, file</b><br><span class="muted">An edge is a plain record with no task; the source node derives its segment and step count.</span></td><td><code>Categories/Node/Edge/edgetable/, edgegeom/, edgefile/</code></td><td><code>Node/Edge/</code></td><td>432</td><td>5</td></tr>
+<tr id="p58"><td>P58</td><td><b>Edge drawing</b></td><td><code>Categories/Node/Edge/*.go and its TS</code></td><td><code>Node/Edge/EdgeView.swift</code></td><td>384 Go + 346 TS</td><td>6</td></tr>
+<tr id="p59"><td>P59</td><td><b>Interior</b><br><span class="muted">A kind&#x27;s interior slots and their drawing.</span></td><td><code>Categories/Node/Interior/ (Go, TS, read/)</code></td><td><code>Node/Interior/</code></td><td>687 Go + 317 TS</td><td>8</td></tr>
+<tr id="p60"><td>P60</td><td><b>Node drag and node gesture</b><br><span class="muted">Grab, drag and hover a node: the node&#x27;s half of the gesture FSM.</span></td><td><code>Categories/Node/Drag/, Categories/Node/Gesture/</code></td><td><code>Node/Drag/, Node/Gesture/</code></td><td>112</td><td>2</td></tr>
+<tr id="p61"><td>P61</td><td><b>What a node publishes</b><br><span class="muted">What a node&#x27;s block file holds becomes the values its tasks publish to the main actor, each value with one writer.</span></td><td><code>Categories/Node/Block/ (Go and read/)</code></td><td><code>Node/Block/</code></td><td>615 Go + 340 TS</td><td>6</td></tr>
+</table>
+</main>
+</body>
+</html>

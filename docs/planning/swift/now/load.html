@@ -1,0 +1,36 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift: Load, connect</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html" aria-current="page">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html">Swift: A span</a><a href="steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>Files, load, connect, in Swift</h1>
+<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/now-load.html">Now: Load, connect</a>; its diagrams 30–33 hold here as drawn.</p>
+<h2>The design</h2>
+<ol>
+<li><b>The UI saves places and spans in one file</b>, <code>pairs.bin</code>, version 2: version 1 plus a follow flag per pair. It reads each place from its node with <code>.read</code> when it saves.</li>
+<li><b>Load gives each node its place</b> from <code>base/</code>, then <code>drag/</code>, then <code>pairs.bin</code>, the last one present winning. The node task starts with that place.</li>
+<li><b>Load makes one span per edge</b> from <code>pairs.bin</code>'s links and flags. A version 1 file loads with every flag off.</li>
+<li><b>Every node has a place from the moment it exists.</b> A node made in the Links panel (P35) starts where it is dropped.</li>
+<li><b>Connect:</b> the UI yields <code>.connect(from: A)</code> to B with no check. B adds the pair with r = 2 and yields <code>.pairAdded(B, A)</code>; the UI makes span (A, B) with its flag off. B does not move.</li>
+<li><b>Disconnect:</b> the UI yields <code>.disconnect(from: A)</code> to B. B drops the pair and yields <code>.pairDropped(B, A)</code>; the UI removes span (A, B). B keeps its place.</li>
+<li><b>Select and SetS</b> go straight from the UI to the nodes.</li>
+</ol>
+<h2>Where the files are</h2>
+<p>A scene is a folder in the app's Documents (P19), the same folder layout as the Go editor's, so a scene copied over in the Files app loads as it is. The Go editor reads version 2 of <code>pairs.bin</code> once its own Go step 10 lands; until then a scene saved on the iPad is opened on the Mac only after that step.</p>
+
+</main>
+</body>
+</html>

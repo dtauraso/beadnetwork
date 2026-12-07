@@ -1,0 +1,43 @@
+<!-- branch: task/swift-plan -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift: A span</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="../migrate/index.html">Migration</a><a href="../migrate/ground.html">P0–P14 Ground</a><a href="../migrate/files.html">P15–P20 Files, load</a><a href="../migrate/pairs-view.html">P21–P29 Pairs, 3D</a><a href="../migrate/links-tab.html">P30–P43 Links tab</a><a href="../migrate/rings-node.html">P44–P61 Rings, node</a><a href="../migrate/beads-kinds.html">P62–P75 Beads, kinds</a><a href="../migrate/scene.html">P76–P91 Scene</a><a href="../migrate/retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="who.html">Swift: Who</a><a href="press.html">Swift: A press</a><a href="load.html">Swift: Load, connect</a><a href="play.html">Swift: Play</a><a href="span.html" aria-current="page">Swift: A span</a><a href="steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+<h1>A span, in Swift</h1>
+<p class="lede">The design from the Go Now tabs, in Swift. It is built after the migration ports PhiTheta and Links (P0–P42), as P43. Same design as <a href="../../whole-picture/span.html">Now: A span</a>; its diagrams 23 and 24 hold here as drawn.</p>
+<h2>The design</h2>
+<ol>
+<li><b>A span holds the global data for (A, B):</b> <code>struct Span {{ var link: Link.Link; var follows: Bool }}</code>.</li>
+<li><b>There are n spans for n edges</b>, in the UI's <code>spans: [SpanKey: Span]</code>, <code>SpanKey</code> being (from, to).</li>
+<li><b>A node's ref and place are in the node task</b>, not in a span.</li>
+<li><b>At most one span into a node has its flag on</b>: the pair the UI last placed that node from. The UI checks this every time it sets a flag, with a <code>precondition</code> naming the node.</li>
+<li><b>The UI does what Pairs does</b>, from the span and the two nodes, and keeps no copy.</li>
+</ol>
+<h2>The data, from the Swift Pairs to the span</h2>
+<p>After P21–P23 the Swift <code>Pairs</code> holds what the Go one does. Each piece moves:</p>
+<table>
+<tr><th>In Pairs (Swift, P21)</th><th>Goes to</th></tr>
+<tr><td><code>pairs: [Link.Link]</code>, every edge</td><td><code>Span.link</code>, one per edge</td></tr>
+<tr><td><code>places: [String: Place]</code></td><td>the node task's place</td></tr>
+<tr><td><code>refs: [String: Ref]</code></td><td>the node task's ref</td></tr>
+<tr><td><code>follows: [String: String]</code></td><td><code>Span.follows</code></td></tr>
+<tr><td><code>seeded</code>, <code>seededAt</code></td><td>the spans and node places Load makes</td></tr>
+<tr><td>the Pairs task and its inbox</td><td>nothing: reports go to the UI's report stream</td></tr>
+</table>
+
+</main>
+</body>
+</html>
