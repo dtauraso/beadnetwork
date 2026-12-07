@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html" aria-current="page">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P43 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Swift Now</span><a href="../now/who.html">Swift: Who</a><a href="../now/press.html">Swift: A press</a><a href="../now/load.html">Swift: Load, connect</a><a href="../now/play.html">Swift: Play</a><a href="../now/span.html">Swift: A span</a><a href="../now/steps.html">Swift: Steps</a></nav><p class="small-note">The Go design these follow: <a href="../../whole-picture/now-who.html">Now tabs (Go)</a>.</p>
+<main><nav class="tabs"><span class="row">Migrate</span><a href="index.html" aria-current="page">Migration</a><a href="ground.html">P0–P14 Ground</a><a href="files.html">P15–P20 Files, load</a><a href="pairs-view.html">P21–P29 Pairs, 3D</a><a href="links-tab.html">P30–P42 Links tab</a><a href="rings-node.html">P44–P61 Rings, node</a><a href="beads-kinds.html">P62–P75 Beads, kinds</a><a href="scene.html">P76–P91 Scene</a><a href="retire.html">P92–P107 Chrome, retire</a></nav><nav class="tabs"><span class="row">Redesign, after</span><a href="../now/who.html">In Swift: Who</a><a href="../now/press.html">In Swift: A press</a><a href="../now/load.html">In Swift: Load, connect</a><a href="../now/play.html">In Swift: Play</a><a href="../now/span.html">In Swift: A span</a><a href="../now/steps.html">In Swift: Steps</a></nav><p class="small-note">The redesign comes after the migration, in Swift. Its design: <a href="../../whole-picture/now-who.html">Redesign tabs</a>.</p>
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
@@ -17,12 +17,12 @@
   </defs>
 </svg>
 <h1>Migrating beadnetwork to Swift</h1>
-<p class="lede">The whole program, Go and TS, becomes one Swift iPad app, in 108 phases and about 390 steps. PhiTheta and Links come first; then the span design from the Now tabs, in Swift; then everything else; and last, the Go, the TS and the VS Code extension are deleted.</p>
+<p class="lede">The whole program, Go and TS, becomes one Swift iPad app, in 107 phases and about 370 steps. PhiTheta and Links come first; then everything else; and last, the Go, the TS and the VS Code extension are deleted. The span redesign and two fixes come after the migration, in Swift (<a href="#after">After the migration</a>).</p>
 
 <h2>The order</h2>
 <figure>
-<div class="key"><span class="kn"><i></i><b class="n">PhiTheta and Links</b></span><span class="kl"><i></i><b class="l">span design</b></span><span class="kp"><i></i><b>everything else</b></span></div>
-<svg class="v" viewBox="0 0 520 464" role="img" aria-label="The migration order: nine groups of phases from P0 to P107, PhiTheta and Links first, then the span design, then the rest, ending with removing Go and TS.">
+<div class="key"><span class="kn"><i></i><b class="n">PhiTheta and Links</b></span><span class="kp"><i></i><b>everything else</b></span><span class="kl"><i></i><b class="l">after the migration</b></span></div>
+<svg class="v" viewBox="0 0 520 514" role="img" aria-label="The migration order: eight groups of phases from P0 to P107, PhiTheta and Links first, then the rest, ending with removing Go and TS. After the migration: the span redesign, then two fixes.">
 <a href="ground.html"><rect class="node-box" x="60" y="14" width="400" height="36" rx="6"/><text x="80" y="37" class="title">P0–P14</text><text x="170" y="37">ground, math, links node</text></a>
 <path class="arrow" d="M260,50 L260,63"/>
 <a href="files.html"><rect class="node-box" x="60" y="64" width="400" height="36" rx="6"/><text x="80" y="87" class="title">P15–P20</text><text x="170" y="87">files, load a PhiTheta scene</text></a>
@@ -31,24 +31,33 @@
 <path class="arrow" d="M260,150 L260,163"/>
 <a href="links-tab.html"><rect class="node-box" x="60" y="164" width="400" height="36" rx="6"/><text x="80" y="187" class="title">P30–P42</text><text x="170" y="187">Links tab, steps, ▶, both editors agree</text></a>
 <path class="arrow" d="M260,200 L260,213"/>
-<a href="../now/steps.html"><rect class="link-box" x="60" y="214" width="400" height="36" rx="6"/><text x="80" y="237" class="title">P43</text><text x="170" y="237">the span design (Swift: Steps)</text></a>
+<a href="rings-node.html"><rect class="plain-box" x="60" y="214" width="400" height="36" rx="6"/><text x="80" y="237" class="title">P44–P61</text><text x="170" y="237">rings, materials, the node core</text></a>
 <path class="arrow" d="M260,250 L260,263"/>
-<a href="rings-node.html"><rect class="plain-box" x="60" y="264" width="400" height="36" rx="6"/><text x="80" y="287" class="title">P44–P61</text><text x="170" y="287">rings, materials, the node core</text></a>
+<a href="beads-kinds.html"><rect class="plain-box" x="60" y="264" width="400" height="36" rx="6"/><text x="80" y="287" class="title">P62–P75</text><text x="170" y="287">beads, every node kind</text></a>
 <path class="arrow" d="M260,300 L260,313"/>
-<a href="beads-kinds.html"><rect class="plain-box" x="60" y="314" width="400" height="36" rx="6"/><text x="80" y="337" class="title">P62–P75</text><text x="170" y="337">beads, every node kind</text></a>
+<a href="scene.html"><rect class="plain-box" x="60" y="314" width="400" height="36" rx="6"/><text x="80" y="337" class="title">P76–P91</text><text x="170" y="337">the scene: topology to dispatch</text></a>
 <path class="arrow" d="M260,350 L260,363"/>
-<a href="scene.html"><rect class="plain-box" x="60" y="364" width="400" height="36" rx="6"/><text x="80" y="387" class="title">P76–P91</text><text x="170" y="387">the scene: topology to dispatch</text></a>
-<path class="arrow" d="M260,400 L260,413"/>
-<a href="retire.html"><rect class="plain-box" x="60" y="414" width="400" height="36" rx="6"/><text x="80" y="437" class="title">P92–P107</text><text x="170" y="437">chrome, tools, guards, remove Go and TS</text></a>
+<a href="retire.html"><rect class="plain-box" x="60" y="364" width="400" height="36" rx="6"/><text x="80" y="387" class="title">P92–P107</text><text x="170" y="387">chrome, tools, guards, remove Go and TS</text></a>
+<path class="arrow dash" d="M260,400 L260,413"/>
+<a href="../now/steps.html"><rect class="link-box" x="60" y="414" width="400" height="36" rx="6"/><text x="80" y="437" class="title">after</text><text x="170" y="437">the span redesign (In Swift: Steps)</text></a>
+<path class="arrow" d="M260,450 L260,463"/>
+<a href="#after"><rect class="link-box" x="60" y="464" width="400" height="36" rx="6"/><text x="80" y="487" class="title">after</text><text x="170" y="487">two fixes: the step head, the wrap</text></a>
 </svg>
-<figcaption>Each box links to its phases. The Go editor keeps working until P104–P106, and both read the same scene folders.</figcaption>
+<figcaption>Each box links to its phases. The Go editor keeps working until P104–P106, and both read the same scene folders. P43 is not used: it was the span design, which now comes after P107.</figcaption>
 </figure>
 <ul>
 <li><b>P0–P42 port today's PhiTheta and Links as they are, Pairs included.</b> That way the iPad can be checked against the Go editor on the same scene (P42) before anything changes.</li>
-<li><b>P43 is the span design</b>, done in Swift by the steps on <a href="../now/steps.html">Swift: Steps</a>. Each Go step that lands before its code is ported is ported as built, and its Swift step is skipped.</li>
 <li><b>P44–P91 port the rest of the network and the scene</b>, in the order the code depends on: rings and the node core, then beads, then the kinds, then the scene that loads them.</li>
 <li><b>P92–P107 finish the chrome, port the tools and guards, then remove Go and TS.</b></li>
 </ul>
+
+<h2 id="after">After the migration</h2>
+<p>In Swift only, once P107 has removed the Go and the TS. Nothing here is built in Go.</p>
+<ol>
+<li><b>The span redesign.</b> Pairs goes: a node holds its own place and ref, the UI holds one span per edge and places each node, and steps keep press sums for ▶. The design is on the <a href="../../whole-picture/now-who.html">Redesign</a> tabs and the 20 steps on <a href="../now/steps.html">In Swift: Steps</a>. Until then the iPad keeps Pairs as P21–P23 port it.</li>
+<li><b>A step's top φ, θ and r buttons move every link.</b> A press there sends its amount to every pair, so a move on 1→2 also moves 2→3. The cause: <code>activeAt</code> (<code>Chrome/Pills/Builder/StepCards.swift</code>, from <code>step_heads.go</code> at P40) returns every link for every step, since <code>9977b5437</code> removed the <code>StepPicked</code> filter and nothing replaced it. A link card's own buttons are not affected. Proposed, not agreed: the top buttons act only on links the step holds a saved amount for, at <code>&lt;step&gt;/amounts/&lt;from&gt;To&lt;to&gt;/</code>. Agree the model before it is built.</li>
+<li><b>The wrap goes.</b> A link's φ and θ, as the UI's amounts add up in its Δ sum, are kept in 0 … 12s−1 when they are added, and converted to x, y, z as they are, with no <code>Wrap</code> first. The z flip (φ = θ and φ in 6s+1 … 12s−1, so z is negated) then reads those numbers directly. Why it is there now: until <code>2019204d7</code> each step kept the angle in range (<code>Link.Step</code>); that commit replaced <code>Link.Step</code> with <code>Sum.Add</code>, which only adds, and the <code>Wrap</code> in <code>Frame.Vec</code>, added for the signed angles of <code>73f58f48d</code>, has covered for it since. <code>Link.Dir</code>'s wrap goes too: its one reader reads only r. Touches <code>Node/Link/</code> (<code>Sum.add</code>, <code>Frame.vec</code>, <code>Frame.cart</code>, <code>Link.dir</code>), from P7.</li>
+</ol>
 
 <h2>What carries over</h2>
 <ul>
@@ -110,7 +119,7 @@
 <h2>Choices that are mine, not the model's</h2>
 <ul>
 <li>One Swift module, BeadNetworkKit, with folders copying Categories/ and a caseless enum per Go package as its namespace (P1). One module per directory, as Go does, would be ~150 modules.</li>
-<li>Pairs is ported before the span design removes it (P21–P23), so P42 can compare the two editors.</li>
+<li>Pairs is ported as it is (P21–P23), so P42 can compare the two editors; the span redesign removes it after the migration.</li>
 <li>Scenes live in the app's Documents folder and move between the Mac and the iPad through the Files app (P19).</li>
 <li>PulseLeft and PulseRight, and selectleft and selectright, are ported as separate kinds, as they are in Go.</li>
 <li>The handoff that started this suggested Go-written test vectors and Swift tests. They are left out: this repo has no tests.</li>

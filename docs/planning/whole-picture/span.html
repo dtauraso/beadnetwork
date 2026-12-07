@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html" aria-current="page">Now: A span</a><a href="now-steps.html">Now: Steps</a></nav>
+<main><nav class="tabs"><a href="now-who.html">Redesign: Who</a><a href="now-press.html">Redesign: A press</a><a href="now-load.html">Redesign: Load, connect</a><a href="now-play.html">Redesign: Play</a><a href="span.html" aria-current="page">Redesign: A span</a><a href="../swift/now/steps.html">In Swift: Steps</a></nav>
 
 <h1>A span</h1>
-<p class="lede">The design: one span for each edge.</p>
+<p class="lede">The redesign, built in Swift after the migration (<a href="../swift/migrate/index.html#after">After the migration</a>): one span for each edge.</p>
 
 <h2>The design</h2>
 <ol>
@@ -22,7 +22,7 @@
 <li><b>A node's place is in the node.</b> A span stores neither the place nor a reference to it. The node gives its place to the UI.</li>
 <li><b>The UI does what Pairs was doing.</b> For the edges the user is changing, it uses the span data and the node data.</li>
 <li><b>The UI saves and draws.</b></li>
-<li><b>At most one span into a node has its follow flag on:</b> the pair the UI last placed that node from. When the UI places B from another pair, it turns that span's flag on and the old one's off (<a href="now-press.html">Now: A press</a>, diagram 34).</li>
+<li><b>At most one span into a node has its follow flag on:</b> the pair the UI last placed that node from. When the UI places B from another pair, it turns that span's flag on and the old one's off (<a href="now-press.html">Redesign: A press</a>, diagram 34).</li>
 </ol>
 
 <svg width="0" height="0" style="position:absolute">
@@ -65,33 +65,33 @@
 </figure>
 
 <h2>The data in each span</h2>
-<p>Today one <code>Pairs</code> holds this data for every edge (<code>Categories/Node/Pairs/pairs.go:23</code>). Each piece moves into the span it belongs to.</p>
+<p>Through the migration one <code>Pairs</code> holds this data for every edge (<code>Node/Pairs/Pairs.swift</code>, from P21). Each piece moves into the span it belongs to.</p>
 <table>
-<tr><th>In Pairs today</th><th>In span (A, B)</th></tr>
-<tr><td><code>pairs []Link.Link</code>, every edge</td><td>the link A→B</td></tr>
-<tr><td><code>places map[node]Place</code>, every node</td><td>not in the span: a node's place is in the node</td></tr>
-<tr><td><code>refs map[node]Ref</code>, every node</td><td>not in the span: a node's ref is in the node</td></tr>
-<tr><td><code>follows map[node]pair</code>, the pair each node last followed</td><td>whether B last followed A→B</td></tr>
+<tr><th>In Pairs, through the migration</th><th>In span (A, B)</th></tr>
+<tr><td><code>pairs: [Link.Link]</code>, every edge</td><td>the link A→B</td></tr>
+<tr><td><code>places: [String: Place]</code>, every node</td><td>not in the span: a node's place is in the node</td></tr>
+<tr><td><code>refs: [String: Ref]</code>, every node</td><td>not in the span: a node's ref is in the node</td></tr>
+<tr><td><code>follows: [String: Pair]</code>, the pair each node last followed</td><td>whether B last followed A→B</td></tr>
 <tr><td><code>seeded</code>, <code>seededAt</code>, the links and places at load</td><td>the link A→B at load; the places at load are in the nodes</td></tr>
 </table>
 
 <h2>What the UI does</h2>
-<p>What Pairs does today, and what the UI does instead, for the edges the user is changing.</p>
+<p>What Pairs does through the migration, and what the UI does instead, for the edges the user is changing.</p>
 <table>
-<tr><th>Pairs today</th><th>The UI</th></tr>
-<tr><td>Places B when B reports it moved: A's place plus the A→B vector turned by A's ref, snapped to the grid (<code>pairs.go:128</code>)</td><td>Places B from span (A, B)'s link, and A's place and ref, which node A gives it</td></tr>
-<tr><td>On a ref turn on A, places the nodes A's pairs lead to (<code>pairs.go:118</code>)</td><td>Moves the spans around A by the ref change, with A's ref from node A</td></tr>
-<tr><td>Takes node reports on <code>nodesToPairs</code> and keeps a copy of every place, ref, pair and follow (<code>pairs.go:23</code>)</td><td>Keeps no copy: it reads the spans and nodes of the edges being changed</td></tr>
-<tr><td>Saves places and pairs to <code>pairs.bin</code> (<code>file.go:134</code>)</td><td>The UI saves the span data</td></tr>
-<tr><td>Draws pair lines, ref arrows, ticks and centres (<code>block.go</code>)</td><td>The UI draws the spans and ref arrows</td></tr>
+<tr><th>Pairs, through the migration</th><th>The UI</th></tr>
+<tr><td>Places B when B reports it moved: A's place plus the A→B vector turned by A's ref, snapped to the grid (<code>Pairs.swift</code>, <code>place</code>)</td><td>Places B from span (A, B)'s link, and A's place and ref, which node A gives it</td></tr>
+<tr><td>On a ref turn on A, places the nodes A's pairs lead to (<code>Pairs.swift</code>, <code>move</code>)</td><td>Moves the spans around A by the ref change, with A's ref from node A</td></tr>
+<tr><td>Takes node reports on its inbox and keeps a copy of every place, ref, pair and follow (<code>Pairs.swift</code>)</td><td>Keeps no copy: it reads the spans and nodes of the edges being changed</td></tr>
+<tr><td>Saves places and pairs to <code>pairs.bin</code> (<code>Node/Pairs/File.swift</code>)</td><td>The UI saves the span data</td></tr>
+<tr><td>Draws pair lines, ref arrows, ticks and centres (<code>Node/Pairs/Drawn.swift</code>, <code>Ticks.swift</code>)</td><td>The UI draws the spans and ref arrows</td></tr>
 </table>
 
 
-<h2>What is there today</h2>
+<h2>What is there through the migration</h2>
 <ul>
-<li>There is one <code>Pairs</code> goroutine for all edges, not one span per edge (<code>Categories/Node/Pairs/run.go</code>).</li>
-<li>It holds every node's place, every pair, every ref and the pair each node last followed, for the whole network, in one struct (<code>Categories/Node/Pairs/pairs.go:26</code>).</li>
-<li>Every node reports to it on one shared channel, <code>nodesToPairs</code>, and the UI sends to it on <code>uiToPairs</code> (<code>run.go</code>).</li>
+<li>There is one <code>Pairs</code> task for all edges, not one span per edge (<code>Node/Pairs/Run.swift</code>).</li>
+<li>It holds every node's place, every pair, every ref and the pair each node last followed, for the whole network, in one struct (<code>Node/Pairs/Pairs.swift</code>).</li>
+<li>Every node and the UI send to it on its one inbox (<code>Run.swift</code>).</li>
 </ul>
 
 </main>

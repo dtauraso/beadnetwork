@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Now: Load, connect</title>
+<title>Redesign: Load, connect</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html" aria-current="page">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html">Now: Steps</a></nav>
+<main><nav class="tabs"><a href="now-who.html">Redesign: Who</a><a href="now-press.html">Redesign: A press</a><a href="now-load.html" aria-current="page">Redesign: Load, connect</a><a href="now-play.html">Redesign: Play</a><a href="span.html">Redesign: A span</a><a href="../swift/now/steps.html">In Swift: Steps</a></nav>
 
 <h1>Files, load, connect</h1>
-<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it. Each part is what Pairs does today, done by the UI.</p>
+<p class="lede">The redesign, built in Swift after the migration (<a href="../swift/migrate/index.html#after">After the migration</a>). This is the spec; the Swift detail is on <a href="../swift/now/who.html">Redesign, in Swift</a>. Each part is what Pairs does through the migration, done by the UI.</p>
 
 <h2>The design</h2>
 <ol>
@@ -20,7 +20,7 @@
 <li><b>Load makes one span per edge</b> from the links and follow flags in the UI's file, so after a reload each node follows the same pair it followed when the file was saved.</li>
 <li><b>Every node has a place from the moment it exists.</b> Load gives one to each node, and a node the user makes gets the place it is dropped at. So no node is ever without a place.</li>
 <li><b>Connect goes to the UI.</b> A always has a place, so the UI checks nothing and sends B the Connect. B adds the pair with r = 2, tells the UI it added the pair, and the UI makes span (A, B) with its follow flag off. B does not move.</li>
-<li><b>Disconnect goes to the UI.</b> The UI sends it to B. B drops the pair, tells the UI it dropped the pair, and the UI removes span (A, B). B keeps its place, since only <code>SetPlace</code> moves a node. If B was following A→B, it now follows no pair until a press or a play on another pair into B places it.</li>
+<li><b>Disconnect goes to the UI.</b> The UI sends it to B. B drops the pair, tells the UI it dropped the pair, and the UI removes span (A, B). B keeps its place, since only <code>.setPlace</code> moves a node. If B was following A→B, it now follows no pair until a press or a play on another pair into B places it.</li>
 <li><b>Select and SetS go straight from the UI to the nodes</b>, as they do today.</li>
 </ol>
 
@@ -34,7 +34,7 @@
 
 <h2>30. The files</h2>
 <figure>
-<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">SwiftUI, RealityKit</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
 <svg class="v" viewBox="0 0 520 260" role="img" aria-label="Who writes and who reads each file: the places and span data file, the UI, load; node.bin, node B, load; base and drag, creation and drags, load; amounts, UI, UI; block.bin, UI, webview; trace.bin, UI, readtrace.">
   <text class="small" x="275" y="16" text-anchor="middle">writes</text>
   <text class="small" x="445" y="16" text-anchor="middle">reads</text>
@@ -60,7 +60,7 @@
   <rect class="plain-box" x="390" y="113" width="110" height="24" rx="4"/><text class="small" x="445" y="129" text-anchor="middle">load</text>
   <rect class="plain-box" x="390" y="143" width="110" height="24" rx="4"/><text class="small" x="445" y="159" text-anchor="middle">load</text>
   <rect class="ui-box" x="390" y="173" width="110" height="24" rx="4"/><text class="small" x="445" y="189" text-anchor="middle">UI</text>
-  <rect class="screen-box" x="390" y="203" width="110" height="24" rx="4"/><text class="small" x="445" y="219" text-anchor="middle">webview</text>
+  <rect class="screen-box" x="390" y="203" width="110" height="24" rx="4"/><text class="small" x="445" y="219" text-anchor="middle">SwiftUI, RealityKit</text>
   <rect class="plain-box" x="390" y="233" width="110" height="24" rx="4"/><text class="small" x="445" y="249" text-anchor="middle">readtrace</text>
 </svg>
 <figcaption>k is the open top step. "places + spans" holds each node's place and each span's link and follow flag. Pairs writes places and links today as <code>pairs.bin</code>, without the follows; the UI writes this file now. Every file Pairs wrote, the UI writes.</figcaption>
