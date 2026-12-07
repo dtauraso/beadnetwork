@@ -35,7 +35,5 @@ nudge_branch_name() {
   $branch
   description: ${desc:-(none)}
 
-$stat (git diff --stat $base...HEAD lists them)
-
 If not: scripts/rename-task.sh <short-kebab-name> \"description\". If so, stop again — this commit will not be shown twice."
 }
