@@ -19,7 +19,7 @@ nudge_branch_name() {
 
   base=main
   git rev-parse --verify -q origin/main >/dev/null 2>&1 && base=origin/main
-  stat=$(git diff --stat "$base...HEAD" 2>/dev/null)
+  stat=$(git diff --shortstat "$base...HEAD" 2>/dev/null)
   [ -n "$stat" ] || return 0
 
   head=$(git rev-parse HEAD 2>/dev/null)
@@ -35,7 +35,7 @@ nudge_branch_name() {
   $branch
   description: ${desc:-(none)}
 
-$stat
+$stat (git diff --stat $base...HEAD lists them)
 
 If not: scripts/rename-task.sh <short-kebab-name> \"description\". If so, stop again — this commit will not be shown twice."
 }
