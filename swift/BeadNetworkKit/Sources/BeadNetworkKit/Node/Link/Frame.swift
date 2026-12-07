@@ -23,7 +23,7 @@ public enum Link {
         var cellTheta: Double { 2 * .pi / Double(ttheta) }
 
         public func at(_ i: Place) -> Vec3 {
-            cart(i.r * cr, i.phi * cellPhi, i.theta * cellTheta)
+            Link.cart(i.r * cr, i.phi * cellPhi, i.theta * cellTheta)
         }
 
         public func indexOf(_ p: Vec3) -> Place {
@@ -47,7 +47,36 @@ public enum Link {
             }
             return j
         }
+
+        public func gridNear(_ p: Vec3, _ was: Place) -> Place {
+            let j = gridAt(p)
+            let n = p.length()
+            if n >= 1e-9 && hypot(p.x, p.z) < 1e-9 * n {
+                return Place(phi: j.phi, theta: was.theta, r: j.r)
+            }
+            let tt = Double(ttheta)
+            func gap(_ a: Double) -> Double {
+                let d = fmod(fmod(a - was.theta, tt) + tt, tt)
+                return min(d, tt - d)
+            }
+            let o = Place(phi: Double(tphi) - j.phi, theta: fmod(j.theta + tt / 2, tt), r: j.r)
+            if gap(o.theta) < gap(j.theta) - 1e-9 {
+                return o
+            }
+            return j
+        }
+
+        func cart(_ s: Int, _ r: Double, _ phi: Double, _ theta: Double) -> Vec3 {
+            func ang(_ x: Double) -> Double { x * 2 * .pi / Double(turnTicks * s) }
+            var v = Link.cart(r * rho, ang(phi), ang(theta))
+            if phi > half(s) && abs(phi - theta) < 1e-9 {
+                v.z = -v.z
+            }
+            return v
+        }
     }
+
+    static func half(_ s: Int) -> Double { Double(turnTicks * s / 2) }
 
     public static func cart(_ r: Double, _ phi: Double, _ theta: Double) -> Vec3 {
         Vec3(r * sin(phi) * cos(theta), r * cos(phi), r * sin(phi) * sin(theta))
