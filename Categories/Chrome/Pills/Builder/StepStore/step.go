@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const (
@@ -29,7 +29,7 @@ const (
 type LockOn struct{ Phi, Theta, R bool }
 
 type Step struct {
-	LockAll Links.Lock
+	LockAll Lock
 	On      LockOn
 	Both    bool
 	Round   int
@@ -38,7 +38,7 @@ type Step struct {
 
 func (s Step) PlayScale() int { return max(1, s.Scale) }
 
-func (s Step) Locks() Links.Lock {
+func (s Step) Locks() Lock {
 	l := s.LockAll
 	if !s.On.Phi {
 		l.Phi = 0
@@ -61,9 +61,9 @@ func (s *Step) ToggleBoth() {
 
 func (s *Step) At(k string) (*int, *bool) {
 	switch k {
-	case Links.KTheta:
+	case Axis.Theta:
 		return &s.LockAll.Theta, &s.On.Theta
-	case Links.KR:
+	case Axis.R:
 		return &s.LockAll.R, &s.On.R
 	}
 	return &s.LockAll.Phi, &s.On.Phi

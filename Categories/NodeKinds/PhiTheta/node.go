@@ -4,26 +4,20 @@ import (
 	"context"
 	"fmt"
 
-	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	NodeCat "github.com/dtauraso/beadnetwork/Categories/Node"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 )
 
 type PhiTheta struct {
 	geom *NodeCat.NodeGeometry
 
-	In     Links.Inbox
-	mesh   *Links.Mesh
-	peer   *Links.Peer
-	tickMs int
-	showAt int64
-	ctx    context.Context
-}
-
-func (n *PhiTheta) send(out []Links.Envelope) {
-	for _, e := range out {
-		n.mesh.Send(n.ctx, n.peer.ID, e)
-	}
+	In      Links.Inbox
+	toPairs chan<- Pairs.Change
+	mesh    *Links.Mesh
+	peer    *Links.Peer
+	refused string
+	ctx     context.Context
 }
 
 func (n *PhiTheta) breadcrumb(label, value string) {
@@ -37,76 +31,71 @@ func (n *PhiTheta) breadcrumb(label, value string) {
 
 func (n *PhiTheta) Update(ctx context.Context) {
 	n.ctx = ctx
-	n.loadGrid("")
-	n.postTicks()
 	n.publish()
+	out := n.mesh.StateOut(n.peer.ID)
+	n.mesh.Started(n.peer.ID)
+	defer n.mesh.Gone(n.peer.ID)
 
-	h := clock.HumanTick(n.tickMs)
-	pending := false
 	for {
-		t := clock.NextHumanTickTimer(n.tickMs)
 		select {
 		case <-ctx.Done():
-			t.Stop()
 			return
+		case out <- Links.State{Node: n.peer.Node(), Refused: n.refused}:
+			n.refused = ""
 		case msg := <-n.In.In:
-			t.Stop()
-			pending = n.take(ctx, msg) || pending
-		case <-t.C:
-		}
-		if now := clock.HumanTick(n.tickMs); now != h {
-			h = now
-			if pending && n.peer.Ready() && h >= n.showAt {
+			if n.take(msg) {
 				n.apply()
-				pending = false
 			}
-			n.mesh.PostTiming(Links.Timing{ID: n.peer.ID, H: h})
 		}
 	}
 }
 
-func (n *PhiTheta) take(ctx context.Context, msg any) bool {
+func (n *PhiTheta) take(msg any) bool {
 	if t, ok := msg.(Links.SetTickMs); ok {
-		n.tickMs = max(t.V, 1)
-		n.geom.RunOnHumanTicks(n.tickMs)
+		n.geom.RunOnHumanTicks(max(t.V, 1))
 		return false
 	}
-	if s, ok := msg.(Links.StepAll); ok {
-		n.showAt = s.H + 2
+	n.peer.Handle(msg)
+	var in []string
+	for _, l := range n.peer.Ins() {
+		in = append(in, l.Name())
 	}
-	if s, ok := msg.(Links.ShowStep); ok {
-		n.showLevel(s)
-	}
-	out := n.peer.Handle(msg)
-	n.send(out)
-	picked := ""
-	for _, l := range n.peer.Links() {
-		if l.Picked {
-			picked += l.From + "→" + l.To + " "
-		}
-	}
-	n.breadcrumb("msg", fmt.Sprintf("%T %+v | at=%+v picked=[%s] sent=%d", msg, msg, *n.peer.At, picked, len(out)))
+	n.breadcrumb("msg", fmt.Sprintf("%T %+v | in=%v selected=%s follows=%s", msg, msg, in, n.peer.Selected(), n.peer.Follows()))
 	return true
 }
 
 func (n *PhiTheta) apply() {
 	c := n.peer.TakeChanges()
-	if c.Place {
-		n.geom.KindPosts().PostPlace(*n.peer.At)
-	}
-	if c.S {
-		n.postTicks()
-	}
+	n.tellPairs(c)
 	n.publishWith(c.Refused)
+}
+
+func (n *PhiTheta) tellPairs(c Links.Changes) {
+	if !c.Ref && !c.Link && !c.Moved {
+		return
+	}
+	m := Pairs.Change{ID: n.peer.ID, Moved: c.Moved, Follows: n.peer.Follows()}
+	if c.Ref {
+		ref := *n.peer.Ref
+		m.Ref = &ref
+	}
+	if c.Link {
+		m.Linked, m.Ins = true, n.peer.Ins()
+	}
+	select {
+	case n.toPairs <- m:
+	case <-n.ctx.Done():
+	}
 }
 
 func (n *PhiTheta) publish() { n.publishWith("") }
 
 func (n *PhiTheta) publishWith(refused string) {
-	n.send(n.peer.Snap())
-	n.writeGrid()
-	n.postVectors()
-	n.mesh.Report(Links.Report{ID: n.peer.ID, Grid: n.peer.Grid(), Round: n.peer.Round(), Refused: refused})
+	n.peer.Snap()
+	n.writeNode()
+	if refused != "" {
+		n.refused = refused
+	}
 }
 
 func (a BuildArgs) Geom() *NodeCat.NodeGeometry {
@@ -122,13 +111,13 @@ var Builder = BuilderFor("PhiTheta",
 		n := &PhiTheta{}
 		n.geom = a.Geom()
 		n.In, n.mesh = a.Inbox(), a.Mesh()
+		n.toPairs = a.PairsInbox()
 		seed := a.Seed()
 		if _, ok := seed.Places[a.Name]; !ok {
 			return nil, fmt.Errorf("PhiTheta: node %q has no float place (base/at-r.bin, at-phi.bin, at-theta.bin) — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one", a.Name)
 		}
 		n.peer = Links.NewPeer(a.Name, seed)
-		n.tickMs = max(seed.TickMs, 1)
-		n.geom.HumanTicksOnly(n.tickMs)
-		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d at=%+v links=%d", a.Name, n.peer.S, *n.peer.At, len(n.peer.Links())))
+		n.geom.HumanTicksOnly(max(seed.TickMs, 1))
+		n.breadcrumb("built", fmt.Sprintf("node=%s s=%d in=%+v", a.Name, n.peer.S, n.peer.Ins()))
 		return n, nil
 	})

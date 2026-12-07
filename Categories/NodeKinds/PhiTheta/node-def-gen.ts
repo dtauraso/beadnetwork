@@ -9,4 +9,4 @@ import type { NodeDef } from "../node-def";
 // is authored in SPEC.md and never renumbered, so a removed kind leaves a gap.
 export const KIND_NAME = "PhiTheta";
 export const KIND_ID = 13;
-export const DEF: NodeDef = { bg: "#e3f2fd", border: "#1565c0", text: "#0d2b4a", minWidth: 70, shape: "rect", fill: "#e3f2fd", stroke: "#1565c0", width: 70, height: 60, desc: "A node of the φ, θ tab: holds its own place and the links into it, and recovers its own point from its picked link in when that link's source sends its point." };
+export const DEF: NodeDef = { bg: "#e3f2fd", border: "#1565c0", text: "#0d2b4a", minWidth: 70, shape: "rect", fill: "#e3f2fd", stroke: "#1565c0", width: 70, height: 60, desc: "A node of the φ, θ tab: holds its own place and its one link in, and recovers its own point from that link when its source sends its point." };

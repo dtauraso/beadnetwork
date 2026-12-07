@@ -1,0 +1,81 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now: Steps</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html" aria-current="page">Now: Steps</a></nav>
+
+<h1>The steps to build the design</h1>
+<p class="lede">Each step is one commit of 100 changed lines or fewer, and leaves the editor working. The line counts are estimates from today's file sizes; a step that runs over is split before it lands.</p>
+
+<h2>A node holds its place and tells the UI what changed</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>1</td><td>A node holds its place. <code>Links.Node</code> gets a <code>Place</code>, so reading a node gives its place with its ref. Load gives each node the place it finds today.</td><td><a href="now-who.html">Now: Who</a>, <a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Node/Links/node.go</code>, <code>Links/peer.go</code>, <code>NodeKinds/PhiTheta/kb_build_args.go</code>, <code>Scene/Startup/build_nodes.go</code></td><td>~50</td></tr>
+<tr><td>2</td><td>A node takes a new place: a <code>SetPlace</code> message, which the node takes with no check.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Node/Links/msg.go</code>, <code>Links/peer_edits.go</code>, <code>Links/peer.go</code></td><td>~30</td></tr>
+<tr><td>3</td><td>A node's report names what changed: moved (naming the pair the amount came on), ref turned, pair added or dropped, and a refusal as the pair and the amount, not only a sentence.</td><td><a href="now-who.html">Now: Who</a>, <a href="now-play.html">Now: Play</a></td><td><code>Categories/Node/Links/amount.go</code>, <code>Links/peer.go</code> (<code>Changes</code>), <code>NodeKinds/PhiTheta/node.go:67</code>, <code>Scene/Dispatch/move_dispatch.go:139</code></td><td>~50</td></tr>
+</table>
+
+<h2>Spans</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>4</td><td>A span: the link A→B and the follow flag, one per edge. Load makes one per link in the saved file, with the follow flag the file holds; a file with no follows (today's <code>pairs.bin</code>) loads with every flag off.</td><td><a href="span.html">Now: A span</a>, <a href="now-load.html">Now: Load, connect</a></td><td>new <code>Categories/Node/Span/span.go</code>, <code>Scene/Startup/load.go:66</code></td><td>~70</td></tr>
+<tr><td>5</td><td>The UI reads links from the spans and places from the nodes, not from Pairs.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Chrome/Pills/Builder/pill_links.go:49</code> (<code>allLinks</code>), <code>Builder/model.go:89</code> (<code>Places</code>)</td><td>~50</td></tr>
+</table>
+
+<h2>The UI does Pairs' jobs</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>6</td><td>A node's report reaches the UI, on an inbox the UI drains every tick.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/NodeKinds/PhiTheta/node.go:73</code> (<code>tellPairs</code>), <code>PhiTheta/kb_build_args.go:52</code>, <code>Scene/Startup/build_nodes.go:27</code>, <code>Scene/Dispatch/move_dispatch.go:146</code> (<code>DrainLinkReports</code>)</td><td>~70</td></tr>
+<tr><td>7</td><td>The UI places B. On "moved: A→B", it takes span (A, B)'s link, A's place and ref, and B's current place, works out B's place, sends B <code>SetPlace</code>, turns span (A, B)'s follow flag on and B's other spans' off. A refusal places nothing. In the same commit Pairs stops placing: it takes the place B reports.</td><td><a href="now-press.html">Now: A press</a> (diagrams 27, 34, 35), <a href="span.html">Now: A span</a></td><td>new <code>Categories/Scene/Dispatch/place.go</code>; the calculation moves from <code>Node/Pairs/pairs.go:128–147</code>; <code>Pairs.take</code> (<code>pairs.go:105</code>) sets the reported place instead of calling <code>move</code></td><td>~90</td></tr>
+<tr><td>8</td><td>The UI handles a ref turn. It sends A <code>SetRef</code>; on "ref turned" it places again each node whose span from A has its follow flag on. A node following another pair stays.</td><td><a href="now-press.html">Now: A press</a></td><td><code>Categories/Scene/Dispatch/place.go</code>, <code>Dispatch/sheet_structure.go:41</code></td><td>~40</td></tr>
+<tr><td>9</td><td>Connect and Disconnect go to the UI, which sends them to B with no check: every node has a place. On "pair added" it makes span (A, B) with its follow flag off; on "pair dropped" it removes it, and B keeps its place. Pairs' "has no place" check (<code>ui.go</code> <code>pass</code>) goes.</td><td><a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Scene/Dispatch/sheet_structure.go:42</code>, <code>Dispatch/create_delete.go:146</code>, <code>Node/Span/span.go</code></td><td>~50</td></tr>
+<tr><td>10</td><td>The UI saves the places, read from the nodes, and the span data (each link and its follow flag) in one file. The file gains a follow flag per pair.</td><td><a href="now-load.html">Now: Load, connect</a></td><td><code>Categories/Node/Pairs/file.go:133</code> (<code>save</code>) moves to <code>Scene/Dispatch/</code></td><td>~40</td></tr>
+<tr><td>11</td><td>The UI draws the pair lines, ref arrows, ticks and centres.</td><td><a href="now-who.html">Now: Who</a>, <a href="span.html">Now: A span</a></td><td><code>Categories/Node/Pairs/block.go:108</code> (<code>publish</code>), <code>Pairs/ticks.go</code>, <code>Scene/Dispatch/move_dispatch.go</code>, <code>Scene/Startup/load.go:73</code> (<code>FollowCenters</code>)</td><td>~80</td></tr>
+</table>
+
+<h2>Pairs goes</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>12</td><td>Stop starting Pairs: take it out of the Scene, the Builder model and the node build.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Scene/Startup/load.go:25,72,85</code>, <code>Chrome/Pills/Builder/model.go</code>, <code>NodeKinds/PhiTheta/node.go:16</code>, <code>PhiTheta/kb_build_args.go</code></td><td>~50</td></tr>
+<tr><td>13</td><td>Delete Pairs' loop.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/run.go</code></td><td>~76 deleted</td></tr>
+<tr><td>14</td><td>Delete Pairs' UI entry points: <code>Connect</code>, <code>Disconnect</code>, <code>Read</code>, <code>Places</code>.</td><td><a href="now-who.html">Now: Who</a></td><td>delete <code>Categories/Node/Pairs/ui.go</code></td><td>~64 deleted</td></tr>
+<tr><td>15</td><td>Delete Pairs' state: the struct, <code>take</code>, <code>move</code>, <code>check</code>.</td><td><a href="now-who.html">Now: Who</a></td><td><code>Categories/Node/Pairs/pairs.go</code></td><td>~100 deleted</td></tr>
+<tr><td>16</td><td>Move what is left of <code>Categories/Node/Pairs/</code> (the file, the block writer, its layout and TS leaves) to the span's package, and regenerate.</td><td><a href="span.html">Now: A span</a></td><td><code>Node/Pairs/</code> → <code>Node/Span/</code>, <code>Pairs/layout/main.go</code>, <code>pairs-leaves.ts</code>, <code>pairs-values-gen.ts</code>, <code>Node/TickMarks/TickMarks.tsx</code>, <code>scripts/readscene/pairs_file.go</code>, <code>readscene/steps.go:71</code>, <code>Scene/Topology/places.go</code></td><td>a move, ~50 edited</td></tr>
+</table>
+
+<h2>Press sums and ▶</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
+<tr><td>17</td><td>Press sums: each step holds three sums (φ, θ and r) for each pair.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/StepStore/amounts.go</code>, <code>Builder/step_amounts.go</code></td><td>~80</td></tr>
+<tr><td>18</td><td>A press adds to the press sums; a refused amount (step 3) is not added.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_amounts.go:64</code>, <code>Scene/Dispatch/move_dispatch.go</code></td><td>~40</td></tr>
+<tr><td>19</td><td>▶ takes back: for every step under ▶ and every pair, the UI sends the node the inverse of the press sums and sets them to zero.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Scene/Dispatch/move_dispatch.go:158</code> (<code>runFolderPlay</code>), <code>Chrome/Pills/Builder/step_folder.go</code></td><td>~60</td></tr>
+<tr><td>20</td><td>▶ plays: on each play tick it sends the playing step's amounts to the nodes, and play does not add to the press sums.</td><td><a href="now-play.html">Now: Play</a></td><td><code>Categories/Chrome/Pills/Builder/step_folder.go:64</code>, <code>Builder/step_heads.go</code> (<code>PlayTick</code>)</td><td>~60</td></tr>
+</table>
+
+<h2>The order</h2>
+<ul>
+<li>Steps 1–3 change only the node; Pairs still runs.</li>
+<li>Steps 4–5 add the spans next to Pairs, so the UI reads them before it does Pairs' work.</li>
+<li>Steps 6–11 move Pairs' jobs to the UI one at a time.</li>
+<li>Steps 12–16 remove Pairs once nothing uses it.</li>
+<li>Steps 17–20 need only step 3, so they can go before or after the rest.</li>
+</ul>
+
+<h2>Choices that are mine, not the design's</h2>
+<p>These are how I keep the editor working between steps or where I put code. The design does not say them.</p>
+<ul>
+<li>From step 7 only the UI places a node. Until step 11 Pairs still draws, using the place each node reports, so nothing is placed twice.</li>
+<li>The saved file keeps the name <code>pairs.bin</code>. Its format gains the follow flags (step 10); a file without them loads with every flag off (step 4).</li>
+<li>The leftover drawing and file code moves to <code>Categories/Node/Span/</code> (step 16).</li>
+<li>The press sums are saved beside D in each pair's folder under <code>amounts/</code> (step 17).</li>
+</ul>
+
+</main>
+</body>
+</html>

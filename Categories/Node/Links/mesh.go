@@ -7,10 +7,8 @@ import (
 
 const InboxDepth = 1024
 
-type Report struct {
-	ID      string
-	Grid    Grid
-	Round   int
+type State struct {
+	Node    Node
 	Refused string
 }
 
@@ -19,15 +17,19 @@ type Inbox struct {
 	Wake chan struct{}
 }
 
+type stateOut struct {
+	ch            chan State
+	started, gone chan struct{}
+}
+
 type Mesh struct {
-	in      map[string]Inbox
-	order   []string
-	reports map[string]chan Report
-	timings map[string]chan Timing
+	in    map[string]Inbox
+	order []string
+	state map[string]stateOut
 }
 
 func NewMesh() *Mesh {
-	return &Mesh{in: map[string]Inbox{}, reports: map[string]chan Report{}, timings: map[string]chan Timing{}}
+	return &Mesh{in: map[string]Inbox{}, state: map[string]stateOut{}}
 }
 
 func (m *Mesh) Claim(id string) Inbox {
@@ -37,8 +39,7 @@ func (m *Mesh) Claim(id string) Inbox {
 	in := Inbox{In: make(chan any, InboxDepth), Wake: make(chan struct{}, 1)}
 	m.in[id] = in
 	m.order = append(m.order, id)
-	m.reports[id] = make(chan Report, 1)
-	m.timings[id] = make(chan Timing, 1)
+	m.state[id] = stateOut{ch: make(chan State), started: make(chan struct{}), gone: make(chan struct{})}
 	return in
 }
 
@@ -47,6 +48,30 @@ func (m *Mesh) IDs() []string { return m.order }
 func (m *Mesh) Has(id string) bool {
 	_, ok := m.in[id]
 	return ok
+}
+
+func (m *Mesh) StateOut(id string) chan<- State { return m.state[id].ch }
+
+func (m *Mesh) Started(id string) { close(m.state[id].started) }
+
+func (m *Mesh) Gone(id string) { close(m.state[id].gone) }
+
+func (m *Mesh) Read(id string) (State, bool) {
+	s, ok := m.state[id]
+	if !ok {
+		return State{}, false
+	}
+	select {
+	case <-s.started:
+	default:
+		return State{}, false
+	}
+	select {
+	case st := <-s.ch:
+		return st, true
+	case <-s.gone:
+		return State{}, false
+	}
 }
 
 func (m *Mesh) Send(ctx context.Context, from string, e Envelope) {
@@ -75,31 +100,4 @@ func (m *Mesh) deliver(ctx context.Context, to string, msg any) {
 	case in.Wake <- struct{}{}:
 	default:
 	}
-}
-
-func (m *Mesh) Report(r Report) {
-	ch, ok := m.reports[r.ID]
-	if !ok {
-		return
-	}
-	select {
-	case <-ch:
-	default:
-	}
-	select {
-	case ch <- r:
-	default:
-	}
-}
-
-func (m *Mesh) TakeReports() []Report {
-	var out []Report
-	for _, id := range m.order {
-		select {
-		case r := <-m.reports[id]:
-			out = append(out, r)
-		default:
-		}
-	}
-	return out
 }

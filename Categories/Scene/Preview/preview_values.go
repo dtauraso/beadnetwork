@@ -15,9 +15,8 @@ var PreviewValueNames = []string{
 }
 
 const (
-	EdgeUnpicked uint8 = 1
-	EdgePicked   uint8 = 2
-	EdgeOpen     uint8 = 3
+	EdgeLinked uint8 = 2
+	EdgeOpen   uint8 = 3
 )
 
 type EdgeMark struct {

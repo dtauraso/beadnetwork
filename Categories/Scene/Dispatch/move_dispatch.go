@@ -93,47 +93,27 @@ func (md *MoveDispatch) persistStep() {
 	}
 }
 
-func (md *MoveDispatch) ShowStep(ctx context.Context) {
-	if err := md.UI.Builder.SaveOpen(); err != nil {
-		View.LogPersistErr("show_step_open", md.UI.Builder.Scene, err)
+func (md *MoveDispatch) Refresh() {
+	m := &md.UI.Builder
+	if err := m.SaveOpen(); err != nil {
+		View.LogPersistErr("sync_open", m.Scene, err)
 	}
-	md.UI.Builder.ReadTree()
-	md.UI.Builder.StartWalk()
-	md.walkNext(ctx)
+	m.ReadTree()
 }
 
-func (md *MoveDispatch) walkNext(ctx context.Context) {
-	m := &md.UI.Builder
-	if !m.Walking() {
-		for _, e := range m.Walk.Then {
-			md.sendLink(ctx, e.To, e.Msg)
-		}
-		m.Walk.Then = nil
+func (md *MoveDispatch) ShowStep(ctx context.Context) {
+	md.Refresh()
+	md.send(ctx, md.UI.Builder.TakeOut())
+}
+
+func (md *MoveDispatch) send(ctx context.Context, es []Links.Envelope) {
+	if len(es) == 0 {
 		return
 	}
-	s := m.WalkShow()
-	for _, id := range m.Nodes {
-		md.sendLink(ctx, id, s)
+	for _, e := range es {
+		md.sendLink(ctx, e.To, e.Msg)
 	}
 	md.Settle(ctx)
-	m.Walk.Round = m.Step.Round
-}
-
-func (md *MoveDispatch) sendAfterWalk(ctx context.Context, to string, msg any) {
-	m := &md.UI.Builder
-	if m.Walking() {
-		m.Walk.Then = append(m.Walk.Then, Links.Envelope{To: to, Msg: msg})
-		return
-	}
-	md.sendLink(ctx, to, msg)
-}
-
-func (md *MoveDispatch) showFor(ctx context.Context, step int) {
-	m := &md.UI.Builder
-	if step != m.StepShown() || m.StepClosed {
-		m.ShownStep, m.StepClosed = step, false
-		md.ShowStep(ctx)
-	}
 }
 
 func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, typed *float64) {
@@ -143,17 +123,23 @@ func (md *MoveDispatch) runStepHead(ctx context.Context, a Sheet.Act, sign int, 
 		md.persistStep()
 		return
 	}
-	if md.runPlay(ctx, a) {
-		return
+	refused, err := m.StepHeadEdit(a, sign)
+	if err != nil {
+		View.LogPersistErr("sheet_step_amount", m.Root, err)
 	}
-	edits := m.StepHeadEdit(a, sign)
 	md.persistStep()
-	if len(edits) > 0 {
-		md.showFor(ctx, a.I)
+	if refused != "" {
+		m.Refused = refused
 	}
-	for _, e := range edits {
-		md.sendAfterWalk(ctx, e.To, e.Edit)
+	md.ShowStep(ctx)
+}
+
+func (md *MoveDispatch) ReadNode(id string) Links.Node {
+	s, _ := md.Links.Read(id)
+	if s.Refused != "" {
+		md.UI.Builder.Refused = s.Refused
 	}
+	return s.Node
 }
 
 func DrainLinkReports(md *MoveDispatch) {
@@ -161,69 +147,17 @@ func DrainLinkReports(md *MoveDispatch) {
 		return
 	}
 	m := &md.UI.Builder
-	rs := md.Links.TakeReports()
-	for _, r := range rs {
-		m.Take(r)
-	}
-	if m.Walking() && m.WalkSettled() {
-		m.Walk.I++
-		md.walkNext(context.TODO())
-	}
-	before := m.TimeKey()
-	for _, t := range md.Links.TakeTimings() {
-		m.TakeTiming(t)
-	}
+	before := m.Now
 	m.Now = clock.HumanTick(m.TickMs)
-	played := md.playTick(context.TODO())
-	if len(rs) > 0 || m.TimeKey() != before || played {
+	played := m.NextFolderStep(m.Now) || m.PlayTick(m.Now)
+	if m.On() || m.Now != before || played {
 		md.UI.EmitViewFrame(nil)
 	}
 }
 
-func (md *MoveDispatch) runFolderPlay(ctx context.Context) {
+func (md *MoveDispatch) runFolderPlay() {
 	m := &md.UI.Builder
-	if !md.stopPlay(ctx) {
-		n := m.StartFolder()
-		md.showFor(ctx, n)
-		m.StartPlay(n, clock.HumanTick(m.TickMs))
+	if !m.StopPlay() {
+		m.StartFolder(clock.HumanTick(m.TickMs))
 	}
-}
-
-func (md *MoveDispatch) runPlay(ctx context.Context, a Sheet.Act) bool {
-	if a.Op != Builder.OpAllPlay {
-		return false
-	}
-	m := &md.UI.Builder
-	if !md.stopPlay(ctx) {
-		md.showFor(ctx, a.I)
-		m.StartPlay(a.I, clock.HumanTick(m.TickMs))
-	}
-	return true
-}
-
-func (md *MoveDispatch) playTick(ctx context.Context) bool {
-	m := &md.UI.Builder
-	if n, ok := m.NextFolderStep(); ok {
-		md.showFor(ctx, n)
-		m.StartPlay(n, clock.HumanTick(m.TickMs))
-		return true
-	}
-	edits, ok := m.PlayTick(m.Now)
-	if !ok {
-		return false
-	}
-	md.sendPlay(ctx, edits)
-	return true
-}
-
-func (md *MoveDispatch) sendPlay(ctx context.Context, edits []Builder.HeadEdit) {
-	for _, e := range edits {
-		md.sendAfterWalk(ctx, e.To, e.Edit)
-	}
-}
-
-func (md *MoveDispatch) stopPlay(ctx context.Context) bool {
-	end, was := md.UI.Builder.StopPlay()
-	md.sendPlay(ctx, end)
-	return was
 }

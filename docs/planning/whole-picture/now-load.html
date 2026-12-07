@@ -1,0 +1,135 @@
+<!-- branch: task/whole-picture -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now: Load, connect</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><nav class="tabs"><a href="now-who.html">Now: Who</a><a href="now-press.html">Now: A press</a><a href="now-load.html" aria-current="page">Now: Load, connect</a><a href="now-play.html">Now: Play</a><a href="span.html">Now: A span</a><a href="now-steps.html">Now: Steps</a></nav>
+
+<h1>Files, load, connect</h1>
+<p class="lede">The design. The UI is not built yet, so this is the spec, and the code changes to match it. Each part is what Pairs does today, done by the UI.</p>
+
+<h2>The design</h2>
+<ol>
+<li><b>The UI saves the places and the span data in one file.</b> The span data is each span's link and its follow flag. The UI reads each place from its node when it saves, and keeps no copy.</li>
+<li><b>Load gives each node its place.</b> It reads <code>base/</code>, then <code>drag/</code>, then the UI's file, and the last one present wins, as it does today.</li>
+<li><b>Load makes one span per edge</b> from the links and follow flags in the UI's file, so after a reload each node follows the same pair it followed when the file was saved.</li>
+<li><b>Every node has a place from the moment it exists.</b> Load gives one to each node, and a node the user makes gets the place it is dropped at. So no node is ever without a place.</li>
+<li><b>Connect goes to the UI.</b> A always has a place, so the UI checks nothing and sends B the Connect. B adds the pair with r = 2, tells the UI it added the pair, and the UI makes span (A, B) with its follow flag off. B does not move.</li>
+<li><b>Disconnect goes to the UI.</b> The UI sends it to B. B drops the pair, tells the UI it dropped the pair, and the UI removes span (A, B). B keeps its place, since only <code>SetPlace</code> moves a node. If B was following A→B, it now follows no pair until a press or a play on another pair into B places it.</li>
+<li><b>Select and SetS go straight from the UI to the nodes</b>, as they do today.</li>
+</ol>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+    <marker id="head-node" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+    <marker id="head-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--ui)"/></marker>
+  </defs>
+</svg>
+
+<h2>30. The files</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">webview</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 260" role="img" aria-label="Who writes and who reads each file: the places and span data file, the UI, load; node.bin, node B, load; base and drag, creation and drags, load; amounts, UI, UI; block.bin, UI, webview; trace.bin, UI, readtrace.">
+  <text class="small" x="275" y="16" text-anchor="middle">writes</text>
+  <text class="small" x="445" y="16" text-anchor="middle">reads</text>
+  <text class="mono" x="10" y="40">steps/k/</text>
+  <text class="mono" x="24" y="70">├ places + spans</text>
+  <text class="mono" x="24" y="100">└ nodes/B/</text>
+  <text class="mono" x="46" y="130">├ node.bin</text>
+  <text class="mono" x="46" y="160">└ base/ drag/</text>
+  <text class="mono" x="10" y="190">steps/…/amounts/A→B/</text>
+  <text class="mono" x="10" y="220">view/…/block.bin</text>
+  <text class="mono" x="10" y="250">view/…/trace.bin</text>
+
+  <rect class="ui-box" x="220" y="53" width="110" height="24" rx="4"/><text class="small" x="275" y="69" text-anchor="middle">UI</text>
+  <rect class="node-box" x="220" y="113" width="110" height="24" rx="4"/><text class="small n" x="275" y="129" text-anchor="middle">node B</text>
+  <rect class="plain-box" x="220" y="143" width="110" height="24" rx="4"/><text class="small" x="275" y="159" text-anchor="middle">creation, drags</text>
+  <rect class="ui-box" x="220" y="173" width="110" height="24" rx="4"/><text class="small" x="275" y="189" text-anchor="middle">UI</text>
+  <rect class="ui-box" x="220" y="203" width="110" height="24" rx="4"/><text class="small" x="275" y="219" text-anchor="middle">UI</text>
+  <rect class="ui-box" x="220" y="233" width="110" height="24" rx="4"/><text class="small" x="275" y="249" text-anchor="middle">UI</text>
+
+  <path class="arrow" d="M334,65 L386,65"/><path class="arrow" d="M334,125 L386,125"/><path class="arrow" d="M334,155 L386,155"/>
+  <path class="arrow" d="M334,185 L386,185"/><path class="arrow" d="M334,215 L386,215"/><path class="arrow" d="M334,245 L386,245"/>
+  <rect class="plain-box" x="390" y="53" width="110" height="24" rx="4"/><text class="small" x="445" y="69" text-anchor="middle">load</text>
+  <rect class="plain-box" x="390" y="113" width="110" height="24" rx="4"/><text class="small" x="445" y="129" text-anchor="middle">load</text>
+  <rect class="plain-box" x="390" y="143" width="110" height="24" rx="4"/><text class="small" x="445" y="159" text-anchor="middle">load</text>
+  <rect class="ui-box" x="390" y="173" width="110" height="24" rx="4"/><text class="small" x="445" y="189" text-anchor="middle">UI</text>
+  <rect class="screen-box" x="390" y="203" width="110" height="24" rx="4"/><text class="small" x="445" y="219" text-anchor="middle">webview</text>
+  <rect class="plain-box" x="390" y="233" width="110" height="24" rx="4"/><text class="small" x="445" y="249" text-anchor="middle">readtrace</text>
+</svg>
+<figcaption>k is the open top step. "places + spans" holds each node's place and each span's link and follow flag. Pairs writes places and links today as <code>pairs.bin</code>, without the follows; the UI writes this file now. Every file Pairs wrote, the UI writes.</figcaption>
+</figure>
+
+<h2>31. Load</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="Load finds each place from base, then drag, then the places and spans file, the last one present winning. Each node is built from its node.bin and given its place. One span is made per link in the file, with the follow flag saved in the file.">
+  <rect class="plain-box" x="20" y="10" width="140" height="36" rx="5"/><text class="mono" x="90" y="33" text-anchor="middle">base/</text>
+  <path class="arrow" d="M90,48 L90,62"/>
+  <rect class="plain-box" x="20" y="64" width="140" height="36" rx="5"/><text class="mono" x="90" y="87" text-anchor="middle">drag/</text>
+  <path class="arrow" d="M90,102 L90,116"/>
+  <rect class="plain-box" x="20" y="118" width="140" height="36" rx="5"/><text x="90" y="141" text-anchor="middle">places + spans</text>
+  <text class="small" x="168" y="141">wins</text>
+  <rect class="plain-box" x="200" y="10" width="140" height="36" rx="5"/><text class="mono" x="270" y="33" text-anchor="middle">node.bin × N</text>
+
+  <path class="arrow" d="M90,156 L130,226"/><text class="small" x="70" y="200" text-anchor="middle">place</text>
+  <path class="arrow" d="M270,48 L190,226"/><text class="small" x="250" y="120">ref, Δ sums</text>
+  <path class="arrow" d="M162,148 L360,226"/><text class="small" x="300" y="180">links, follows</text>
+
+  <rect class="node-box" x="60" y="230" width="180" height="56" rx="6"/><text class="n" x="150" y="254" text-anchor="middle">node × N</text><text class="small" x="150" y="273" text-anchor="middle">ref, place, Δ sums</text>
+  <rect class="link-box" x="290" y="230" width="180" height="56" rx="6"/><text class="l" x="380" y="254" text-anchor="middle">span × n</text><text class="small" x="380" y="273" text-anchor="middle">link, follow as saved</text>
+</svg>
+<figcaption>Load builds no Pairs. The UI starts with no copy of anything and reads nodes and spans as it needs them.</figcaption>
+</figure>
+
+<h2>32. Connect A→B</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="The user connects A to B. Every node has a place, so the UI checks nothing and sends B Connect. B adds the pair with r = 2 and tells the UI it added it. The UI makes span (A, B) with its follow flag off. B does not move.">
+  <rect class="ui-box" x="180" y="10" width="160" height="40" rx="6"/><text x="260" y="35" text-anchor="middle">the user: A→B</text>
+  <path class="arrow-ui" d="M260,54 L260,86"/><text class="small" x="270" y="74" style="fill: var(--ui)">Connect</text>
+  <rect class="node-box" x="180" y="90" width="160" height="40" rx="6"/><text class="n" x="260" y="115" text-anchor="middle">B: pair, r = 2</text>
+  <text class="small" x="350" y="114">B stays</text>
+  <path class="arrow-node" d="M260,134 L260,166"/><text class="small n" x="270" y="154">pair added</text>
+  <rect class="ui-box" x="180" y="170" width="160" height="40" rx="6"/><text x="260" y="195" text-anchor="middle">UI</text>
+  <path class="arrow-ui" d="M260,214 L260,246"/><text class="small" x="270" y="234" style="fill: var(--ui)">make</text>
+  <rect class="link-box" x="180" y="250" width="160" height="40" rx="6"/><text class="l" x="260" y="275" text-anchor="middle">span (A, B)</text>
+  <text class="small" x="350" y="274">follow off</text>
+</svg>
+<figcaption>There is no "A placed?" check: every node has a place from the moment it exists.</figcaption>
+</figure>
+
+<h2>33. The other edits</h2>
+<figure>
+<div class="key"><span class="kn"><i></i><b class="n">node</b></span><span class="kl"><i></i><b class="l">span</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
+<svg class="v" viewBox="0 0 520 300" role="img" aria-label="Disconnect: the UI sends it to B, B drops the pair and tells the UI, and the UI removes span (A, B). B keeps its place and follows no pair. Select goes from the UI to B, which opens that pair's card. SetS goes from the UI to every node, which rescales its Δ sums.">
+  <rect class="ui-box" x="20" y="10" width="140" height="36" rx="6"/><text x="90" y="33" text-anchor="middle">Disconnect</text>
+  <path class="arrow-ui" d="M90,48 L90,76"/>
+  <rect class="node-box" x="20" y="80" width="140" height="36" rx="6"/><text class="n" x="90" y="103" text-anchor="middle">B drops the pair</text>
+  <path class="arrow-node" d="M90,118 L90,146"/><text class="small n" x="100" y="136">pair dropped</text>
+  <rect class="ui-box" x="20" y="150" width="140" height="36" rx="6"/><text x="90" y="173" text-anchor="middle">UI</text>
+  <path class="arrow-ui" d="M90,188 L90,216"/>
+  <rect class="link-box" x="20" y="220" width="140" height="36" rx="6"/><text class="l" x="90" y="243" text-anchor="middle">removes span (A, B)</text>
+  <text class="small n" x="90" y="274" text-anchor="middle">B keeps its place and</text><text class="small n" x="90" y="290" text-anchor="middle">follows no pair</text>
+
+  <rect class="ui-box" x="190" y="10" width="140" height="36" rx="6"/><text x="260" y="33" text-anchor="middle">Select</text>
+  <path class="arrow-ui" d="M260,48 L260,76"/>
+  <rect class="node-box" x="190" y="80" width="140" height="36" rx="6"/><text class="n" x="260" y="103" text-anchor="middle">B</text>
+  <text x="260" y="142" text-anchor="middle">open its card,</text><text x="260" y="160" text-anchor="middle">move nothing</text>
+
+  <rect class="ui-box" x="360" y="10" width="140" height="36" rx="6"/><text x="430" y="33" text-anchor="middle">SetS</text>
+  <path class="arrow-ui" d="M430,48 L430,76"/>
+  <rect class="node-box" x="360" y="80" width="140" height="36" rx="6"/><text class="n" x="430" y="103" text-anchor="middle">every node</text>
+  <text x="430" y="142" text-anchor="middle">rescale every</text><text x="430" y="160" text-anchor="middle">Δ sum</text>
+</svg>
+</figure>
+
+</main>
+</body>
+</html>

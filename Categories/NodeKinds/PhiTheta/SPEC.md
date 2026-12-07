@@ -22,18 +22,18 @@ A place `I = (I_r, I_φ, I_θ)` is a float index: `C = O + polar_to_cart(I_r·c_
 | Name | File |
 |------|------|
 | place `at` | `base/at-{r,phi,theta}.bin` (f64), replaced by `drag/at-*.bin` once the node has moved |
-| the links into it | `links/<j>To<me>/` (`source.bin` names `j`), replaced as a whole by `drag/links/` once one is edited |
+| its one link in | `links/<j>To<me>/` (`source.bin` names `j`), replaced as a whole by `drag/links/` once one is edited |
 | reference Δφ, Δθ and its `s` | `drag/ref-phi.bin`, `ref-theta.bin`, `ref-s.bin` (int64): whole numbers in base `s = 1`, shown as `number × s`; the `s` is the sequence's `s`. Typing or pressing sets the number itself; a float file is refused loudly at load |
 
 ## A link a→b — its angles stored at b
 
-`start (φ, θ, r)`, `Δ (φ, θ, r)`, `increment n (φ, θ, r)` — what one press of Δφ, Δθ or Δr moves it by, a whole number, above 0 for r —, `lock (φ, θ) ∈ {−1, 0, 1}`, `picked`,
-held by b, the target. Every node rotating around a turns by the same angle increment: an
+`start (φ, θ, r)`, `Δ (φ, θ, r)`, `increment n (φ, θ, r)` — what one press of Δφ, Δθ or Δr moves it by, a whole number, above 0 for r —, `lock (φ, θ) ∈ {−1, 0, 1}`,
+held by b, the target. A node holds ONE link in — one variable, not a list: a seed carrying two
+links into one node panics at load, and a Connect from another node replaces the link it holds.
+Every node rotating around a turns by the same angle increment: an
 `nΔφ` or `nΔθ` on a→b that differs from that of another link out of a is refused, with the
-reason shown below the links table, and the increment stays as it was. A node with more than one
-incoming link keeps every radius it is part of (each link into it and out of it): an r or Δr
-edit on one is refused with the reason below the links table, and a StepAll leaves its Δr as it
-is. r + Δr is never below 0, and Δr has no lock and is not stepped by StepAll.
+reason shown below the links table, and the increment stays as it was.
+r + Δr is never below 0, and Δr has no lock and is not stepped by StepAll.
 
 **Each of start, Δ and increment holds two values: a number and an `s`.** Δ and increment
 numbers are integers (`int64` files `delta-*.bin`, `increment-*.bin`); start is measured and real.
@@ -75,10 +75,10 @@ the start part and the end of the Δ part, each only when that part covers some 
 
 ## Messages
 
-- **Put** (a → b, down a picked link): `C_a`. b recovers its own point `C_a + d` from it.
-- **Moved** (b → each node it is linked with): b's new place. A target holding a link from b
-  remeasures it (start = the measured direction − Δ), except every picked link during an
-  all-step; b remeasures the links into itself. A source only records the place, to draw from.
+- **Put** (a → b, down the link a→b): `C_a`. b recovers its own point `C_a + d` from it.
+- **Moved** (b → each node it is linked with): b's new place. A node only records it: the node
+  whose link in comes from b keeps it to add its vector to the next time that link changes, and
+  no node moves on it.
 - **Connect** (UI → b, carrying a's place): b measures a new link a→b and sends a **Linked** with
   its place, so a draws it and tells b when it moves.
 - **Edits** (a step's start, Δ and increment for the link — UI → b): b changes the angles it holds and places
@@ -87,14 +87,12 @@ the start part and the end of the Δ part, each only when that part covers some 
   edit, or a start that needs more ticks raising it to the lcm every start needs. Each node stores
   it as the `s` of start, Δ and increment on every link it holds. No number changes, so no
   direction changes, and the shown `number × s` is whole for every `s`.
-- **Pick** (UI → b, b → a): b grants a pick only if no other link into b is picked, and tells a
-  with **PickSet**, so a knows to send b its point.
-- **StepAll** (UI → every node, numbered): every node first steps Δ on the one picked link it
-  holds, before any global point changes. Recovery comes last: a node with no picked link into it is rotated by nothing, so it
-  stays placed and sends its point down each picked link out of it; a target sent its source's
-  point sits at `C_a + d'` and sends its own point on. A node sends its point only once it is
-  placed, so every point sent is the one it keeps. No picked link is remeasured and no global
-  measurement goes back into a picked link.
+- **StepAll** (UI → every node, numbered): every node first steps Δ on the one link it holds,
+  before any global point changes. Recovery comes last: a node with no link into it is rotated
+  by nothing, so it stays placed and sends its point down each link out of it; a target sent its
+  source's point sits at `C_a + d'` and sends its own point on. A node sends its point only once
+  it is placed, so every point sent is the one it keeps. No link is remeasured and no global
+  measurement goes back into a link.
 
 ## Time — machine ticks become one human tick
 
@@ -102,21 +100,15 @@ Nothing on this tab sleeps: not the node's goroutine, not its geometry goroutine
 block files once per human tick), and not the gesture actor while the tab is open (it reads
 input every pass and refreshes the pills once per human tick); a node has no bead animation.
 
-Each pass of the node's loop takes at most one message and counts one machine tick `k`. When `h = ⌊(now − epoch) / Δt⌋` changes, it applies, persists and publishes
-what changed during that tick, then posts `(h, k)` to its timing slot. A StepAll carries the human
-tick `H` it was sent on, and a node holds what the step changed until it is placed, it
-has a **Moved** for that step from every node it is linked with (a node nothing rotates sends
-its unchanged place), and `h ≥ H + 2`, so every node shows a step's links and points on the
-same human tick — never new angles drawn from a point not yet recovered, and never an arrow
-drawn to where a neighbour was before the step. So a node shows at most one
-step per human tick whatever its `n` (machine ticks per human tick); `n` differs between nodes and
-between ticks and changes nothing the node computes. The Frame pill shows Δt, `h`, the slowest
-node's `n` and which node it is, and how many nodes are behind `h − 1`; Node places shows each node's `n`.
+The node's loop has no timer: it waits on a message, a state read or shutdown, and nothing
+else, so with nothing happening it never wakes. A message is applied, persisted and told to
+Pairs when it arrives. Δt reaches the node only to set its geometry goroutine's tick
+(`SetTickMs`); the geometry goroutine, not the node, is what draws once per human tick.
 
 ## Description
 
-A node of the φ, θ tab: holds its own place and the links into it, and recovers its own point from
-its picked link in when that link's source sends its point.
+A node of the φ, θ tab: holds its own place and its one link in, and recovers its own point from
+that link when its source sends its point.
 
 ## View
 

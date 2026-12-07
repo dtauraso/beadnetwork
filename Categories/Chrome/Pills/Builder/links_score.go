@@ -7,7 +7,8 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const notTurned = "not turned"
@@ -19,19 +20,18 @@ func signed(n int) string {
 	return strings.Replace(strconv.Itoa(n), "-", "−", 1)
 }
 
-func dialOf(l Links.Link) Sheet.Dial {
-	if l.Delta.Phi == 0 && l.Delta.Theta != 0 {
-		return axisDial(l, Links.KTheta)
+func dialOf(d Axis.Ints) Sheet.Dial {
+	if d.Phi == 0 && d.Theta != 0 {
+		return axisDial(d, Axis.Theta)
 	}
-	return axisDial(l, Links.KPhi)
+	return axisDial(d, Axis.Phi)
 }
 
-func axisDial(l Links.Link, k string) Sheet.Dial {
-	at := l.Start.Angles()
-	if k == Links.KTheta {
-		return Sheet.Dial{Axis: Sheet.DialTheta, Start: float32(at.Theta) + float32(l.Total.Theta), Turn: float32(l.Delta.Theta)}
+func axisDial(d Axis.Ints, k string) Sheet.Dial {
+	if k == Axis.Theta {
+		return Sheet.Dial{Axis: Sheet.DialTheta, Turn: float32(d.Theta)}
 	}
-	return Sheet.Dial{Axis: Sheet.DialPhi, Start: float32(at.Phi) + float32(l.Total.Phi), Turn: float32(l.Delta.Phi)}
+	return Sheet.Dial{Axis: Sheet.DialPhi, Turn: float32(d.Phi)}
 }
 
 func boardDial(d Sheet.Dial) Board.Dial {
@@ -54,21 +54,8 @@ func lockOf(m Model, step int, a axis) Fill.Lock {
 	return Fill.Lock{Axis: a.label, Label: a.label + " " + glyph, On: *on, Cycle: Act{Op: OpAllLockCycle, K: a.k, I: step}, Press: Act{Op: OpAllLock, K: a.k, I: step}}
 }
 
-func (m Model) progress(n int) string {
-	if !m.Walking() || m.Walk.Steps[m.Walk.I] != n {
-		return ""
-	}
-	placed := 0
-	for _, id := range m.Nodes {
-		if m.Rounds[id] >= m.Walk.Round {
-			placed++
-		}
-	}
-	return "moving… " + itoa(placed) + " of " + itoa(len(m.Nodes)) + " placed"
-}
-
 func boardCols(m Model) []Fill.Column {
-	out := []Fill.Column{m.startCol()}
+	var out []Fill.Column
 	for _, n := range m.Numbers() {
 		out = append(out, m.stepCol(n))
 	}
@@ -77,7 +64,7 @@ func boardCols(m Model) []Fill.Column {
 
 func (m Model) stepCol(n int) Fill.Column {
 	c := Fill.Column{Label: "step " + itoa(n), Short: itoa(n), Sub: m.Names[n], Open: m.StepOpen(n), Shown: n == m.StepShown(),
-		Fold: Act{Op: OpStepFold, I: n}, Progress: m.progress(n)}
+		Fold: Act{Op: OpStepFold, I: n}}
 	if !c.Shown {
 		c.Show = Act{Op: OpStepShow, I: n}
 	}
@@ -95,11 +82,14 @@ func (m Model) stepCol(n int) Fill.Column {
 		{Label: "Duplicate", Act: Act{Op: OpStepCopy, I: n}},
 	}
 	c.Drop = Board.Chip{Label: "Delete step", Act: Act{Op: OpStepDrop, I: n}}
-	hd := &Fill.Head{Picked: itoa(len(m.stepActive(n))) + " picked", Play: playOf(m, n)}
+	hd := &Fill.Head{Links: itoa(len(m.stepActive(n))) + " links", Scale: scaleOf(m, n)}
 	for _, a := range axes {
 		hd.Locks = append(hd.Locks, lockOf(m, n, a))
 	}
 	c.Head = hd
+	if m.StepIsParent(n) {
+		return c
+	}
 	for _, id := range m.Nodes {
 		if links := m.linksTo(id); len(links) > 0 {
 			c.Nodes = append(c.Nodes, m.nodeOf(n, id, links))
@@ -108,38 +98,27 @@ func (m Model) stepCol(n int) Fill.Column {
 	return c
 }
 
-func (m Model) nodeOf(step int, id string, links []Links.Link) Fill.Node {
+func (m Model) nodeOf(step int, id string, links []Link.Link) Fill.Node {
 	var n Fill.Node
 	for _, l := range links {
-		if step == startPart {
-			n.Links = append(n.Links, m.startLink(id, l))
-		} else {
-			n.Links = append(n.Links, m.linkOf(step, l))
-		}
+		n.Links = append(n.Links, m.linkOf(step, l))
 	}
 	return n
 }
 
-func (m Model) hot(l Links.Link) bool { return m.Hot.Node == l.From && m.Hot.To == l.To }
+func (m Model) hot(l Link.Link) bool { return m.Hot.Node == l.From && m.Hot.To == l.To }
 
-func (m Model) linkOf(step int, l Links.Link) Fill.Link {
+func (m Model) linkOf(step int, l Link.Link) Fill.Link {
 	e := StepEdge{step, l.From, l.To}
-	sl, ok := m.gridLink(e)
-	lk := Fill.Link{Label: l.From + " → " + l.To, Picked: ok && sl.Picked, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
-		Dial: boardDial(dialOf(sl)), Sum: notTurned, Hot: m.hot(l)}
+	sl, ok := m.stepLink(e)
+	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: step},
+		Dial: boardDial(dialOf(sl.D)), Sum: notTurned, Hot: m.hot(l), Selected: m.Node(l.To).Selected == l.Name()}
 	if !ok {
 		return lk
 	}
-	lk.Pick = Act{Op: OpStepPick, Node: l.From, To: l.To, I: step}
 	if lk.Open {
 		lk.Card = m.stepCard(step, sl)
 		m.scrollCard(lk.Card, e)
-	}
-	if !sl.Picked {
-		lk.Dial.Turn = 0
-		lk.PickOpen = Act{Op: OpLinkPickOpen, Node: l.From, To: l.To, I: step}
-		lk.Gap = Act{Op: OpLinkGap, Node: l.From, To: l.To, I: step}
-		return lk
 	}
 	var parts []string
 	for _, a := range axes {
@@ -150,36 +129,6 @@ func (m Model) linkOf(step int, l Links.Link) Fill.Link {
 	lk.Sum = notTurned
 	if len(parts) > 0 {
 		lk.Sum = strings.Join(parts, " ")
-	}
-	return lk
-}
-
-func (m Model) startCol() Fill.Column {
-	c := Fill.Column{Label: "START", Short: "S", Sub: "where each link begins", Open: m.StartOpen, Fold: Act{Op: OpStartFold}}
-	if !c.Open {
-		return c
-	}
-	for _, id := range m.Nodes {
-		if links := m.linksTo(id); len(links) > 0 {
-			c.Nodes = append(c.Nodes, m.nodeOf(startPart, id, links))
-		}
-	}
-	return c
-}
-
-func (m Model) startLink(id string, l Links.Link) Fill.Link {
-	e := StepEdge{startPart, l.From, l.To}
-	o := m.Grids[id].Base[l.From].Origin
-	lk := Fill.Link{Label: l.From + " → " + l.To, Open: m.CardOpen(e), Fold: Act{Op: OpCardFold, Node: l.From, To: l.To, I: startPart},
-		Dial: Board.Dial{Axis: Board.Phi, Start: float32(o.Tick.Phi)}, Sum: "φ" + itoa(o.Tick.Phi) + " θ" + itoa(o.Tick.Theta) + " r" + tenths(o.R),
-		Hot: m.hot(l)}
-	shown := m.StepShown()
-	if sl, ok := m.gridLink(StepEdge{shown, l.From, l.To}); ok {
-		lk.Picked, lk.Pick = sl.Picked, Act{Op: OpStepPick, Node: l.From, To: l.To, I: shown}
-	}
-	if lk.Open {
-		lk.Card = m.startBoardCard(id, l)
-		m.scrollCard(lk.Card, e)
 	}
 	return lk
 }

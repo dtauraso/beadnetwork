@@ -1,4 +1,5 @@
 import { makeRowLeafValues } from "./row-leaf-values";
+import { pairsF32 } from "../../Pairs/pairs-leaves";
 import { NODE_VALUE_NAMES, type NodeValueName } from "../node-values-gen";
 
 const values = makeRowLeafValues<NodeValueName>(
@@ -13,6 +14,8 @@ export function nodeHas(row: number, name: NodeValueName): boolean {
 }
 
 export function nodeF32(row: number, name: NodeValueName, fallback = 0): number {
+  const placed = pairsF32(row, name);
+  if (placed !== undefined) return placed;
   const v = nodeBytes(row, name);
   return v && v.byteLength >= 4 ? v.getFloat32(0, true) : fallback;
 }

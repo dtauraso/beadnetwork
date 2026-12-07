@@ -1,0 +1,97 @@
+package Link
+
+import (
+	"math"
+
+	"github.com/dtauraso/beadnetwork/Categories/Vectors"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
+)
+
+type Vec3 = Vectors.Vec3
+
+type place = polarindex.Place
+
+const TurnTicks = 12
+
+type Frame struct {
+	Rho    float64
+	Cr     float64
+	Tphi   int
+	Ttheta int
+}
+
+func Cart(r, phi, theta float64) Vec3 {
+	return Vec3{X: r * math.Sin(phi) * math.Cos(theta), Y: r * math.Cos(phi), Z: r * math.Sin(phi) * math.Sin(theta)}
+}
+
+func Wrap(s int, t float64) float64 {
+	turn := float64(TurnTicks * s)
+	return math.Mod(math.Mod(t, turn)+turn, turn)
+}
+
+func half(s int) float64 { return float64(TurnTicks * s / 2) }
+
+func (f Frame) cellPhi() float64   { return 2 * math.Pi / float64(f.Tphi) }
+func (f Frame) cellTheta() float64 { return 2 * math.Pi / float64(f.Ttheta) }
+
+func (f Frame) At(i place) Vec3 {
+	return Cart(i.R*f.Cr, i.Phi*f.cellPhi(), i.Theta*f.cellTheta())
+}
+
+func (f Frame) IndexOf(p Vec3) place {
+	r := p.Length()
+	if r < 1e-9 {
+		return place{}
+	}
+	return place{
+		R:     r / f.Cr,
+		Phi:   math.Acos(math.Max(-1, math.Min(1, p.Y/r))) / f.cellPhi(),
+		Theta: math.Atan2(p.Z, p.X) / f.cellTheta(),
+	}
+}
+
+func (f Frame) GridAt(p Vec3) place {
+	j := f.IndexOf(p)
+	if j.Theta < -1e-9 {
+		j.Theta += float64(f.Ttheta)
+	} else {
+		j.Theta = math.Max(0, j.Theta)
+	}
+	return j
+}
+
+func (f Frame) GridNear(p Vec3, was place) place {
+	j := f.GridAt(p)
+	if n := p.Length(); n >= 1e-9 && math.Hypot(p.X, p.Z) < 1e-9*n {
+		j.Theta = was.Theta
+		return j
+	}
+	tt := float64(f.Ttheta)
+	gap := func(a float64) float64 {
+		d := math.Mod(math.Mod(a-was.Theta, tt)+tt, tt)
+		return math.Min(d, tt-d)
+	}
+	o := place{R: j.R, Phi: float64(f.Tphi) - j.Phi, Theta: math.Mod(j.Theta+tt/2, tt)}
+	if gap(o.Theta) < gap(j.Theta)-1e-9 {
+		return o
+	}
+	return j
+}
+
+func (f Frame) Vec(s int, t Angles) Vec3 {
+	return f.cart(s, t.R, Wrap(s, t.Phi), Wrap(s, t.Theta))
+}
+
+func Normalized(l Link, s int) Link {
+	l.SetS(s)
+	return l
+}
+
+func (f Frame) cart(s int, r, phi, theta float64) Vec3 {
+	ang := func(x float64) float64 { return x * 2 * math.Pi / float64(TurnTicks*s) }
+	v := Cart(r*f.Rho, ang(phi), ang(theta))
+	if phi > half(s) && math.Abs(phi-theta) < 1e-9 {
+		v.Z = -v.Z
+	}
+	return v
+}

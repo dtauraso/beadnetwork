@@ -6,25 +6,13 @@ import (
 	"path/filepath"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet/Scalar"
-	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Files"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
 )
 
-type linkLayer struct {
-	nodeDir string
-	drag    bool
-	links   []Links.Link
-}
-
 func FitTopStepsS(scenePath string) error {
-	roots := []string{scenePath}
-	for _, k := range Scenes.TopSteps(scenePath) {
-		roots = append(roots, Scenes.TopStepDir(scenePath, k))
-	}
-	for _, root := range roots {
+	for _, root := range Scenes.StepRoots(scenePath) {
 		if err := fitS(root); err != nil {
 			return fmt.Errorf("Startup.FitTopStepsS: %s: %w", root, err)
 		}
@@ -39,60 +27,21 @@ func subdirs(dir string) []string {
 	}
 	var out []string
 	for _, e := range entries {
-		if e.IsDir() { // path-resolution-ok: nodes/ and the step clones hold one directory per node
+		if e.IsDir() { // path-resolution-ok: nodes/ holds one directory per node
 			out = append(out, e.Name())
 		}
 	}
 	return out
 }
 
-func readLayers(nodeDir, to string) ([]*linkLayer, error) {
-	base, err := Store.ReadBaseLinks(nodeDir, to)
-	if err != nil {
-		return nil, err
-	}
-	drag, err := Store.ReadDragLinks(nodeDir, to)
-	if err != nil {
-		return nil, err
-	}
-	return []*linkLayer{{nodeDir, false, base}, {nodeDir, true, drag}}, nil
-}
-
 func fitS(root string) error {
-	var dirs [][2]string
-	ids := subdirs(Files.NodesDir(root))
-	for _, to := range ids {
-		dirs = append(dirs, [2]string{Files.NodeDir(root, to), to})
-	}
-	steps := StepStore.StepsDir(root)
-	for _, step := range subdirs(steps) {
-		nodes := filepath.Join(steps, step, StepStore.DirNodes)
-		for _, to := range subdirs(nodes) {
-			dirs = append(dirs, [2]string{filepath.Join(nodes, to), to})
-		}
-	}
-	var layers []*linkLayer
-	for _, d := range dirs {
-		ls, err := readLayers(d[0], d[1])
-		if err != nil {
-			return err
-		}
-		layers = append(layers, ls...)
-	}
 	sPath := Scenes.SFilePath(root)
 	was := Scalar.Load(sPath, 1, 1)
-	want := max(was, dropNodeS(root, ids))
-	if want != was {
-		if err := Scalar.Write(sPath, int32(want)); err != nil {
-			return err
-		}
+	want := max(was, dropNodeS(root, subdirs(Files.NodesDir(root))))
+	if want == was {
+		return nil
 	}
-	for _, ly := range layers {
-		if err := ly.fit(want); err != nil {
-			return err
-		}
-	}
-	return nil
+	return Scalar.Write(sPath, int32(want))
 }
 
 func dropNodeS(root string, ids []string) int {
@@ -102,28 +51,10 @@ func dropNodeS(root string, ids []string) int {
 		for _, path := range []string{filepath.Join(drag, Files.FileS), filepath.Join(base, Files.FileS)} {
 			s := 1
 			if Files.ReadIfExists(path, &s) {
-				top = max(top, Links.ShownS(s))
+				top = max(top, Link.ShownS(s))
 				_ = os.Remove(path)
 			}
 		}
 	}
 	return top
-}
-
-func (ly *linkLayer) fit(want int) error {
-	changed := false
-	for i := range ly.links {
-		l := &ly.links[i]
-		if l.Start.S != want {
-			l.SetS(want)
-			changed = true
-		}
-	}
-	if !changed {
-		return nil
-	}
-	if ly.drag {
-		return Store.WriteLinks(ly.nodeDir, ly.links)
-	}
-	return Store.WriteBaseLinks(ly.nodeDir, ly.links)
 }

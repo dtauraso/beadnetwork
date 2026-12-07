@@ -1,7 +1,6 @@
 package Block
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/AngleArcs"
 	"github.com/dtauraso/beadnetwork/Categories/Node/TiltVectors"
 )
 
@@ -40,16 +39,9 @@ type NodeFrameInput struct {
 
 	TiltArrows []TiltVectors.TiltArrow
 
-
-	TickMarks []TickMark
-
-	AngleArcs AngleArcs.Arcs
-
 	Selected, KindID, LatchedSel uint8
 
 	LatticePoints uint8
-
-
 
 	Label string
 }

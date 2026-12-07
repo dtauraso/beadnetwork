@@ -9,7 +9,6 @@ import { EdgeVectors } from "../../../../Categories/Vectors/Drawn/EdgeVectors";
 import { getEdgeStreamAccessor } from "../../../../Categories/Node/Edge/edge-stream-blocks";
 import { TiltVectors } from "../../../../Categories/Node/TiltVectors/TiltVectors";
 import { TickMarks } from "../../../../Categories/Node/TickMarks/TickMarks";
-import { AngleArcs } from "../../../../Categories/Node/AngleArcs/AngleArcs";
 import { NodeInstances } from "../../../../Categories/Ring/NodeShape/NodeInstances";
 import { ChromeCanvas } from "../../../../Categories/Chrome/Panels/ChromeCanvas";
 import { InteriorBeadInstances } from "../../../../Categories/Node/Interior/InteriorBeadInstances";
@@ -68,7 +67,6 @@ export function SceneRoot({ cameraRef }: {
       {}
       <TiltVectors capacity={nodeCap * 3} receivedCapacity={nodeCap} startCapacity={nodeCap * 2} />
       <TickMarks />
-      <AngleArcs />
       <InteriorBeadInstances capacity={nodeCap * INTERIOR_SLOTS_PER_NODE} />
       <ChromeCanvas />
     </>

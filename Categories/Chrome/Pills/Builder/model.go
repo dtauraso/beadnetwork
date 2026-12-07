@@ -1,14 +1,13 @@
 package Builder
 
 import (
-	"fmt"
+	"context"
 	"math"
-	"slices"
-	"sort"
 	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 )
 
@@ -30,20 +29,28 @@ var (
 	Field   = Sheet.Field
 )
 
+type PairsDesk interface {
+	Read() []Link.Link
+	Places() map[string]Links.Place
+	Connect(ctx context.Context, from, to string)
+	Disconnect(ctx context.Context, from, to string)
+}
+
 type Model struct {
 	Nodes   []string
-	Grids   map[string]Links.Grid
-	Frame   Links.Frame
+	Read    func(id string) Links.Node
+	Pairs   PairsDesk
+	Frame   Link.Frame
 	S       int
 	Refused string
+	Out     []Links.Envelope
 
 	StepStore.Disk
 
-	StepFrom  []int
-	Walk      Walk
+	Amts      map[string]map[Edge]Amount
+	Leaves    [][]int
 	Play      *Play
 	Folder    *FolderRun
-	Rounds    map[string]int
 	CardsOpen map[StepEdge]bool
 	CardSX    map[StepEdge]float32
 
@@ -52,7 +59,6 @@ type Model struct {
 	NetworkOpen bool
 	NewOpen     bool
 	New         NewNode
-	StartOpen   bool
 	TreeSY      float32
 	TreeW       float32
 	splitX0     float32
@@ -63,68 +69,41 @@ type Model struct {
 	Hot         Act
 	Menu        Act
 	Pressed     Act
-	UndoPick    Act
 	Scene       string
 	OpenTop     int
 	Tree        []StepRow
 	TreeFind    string
 
-	TickMs  int
-	Now     int64
-	Timings map[string]NodeTiming
+	TickMs int
+	Now    int64
 }
 
 func (m Model) On() bool { return len(m.Nodes) > 0 }
 
-func (m Model) ManyIn() []string {
-	var out []string
-	for id := range m.Grids {
-		from := map[string]bool{}
-		for _, l := range m.Col(id).Links() {
-			from[l.From] = true
+func (m Model) Node(id string) Links.Node {
+	if m.Read == nil {
+		return Links.Node{}
+	}
+	return m.Read(id)
+}
+
+func (m Model) Places() map[string]Links.Place {
+	if m.Pairs == nil {
+		return nil
+	}
+	return m.Pairs.Places()
+}
+
+func (m Model) Link(from, to string) (Link.Link, bool) {
+	for _, l := range m.allLinks() {
+		if l.From == from && l.To == to {
+			return l, true
 		}
-		if len(from) > 1 {
-			out = append(out, id)
-		}
 	}
-	sort.Strings(out)
-	return out
+	return Link.Link{}, false
 }
 
-func (m Model) FixedR(l Links.Link) bool {
-	fixed := m.ManyIn()
-	return slices.Contains(fixed, l.From) || slices.Contains(fixed, l.To)
-}
-
-func (m *Model) Take(r Links.Report) {
-	if m.Grids == nil {
-		m.Grids = map[string]Links.Grid{}
-	}
-	m.Grids[r.ID] = r.Grid
-	if m.Rounds == nil {
-		m.Rounds = map[string]int{}
-	}
-	m.Rounds[r.ID] = r.Round
-	if r.Refused != "" {
-		m.Refused = r.Refused
-	}
-}
-
-func (m Model) Col(id string) Links.Col { return m.Grids[id].ShownCol() }
-
-func (m Model) StepCol(step int, id string) (Links.Col, bool) { return m.Grids[id].Col(step) }
-
-func (m Model) SumOf(l Links.Link) Links.Angles {
-	in, _ := m.Col(l.To).InFrom(l.From)
-	return in.Sum
-}
-
-func (m Model) Link(from, to string) (Links.Link, bool) {
-	in, ok := m.Col(to).InFrom(from)
-	return in.Link, ok
-}
-
-func (m Model) RefOf(id string) Links.Turn { return Links.RefTurn(m.Col(id).Ref) }
+func (m Model) RefOf(id string) Link.Turn { return Links.RefTurn(m.Node(id).Ref) }
 
 func (m Model) SceneS() int { return max(1, m.S) }
 
@@ -143,29 +122,4 @@ func Num(v float64) string {
 		return strconv.Itoa(int(v))
 	}
 	return strconv.FormatFloat(math.Round(v*100)/100, 'f', 2, 64)
-}
-
-type NodeTiming struct {
-	H int64
-}
-
-func (m *Model) TakeTiming(t Links.Timing) {
-	if m.Timings == nil {
-		m.Timings = map[string]NodeTiming{}
-	}
-	m.Timings[t.ID] = NodeTiming{H: t.H}
-}
-
-func (m Model) Behind() int {
-	b := 0
-	for _, id := range m.Nodes {
-		if t, ok := m.Timings[id]; !ok || t.H < m.Now-1 {
-			b++
-		}
-	}
-	return b
-}
-
-func (m Model) TimeKey() string {
-	return fmt.Sprintf("%d|%d", m.Now, m.Behind())
 }

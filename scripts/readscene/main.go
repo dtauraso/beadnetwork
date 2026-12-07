@@ -19,8 +19,8 @@ import (
 
 func main() {
 	args := os.Args[1:]
-	if len(args) == 2 && args[0] == "-source" {
-		os.Exit(dumpSource(args[1]))
+	if len(args) >= 2 && args[0] == "-source" {
+		os.Exit(dumpSource(args[1:]))
 	}
 	asJSON := len(args) > 0 && args[0] == "-json"
 	asSteps := len(args) > 0 && args[0] == "-steps"
@@ -46,8 +46,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "-orders does the same for φ+, θ+ and r+ pressed in each of their six")
 		fmt.Fprintln(os.Stderr, "orders.")
 		fmt.Fprintln(os.Stderr)
-		fmt.Fprintln(os.Stderr, "readscene -source <package dir> prints every function in that Go package")
-		fmt.Fprintln(os.Stderr, "with its file and line, for the rules-check page's links into VS Code.")
+		fmt.Fprintln(os.Stderr, "readscene -source <package dir> ... writes every function in those Go packages")
+		fmt.Fprintln(os.Stderr, "with its file and line to rules-check/data/go-source.js, for the page's links into VS Code.")
 		os.Exit(2)
 	}
 	root := args[0]
@@ -118,6 +118,10 @@ func loadSequence(root string, k int, constants polarindex.SceneConstants) (Topo
 			ids = append(ids, e.Name())
 		}
 	}
+	places, err := Topology.PairsPlaces(seqDir)
+	if err != nil {
+		return spec, err
+	}
 	sort.Slice(ids, func(i, j int) bool {
 		a, _ := strconv.Atoi(ids[i])
 		b, _ := strconv.Atoi(ids[j])
@@ -132,13 +136,11 @@ func loadSequence(root string, k int, constants polarindex.SceneConstants) (Topo
 		if at := readPlace(drag); at != nil {
 			n.At = at
 		}
-		if at, _, ok, err := Store.ShownPlace(nodeDir); err != nil {
-			return spec, fmt.Errorf("node %s grid: %w", id, err)
-		} else if ok {
+		if at, ok := places[id]; ok {
 			n.At = &at
 		}
 		spec.Nodes = append(spec.Nodes, n)
-		links, err := Store.ReadLinks(nodeDir, id)
+		links, _, err := Store.ReadIn(nodeDir)
 		if err != nil {
 			return spec, fmt.Errorf("node %s links: %w", id, err)
 		}
@@ -174,15 +176,14 @@ func dumpSequence(out *bufio.Writer, root string, k int, constants polarindex.Sc
 			n.ID, num(p.Phi), num(p.Theta), num(p.R), num(v.X), num(v.Y), num(v.Z))
 	}
 
+	dumpPairsFile(out, Scenes.TopStepDir(root, k), seed)
+
 	for _, l := range spec.Links {
 
 		d := l.Dir()
 		v := f.Vec(1, d)
-		fmt.Fprintf(out, "  link %s→%s  start φ=%s θ=%s r=%s s=%d   Δ φ=%d θ=%d r=%d s=%d   start+Δ φ=%s θ=%s r=%s   vector x=%s y=%s z=%s\n",
-			l.From, l.To, num(l.Start.Angles().Phi), num(l.Start.Angles().Theta), num(l.Start.R), l.Start.S,
-			l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S, num(d.Phi), num(d.Theta), num(d.R), num(v.X), num(v.Y), num(v.Z))
-		fmt.Fprintf(out, "           increment φ=%d θ=%d r=%d s=%d   lock φ=%d θ=%d   picked=%v  order=%d\n",
-			l.Increment.Phi, l.Increment.Theta, l.Increment.R, l.Increment.S, l.Lock.Phi, l.Lock.Theta, l.Picked, l.Order)
+		fmt.Fprintf(out, "  link %s→%s  Δ sum φ=%d θ=%d r=%d ticks s=%d   direction φ=%s θ=%s r=%s   vector x=%s y=%s z=%s\n",
+			l.From, l.To, l.Delta.Phi, l.Delta.Theta, l.Delta.R, l.Delta.S, num(d.Phi), num(d.Theta), num(d.R), num(v.X), num(v.Y), num(v.Z))
 		if from, ok := seed.Places[l.From]; ok {
 			if to, ok := seed.Places[l.To]; ok {
 				end := f.At(from).Add(v)

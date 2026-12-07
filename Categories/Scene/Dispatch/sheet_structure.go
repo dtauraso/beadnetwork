@@ -12,6 +12,7 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Scenes"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/View"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 func whole(v float64) bool { return v == math.Trunc(v) && !math.IsInf(v, 0) }
@@ -28,8 +29,8 @@ func runSheetStructure(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign 
 			setFrame(md, a.K, *typed)
 		}
 	case Builder.OpNodeRef:
-		ref := m.Col(a.Node).Ref
-		v := sign + map[string]int{Links.KPhi: ref.Phi, Links.KTheta: ref.Theta}[a.K]
+		ref := m.Node(a.Node).Ref
+		v := sign + map[string]int{Axis.Phi: ref.Phi, Axis.Theta: ref.Theta}[a.K]
 		if typed != nil {
 			if !whole(*typed) {
 				md.UI.Builder.Refused = fmt.Sprintf("ref %s %v: not a whole number, so it stays at %d", a.Node, *typed, v-sign)
@@ -39,15 +40,11 @@ func runSheetStructure(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign 
 		}
 		md.sendLink(ctx, a.Node, Links.SetRef{K: a.K, V: v})
 	case Builder.OpConnect:
-		g, ok := m.Grids[a.Node]
-		r := g.ShownCol()
-		if !ok {
-			md.UI.Builder.Refused = fmt.Sprintf("%s→%s: %s has not reported its place yet, so there is nothing to measure the link from", a.Node, a.To, a.Node)
-			return true
+		if m.Pairs != nil {
+			m.Pairs.Connect(ctx, a.Node, a.To)
 		}
-		md.sendLink(ctx, a.To, Links.Connect{From: a.Node, At: r.At})
 	case Builder.OpDisconnect:
-		removeLink(md, a.Node, a.To)
+		removeLink(ctx, md, a.Node, a.To)
 	case Builder.OpNewFold:
 		md.UI.Builder.NewOpen = true
 		md.UI.Builder.FramePop, md.UI.Builder.FrameDraft = false, nil

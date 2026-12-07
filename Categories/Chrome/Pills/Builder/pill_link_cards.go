@@ -2,13 +2,41 @@ package Builder
 
 import (
 	"math"
-	"strconv"
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
+
+const (
+	OpNodeRef    = "node-ref"
+	OpConnect    = "connect"
+	OpDisconnect = "disconnect"
+)
+
+func netData(m Model) *Fill.Net {
+	n := &Fill.Net{IDs: m.Nodes}
+	at := m.Places()
+	for _, id := range m.Nodes {
+		c := m.Frame.At(at[id])
+		ref := m.Node(id).Ref
+		n.Nodes = append(n.Nodes, Fill.NetNode{ID: id, X: float32(c.X), Y: float32(c.Y),
+			Phi:   stepper(itoa(ref.Phi), Act{Op: OpNodeRef, Node: id, K: Axis.Phi}, true),
+			Theta: stepper(itoa(ref.Theta), Act{Op: OpNodeRef, Node: id, K: Axis.Theta}, true)})
+		var row []Fill.NetCell
+		for _, to := range m.Nodes {
+			_, has := m.Link(id, to)
+			cell := Fill.NetCell{Self: to == id, Linked: has, Act: Act{Op: OpConnect, Node: id, To: to}}
+			if has {
+				cell.Act.Op = OpDisconnect
+			}
+			row = append(row, cell)
+		}
+		n.Cells = append(n.Cells, row)
+	}
+	return n
+}
 
 const OpCardScroll = "card-scroll"
 
@@ -44,26 +72,10 @@ func (m *Model) CardWheel(pl Sheet.Layout, x, y, dx, dy float64) bool {
 	return false
 }
 
-func tenths(v float64) string {
-	t := math.Round(v * 10)
-	s := strconv.FormatInt(int64(math.Abs(t))/10, 10)
-	if d := int64(math.Abs(t)) % 10; d != 0 {
-		s += "." + strconv.FormatInt(d, 10)
-	}
-	if t < 0 {
-		s = "-" + s
-	}
-	return s
-}
+type axis struct{ label, k string }
 
-type axis struct {
-	label, k          string
-	at                func(Links.Link) string
-	delta, times, one func(Links.Link) int
-}
+func (a axis) delta(s StepLink) int { return *s.D.At(a.k) }
 
-var axes = []axis{
-	{"φ", Links.KPhi, func(l Links.Link) string { return strconv.Itoa(l.Start.Tick.Phi) }, func(l Links.Link) int { return l.Delta.Phi }, func(l Links.Link) int { return l.Increment.Phi }, func(l Links.Link) int { return l.Start.One.Phi }},
-	{"θ", Links.KTheta, func(l Links.Link) string { return strconv.Itoa(l.Start.Tick.Theta) }, func(l Links.Link) int { return l.Delta.Theta }, func(l Links.Link) int { return l.Increment.Theta }, func(l Links.Link) int { return l.Start.One.Theta }},
-	{"r", Links.KR, func(l Links.Link) string { return tenths(l.Start.R) }, func(l Links.Link) int { return l.Delta.R }, func(l Links.Link) int { return l.Increment.R }, func(l Links.Link) int { return l.Start.One.R }},
-}
+func (a axis) times(s StepLink) int { return *s.Inc.At(a.k) }
+
+var axes = []axis{{"φ", Axis.Phi}, {"θ", Axis.Theta}, {"r", Axis.R}}

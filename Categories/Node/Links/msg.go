@@ -1,5 +1,9 @@
 package Links
 
+import (
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
+)
+
 const All = "*"
 
 type Envelope struct {
@@ -7,26 +11,16 @@ type Envelope struct {
 	Msg any
 }
 
-type StepAll struct {
-	Round   int
-	H       int64
-	K       string
-	Sign    int
-	From    string
-	LockAll Lock
-	FixedR  []string
-}
-
 const KBoth = "both"
 
-type PickReq struct{ From string }
-
-type PickSet struct {
-	From string
-	On   bool
+type Amount struct {
+	Pair string
+	D    Axis.Ints
 }
 
-type Unpick struct{ From string }
+type Select struct {
+	Name string
+}
 
 type SetS struct{ V int }
 
@@ -34,22 +28,8 @@ type SetTickMs struct{ V int }
 
 type Connect struct {
 	From string
-	At   Place
 }
 
-type Linked struct {
+type Disconnect struct {
 	From string
-}
-
-type Put struct {
-	From  string
-	At    Vec3
-	Round int
-}
-
-type Moved struct {
-	ID    string
-	By    Vec3
-	At    Vec3
-	Round int
 }

@@ -35,7 +35,6 @@ func (m *NodeGeometry) frameInputs(row int32) Block.FrameInputs {
 	coplanarEdges, upAxis := m.flags.Flags()
 	topIdx, bottomIdx, normalIdx, receivedIdx, receivedSet, latticePoints := m.tilt.FrameGeometryFields()
 	selected, latchedSel := m.ui.Flags()
-	startVectors, startPicked := m.tilt.StartVectors()
 
 	return Block.FrameInputs{
 		Geom: m.geom,
@@ -57,15 +56,5 @@ func (m *NodeGeometry) frameInputs(row int32) Block.FrameInputs {
 
 		Selected:   selected,
 		LatchedSel: latchedSel,
-
-
-
-
-
-		TickCount:    m.tilt.TickCount(),
-		StartVectors: startVectors,
-		StartPicked:  startPicked,
-		RefVectors:   m.tilt.RefVectors(),
-		Arcs:         m.tilt.Arcs(),
 	}
 }

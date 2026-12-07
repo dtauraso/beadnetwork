@@ -68,8 +68,6 @@ func nodeStateFrom(f NodeFrameInput) NodeState {
 		TopTiltVectorLen: f.TopTiltVectorLen,
 		TopTiltVectorIdx: f.TopTiltVectorIdx,
 		TiltArrows:       f.TiltArrows,
-		TickMarks:        f.TickMarks,
-		AngleArcs:        f.AngleArcs,
 		Selected:         f.Selected,
 		KindID:           f.KindID,
 		LatchedSel:       f.LatchedSel,

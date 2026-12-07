@@ -3,20 +3,31 @@ package Builder
 import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Sheet"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard"
-	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links/Store"
 )
 
 const LinksLabel = "Links"
 
 const (
-	OpLinkStart = "link-start"
 	OpLinkPress = "link-press"
-	OpLinkOne   = "link-one"
 	OpStepShow  = "step-show"
 	OpNetFold   = "network-fold"
 	OpMenu      = "menu"
 )
+
+const (
+	OpFrame  = "frame"
+	OpTickMs = "tick-ms"
+
+	FrameRho    = "rho"
+	FrameTphi   = "tphi"
+	FrameTtheta = "ttheta"
+	FrameCr     = "cr"
+	FrameS      = "s"
+)
+
+func frameAct(k string) Act { return Act{Op: OpFrame, K: k} }
 
 const (
 	menuStep = "step"
@@ -36,17 +47,17 @@ func (m *Model) PressMenu(a Act) {
 	m.Menu = a
 }
 
-func (m Model) allLinks() []Links.Link {
-	var out []Links.Link
-	for _, id := range m.Nodes {
-		out = append(out, m.Col(id).Links()...)
+func (m Model) allLinks() []Link.Link {
+	if m.Pairs == nil {
+		return nil
 	}
+	out := m.Pairs.Read()
 	Store.SortLinks(out)
 	return out
 }
 
-func (m Model) linksTo(id string) []Links.Link {
-	var out []Links.Link
+func (m Model) linksTo(id string) []Link.Link {
+	var out []Link.Link
 	for _, l := range m.allLinks() {
 		if l.To == id {
 			out = append(out, l)

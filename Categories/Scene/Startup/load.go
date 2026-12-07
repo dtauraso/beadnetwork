@@ -3,6 +3,7 @@ package Startup
 import (
 	"context"
 
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 	Ports "github.com/dtauraso/beadnetwork/Categories/Node/Ports"
 
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Topology"
@@ -21,6 +22,7 @@ import (
 
 type Scene struct {
 	Nodes      []BuiltNode
+	Pairs      *Pairs.Pairs
 	Dispatch   *Dispatch.MoveDispatch
 	SpeedSinks SliderPanel.Sinks
 }
@@ -60,18 +62,30 @@ func Load(ctx context.Context, scenePath string, clk clock.Clock) (Scene, error)
 		DestRun: destRun, EdgeRun: edgeRun,
 	}
 
-	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, clk, &speedSinks)
+	seed := Topology.LinkSeed(spec, md.UI.Builder.S, md.UI.Builder.TickMs)
+	rows := map[string]int32{}
+	for row, id := range md.RT.NodeRowTable {
+		if id != "" {
+			rows[id] = int32(row)
+		}
+	}
+	pairs := Pairs.New(seed, scenePath, Scenes.NodesRoot(scenePath), sphere.Center, rows, md.Links)
+	md.MR.FollowCenters(pairs.Centers())
+	nodes, outSink, err := BuildNodes(ctx, spec, md, lines, nodeGeoms, seed, pairs.Inbox(), clk, &speedSinks)
 	if err != nil {
 		return Scene{}, err
 	}
 
 	md.MR.Bind(outSink, destRun, md.RT.EdgeRowForPair)
 	md.UI.Builder.Nodes = md.Links.IDs()
+	md.UI.Builder.Read = md.ReadNode
+	md.UI.Builder.Pairs = pairs
 	md.UI.Builder.ReadNodeSteps()
-	md.ShowStep(ctx)
+	md.Refresh()
 
 	return Scene{
 		Nodes:      nodes,
+		Pairs:      pairs,
 		Dispatch:   md,
 		SpeedSinks: speedSinks,
 	}, nil

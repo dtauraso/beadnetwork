@@ -12,6 +12,8 @@ import (
 	"strings"
 )
 
+const sourceIndex = "scripts/readscene/rules-check/data/go-source.js"
+
 type jsonFunc struct {
 	Name string `json:"name"`
 	File string `json:"file"`
@@ -32,13 +34,17 @@ func receiver(d *ast.FuncDecl) string {
 	return ""
 }
 
-func dumpSource(dir string) int {
-	files, err := filepath.Glob(filepath.Join(dir, "*.go"))
-	if err != nil || len(files) == 0 {
-		fmt.Fprintf(os.Stderr, "readscene -source: no Go files in %q\n", dir)
-		return 1
+func dumpSource(dirs []string) int {
+	var files []string
+	for _, dir := range dirs {
+		got, err := filepath.Glob(filepath.Join(dir, "*.go"))
+		if err != nil || len(got) == 0 {
+			fmt.Fprintf(os.Stderr, "readscene -source: no Go files in %q\n", dir)
+			return 1
+		}
+		sort.Strings(got)
+		files = append(files, got...)
 	}
-	sort.Strings(files)
 	fset := token.NewFileSet()
 	all := []jsonFunc{}
 	for _, path := range files {
@@ -66,9 +72,14 @@ func dumpSource(dir string) int {
 	out := struct {
 		Functions []jsonFunc `json:"functions"`
 	}{all}
-	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
+	b, err := json.Marshal(out)
+	if err == nil {
+		err = os.WriteFile(sourceIndex, append(append([]byte("window.GO_SOURCE = "), b...), '\n'), 0o644)
+	}
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "readscene -source: %v\n", err)
 		return 1
 	}
+	fmt.Fprintf(os.Stderr, "readscene -source: wrote %s (%d functions)\n", sourceIndex, len(all))
 	return 0
 }

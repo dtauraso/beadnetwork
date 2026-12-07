@@ -34,7 +34,6 @@ func (g *NodeGeometry) RunGeometry(ctx context.Context) {
 		g.applyKindPosts()
 		g.applyKindSteps()
 
-
 		g.DeriveOutEdgeGeometry()
 
 		g.writeStreamFrame(g.drainSelfEvents())
@@ -87,28 +86,9 @@ func (g *NodeGeometry) applyKindPosts() {
 	if p.Lattice != nil {
 		g.tilt.SetLatticePoints(*p.Lattice)
 	}
-	if p.Starts != nil {
-		g.tilt.SetStartVectors(*p.Starts, *p.StartPicked)
-	}
-	if p.Refs != nil {
-		g.tilt.SetRefVectors(*p.Refs)
-	}
-	if p.Arcs != nil {
-		g.tilt.SetArcs(*p.Arcs)
-	}
-	if p.Shown != nil {
-		g.outEdges.ShowOnly(*p.Shown)
-	}
-	if p.Ticks != nil {
-		g.tilt.SetTickCount(*p.Ticks)
-	}
 	if p.Center != nil {
 
 		g.msg.ApplyDerived(g.id, *p.Center)
-	}
-	if p.Place != nil {
-		g.geom.Rest = polarindex.Rest(*p.Place)
-		g.ApplyCenter(polarindex.Nearest(*p.Place, g.Constants()))
 	}
 	if p.FromPartner != nil {
 

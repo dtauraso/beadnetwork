@@ -76,14 +76,10 @@
   clock: it is not handed the scene's `Clock`, does not subscribe to the speed slider, and
   never calls `SleepCycle`/`SleepPulse`, so the speed slider and pause do not reach it. Its
   one clock is `clock.HumanTick(Δt)` (`Categories/Clock/human_tick.go`), which counts whole
-  Δt periods of wall time since the one shared epoch. Its goroutine blocks on its inbox OR a
-  timer set to the next human-tick boundary (`clock.NextHumanTickTimer`); a message is taken
-  at once and marked pending, and only when the human tick changes does the node apply what
-  its messages changed, persist it and publish it — so the person sees at most one step per
-  human tick, however many messages arrived during it. Then it posts `h` to its latest-value
-  timing slot (`Links.Mesh.PostTiming`); the Frame pill reads these for how many nodes are
-  behind `h − 1`. This is timing only: the links model is numbered rounds of pure
-  `Peer.Handle` calls, so no result depends on when a node ran. Δt is `view/tick-ms.bin`
+  Δt periods of wall time since the one shared epoch — but the node's own goroutine holds no
+  timer: it blocks on its inbox, a state read or shutdown, and applies, persists and publishes
+  a change when its message arrives, so with nothing happening it never wakes. The human tick
+  paces only its geometry goroutine's drawing, below. Δt is `view/tick-ms.bin`
   (default `MsPerTick`, a whole number of ms ≥ 1), sent to every node as `Links.SetTickMs`.
   The node's geometry goroutine is DECLARED human-tick-only by the kind's builder
   (`NodeGeometry.HumanTicksOnly(Δt)`), before any goroutine starts. That is a mode, not a

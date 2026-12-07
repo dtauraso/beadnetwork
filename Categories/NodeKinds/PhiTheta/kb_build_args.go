@@ -5,6 +5,7 @@ import (
 
 	NodeBuf "github.com/dtauraso/beadnetwork/Categories/Node"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 )
 
 type deps interface {
@@ -12,6 +13,7 @@ type deps interface {
 	LinkInbox(name string) any
 	LinkMesh() any
 	LinkSeed() any
+	PairsInbox() any
 }
 
 type BuildArgs struct {
@@ -45,6 +47,14 @@ func (a BuildArgs) Seed() Links.Seed {
 		panic("PhiTheta.Seed: the scene handed node " + a.Name + " no links seed — Startup.BuildDeps.Seed holds every node's place and link as loaded")
 	}
 	return s
+}
+
+func (a BuildArgs) PairsInbox() chan<- Pairs.Change {
+	in, ok := a.Deps.PairsInbox().(chan<- Pairs.Change)
+	if !ok || in == nil {
+		panic("PhiTheta.PairsInbox: the scene handed node " + a.Name + " no Pairs inbox — Startup.BuildDeps.NodesToPairs is how a node tells Pairs its ref, pair in and place changed")
+	}
+	return in
 }
 
 type kindBuilder struct {

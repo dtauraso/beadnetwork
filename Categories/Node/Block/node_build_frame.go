@@ -1,10 +1,8 @@
 package Block
 
 import (
-	"github.com/dtauraso/beadnetwork/Categories/Node/AngleArcs"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Geom"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors"
-	"github.com/dtauraso/beadnetwork/Categories/Vectors/polar"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 	"math"
 )
@@ -31,17 +29,6 @@ type FrameInputs struct {
 
 	Selected   uint8
 	LatchedSel uint8
-
-
-
-
-
-	TickCount int32
-
-	StartVectors []polar.Polar
-	StartPicked  []bool
-	RefVectors   []Vec3
-	Arcs         []AngleArcs.Angle
 }
 
 func BuildFrame(in FrameInputs) NodeFrameInput {
@@ -64,7 +51,6 @@ func BuildFrame(in FrameInputs) NodeFrameInput {
 	if label == "" {
 		label = in.ID
 	}
-
 
 	return NodeFrameInput{
 		Tick:             in.Tick,
@@ -89,9 +75,7 @@ func BuildFrame(in FrameInputs) NodeFrameInput {
 		BodyMatrix:       fg.BodyMatrix,
 		TopTiltVectorLen: float32(fg.TopTiltVectorLen),
 		TopTiltVectorIdx: fg.TopTiltVectorIdx,
-		TiltArrows:       append(fg.TiltArrows, append(startArrows(in.Geom, fg.Center, in.StartVectors, in.StartPicked), refArrows(in.Geom, fg.Center, in.RefVectors)...)...),
-		TickMarks:        TickMarks(fg.Center, in.Geom.Kind, in.TickCount),
-		AngleArcs:        AngleArcs.Build(in.Selected != 0, fg.Center, Geom.NodeTorusOuterR(in.Geom.Kind), in.Arcs),
+		TiltArrows:       fg.TiltArrows,
 		Selected:         in.Selected,
 		KindID:           in.KindID,
 		LatchedSel:       in.LatchedSel,

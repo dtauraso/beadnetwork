@@ -10,7 +10,6 @@ import (
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/AngleDropdown"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
-	clock "github.com/dtauraso/beadnetwork/Categories/Clock"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/View"
 )
@@ -23,9 +22,6 @@ func applySheetHit(ctx context.Context, md *MoveDispatch, speedSinks SliderPanel
 			md.UI.EmitViewFrame(nil)
 			return
 		}
-	}
-	if h.Part == Sheet.PartBody || h.Part == Sheet.PartUp || h.Part == Sheet.PartDown {
-		md.UI.Builder.NotePick(h.Cell.ArrowAct())
 	}
 	switch h.Part {
 	case Sheet.PartPill:
@@ -73,33 +69,29 @@ func applySheetKey(ctx context.Context, md *MoveDispatch, key string) bool {
 	return err != nil || (ok && md.UI.Builder.Refused != "")
 }
 
-func (md *MoveDispatch) stopPlayFor(ctx context.Context, a Sheet.Act) {
-	if a.Op == Builder.OpAllPlay || a.Op == Builder.OpAllScale || a.Op == Builder.OpToastClose || a.Op == Builder.OpFolderPlay {
+func (md *MoveDispatch) stopPlayFor(a Sheet.Act) {
+	if a.Op == Builder.OpAllScale || a.Op == Builder.OpToastClose || a.Op == Builder.OpFolderPlay {
 		return
 	}
-	md.stopPlay(ctx)
+	md.UI.Builder.StopPlay()
 }
 
 func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, typed *float64) {
-	if a.Op == Builder.OpLinkGap {
-		return
-	}
-	if a.Op == Builder.OpLinkPickOpen {
-		a = md.UI.Builder.PickOpen(a)
-	}
-	md.UI.Builder.Refused = md.UI.Builder.PickLoop(a)
-	if md.UI.Builder.Refused != "" {
-		return
-	}
-	md.stopPlayFor(ctx, a)
+	md.stopPlayFor(a)
 	if a.Op != Builder.OpToastClose {
 		md.UI.Builder.Pressed = a
 	}
-	if Builder.IsStepEdit(a) {
-		if !Builder.IsStartEdit(a) {
-			md.showFor(ctx, a.I)
+	if Builder.IsAmountEdit(a) {
+		m := &md.UI.Builder
+		refused, err := m.AmountEdit(a, sign, typed)
+		if err != nil {
+			View.LogPersistErr("sheet_step_amount", m.Root, err)
 		}
-		md.sendAfterWalk(ctx, a.To, Builder.StepEditOf(a, sign, typed))
+		if refused != "" {
+			m.Refused = refused
+		}
+		md.persistStep()
+		md.ShowStep(ctx)
 		return
 	}
 	if Builder.IsStepHead(a) {
@@ -122,17 +114,15 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 	case AngleDropdown.OpLattice:
 		setLatticeStep(md, sign, typed)
 	case Builder.OpFolderPlay:
-		md.runFolderPlay(ctx)
+		md.runFolderPlay()
 	case Builder.OpCardFold:
 		md.UI.Builder.ToggleCard(a)
+		md.sendLink(ctx, a.To, Links.Select{Name: a.Node + "→" + a.To})
 	case Builder.OpStepFold:
 		md.UI.Builder.ToggleStepFold(a.I)
 	case Builder.OpStepShow:
-		was := md.UI.Builder.StepShown()
 		md.UI.Builder.ShowStep(a, sign)
-		if md.UI.Builder.StepShown() != was {
-			md.ShowStep(ctx)
-		}
+		md.ShowStep(ctx)
 	case Builder.OpToastClose:
 		md.UI.Builder.Refused = ""
 	case Builder.OpNetFold:
@@ -141,20 +131,11 @@ func runSheetAct(ctx context.Context, md *MoveDispatch, a Sheet.Act, sign int, t
 		}
 		md.UI.Builder.NewOpen = false
 		md.UI.Builder.FramePop, md.UI.Builder.FrameDraft = false, nil
-	case Builder.OpStartFold:
-		md.UI.Builder.StartOpen = !md.UI.Builder.StartOpen
 	case Pills.OpOverlay, Pills.OpOverlayBoth:
 		applyOverlayAct(md, a)
 	}
 }
 
-func (md *MoveDispatch) Settle(ctx context.Context) { md.stepFrom(ctx, "", Links.KBoth, 0) }
-
-func (md *MoveDispatch) stepFrom(ctx context.Context, from, k string, sign int) {
-	m := &md.UI.Builder
-	m.Step.Round++
-	h := clock.HumanTick(m.TickMs)
-	for _, id := range m.Nodes {
-		md.sendLink(ctx, id, Links.StepAll{Round: m.Step.Round, H: h, K: k, Sign: sign, From: from, LockAll: m.StepOf(from).Locks(), FixedR: m.ManyIn()})
-	}
+func (md *MoveDispatch) Settle(ctx context.Context) {
+	md.UI.Builder.Step.Round++
 }

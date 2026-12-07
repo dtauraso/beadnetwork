@@ -3,10 +3,13 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Pairs"
 	"github.com/dtauraso/beadnetwork/Categories/Scene/Topology"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 	"github.com/dtauraso/beadnetwork/Categories/Vectors/polarindex"
 )
 
@@ -24,14 +27,14 @@ type jsonRun struct {
 }
 
 var (
-	phiUp   = jsonButton{Links.KPhi, 1}
-	thetaUp = jsonButton{Links.KTheta, 1}
-	rUp     = jsonButton{Links.KR, 1}
+	phiUp   = jsonButton{Axis.Phi, 1}
+	thetaUp = jsonButton{Axis.Theta, 1}
+	rUp     = jsonButton{Axis.R, 1}
 )
 
 var singles = []jsonButton{
-	{Links.KPhi, 1}, {Links.KPhi, -1}, {Links.KTheta, 1}, {Links.KTheta, -1},
-	{Links.KR, 1}, {Links.KR, -1}, {Links.KBoth, 1}, {Links.KBoth, -1},
+	{Axis.Phi, 1}, {Axis.Phi, -1}, {Axis.Theta, 1}, {Axis.Theta, -1},
+	{Axis.R, 1}, {Axis.R, -1}, {Links.KBoth, 1}, {Links.KBoth, -1},
 }
 
 var orders = [][]jsonButton{
@@ -39,9 +42,14 @@ var orders = [][]jsonButton{
 	{thetaUp, rUp, phiUp}, {rUp, phiUp, thetaUp}, {rUp, thetaUp, phiUp},
 }
 
-type queued struct {
-	to  string
-	msg any
+func pressed(b jsonButton) Axis.Ints {
+	var d Axis.Ints
+	if b.K == Links.KBoth {
+		d.Phi, d.Theta = b.Sign, b.Sign
+		return d
+	}
+	*d.At(b.K) = b.Sign
+	return d
 }
 
 func run(seed Links.Seed, ids []string, presses []jsonButton) (Links.Seed, []string) {
@@ -49,51 +57,38 @@ func run(seed Links.Seed, ids []string, presses []jsonButton) (Links.Seed, []str
 	for _, id := range ids {
 		peers[id] = Links.NewPeer(id, seed)
 	}
-	for round, b := range presses {
-		var queue []queued
-		for _, id := range ids {
-			queue = append(queue, queued{id, Links.StepAll{Round: round + 1, K: b.K, Sign: b.Sign}})
-		}
-		for len(queue) > 0 {
-			q := queue[0]
-			queue = queue[1:]
-			p, ok := peers[q.to]
-			if !ok {
+	places := maps.Clone(seed.Places)
+	for _, b := range presses {
+		for _, l := range seed.Links {
+			p, ok := peers[l.To]
+			from, placed := places[l.From]
+			if !ok || !placed {
 				continue
 			}
-			for _, e := range p.Handle(q.msg) {
-				if e.To != Links.All {
-					queue = append(queue, queued{e.To, e.Msg})
-					continue
-				}
-				for _, id := range ids {
-					if id != q.to {
-						queue = append(queue, queued{id, e.Msg})
-					}
+			p.Handle(Links.Amount{Pair: l.Name(), D: pressed(b)})
+			for _, m := range p.Ins() {
+				if m.Name() == l.Name() {
+					places[l.To] = Pairs.Place(seed.Frame, from, seed.Refs[l.From], m, places[l.To])
 				}
 			}
 		}
 	}
-	return collect(seed, ids, peers)
+	return collect(seed, ids, peers, places)
 }
 
-func collect(seed Links.Seed, ids []string, peers map[string]*Links.Peer) (Links.Seed, []string) {
-	after := Links.Seed{Frame: seed.Frame, Places: map[string]Links.Place{}, S: seed.S}
+func collect(seed Links.Seed, ids []string, peers map[string]*Links.Peer, places map[string]Links.Place) (Links.Seed, []string) {
+	after := Links.Seed{Frame: seed.Frame, Places: places, S: seed.S}
 	refused := []string{}
 	for _, id := range ids {
 		p := peers[id]
-		c := p.TakeChanges()
-		if c.Refused != "" {
+		if c := p.TakeChanges(); c.Refused != "" {
 			refused = append(refused, c.Refused)
-		}
-		if _, had := seed.Places[id]; had || c.Place {
-			after.Places[id] = *p.At
 		}
 		after.S = p.S
 	}
 	for _, l := range seed.Links {
 		if p, ok := peers[l.To]; ok {
-			for _, m := range p.Links() {
+			for _, m := range p.Ins() {
 				if m.From == l.From {
 					l = m
 				}

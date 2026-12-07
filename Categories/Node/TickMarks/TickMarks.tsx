@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { ownerCounts } from "../../Scene/read/owner-counts";
-import { nodeBytes } from "../Block/read/node-leaves";
+import { pairsBytes } from "../Pairs/pairs-leaves";
 import { overlayFlag } from "../../Scene/View/Flags/overlay-flags";
 
 const TICK_COLOR = "#8a8a8a";
@@ -16,31 +15,24 @@ export function TickMarks() {
   }, []);
 
   useFrame(() => {
-    const { nodes } = ownerCounts();
-    let total = 0;
-    for (let row = 0; row < nodes; row++) {
-      const col = nodeBytes(row, "tickX0");
-      if (col) total += col.byteLength / 4;
-    }
+    const cols = COLUMNS.map((n) => pairsBytes(n));
+    const theta = pairsBytes("tickTheta");
+    const count = cols[0] ? cols[0].byteLength / 4 : 0;
 
-    if (holder.positions.length < total * 6) {
-      holder.positions = new Float32Array(Math.ceil(total * 1.5) * 6);
+    if (holder.positions.length < count * 6) {
+      holder.positions = new Float32Array(Math.ceil(count * 1.5) * 6);
       geometry.setAttribute("position", new THREE.BufferAttribute(holder.positions, 3));
     }
 
-    const phi = overlayFlag("phiTicks");
-    const theta = overlayFlag("thetaTicks");
+    const showPhi = overlayFlag("phiTicks");
+    const showTheta = overlayFlag("thetaTicks");
     let out = 0;
-    for (let row = 0; row < nodes; row++) {
-      const cols = COLUMNS.map((n) => nodeBytes(row, n));
-      const count = cols[0] ? cols[0].byteLength / 4 : 0;
-      const half = count / 2;
-      for (let i = 0; i < count; i++) {
-        if (i < half ? !phi : !theta) continue;
-        for (let c = 0; c < 6; c++) {
-          const col = cols[c];
-          holder.positions[out++] = col && col.byteLength >= i * 4 + 4 ? col.getFloat32(i * 4, true) : 0;
-        }
+    for (let i = 0; i < count; i++) {
+      const isTheta = theta && theta.byteLength > i ? theta.getUint8(i) === 1 : false;
+      if (isTheta ? !showTheta : !showPhi) continue;
+      for (let c = 0; c < 6; c++) {
+        const col = cols[c];
+        holder.positions[out++] = col && col.byteLength >= i * 4 + 4 ? col.getFloat32(i * 4, true) : 0;
       }
     }
 

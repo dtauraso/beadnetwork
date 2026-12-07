@@ -3,8 +3,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { ownerCounts } from "../../Scene/read/owner-counts";
 import {
-  tiltArrowBytes, TILT_SHAFT_NAMES, TILT_HEAD_NAMES,
+  tiltArrowBytes, pairsArrowBytes, TILT_SHAFT_NAMES, TILT_HEAD_NAMES,
 } from "./tilt-leaves";
+import type { TiltValueName } from "./tilt-values-gen";
 
 const VECTOR_COLOR = "#FF2E88";
 
@@ -12,13 +13,10 @@ const RECEIVED_VECTOR_COLOR = "#00E5FF";
 
 const START_VECTOR_COLOR = "#9C5CFF";
 
-const STILL_VECTOR_COLOR = "#4A3F66";
-
 const REF_VECTOR_COLOR = "#FFD23F";
 
 const ARROW_RECEIVED = 1;
 const ARROW_START = 2;
-const ARROW_START_STILL = 3;
 const ARROW_REF = 4;
 
 function copyMatrix(
@@ -37,8 +35,6 @@ function copyMatrix(
 export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { capacity: number; receivedCapacity: number; startCapacity: number }) {
   const startShaftRef = useRef<THREE.InstancedMesh>(null);
   const startHeadRef = useRef<THREE.InstancedMesh>(null);
-  const stillShaftRef = useRef<THREE.InstancedMesh>(null);
-  const stillHeadRef = useRef<THREE.InstancedMesh>(null);
   const refShaftRef = useRef<THREE.InstancedMesh>(null);
   const refHeadRef = useRef<THREE.InstancedMesh>(null);
   const shaftRef = useRef<THREE.InstancedMesh>(null);
@@ -53,24 +49,20 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
     const receivedHead = receivedHeadRef.current;
     const startShaft = startShaftRef.current;
     const startHead = startHeadRef.current;
-    const stillShaft = stillShaftRef.current;
-    const stillHead = stillHeadRef.current;
     const refShaft = refShaftRef.current;
     const refHead = refHeadRef.current;
-    if (!shaft || !head || !receivedShaft || !receivedHead || !startShaft || !startHead || !stillShaft || !stillHead || !refShaft || !refHead) return;
+    if (!shaft || !head || !receivedShaft || !receivedHead || !startShaft || !startHead || !refShaft || !refHead) return;
     let startDrawn = 0;
-    let stillDrawn = 0;
     let refDrawn = 0;
 
     let drawn = 0;
     let receivedDrawn = 0;
 
-    const { nodes } = ownerCounts();
-    for (let row = 0; row < nodes; row++) {
-      const received = tiltArrowBytes(row, "received");
-      if (!received || received.byteLength === 0) continue;
-      const shaftCols = TILT_SHAFT_NAMES.map((n) => tiltArrowBytes(row, n));
-      const headCols = TILT_HEAD_NAMES.map((n) => tiltArrowBytes(row, n));
+    const draw = (bytes: (name: TiltValueName) => DataView | undefined): void => {
+      const received = bytes("received");
+      if (!received || received.byteLength === 0) return;
+      const shaftCols = TILT_SHAFT_NAMES.map(bytes);
+      const headCols = TILT_HEAD_NAMES.map(bytes);
 
       for (let arrow = 0; arrow < received.byteLength; arrow++) {
         const kind = received.getUint8(arrow);
@@ -88,13 +80,6 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
           refDrawn++;
           continue;
         }
-        if (kind === ARROW_START_STILL) {
-          if (stillDrawn >= startCapacity) continue;
-          copyMatrix(shaftCols, arrow, stillShaft, stillDrawn);
-          copyMatrix(headCols, arrow, stillHead, stillDrawn);
-          stillDrawn++;
-          continue;
-        }
         if (kind === ARROW_RECEIVED) {
           if (receivedDrawn >= receivedCapacity) continue;
           copyMatrix(shaftCols, arrow, receivedShaft, receivedDrawn);
@@ -107,7 +92,11 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
         copyMatrix(headCols, arrow, head, drawn);
         drawn++;
       }
-    }
+    };
+
+    const { nodes } = ownerCounts();
+    for (let row = 0; row < nodes; row++) draw((name) => tiltArrowBytes(row, name));
+    draw(pairsArrowBytes);
 
     shaft.count = drawn;
     head.count = drawn;
@@ -121,10 +110,6 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
     startHead.count = startDrawn;
     startShaft.instanceMatrix.needsUpdate = true;
     startHead.instanceMatrix.needsUpdate = true;
-    stillShaft.count = stillDrawn;
-    stillHead.count = stillDrawn;
-    stillShaft.instanceMatrix.needsUpdate = true;
-    stillHead.instanceMatrix.needsUpdate = true;
     refShaft.count = refDrawn;
     refHead.count = refDrawn;
     refShaft.instanceMatrix.needsUpdate = true;
@@ -157,14 +142,6 @@ export function TiltVectors({ capacity, receivedCapacity, startCapacity }: { cap
       <instancedMesh ref={startHeadRef} args={[undefined, undefined, startCapacity]} frustumCulled={false} raycast={() => null}>
         <coneGeometry args={[1, 1, 14]} />
         <meshBasicMaterial color={START_VECTOR_COLOR} />
-      </instancedMesh>
-      <instancedMesh ref={stillShaftRef} args={[undefined, undefined, startCapacity]} frustumCulled={false} raycast={() => null}>
-        <cylinderGeometry args={[1, 1, 1, 12]} />
-        <meshBasicMaterial color={STILL_VECTOR_COLOR} />
-      </instancedMesh>
-      <instancedMesh ref={stillHeadRef} args={[undefined, undefined, startCapacity]} frustumCulled={false} raycast={() => null}>
-        <coneGeometry args={[1, 1, 14]} />
-        <meshBasicMaterial color={STILL_VECTOR_COLOR} />
       </instancedMesh>
       <instancedMesh ref={refShaftRef} args={[undefined, undefined, startCapacity]} frustumCulled={false} raycast={() => null}>
         <cylinderGeometry args={[1, 1, 1, 12]} />

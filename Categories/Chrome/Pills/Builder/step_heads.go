@@ -4,7 +4,6 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/StepStore"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
@@ -16,40 +15,26 @@ type StepNode struct {
 	ID   string
 }
 
-func (m Model) stepActive(step int) []StepEdge {
+func (m Model) activeAt(p []int) []StepEdge {
 	var out []StepEdge
 	for _, l := range m.allLinks() {
-		e := StepEdge{step, l.From, l.To}
-		if m.StepPicked(step, l) {
-			out = append(out, e)
-		}
+		out = append(out, StepEdge{p[len(p)-1], l.From, l.To})
 	}
 	return out
+}
+
+func (m Model) stepActive(step int) []StepEdge {
+	if m.StepIsParent(step) {
+		return nil
+	}
+	return m.activeAt(m.stepPath(step))
 }
 
 func IsStepHead(a Act) bool {
-	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllOne || a.Op == OpAllScale || a.Op == OpAllPlay)
+	return a.I > 0 && (a.Op == OpAllLocks || a.Op == OpAllBoth || a.Op == OpAllLock || a.Op == OpAllLockCycle || a.Op == OpAllInc || a.Op == OpAllScale)
 }
 
-type HeadEdit struct {
-	To   string
-	Edit Links.StepEdit
-}
-
-func (m *Model) stepHeadEdits(step int, op, k string, sign int, locks Links.Lock) []HeadEdit {
-	if sign == 0 {
-		return nil
-	}
-	var out []HeadEdit
-	many := m.ManyIn()
-	for _, e := range m.stepActive(step) {
-		fixed := slices.Contains(many, e.To) || slices.Contains(many, e.From)
-		out = append(out, HeadEdit{To: e.To, Edit: Links.StepEdit{Step: step, From: e.From, Op: op, K: k, Sign: sign, Locks: locks, FixedR: fixed}})
-	}
-	return out
-}
-
-func (m *Model) StepHeadEdit(a Act, sign int) []HeadEdit {
+func (m *Model) StepHeadEdit(a Act, sign int) (string, error) {
 	st := m.StepHead(a.I)
 	switch a.Op {
 	case OpAllLockCycle:
@@ -63,17 +48,15 @@ func (m *Model) StepHeadEdit(a Act, sign int) []HeadEdit {
 			*on, *way = false, 1
 		}
 		st.Both = st.Both && !*on
-		return nil
+		return "", nil
 	case OpAllLocks:
 		st.ToggleBoth()
-		return nil
+		return "", nil
 	case OpAllScale:
 		st.Scale = max(1, st.PlayScale()+sign)
-		return nil
+		return "", nil
 	case OpAllInc:
-		return m.stepHeadEdits(a.I, Links.EditHeadInc, a.K, sign, Links.Lock{})
-	case OpAllOne:
-		return m.stepHeadEdits(a.I, Links.EditHeadOne, a.K, sign, Links.Lock{})
+		return m.headEdit(a.I, a.Op, a.K, sign, StepStore.Lock{})
 	case OpAllLock:
 		way, on := st.At(a.K)
 		switch {
@@ -82,123 +65,56 @@ func (m *Model) StepHeadEdit(a Act, sign int) []HeadEdit {
 			st.Both = st.Both && !*on
 		case *on:
 			*way = sign
-			return m.stepHeadEdits(a.I, Links.EditHead, a.K, sign, st.Locks())
+			return m.headEdit(a.I, OpAllLock, a.K, sign, st.Locks())
 		default:
-			return m.stepHeadEdits(a.I, Links.EditHead, a.K, sign, st.Locks())
+			return m.headEdit(a.I, OpAllLock, a.K, sign, st.Locks())
 		}
 		if *way == 0 {
 			*way = 1
 		}
-		return nil
+		return "", nil
 	}
 	if sign == 0 {
 		sign = a.Sign
 	}
-	return m.stepHeadEdits(a.I, Links.EditHead, Links.KBoth, sign, st.Locks())
+	return m.headEdit(a.I, OpAllBoth, Links.KBoth, sign, st.Locks())
 }
 
-const (
-	OpAllPlay  = "all-play"
-	OpAllScale = "all-scale"
-)
+const OpAllScale = "all-scale"
 
 type Play struct {
-	Step int
-	K, N int
-	At   int64
+	Path        []int
+	K, N, Scale int
+	At          int64
 }
 
-func (m Model) PlayPresses(step int) int {
-	presses := 0
-	for _, e := range m.stepActive(step) {
-		if l, ok := m.gridLink(e); ok {
-			presses = max(presses, l.Presses())
-		}
+func (m Model) presses(p []int) int {
+	n := 0
+	for _, e := range m.activeAt(p) {
+		n = max(n, m.amountAt(p, Edge{From: e.From, To: e.To}).Presses())
 	}
-	return presses
+	return n
 }
 
-func (m Model) playEdits(step, press, of int) []HeadEdit {
-	var out []HeadEdit
-	for _, e := range m.stepActive(step) {
-		out = append(out, HeadEdit{To: e.To, Edit: Links.StepEdit{Step: step, From: e.From, Op: Links.EditPlay, Press: press, Of: of}})
-	}
-	return out
+func scaleOf(m Model, step int) Fill.Lock {
+	s := itoa(m.HeadOf(step).PlayScale())
+	return Fill.Lock{Axis: "×" + s, Value: s, Press: Act{Op: OpAllScale, I: step}}
 }
 
-func (m Model) Playing(step int) bool { return m.Play != nil && m.Play.Step == step }
-
-func playOf(m Model, step int) Fill.Lock {
-	glyph := "▶"
-	if m.Playing(step) {
-		glyph = "■ " + itoa(m.Play.K) + "/" + itoa(m.Play.N)
+func (m Model) scaleAt(p []int) int {
+	level := StepStore.LevelOf(p[:len(p)-1])
+	if level == m.Level {
+		return m.HeadOf(p[len(p)-1]).PlayScale()
 	}
-	return Fill.Lock{Label: glyph, Axis: "×" + itoa(m.HeadOf(step).PlayScale()), Value: itoa(m.HeadOf(step).PlayScale()), On: m.Playing(step),
-		Cycle: Act{Op: OpAllPlay, I: step}, Press: Act{Op: OpAllScale, I: step}}
+	return StepStore.ReadStep(m.stepDir(p)).PlayScale()
 }
 
-func (m *Model) StartPlay(step int, now int64) {
-	m.Play = &Play{Step: step, N: max(1, m.PlayPresses(step)*m.HeadOf(step).PlayScale()), At: now + 2}
-}
-
-const OpFolderPlay = "folder-play"
-
-type FolderRun struct {
-	Steps []int
-	I     int
-}
-
-func (m Model) folderPlayChip() *Board.Chip {
-	c := Board.Chip{Label: "▶", Act: Act{Op: OpFolderPlay}}
-	if f := m.Folder; f != nil {
-		c.Label, c.Lit = "■ step "+itoa(f.I+1)+"/"+itoa(len(f.Steps)), true
+func (m *Model) startRun(p []int, now int64) {
+	if level := StepStore.LevelOf(p[:len(p)-1]); level == m.Level {
+		m.ShownStep, m.StepClosed = p[len(p)-1], false
 	}
-	return &c
-}
-
-func (m *Model) StartFolder() int {
-	m.Folder = &FolderRun{Steps: slices.Clone(m.Numbers())}
-	return m.Folder.Steps[0]
-}
-
-func (m *Model) NextFolderStep() (int, bool) {
-	f := m.Folder
-	if f == nil || m.Play != nil {
-		return 0, false
-	}
-	if f.I++; f.I >= len(f.Steps) {
-		m.Folder = nil
-		return 0, false
-	}
-	return f.Steps[f.I], true
-}
-
-func (m *Model) StopPlay() (end []HeadEdit, was bool) {
-	folder := m.Folder != nil
-	m.Folder = nil
-	p := m.Play
-	if p == nil {
-		return nil, folder
-	}
-	m.Play = nil
-	if p.K > 0 {
-		end = m.playEdits(p.Step, p.N, p.N)
-	}
-	return end, true
-}
-
-func (m *Model) PlayTick(now int64) ([]HeadEdit, bool) {
-	p := m.Play
-	if p == nil || now < p.At || m.Walking() {
-		return nil, false
-	}
-	p.At = now + 1
-	edits := m.playEdits(p.Step, p.K, p.N)
-	if p.K >= p.N {
-		m.Play = nil
-	}
-	p.K++
-	return edits, true
+	scale := m.scaleAt(p)
+	m.Play = &Play{Path: slices.Clone(p), N: max(1, m.presses(p)*scale), Scale: scale, At: now + 2}
 }
 
 const FileNetworkOpen = "network-open.bin"
@@ -224,4 +140,5 @@ func (m *Model) ReadNodeSteps() {
 			m.StepHead(step)
 		}
 	}
+	m.ReadAmounts()
 }

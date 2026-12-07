@@ -7,7 +7,9 @@ import (
 
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Panels/Board"
 	"github.com/dtauraso/beadnetwork/Categories/Chrome/Pills/Builder/LinksBoard/Fill"
+	"github.com/dtauraso/beadnetwork/Categories/Node/Link"
 	"github.com/dtauraso/beadnetwork/Categories/Node/Links"
+	"github.com/dtauraso/beadnetwork/Categories/Vectors/Axis"
 )
 
 const (
@@ -20,7 +22,7 @@ const (
 
 type NewNode struct {
 	Center string
-	At     Links.Angles
+	At     Link.Angles
 	Set    bool
 }
 
@@ -34,22 +36,22 @@ func (m Model) NewCenter() string {
 	return m.Nodes[0]
 }
 
-func (m Model) newAt() Links.Angles {
+func (m Model) newAt() Link.Angles {
 	if !m.New.Set {
-		return Links.Angles{R: 1}
+		return Link.Angles{R: 1}
 	}
 	return m.New.At
 }
 
 func (m Model) NewPlace() Links.Place {
-	col := m.Col(m.NewCenter())
-	v := Links.RefTurn(col.Ref).Rotate(m.Frame.Vec(1, m.newAt()))
-	return m.Frame.GridAt(m.Frame.At(col.At).Add(v))
+	id := m.NewCenter()
+	v := Links.RefTurn(m.Node(id).Ref).Rotate(m.Frame.Vec(1, m.newAt()))
+	return m.Frame.GridAt(m.Frame.At(m.Places()[id]).Add(v))
 }
 
 func (m *Model) NewEdit(a Act, sign int, typed *float64) {
 	at := m.newAt()
-	v := map[string]*float64{Links.KR: &at.R, Links.KPhi: &at.Phi, Links.KTheta: &at.Theta}[a.K]
+	v := map[string]*float64{Axis.R: &at.R, Axis.Phi: &at.Phi, Axis.Theta: &at.Theta}[a.K]
 	if v == nil {
 		return
 	}
@@ -57,11 +59,11 @@ func (m *Model) NewEdit(a Act, sign int, typed *float64) {
 	if typed != nil {
 		next = *typed
 	}
-	if a.K != Links.KR && next != math.Trunc(next) {
-		m.Refused = fmt.Sprintf("new node %s %v: not a whole number of ticks, so it stays at %v", map[string]string{Links.KPhi: "φ", Links.KTheta: "θ"}[a.K], next, *v)
+	if a.K != Axis.R && next != math.Trunc(next) {
+		m.Refused = fmt.Sprintf("new node %s %v: not a whole number of ticks, so it stays at %v", map[string]string{Axis.Phi: "φ", Axis.Theta: "θ"}[a.K], next, *v)
 		return
 	}
-	if a.K == Links.KR && next < 0 {
+	if a.K == Axis.R && next < 0 {
 		m.Refused = fmt.Sprintf("new node r %v: it must not be below 0, so it stays at %v", next, *v)
 		return
 	}
@@ -79,6 +81,6 @@ func newNodeData(m Model) *Fill.NewNode {
 	field := func(k string, v float64, label string) Fill.NetField {
 		return Fill.NetField{Name: label, Field: Board.Field{Value: Num(v), Fit: "000.00", Act: Act{Op: OpNewAt, K: k}}}
 	}
-	n.At = []Fill.NetField{field(Links.KPhi, at.Phi, "φ"), field(Links.KTheta, at.Theta, "θ"), field(Links.KR, at.R, "r")}
+	n.At = []Fill.NetField{field(Axis.Phi, at.Phi, "φ"), field(Axis.Theta, at.Theta, "θ"), field(Axis.R, at.R, "r")}
 	return n
 }

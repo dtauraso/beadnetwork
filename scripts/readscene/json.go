@@ -17,19 +17,6 @@ type jsonAngles struct {
 	R     float64 `json:"r"`
 }
 
-type jsonTicks struct {
-	Phi   int `json:"phi"`
-	Theta int `json:"theta"`
-	R     int `json:"r"`
-}
-
-type jsonCount struct {
-	Phi   int `json:"phi"`
-	Theta int `json:"theta"`
-	R     int `json:"r"`
-	S     int `json:"s"`
-}
-
 type jsonFrame struct {
 	Rho           float64 `json:"rho"`
 	ConstantR     float64 `json:"constantR"`
@@ -44,13 +31,10 @@ type jsonNode struct {
 }
 
 type jsonLink struct {
-	From      string     `json:"from"`
-	To        string     `json:"to"`
-	Start     jsonAngles `json:"start"`
-	Delta     jsonCount  `json:"delta"`
-	Increment jsonCount  `json:"increment"`
-	Lock      jsonTicks  `json:"lock"`
-	Picked    bool       `json:"picked"`
+	From  string     `json:"from"`
+	To    string     `json:"to"`
+	Delta jsonAngles `json:"delta"`
+	S     int        `json:"s"`
 }
 
 type jsonSequence struct {
@@ -75,11 +59,8 @@ func sequenceJSON(root string, k int, spec Topology.TopoSpec, seed Links.Seed) j
 	}
 	for _, l := range seed.Links {
 		js.Links = append(js.Links, jsonLink{From: l.From, To: l.To,
-			Start:     jsonAngles{Phi: l.Start.Angles().Phi, Theta: l.Start.Angles().Theta, R: l.Start.R},
-			Delta:     jsonCount(l.Delta),
-			Increment: jsonCount(l.Increment),
-			Lock:      jsonTicks{Phi: l.Lock.Phi, Theta: l.Lock.Theta, R: l.Lock.R},
-			Picked:    l.Picked})
+			Delta: jsonAngles(l.Delta.Angles()),
+			S:     l.Delta.S})
 	}
 	return js
 }
