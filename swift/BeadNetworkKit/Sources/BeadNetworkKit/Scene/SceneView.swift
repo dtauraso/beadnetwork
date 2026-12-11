@@ -6,7 +6,11 @@ final class SceneEntities {
     var drawn: Pairs.Drawn?
     var version = 0
     var shown = -1
+    var viewpoint: Camera.Viewpoint
+    var heightPx = 0.0
+    var placed: (Camera.Viewpoint, Double)?
     let root = Entity()
+    let camera = Entity()
     let center = ModelEntity(mesh: .generateSphere(radius: 3), materials: [UnlitMaterial(color: .gray)])
     var nodes: [String: ModelEntity] = [:]
     var update: EventSubscription?
@@ -14,6 +18,30 @@ final class SceneEntities {
     static let nodeRadius: Float = 400 / 27
     let nodeMesh = MeshResource.generateSphere(radius: nodeRadius)
     let nodeMaterial = SimpleMaterial(color: .systemTeal, isMetallic: false)
+
+    init(viewpoint: Camera.Viewpoint) {
+        self.viewpoint = viewpoint
+    }
+
+    func frame() {
+        placeCamera()
+        show()
+    }
+
+    func placeCamera() {
+        if let p = placed, p.0 == viewpoint, p.1 == heightPx {
+            return
+        }
+        placed = (viewpoint, heightPx)
+        let v = viewpoint
+        let up = Camera.anglesToWorldOffset(1, v.up.phi, v.up.theta).normalize()
+        camera.look(at: SIMD3<Float>(v.pivot), from: SIMD3<Float>(Camera.eyeOf(v)), upVector: SIMD3<Float>(up), relativeTo: nil)
+        camera.components.set(PerspectiveCameraComponent(
+            near: 0.1, far: 20000,
+            fieldOfViewInDegrees: Float(Camera.fovDegForHeight(heightPx)),
+            fieldOfViewOrientation: .vertical
+        ))
+    }
 
     func show() {
         guard version != shown, let d = drawn else {
@@ -48,26 +76,30 @@ extension SIMD3 where Scalar == Float {
 
 public struct SceneView: View {
     let scene: Startup.Scene
-    let sphere: Startup.SceneSphere?
-    @State private var entities = SceneEntities()
+    @State private var entities: SceneEntities
 
     public init(scene: Startup.Scene) {
         self.scene = scene
-        sphere = Startup.loadSceneSphere(scene.path)
+        _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path)))
     }
 
     public var body: some View {
-        RealityView { content in
-            content.camera = .virtual
-            let e = entities
-            e.root.addChild(e.center)
-            e.root.addChild(camera())
-            let light = DirectionalLight()
-            light.look(at: .zero, from: [200, 300, 400], relativeTo: nil)
-            e.root.addChild(light)
-            content.add(e.root)
-            e.update = content.subscribe(to: SceneEvents.Update.self) { _ in
-                MainActor.assumeIsolated { e.show() }
+        GeometryReader { geo in
+            RealityView { content in
+                content.camera = .virtual
+                let e = entities
+                e.root.addChild(e.center)
+                e.root.addChild(e.camera)
+                let light = DirectionalLight()
+                light.look(at: .zero, from: [200, 300, 400], relativeTo: nil)
+                e.root.addChild(light)
+                content.add(e.root)
+                e.update = content.subscribe(to: SceneEvents.Update.self) { _ in
+                    MainActor.assumeIsolated { e.frame() }
+                }
+            }
+            .onChange(of: geo.size.height, initial: true) { _, h in
+                entities.heightPx = Double(h)
             }
         }
         .ignoresSafeArea()
@@ -77,14 +109,5 @@ public struct SceneView: View {
                 entities.version += 1
             }
         }
-    }
-
-    func camera() -> Entity {
-        let at = SIMD3<Float>(sphere?.center ?? .zero)
-        let reach = Float(max(sphere?.radius ?? 100, 1)) * 3
-        let cam = Entity()
-        cam.components.set(PerspectiveCameraComponent(near: 0.1, far: 20000, fieldOfViewInDegrees: 60))
-        cam.look(at: at, from: at + [0, 0, reach], relativeTo: nil)
-        return cam
     }
 }
