@@ -20,7 +20,7 @@ final class SceneEntities {
     let labels = LabelEntities()
     let lights = SceneEnvironment.Lights()
 
-    static let nodeRadius: Float = 400 / 27
+    static let nodeRadius = Float(Geom.nodeRadius("PhiTheta"))
 
     init(viewpoint: Camera.Viewpoint) {
         self.viewpoint = viewpoint
