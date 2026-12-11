@@ -8,8 +8,7 @@ public enum NodeShape {
     public static let ringRoughness: Float = 0.6
 
     @MainActor
-    static func ringMesh(_ tubeRatio: Double = ringTubeRatio, name: String = "node-ring") throws -> MeshResource {
-        let nu = ringSurfaceNu, nv = ringSurfaceNv
+    static func ringMesh(_ tubeRatio: Double = ringTubeRatio, name: String = "node-ring", nu: Int = ringSurfaceNu, nv: Int = ringSurfaceNv) throws -> MeshResource {
         let pts = Ring.canonicalTorusSurfacePoints(tubeRatio, nu, nv).map { SIMD3<Float>($0) }
         var indices: [UInt32] = []
         for j in 0..<nv {
@@ -68,6 +67,8 @@ public enum NodeShape {
         let root = Entity()
         let body: Instanced
         let ring: Instanced
+        var showBody = true
+        var showRing = true
 
         init() {
             body = Instanced(mesh: .generateSphere(radius: 1), material: bodyMaterial())
@@ -83,8 +84,8 @@ public enum NodeShape {
         func show(_ centers: [Vectors.Vec3], radii: [Double]) {
             let (phi, theta) = Ring.torusDefaultAxisAngles()
             let box = bounds(centers, pad: (radii.max() ?? 0) * (1 + ringTubeRatio))
-            body.show(zip(centers, radii).map { Ring.bodyInstanceMatrix($0, $1) }, bounds: box)
-            ring.show(zip(centers, radii).map { Ring.ringInstanceMatrix($0, $1, phi, theta) }, bounds: box)
+            body.show(showBody ? zip(centers, radii).map { Ring.bodyInstanceMatrix($0, $1) } : [], bounds: box)
+            ring.show(showRing ? zip(centers, radii).map { Ring.ringInstanceMatrix($0, $1, phi, theta) } : [], bounds: box)
         }
     }
 

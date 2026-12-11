@@ -19,11 +19,16 @@ final class SceneEntities {
     let ticks = TickEntities()
     let labels = LabelEntities()
     let lights = SceneEnvironment.Lights()
+    let guides = GuideEntities()
+    let sphere: Startup.SceneSphere?
+    var flags = OverlayFlags.defaults()
+    var shownFlags: OverlayFlags.State?
 
     static let nodeRadius = Float(Geom.nodeRadius("PhiTheta"))
 
-    init(viewpoint: Camera.Viewpoint) {
+    init(viewpoint: Camera.Viewpoint, sphere: Startup.SceneSphere?) {
         self.viewpoint = viewpoint
+        self.sphere = sphere
     }
 
     func frame() {
@@ -45,19 +50,27 @@ final class SceneEntities {
             fieldOfViewOrientation: .vertical
         ))
         labels.place(v)
+        guides.place(v)
     }
 
     func show() {
-        guard version != shown, let d = drawn else {
+        guard version != shown || shownFlags != flags, let d = drawn else {
             return
         }
         shown = version
+        shownFlags = flags
         center.position = SIMD3<Float>(d.sceneCenter)
         pairLines.show(d.tiltArrows(.start, size: Double(Self.nodeRadius)))
         refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
-        ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)))
+        ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)).filter { flags[$0.theta ? "thetaTicks" : "phiTicks"] })
         labels.show(d, nodeRadius: Double(Self.nodeRadius))
+        labels.root.isEnabled = flags["labelsGlobal"]
         labels.place(viewpoint)
+        guides.show(sphere, nodeRadius: Double(Self.nodeRadius), flags: flags,
+                    nodes: d.nodes.map { PoleEntities.Node(id: $0.id, center: $0.center, radius: Double(Self.nodeRadius), selected: false) })
+        guides.place(viewpoint)
+        nodes.showBody = flags["nodeBody"]
+        nodes.showRing = flags["nodeRing"]
         nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius))
     }
 }
@@ -77,11 +90,13 @@ public struct SceneView: View {
     @State private var links: Builder.Model
     @State private var linksOpen = true
     @State private var source = clock.Source()
+    @State private var flags: OverlayFlags.State
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
         sphere = Startup.loadSceneSphere(scene.path)
-        _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path)))
+        _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
+        _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(scene.path), Scenes.scene(for: scene.path)))
         let links = Builder.Model(scene: scene)
         links.reload = reload
         _links = State(initialValue: links)
@@ -133,6 +148,7 @@ public struct SceneView: View {
                 e.root.addChild(e.refArrows.root)
                 e.root.addChild(e.ticks.root)
                 e.root.addChild(e.labels.root)
+                e.root.addChild(e.guides.root)
                 e.root.addChild(e.nodes.root)
                 e.root.addChild(e.camera)
                 e.root.addChild(e.lights.root)
@@ -157,6 +173,15 @@ public struct SceneView: View {
                     Button(Builder.linksLabel) { linksOpen.toggle() }
                         .buttonStyle(.borderedProminent)
                         .padding(16)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if Scenes.scene(for: scene.path).overlaysDock {
+                        OverlaysDock(path: scene.path, scene: Scenes.scene(for: scene.path), flags: $flags)
+                            .padding(16)
+                    }
+                }
+                .onChange(of: flags, initial: true) { _, f in
+                    entities.flags = f
                 }
             if linksOpen {
                 LinksPanel(model: links)

@@ -9,6 +9,12 @@ extension Startup {
         public let animInboxes: [AsyncStream<NodeRun.AnimMsg>.Continuation]
         public let geomInboxes: [String: AsyncStream<NodeRun.GeomMsg>.Continuation]
         public let tasks: [Task<Void, Never>]
+        public let edgeEnds: [EdgeEnds]
+    }
+
+    public struct EdgeEnds: Sendable, Hashable {
+        public let src: String
+        public let dst: String
     }
 
     public static func isNetwork(_ scene: URL) -> Bool {
@@ -109,6 +115,7 @@ extension Startup {
             tasks.append(Task(priority: .userInitiated) { await anim.run() })
             tasks.append(Task { await geom.run() })
         }
-        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks)
+        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks,
+                       edgeEnds: nodes.flatMap { n in n.edges.map { EdgeEnds(src: n.id, dst: $0.target) } })
     }
 }

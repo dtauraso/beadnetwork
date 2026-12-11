@@ -16,10 +16,18 @@ final class NetworkEntities {
     let beads = BeadView.Beads()
     let interior = BeadView.Beads(radius: Interior.beadR, tubeRatio: Interior.torusTubeFrac)
     let lights = SceneEnvironment.Lights()
+    let vectors = ArrowEntities(color: EdgeVectors.color)
+    let guides = GuideEntities()
+    let edgeEnds: [Startup.EdgeEnds]
+    let sphere: Startup.SceneSphere?
+    var flags = OverlayFlags.defaults()
+    var shownFlags: OverlayFlags.State?
     var update: EventSubscription?
 
-    init(viewpoint: Camera.Viewpoint) {
+    init(viewpoint: Camera.Viewpoint, edgeEnds: [Startup.EdgeEnds], sphere: Startup.SceneSphere?) {
         self.viewpoint = viewpoint
+        self.edgeEnds = edgeEnds
+        self.sphere = sphere
         let group = ModelSortGroup(depthPass: nil)
         nodes.body.entity.components.set(ModelSortGroupComponent(group: group, order: 0))
         for e in interior.bodies.values.map(\.entity) + [interior.ring.entity] {
@@ -33,9 +41,18 @@ final class NetworkEntities {
 
     func frame() {
         placeCamera()
-        if shownNodes != latest.nodesVersion {
+        if shownNodes != latest.nodesVersion || shownFlags != flags {
             shownNodes = latest.nodesVersion
+            shownFlags = flags
             let ids = latest.nodes.keys.sorted()
+            nodes.showBody = flags["nodeBody"]
+            nodes.showRing = flags["nodeRing"]
+            vectors.show(flags["edgeVectors"] ? edgeEnds.compactMap { e in
+                latest.nodes[e.src].flatMap { s in latest.nodes[e.dst].flatMap { EdgeVectors.arrow(s.center, $0.center) } }
+            } : [])
+            guides.show(sphere, nodeRadius: ids.first.flatMap { latest.nodes[$0]?.radius }, flags: flags,
+                        nodes: ids.compactMap { id in latest.nodes[id].map { PoleEntities.Node(id: id, center: $0.center, radius: $0.radius, selected: false) } })
+            guides.place(viewpoint)
             nodes.show(ids.compactMap { latest.nodes[$0]?.center }, radii: ids.compactMap { latest.nodes[$0]?.radius })
             lines.show(latest.edges.keys.sorted().flatMap { latest.edges[$0] ?? [] })
             interior.show(latest.interior.keys.sorted().flatMap { id in
@@ -55,6 +72,7 @@ final class NetworkEntities {
             return
         }
         placed = (viewpoint, heightPx)
+        guides.place(viewpoint)
         let v = viewpoint
         let up = Camera.anglesToWorldOffset(1, v.up.phi, v.up.theta).normalize()
         camera.look(at: SIMD3<Float>(v.pivot), from: SIMD3<Float>(Camera.eyeOf(v)), upVector: SIMD3<Float>(up), relativeTo: nil)
@@ -75,11 +93,14 @@ public struct NetworkView: View {
     @State private var held: NodeGrab.Held?
     @State private var orbiting = false
     @State private var source = clock.Source()
+    @State private var flags: OverlayFlags.State
 
     public init(network: Startup.Network) {
         self.network = network
-        sphere = Startup.loadSceneSphere(network.path)
-        _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path)))
+        let sphere = Startup.loadSceneSphere(network.path)
+        self.sphere = sphere
+        _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path), edgeEnds: network.edgeEnds, sphere: sphere))
+        _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(network.path), Scenes.scene(for: network.path)))
     }
 
     func orbit(_ size: CGSize) -> some Gesture {
@@ -141,6 +162,8 @@ public struct NetworkView: View {
                 e.root.addChild(e.lines.root)
                 e.root.addChild(e.beads.root)
                 e.root.addChild(e.interior.root)
+                e.root.addChild(e.vectors.root)
+                e.root.addChild(e.guides.root)
                 e.root.addChild(e.camera)
                 e.root.addChild(e.lights.root)
                 e.lights.light(e.root)
@@ -155,6 +178,15 @@ public struct NetworkView: View {
             .gesture(orbit(geo.size).simultaneously(with: zoom))
         }
         .ignoresSafeArea()
+        .overlay(alignment: .bottomTrailing) {
+            if Scenes.scene(for: network.path).overlaysDock {
+                OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
+                    .padding(16)
+            }
+        }
+        .onChange(of: flags, initial: true) { _, f in
+            entities.flags = f
+        }
         .task {
             for k in network.kindInboxes {
                 source.add(k) { .pulse($0) }
