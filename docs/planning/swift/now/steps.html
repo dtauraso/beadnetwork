@@ -36,9 +36,9 @@
 </figure>
 <h2>A node holds its place</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>1</td><td>A node task holds its place. Links.Node gets a place, so .read answers with place and ref. Load starts each node with the place it finds today.</td><td><a href="who.html">In Swift: Who</a>, <a href="load.html">In Swift: Load, connect</a></td><td><code>Node/Links/Node.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Build.swift</code>, <code>Scene/Startup/BuildNodes.swift</code></td><td>~50</td></tr>
+<tr><td>1</td><td>A node task holds its place. Links.Node gets a place, so .read answers with place and ref. Load starts each node with the place it finds today.</td><td><a href="who.html">In Swift: Who</a>, <a href="load.html">In Swift: Load, connect</a></td><td><code>Node/Links/Node.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/PhiThetaBuild.swift</code>, <code>Scene/Startup/BuildNodes.swift</code></td><td>~50</td></tr>
 <tr><td>2</td><td>A .setPlace case, which the node takes with no check.</td><td><a href="press.html">In Swift: A press</a></td><td><code>Node/Links/Msg.swift</code>, <code>Node/Links/Peer+Edits.swift</code></td><td>~30</td></tr>
-<tr><td>3</td><td>The Report enum, <code>Sendable</code>: moved naming the pair, refTurned, pairAdded, pairDropped, refused as the pair and the amount. Peer&#x27;s Changes become Report cases.</td><td><a href="who.html">In Swift: Who</a>, <a href="play.html">In Swift: Play</a></td><td><code>Node/Links/Report.swift</code>, <code>Node/Links/Amount.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code></td><td>~60</td></tr>
+<tr><td>3</td><td>The Report enum, <code>Sendable</code>: moved naming the pair, refTurned, pairAdded, pairDropped, refused as the pair and the amount. Peer&#x27;s Changes become Report cases.</td><td><a href="who.html">In Swift: Who</a>, <a href="play.html">In Swift: Play</a></td><td><code>Node/Links/Report.swift</code>, <code>Node/Links/Amount.swift</code>, <code>Node/Links/Peer.swift</code>, <code>NodeKinds/PhiTheta/PhiThetaNode.swift</code></td><td>~60</td></tr>
 </table>
 <h2>Spans</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
@@ -47,7 +47,7 @@
 </table>
 <h2>The UI does Pairs&#x27; jobs</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>6</td><td>Reports reach the UI: every node task yields into one AsyncStream&lt;Report&gt;, drained by one main-actor for await loop.</td><td><a href="who.html">In Swift: Who</a></td><td><code>NodeKinds/PhiTheta/Node.swift (tellPairs)</code>, <code>NodeKinds/PhiTheta/Build.swift</code>, <code>Scene/Startup/BuildNodes.swift</code>, <code>Scene/Dispatch/Reports.swift</code></td><td>~70</td></tr>
+<tr><td>6</td><td>Reports reach the UI: every node task yields into one AsyncStream&lt;Report&gt;, drained by one main-actor for await loop.</td><td><a href="who.html">In Swift: Who</a></td><td><code>NodeKinds/PhiTheta/PhiThetaNode.swift (tellPairs)</code>, <code>NodeKinds/PhiTheta/PhiThetaBuild.swift</code>, <code>Scene/Startup/BuildNodes.swift</code>, <code>Scene/Dispatch/Reports.swift</code></td><td>~70</td></tr>
 <tr><td>7</td><td>The UI places B on .moved: reads A and B, works out B&#x27;s place, yields .setPlace, sets the flags. A refusal places nothing. In the same commit Pairs stops placing and takes the place B reports.</td><td><a href="press.html">In Swift: A press</a>, <a href="span.html">In Swift: A span</a></td><td><code>Scene/Dispatch/Place.swift (new; the math moves from Node/Pairs/Pairs.swift move and Place)</code>, <code>Node/Pairs/Pairs.swift (take)</code></td><td>~90</td></tr>
 <tr><td>8</td><td>The ref turn: .setRef to A; on .refTurned, re-place each node whose span from A has its flag on.</td><td><a href="press.html">In Swift: A press</a></td><td><code>Scene/Dispatch/Place.swift</code>, <code>Scene/Dispatch/SheetStructure.swift</code></td><td>~40</td></tr>
 <tr><td>9</td><td>Connect and Disconnect go from the UI to B with no check; .pairAdded makes the span, flag off; .pairDropped removes it. Pairs&#x27; has-no-place check goes.</td><td><a href="load.html">In Swift: Load, connect</a></td><td><code>Scene/Dispatch/SheetStructure.swift</code>, <code>Scene/Dispatch/CreateDelete.swift</code>, <code>Node/Span/Span.swift</code></td><td>~50</td></tr>
@@ -56,7 +56,7 @@
 </table>
 <h2>Pairs goes</h2>
 <table><tr><th>#</th><th>Step</th><th>From</th><th>Touches</th><th>Lines</th></tr>
-<tr><td>12</td><td>Stop starting the Pairs task: out of the Scene, the UI and the node build.</td><td><a href="who.html">In Swift: Who</a></td><td><code>Scene/Startup/Load.swift</code>, <code>Chrome/Pills/Builder/Model.swift</code>, <code>NodeKinds/PhiTheta/Node.swift</code>, <code>NodeKinds/PhiTheta/Build.swift</code></td><td>~50</td></tr>
+<tr><td>12</td><td>Stop starting the Pairs task: out of the Scene, the UI and the node build.</td><td><a href="who.html">In Swift: Who</a></td><td><code>Scene/Startup/Load.swift</code>, <code>Chrome/Pills/Builder/Model.swift</code>, <code>NodeKinds/PhiTheta/PhiThetaNode.swift</code>, <code>NodeKinds/PhiTheta/PhiThetaBuild.swift</code></td><td>~50</td></tr>
 <tr><td>13</td><td>Delete Pairs&#x27; loop.</td><td><a href="who.html">In Swift: Who</a></td><td><code>Node/Pairs/Run.swift</code></td><td>~70 deleted</td></tr>
 <tr><td>14</td><td>Delete Pairs&#x27; UI calls: connect, disconnect, read, places.</td><td><a href="who.html">In Swift: Who</a></td><td><code>Node/Pairs/Run.swift (what is left)</code></td><td>~60 deleted</td></tr>
 <tr><td>15</td><td>Delete Pairs&#x27; state: the struct, take, move, check.</td><td><a href="who.html">In Swift: Who</a></td><td><code>Node/Pairs/Pairs.swift</code></td><td>~150 deleted</td></tr>
