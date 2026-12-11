@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var problem: String?
     @State private var tried = false
     @State private var loads = 0
+    @State private var entries: [Scenes.Entry] = []
+    @State private var loaded = 0
 
     var body: some View {
         Group {
@@ -24,9 +26,15 @@ struct ContentView: View {
                             .font(.system(size: 15, design: .monospaced))
                             .padding(12)
                             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
-                            .padding(.top, 40)
+                            .padding(.top, 64)
                     }
                 }
+            }
+        }
+        .overlay(alignment: .top) {
+            if entries.count > 1 {
+                SceneTabs(entries: entries, selected: loaded, open: reload)
+                    .padding(.top, 8)
             }
         }
         .task {
@@ -46,12 +54,14 @@ struct ContentView: View {
 
     private func open() {
         defer { tried = true }
-        let entries = Scenes.list()
+        problem = nil
+        entries = Scenes.list()
         guard !entries.isEmpty else {
             problem = "no scene in Documents"
             return
         }
-        let entry = entries[Scenes.selectedIndex(entries)]
+        loaded = Scenes.selectedIndex(entries)
+        let entry = entries[loaded]
         do {
             if Startup.isNetwork(entry.url) {
                 network = try Startup.loadNetwork(entry.url)
