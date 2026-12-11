@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
+import BeadNetworkKit
 
 @main
 struct BeadNetworkApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .beadTheme()
         }
     }
 }
