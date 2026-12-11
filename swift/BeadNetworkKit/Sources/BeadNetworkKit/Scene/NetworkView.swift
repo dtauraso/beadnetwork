@@ -101,6 +101,7 @@ public struct NetworkView: View {
     @State private var flags: OverlayFlags.State
     @State private var selected = ""
     @State private var refused: String?
+    @State private var size = CGSize.zero
     let reload: (@MainActor () -> Void)?
 
     public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
@@ -176,6 +177,14 @@ public struct NetworkView: View {
     }
     #endif
 
+    func home() {
+        guard let v = FitButton.home(entities.latest.nodes.values.map { ($0.center, $0.radius) }, size: size) else {
+            return
+        }
+        entities.viewpoint = v
+        Camera.persistViewpoint(network.path, v)
+    }
+
     func deleteSelected() {
         guard !selected.isEmpty, let reload else {
             return
@@ -242,6 +251,9 @@ public struct NetworkView: View {
                     MainActor.assumeIsolated { e.frame() }
                 }
             }
+            .onChange(of: geo.size, initial: true) { _, s in
+                size = s
+            }
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
@@ -252,6 +264,10 @@ public struct NetworkView: View {
             #endif
         }
         .ignoresSafeArea()
+        .overlay(alignment: .topLeading) {
+            FitButton.Chip(action: home)
+                .padding(16)
+        }
         .overlay(alignment: .bottomTrailing) {
             if Scenes.scene(for: network.path).overlaysDock {
                 OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
