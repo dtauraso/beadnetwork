@@ -48,6 +48,7 @@ struct ContentView: View {
         }
         scene = nil
         network = nil
+        tried = false
         loads += 1
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(300))

@@ -314,10 +314,8 @@ public struct NetworkView: View {
             .padding(16)
         }
         .overlay(alignment: .bottomTrailing) {
-            if Scenes.scene(for: network.path).overlaysDock {
-                OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
-                    .padding(16)
-            }
+            OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
+                .padding(16)
         }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {

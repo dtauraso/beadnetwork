@@ -249,10 +249,8 @@ public struct SceneView: View {
                         .padding(16)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if Scenes.scene(for: scene.path).overlaysDock {
-                        OverlaysDock(path: scene.path, scene: Scenes.scene(for: scene.path), flags: $flags)
-                            .padding(16)
-                    }
+                    OverlaysDock(path: scene.path, scene: Scenes.scene(for: scene.path), flags: $flags)
+                        .padding(16)
                 }
                 .onChange(of: flags, initial: true) { _, f in
                     entities.flags = f
