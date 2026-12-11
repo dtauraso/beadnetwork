@@ -17,6 +17,15 @@ struct OverlaysDock: View {
         )
     }
 
+    func setAll(_ names: [String], _ on: Bool) {
+        var next = flags
+        for n in names {
+            next[n] = on
+        }
+        flags = OverlayFlags.forScene(next, scene)
+        OverlayFlags.save(path, flags)
+    }
+
     var body: some View {
         let open = Set(OverlayFlags.toggleable(scene))
         Menu(OverlayFlags.dockLabel) {
@@ -24,6 +33,12 @@ struct OverlaysDock: View {
                 let shown = row.flags.filter(open.contains)
                 if !shown.isEmpty {
                     Section(row.name) {
+                        if !scene.overlaysDock && shown.count > 1 {
+                            let on = shown.filter { flags[$0] }.count
+                            Button("Turn all \(row.name) \(on == 0 ? "on" : "off") (\(on)/\(shown.count))") {
+                                setAll(shown, on == 0)
+                            }
+                        }
                         ForEach(shown, id: \.self) { f in
                             Toggle(OverlayFlags.label(f), isOn: binding(f))
                         }
