@@ -42,6 +42,12 @@ public enum Scenes {
 
     public static func scene(for path: URL) -> Scene { declared(path.lastPathComponent) ?? unlisted }
 
+    public static let defaultSpeed = 1.0
+
+    public static func loadSpeed(_ root: URL) -> Double {
+        Files.read(viewFilePath(root, "speed.bin"), as: Double.self) ?? defaultSpeed
+    }
+
     public static func viewFilePath(_ root: URL, _ name: String) -> URL {
         root.appending(path: "view", directoryHint: .isDirectory).appending(path: name)
     }

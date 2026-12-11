@@ -162,6 +162,7 @@ public struct NetworkView: View {
             for a in network.animInboxes {
                 source.add(a) { .pulse($0) }
             }
+            source.setSpeed(Scenes.loadSpeed(network.path))
             source.start()
             defer { source.stop() }
             for await v in network.published {
