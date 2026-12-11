@@ -70,12 +70,8 @@ public enum NodeShape {
         let ring: Instanced
 
         init() {
-            body = Instanced(mesh: .generateSphere(radius: 1), material: SimpleMaterial(color: .systemTeal, isMetallic: false))
-            var m = PhysicallyBasedMaterial()
-            m.baseColor = .init(tint: SimpleMaterial.Color(white: 0x88 / 255.0, alpha: 1))
-            m.roughness = .init(floatLiteral: ringRoughness)
-            m.metallic = .init(floatLiteral: 0)
-            ring = Instanced(mesh: (try? ringMesh()) ?? .generateSphere(radius: 0), material: m)
+            body = Instanced(mesh: .generateSphere(radius: 1), material: bodyMaterial())
+            ring = Instanced(mesh: (try? ringMesh()) ?? .generateSphere(radius: 0), material: ringMaterial())
             root.addChild(body.entity)
             root.addChild(ring.entity)
         }
