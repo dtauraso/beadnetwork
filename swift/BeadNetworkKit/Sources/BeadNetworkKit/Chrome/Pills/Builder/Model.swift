@@ -27,6 +27,7 @@ public enum Builder {
         public var amounts: [String: Builder.Amount] = [:]
         public var open: Set<String> = []
         public var framePop = false
+        public var netOpen = false
         public var frameDraft: [String: Double] = [:]
         public var reload: (@MainActor () -> Void)?
 
