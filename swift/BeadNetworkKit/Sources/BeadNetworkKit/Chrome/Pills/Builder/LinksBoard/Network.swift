@@ -36,10 +36,10 @@ struct NetworkCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !model.nodes.isEmpty {
-                card("network", "seen along z · one link into each node") {
+                Self.box("network", "seen along z · one link into each node") {
                     NetGraph(model: model).frame(height: 150)
                 }
-                card("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
+                Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
                     ForEach(model.nodes, id: \.self) { id in
                         HStack(spacing: 10) {
                             Text(id).font(.body.weight(.semibold)).frame(width: 40, alignment: .leading)
@@ -50,7 +50,7 @@ struct NetworkCard: View {
                 }
             }
             if model.nodes.count > 1 {
-                card("links", "each node, then the nodes it feeds · tap one to unlink") {
+                Self.box("links", "each node, then the nodes it feeds · tap one to unlink") {
                     ForEach(model.nodes, id: \.self) { from in
                         HStack(alignment: .top, spacing: 6) {
                             Text("\(from)  →").font(.body.weight(.semibold)).frame(width: 56, alignment: .leading)
@@ -78,7 +78,7 @@ struct NetworkCard: View {
         }
     }
 
-    func card<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
+    static func box<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.body.weight(.semibold))
             Text(sub).font(.caption).foregroundStyle(.secondary)
