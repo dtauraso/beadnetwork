@@ -96,6 +96,7 @@ public struct SceneView: View {
     @State private var linksOpen = true
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
+    @State private var size = CGSize.zero
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
@@ -105,6 +106,14 @@ public struct SceneView: View {
         let links = Builder.Model(scene: scene)
         links.reload = reload
         _links = State(initialValue: links)
+    }
+
+    func home() {
+        guard let v = FitButton.home(centers.map { ($0, Double(SceneEntities.nodeRadius)) }, size: size) else {
+            return
+        }
+        entities.viewpoint = v
+        Camera.persistViewpoint(scene.path, v)
     }
 
     var centers: [Vectors.Vec3] {
@@ -212,6 +221,9 @@ public struct SceneView: View {
                     MainActor.assumeIsolated { e.frame() }
                 }
             }
+            .onChange(of: geo.size, initial: true) { _, s in
+                size = s
+            }
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
@@ -222,6 +234,10 @@ public struct SceneView: View {
             #endif
         }
         .ignoresSafeArea()
+        .overlay(alignment: .topLeading) {
+            FitButton.Chip(action: home)
+                .padding(16)
+        }
     }
 
     public var body: some View {
