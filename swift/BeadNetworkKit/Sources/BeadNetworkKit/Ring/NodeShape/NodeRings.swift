@@ -8,9 +8,9 @@ public enum NodeShape {
     public static let ringRoughness: Float = 0.6
 
     @MainActor
-    static func ringMesh() throws -> MeshResource {
+    static func ringMesh(_ tubeRatio: Double = ringTubeRatio, name: String = "node-ring") throws -> MeshResource {
         let nu = ringSurfaceNu, nv = ringSurfaceNv
-        let pts = Ring.canonicalTorusSurfacePoints(ringTubeRatio, nu, nv).map { SIMD3<Float>($0) }
+        let pts = Ring.canonicalTorusSurfacePoints(tubeRatio, nu, nv).map { SIMD3<Float>($0) }
         var indices: [UInt32] = []
         for j in 0..<nv {
             let jn = (j + 1) % nv
@@ -29,7 +29,7 @@ public enum NodeShape {
             normals[b] += n
             normals[c] += n
         }
-        var d = MeshDescriptor(name: "node-ring")
+        var d = MeshDescriptor(name: name)
         d.positions = MeshBuffer(pts)
         d.normals = MeshBuffer(normals.map { simd_normalize($0) })
         d.primitives = .triangles(indices)
@@ -77,16 +77,27 @@ public enum NodeShape {
         }
 
         func show(_ centers: [Vectors.Vec3], radius: Double) {
-            let (phi, theta) = Ring.torusDefaultAxisAngles()
-            var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
-            for c in centers {
-                lo = simd_min(lo, SIMD3<Float>(c))
-                hi = simd_max(hi, SIMD3<Float>(c))
-            }
-            let pad = SIMD3<Float>(repeating: Float(radius * (1 + ringTubeRatio)))
-            let box = centers.isEmpty ? BoundingBox() : BoundingBox(min: lo - pad, max: hi + pad)
-            body.show(centers.map { Ring.bodyInstanceMatrix($0, radius) }, bounds: box)
-            ring.show(centers.map { Ring.ringInstanceMatrix($0, radius, phi, theta) }, bounds: box)
+            show(centers, radii: centers.map { _ in radius })
         }
+
+        func show(_ centers: [Vectors.Vec3], radii: [Double]) {
+            let (phi, theta) = Ring.torusDefaultAxisAngles()
+            let box = bounds(centers, pad: (radii.max() ?? 0) * (1 + ringTubeRatio))
+            body.show(zip(centers, radii).map { Ring.bodyInstanceMatrix($0, $1) }, bounds: box)
+            ring.show(zip(centers, radii).map { Ring.ringInstanceMatrix($0, $1, phi, theta) }, bounds: box)
+        }
+    }
+
+    static func bounds(_ points: [Vectors.Vec3], pad: Double) -> BoundingBox {
+        if points.isEmpty {
+            return BoundingBox()
+        }
+        var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
+        for c in points {
+            lo = simd_min(lo, SIMD3<Float>(c))
+            hi = simd_max(hi, SIMD3<Float>(c))
+        }
+        let p = SIMD3<Float>(repeating: Float(pad))
+        return BoundingBox(min: lo - p, max: hi + p)
     }
 }

@@ -1,0 +1,88 @@
+import Foundation
+
+extension Startup {
+    public struct Network: Sendable {
+        public let path: URL
+        public let ids: [String]
+        public let published: Block.Inbox
+        public let kindInboxes: [AsyncStream<NodeRun.KindMsg>.Continuation]
+        public let animInboxes: [AsyncStream<NodeRun.AnimMsg>.Continuation]
+        public let tasks: [Task<Void, Never>]
+    }
+
+    public static func isNetwork(_ scene: URL) -> Bool {
+        let nodesDir = Files.nodesDir(Scenes.nodesRoot(scene))
+        let ids = (try? FileManager.default.contentsOfDirectory(atPath: nodesDir.path)) ?? []
+        return ids.contains { id in
+            let t = Files.read(nodesDir.appending(path: "\(id)/base/\(Files.fileType)"), as: String.self)
+            return t != nil && t != "PhiTheta"
+        }
+    }
+
+    static func checkEdges(_ nodes: [Topology.KindNode], _ kinds: [String: NodeKind]) throws {
+        var fed: [String: String] = [:]
+        for n in nodes {
+            for e in n.edges {
+                guard let src = kinds[n.id], src.outPort(e.handle) != nil else {
+                    throw LoadError(description: "edge \(e.label): node \(n.id) (\(n.type)) has no out port \"\(e.handle)\" in its kind's ## Ports table")
+                }
+                guard let dst = kinds[e.target] else {
+                    throw LoadError(description: "edge \(e.label): node \(n.id) aims at node \"\(e.target)\", which the scene does not hold")
+                }
+                guard dst.hasIn(e.targetPort) else {
+                    throw LoadError(description: "edge \(e.label): node \(e.target) (\(dst.rawValue)) has no in port \"\(e.targetPort)\" in its kind's ## Ports table")
+                }
+                let key = "\(e.target).\(e.targetPort)"
+                if let other = fed[key] {
+                    throw LoadError(description: "edges \(other) and \(e.label) both feed \(key) — one edge per input, so a bead line has one source")
+                }
+                fed[key] = e.label
+            }
+        }
+    }
+
+    public static func loadNetwork(_ scene: URL) throws -> Network {
+        try Scenes.oldSequences(scene)
+        let constants = try Scenes.loadSceneFrame(scene)
+        let nodes = try Topology.loadKindNodes(scene, constants)
+        var kinds: [String: NodeKind] = [:]
+        for n in nodes {
+            guard let k = NodeKind(rawValue: n.type) else {
+                throw LoadError(description: "scene names node type \"\(n.type)\" (node \"\(n.id)\"), which no kind builds — NodeKind has no case for it")
+            }
+            kinds[n.id] = k
+        }
+        try checkEdges(nodes, kinds)
+        let center = loadSceneSphere(scene)?.center ?? .zero
+        let divisor = Scenes.declared(scene.lastPathComponent)?.clockDivisor ?? Scenes.unlisted.clockDivisor
+        let (published, publish) = Block.Inbox.makeStream(bufferingPolicy: .unbounded)
+        let kindBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.KindMsg.self) }
+        let animBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.AnimMsg.self) }
+        let geomBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.GeomMsg.self) }
+        let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, $0) })
+        let kindNames = kinds.mapValues(\.rawValue)
+        var tasks: [Task<Void, Never>] = []
+        for (i, n) in nodes.enumerated() {
+            let kind = kinds[n.id]!
+            var handles: [String: [String]] = [:]
+            for e in n.edges {
+                handles[kind.outPort(e.handle)!, default: []].append(e.handle)
+            }
+            for e in nodes.flatMap(\.edges) where e.target == n.id {
+                handles[e.targetPort, default: []].append(e.label)
+            }
+            handles = handles.mapValues { $0.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) } }
+            let targets = Dictionary(uniqueKeysWithValues: n.edges.map {
+                ($0.handle, BeadAnimation.Target(inbox: kindBoxes[index[$0.target]!].1, port: $0.targetPort))
+            })
+            let geom = NodeRun.GeomTask(node: n, kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish)
+            geom.derive()
+            let anim = BeadAnimation.Animation(id: n.id, inbox: animBoxes[i].0, edges: n.edges, targets: targets, publish: publish, clockDivisor: divisor)
+            let kt = NodeRun.KindTask(inbox: kindBoxes[i].0, kind: kind.build(n.data), ports: BeadAnimation.Ports(id: n.id, handles: handles, toAnim: animBoxes[i].1, publish: publish))
+            tasks.append(Task(priority: .userInitiated) { await kt.run() })
+            tasks.append(Task(priority: .userInitiated) { await anim.run() })
+            tasks.append(Task { await geom.run() })
+        }
+        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), tasks: tasks)
+    }
+}
