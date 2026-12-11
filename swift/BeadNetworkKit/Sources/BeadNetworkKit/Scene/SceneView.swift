@@ -90,11 +90,14 @@ public struct SceneView: View {
     @State private var entities: SceneEntities
     @State private var press: Orbit.Press?
     @State private var pinch: Orbit.Pinch?
+    @State private var links: Builder.Model
+    @State private var linksOpen = true
 
     public init(scene: Startup.Scene) {
         self.scene = scene
         sphere = Startup.loadSceneSphere(scene.path)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path)))
+        _links = State(initialValue: Builder.Model(scene: scene))
     }
 
     var centers: [Vectors.Vec3] {
@@ -133,7 +136,7 @@ public struct SceneView: View {
             }
     }
 
-    public var body: some View {
+    var stage: some View {
         GeometryReader { geo in
             RealityView { content in
                 content.camera = .virtual
@@ -158,10 +161,26 @@ public struct SceneView: View {
             .gesture(orbit(geo.size).simultaneously(with: zoom))
         }
         .ignoresSafeArea()
+    }
+
+    public var body: some View {
+        HStack(spacing: 0) {
+            stage
+                .overlay(alignment: .bottomLeading) {
+                    Button(Builder.linksLabel) { linksOpen.toggle() }
+                        .buttonStyle(.borderedProminent)
+                        .padding(16)
+                }
+            if linksOpen {
+                LinksPanel(model: links)
+                    .frame(width: 380)
+            }
+        }
         .task {
             for await d in scene.drawn {
                 entities.drawn = d
                 entities.version += 1
+                await links.refresh()
             }
         }
     }
