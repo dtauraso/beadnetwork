@@ -57,21 +57,33 @@ extension Pairs {
         let inbox: Inbox
         let mesh: Links.Mesh
         let file: URL?
+        let sceneCenter: Link.Vec3
+        let out: AsyncStream<Drawn>.Continuation
 
-        public static func make(seed: Links.Seed, stepRoot: URL?, mesh: Links.Mesh) -> (Runner, Handle, Inbox.Continuation) {
+        public struct Made: Sendable {
+            public let runner: Runner
+            public let handle: Handle
+            public let toPairs: Inbox.Continuation
+            public let drawn: AsyncStream<Drawn>
+        }
+
+        public static func make(seed: Links.Seed, stepRoot: URL?, sceneCenter: Link.Vec3, mesh: Links.Mesh) -> Made {
             let (stream, cont) = Inbox.makeStream(bufferingPolicy: .bufferingOldest(Links.inboxDepth))
-            let r = Runner(state: State(seed: seed), inbox: stream, mesh: mesh, file: stepRoot.map(filePath))
-            return (r, Handle(inbox: cont), cont)
+            let (drawn, out) = AsyncStream<Drawn>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let r = Runner(state: State(seed: seed), inbox: stream, mesh: mesh, file: stepRoot.map(filePath), sceneCenter: sceneCenter, out: out)
+            return Made(runner: r, handle: Handle(inbox: cont), toPairs: cont, drawn: drawn)
         }
 
         public func run() async {
             var r = self
             r.state.check()
+            r.publish()
             r.save()
             for await m in inbox {
                 switch m {
                 case .change(let c):
                     r.state.take(c)
+                    r.publish()
                     r.save()
                 case .ui(let e):
                     r.pass(e)
@@ -89,6 +101,10 @@ extension Pairs {
                 return
             }
             mesh.send(from: "", e)
+        }
+
+        func publish() {
+            out.yield(state.drawn(sceneCenter))
         }
 
         mutating func save() {

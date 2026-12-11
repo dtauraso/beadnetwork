@@ -12,6 +12,7 @@ public enum Startup {
         public let ids: [String]
         public let mesh: Links.Mesh
         public let pairs: Pairs.Handle
+        public let drawn: AsyncStream<Pairs.Drawn>
         public let tasks: [Task<Void, Never>]
     }
 
@@ -65,16 +66,16 @@ public enum Startup {
         let nodesRoot = Scenes.nodesRoot(scene)
         var mesh = Links.Mesh()
         let inboxes = spec.nodes.map { mesh.claim($0.id) }
-        let (pairs, handle, toPairs) = Pairs.Runner.make(seed: seed, stepRoot: nodesRoot, mesh: mesh)
+        let made = Pairs.Runner.make(seed: seed, stepRoot: nodesRoot, sceneCenter: loadSceneSphere(scene)?.center ?? .zero, mesh: mesh)
         var nodes: [PhiTheta.Node] = []
         for (n, inbox) in zip(spec.nodes, inboxes) {
             do {
-                nodes.append(try PhiTheta.Node(id: n.id, seed: seed, inbox: inbox, mesh: mesh, toPairs: toPairs, persistRoot: nodesRoot))
+                nodes.append(try PhiTheta.Node(id: n.id, seed: seed, inbox: inbox, mesh: mesh, toPairs: made.toPairs, persistRoot: nodesRoot))
             } catch {
                 throw LoadError(description: "wiring: build node \"\(n.id)\": \(error)")
             }
         }
-        let tasks = [Task { await pairs.run() }] + nodes.map { nd in Task { await nd.run() } }
-        return Scene(path: scene, nodesRoot: nodesRoot, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: handle, tasks: tasks)
+        let tasks = [Task { await made.runner.run() }] + nodes.map { nd in Task { await nd.run() } }
+        return Scene(path: scene, nodesRoot: nodesRoot, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: made.handle, drawn: made.drawn, tasks: tasks)
     }
 }
