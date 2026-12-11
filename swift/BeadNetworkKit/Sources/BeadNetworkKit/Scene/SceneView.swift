@@ -16,6 +16,8 @@ final class SceneEntities {
     var update: EventSubscription?
     let pairLines = ArrowEntities(color: ArrowEntities.startVector)
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
+    let ticks = TickEntities()
+    let labels = LabelEntities()
 
     static let nodeRadius: Float = 400 / 27
     let nodeMesh = MeshResource.generateSphere(radius: nodeRadius)
@@ -43,6 +45,7 @@ final class SceneEntities {
             fieldOfViewInDegrees: Float(Camera.fovDegForHeight(heightPx)),
             fieldOfViewOrientation: .vertical
         ))
+        labels.place(v)
     }
 
     func show() {
@@ -53,6 +56,9 @@ final class SceneEntities {
         center.position = SIMD3<Float>(d.sceneCenter)
         pairLines.show(d.tiltArrows(.start, size: Double(Self.nodeRadius)))
         refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
+        ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)))
+        labels.show(d, nodeRadius: Double(Self.nodeRadius))
+        labels.place(viewpoint)
         var seen = Set<String>()
         for n in d.nodes {
             seen.insert(n.id)
@@ -135,6 +141,8 @@ public struct SceneView: View {
                 e.root.addChild(e.center)
                 e.root.addChild(e.pairLines.root)
                 e.root.addChild(e.refArrows.root)
+                e.root.addChild(e.ticks.root)
+                e.root.addChild(e.labels.root)
                 e.root.addChild(e.camera)
                 let light = DirectionalLight()
                 light.look(at: .zero, from: [200, 300, 400], relativeTo: nil)
