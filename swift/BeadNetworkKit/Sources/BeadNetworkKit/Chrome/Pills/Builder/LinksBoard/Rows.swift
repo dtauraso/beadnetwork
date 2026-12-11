@@ -1,0 +1,70 @@
+import SwiftUI
+
+extension Builder {
+    public struct Row: Sendable, Hashable, Identifiable {
+        public var link: Link.Link
+        public var selected: Bool
+        public var dir: Link.Angles
+
+        public var id: String { link.name }
+        public var label: String { link.from + " → " + link.to }
+        public var dial: Dial { Dial.of(link.delta.angles()) }
+    }
+
+    public struct NodeRows: Sendable, Hashable, Identifiable {
+        public var id: String
+        public var rows: [Row]
+    }
+}
+
+extension Builder.Model {
+    public func nodeRows() -> [Builder.NodeRows] {
+        nodes.compactMap { id in
+            let ls = linksTo(id)
+            if ls.isEmpty {
+                return nil
+            }
+            let sel = node(id).selected
+            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, selected: $0.name == sel, dir: $0.dir()) })
+        }
+    }
+}
+
+struct LinkRows: View {
+    let model: Builder.Model
+
+    static let dialPx: CGFloat = 20
+    static let dotPx: CGFloat = 8
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            GridRow {
+                Text("")
+                Text("pair")
+                Text("")
+                Text("φ").gridColumnAlignment(.trailing)
+                Text("θ").gridColumnAlignment(.trailing)
+                Text("r").gridColumnAlignment(.trailing)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            ForEach(model.nodeRows()) { n in
+                Divider().gridCellUnsizedAxes(.horizontal)
+                ForEach(n.rows) { r in
+                    GridRow {
+                        Circle()
+                            .fill(r.selected ? DialView.accent : .clear)
+                            .frame(width: Self.dotPx, height: Self.dotPx)
+                        Text(r.label)
+                        DialView(dial: r.dial)
+                            .frame(width: Self.dialPx, height: Self.dialPx)
+                        Text(Builder.num(r.dir.phi))
+                        Text(Builder.num(r.dir.theta))
+                        Text(Builder.num(r.dir.r))
+                    }
+                    .font(.system(size: 14).monospacedDigit())
+                }
+            }
+        }
+    }
+}
