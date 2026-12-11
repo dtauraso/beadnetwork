@@ -10,14 +10,16 @@ public enum BeadView {
         let root = Entity()
         let bodies: [Int: NodeShape.Instanced]
         let ring: NodeShape.Instanced
+        let radius: Double
 
-        init() {
+        init(radius: Double = lattice.beadRadius, tubeRatio: Double = lattice.beadRingTubeRatio) {
+            self.radius = radius
             var b: [Int: NodeShape.Instanced] = [:]
             for (v, c) in fill {
-                b[v] = NodeShape.Instanced(mesh: .generateSphere(radius: Float(lattice.beadRadius)), material: UnlitMaterial(color: NodeShape.color(c)))
+                b[v] = NodeShape.Instanced(mesh: .generateSphere(radius: 1), material: UnlitMaterial(color: NodeShape.color(c)))
             }
             bodies = b
-            ring = NodeShape.Instanced(mesh: (try? NodeShape.ringMesh(lattice.beadRingTubeRatio, name: "bead-ring")) ?? .generateSphere(radius: 0), material: UnlitMaterial(color: NodeShape.color(ringColor)))
+            ring = NodeShape.Instanced(mesh: (try? NodeShape.ringMesh(tubeRatio, name: "bead-ring")) ?? .generateSphere(radius: 0), material: UnlitMaterial(color: NodeShape.color(ringColor)))
             for e in bodies.values {
                 root.addChild(e.entity)
             }
@@ -26,12 +28,12 @@ public enum BeadView {
 
         func show(_ beads: [BeadAnimation.Shown]) {
             let drawn = beads.filter { fill[$0.value] != nil }
-            let box = NodeShape.bounds(drawn.map(\.pos), pad: lattice.beadTorusOuterR)
+            let box = NodeShape.bounds(drawn.map(\.pos), pad: radius * (1 + lattice.beadRingTubeRatio))
             for (v, e) in bodies {
-                e.show(drawn.filter { $0.value == v }.map { Ring.bodyInstanceMatrix($0.pos, 1) }, bounds: box)
+                e.show(drawn.filter { $0.value == v }.map { Ring.bodyInstanceMatrix($0.pos, radius) }, bounds: box)
             }
             let (phi, theta) = Ring.torusDefaultAxisAngles()
-            ring.show(drawn.map { Ring.ringInstanceMatrix($0.pos, lattice.beadRadius, phi, theta) }, bounds: box)
+            ring.show(drawn.map { Ring.ringInstanceMatrix($0.pos, radius, phi, theta) }, bounds: box)
         }
     }
 }

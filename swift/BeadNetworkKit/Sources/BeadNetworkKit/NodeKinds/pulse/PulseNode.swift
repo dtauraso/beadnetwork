@@ -45,7 +45,7 @@ struct PulseNode: Kind {
         var ds = drivers ?? start(ports)
         if let v = ports.recv("In") {
             if v != cur {
-                ports.show(held: [v])
+                ports.show(Interior.held(v))
             }
             cur = v
             for i in ds.indices {
@@ -59,7 +59,7 @@ struct PulseNode: Kind {
     }
 
     func start(_ ports: BeadAnimation.Ports) -> [HeldDriver] {
-        ports.show(held: [NodeKind.noValue])
+        ports.show(Interior.held(NodeKind.noValue))
         return [HeldDriver(port: "Out")] + (ports.wired("OutFanout") ? [HeldDriver(port: "OutFanout")] : [])
     }
 }

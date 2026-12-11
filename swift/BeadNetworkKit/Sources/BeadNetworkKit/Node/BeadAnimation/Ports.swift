@@ -46,8 +46,8 @@ extension BeadAnimation {
             return hs.count
         }
 
-        public func show(held: [Int]) {
-            NodeRun.send(publish, .held(id: id, held), "BeadAnimation.Ports.show")
+        public func show(_ slots: [Interior.Slot]) {
+            NodeRun.send(publish, .interior(id: id, slots), "BeadAnimation.Ports.show")
         }
 
         mutating func take(_ port: String, _ value: Int) {

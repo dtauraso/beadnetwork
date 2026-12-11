@@ -15,7 +15,7 @@ struct SelectRightNode: Kind {
     var started = false
 
     func show(_ ports: BeadAnimation.Ports) {
-        ports.show(held: [left ?? NodeKind.noValue, right ?? NodeKind.noValue])
+        ports.show(Interior.inputs(left: left, right: right))
     }
 
     static func drainLatestReal(_ port: String, _ ports: inout BeadAnimation.Ports) -> Int? {

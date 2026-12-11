@@ -14,11 +14,17 @@ final class NetworkEntities {
     let nodes = NodeShape.Nodes()
     let lines = EdgeView.Lines()
     let beads = BeadView.Beads()
+    let interior = BeadView.Beads(radius: Interior.beadR, tubeRatio: Interior.torusTubeFrac)
     let lights = SceneEnvironment.Lights()
     var update: EventSubscription?
 
     init(viewpoint: Camera.Viewpoint) {
         self.viewpoint = viewpoint
+        let group = ModelSortGroup(depthPass: nil)
+        nodes.body.entity.components.set(ModelSortGroupComponent(group: group, order: 0))
+        for e in interior.bodies.values.map(\.entity) + [interior.ring.entity] {
+            e.components.set(ModelSortGroupComponent(group: group, order: 1))
+        }
     }
 
     var centers: [Vectors.Vec3] {
@@ -32,6 +38,11 @@ final class NetworkEntities {
             let ids = latest.nodes.keys.sorted()
             nodes.show(ids.compactMap { latest.nodes[$0]?.center }, radii: ids.compactMap { latest.nodes[$0]?.radius })
             lines.show(latest.edges.keys.sorted().flatMap { latest.edges[$0] ?? [] })
+            interior.show(latest.interior.keys.sorted().flatMap { id in
+                (latest.interior[id] ?? []).compactMap { s in
+                    latest.nodes[id].map { BeadAnimation.Shown(pos: $0.center.add(s.offset), value: s.value) }
+                }
+            })
         }
         if shownBeads != latest.beadsVersion {
             shownBeads = latest.beadsVersion
@@ -109,6 +120,7 @@ public struct NetworkView: View {
                 e.root.addChild(e.nodes.root)
                 e.root.addChild(e.lines.root)
                 e.root.addChild(e.beads.root)
+                e.root.addChild(e.interior.root)
                 e.root.addChild(e.camera)
                 e.root.addChild(e.lights.root)
                 e.lights.light(e.root)

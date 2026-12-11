@@ -13,7 +13,7 @@ public enum Block {
         case node(id: String, NodeShown)
         case edges(id: String, [Vectors.Segment])
         case beads(id: String, [BeadAnimation.Shown])
-        case held(id: String, [Int])
+        case interior(id: String, [Interior.Slot])
     }
 
     public typealias Inbox = AsyncStream<Value>
@@ -23,7 +23,7 @@ public enum Block {
         public private(set) var nodes: [String: NodeShown] = [:]
         public private(set) var edges: [String: [Vectors.Segment]] = [:]
         public private(set) var beads: [String: [BeadAnimation.Shown]] = [:]
-        public private(set) var held: [String: [Int]] = [:]
+        public private(set) var interior: [String: [Interior.Slot]] = [:]
         public private(set) var nodesVersion = 0
         public private(set) var beadsVersion = 0
 
@@ -40,8 +40,8 @@ public enum Block {
             case .beads(let id, let b):
                 beads[id] = b
                 beadsVersion += 1
-            case .held(let id, let h):
-                held[id] = h
+            case .interior(let id, let h):
+                interior[id] = h
                 nodesVersion += 1
             }
         }
