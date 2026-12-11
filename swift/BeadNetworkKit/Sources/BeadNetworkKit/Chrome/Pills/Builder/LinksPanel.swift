@@ -31,6 +31,7 @@ public struct LinksPanel: View {
                         NewNodeCard(model: model)
                     } else if model.tab == Builder.tabNetwork {
                         NetworkCard(model: model)
+                        ReadoutCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.body.weight(.semibold))
                         Text(e.sub).font(.callout).foregroundStyle(.secondary)
