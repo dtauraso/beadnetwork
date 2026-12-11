@@ -23,6 +23,9 @@ extension Startup {
     static func checkEdges(_ nodes: [Topology.KindNode], _ kinds: [String: NodeKind]) throws {
         var fed: [String: String] = [:]
         for n in nodes {
+            for (port, rule) in n.data.sendRules.sorted(by: { $0.key < $1.key }) where !["", "consumeGated", "fireAndForget"].contains(rule) {
+                throw LoadError(description: "node \(n.id) port \(port): invalid sendRule \"\(rule)\": must be one of \"consumeGated\", \"fireAndForget\"")
+            }
             for e in n.edges {
                 guard let src = kinds[n.id], src.outPort(e.handle) != nil else {
                     throw LoadError(description: "edge \(e.label): node \(n.id) (\(n.type)) has no out port \"\(e.handle)\" in its kind's ## Ports table")
@@ -42,6 +45,20 @@ extension Startup {
         }
     }
 
+    static func reportEdgeClosure(_ nodes: [Topology.KindNode], _ sc: polarindex.SceneConstants) {
+        let at = Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0.base) })
+        for n in nodes {
+            for e in n.edges {
+                guard let dst = at[e.target] else { continue }
+                let got = polarindex.compose(n.base, e.base, sc)
+                if got != dst {
+                    FileHandle.standardError.write(Data("loadNetwork: edge \"\(e.label)\" does not close: node \(n.id) index \(n.base) composed with delta \(e.base) gives \(got), but node \(e.target) is at \(dst) — an edge delta must be the exact index difference of its endpoints (target minus source), so the edge is drawn to where the node actually is\n".utf8))
+                    return
+                }
+            }
+        }
+    }
+
     public static func loadNetwork(_ scene: URL) throws -> Network {
         try Scenes.oldSequences(scene)
         let constants = try Scenes.loadSceneFrame(scene)
@@ -54,6 +71,7 @@ extension Startup {
             kinds[n.id] = k
         }
         try checkEdges(nodes, kinds)
+        reportEdgeClosure(nodes, constants)
         let center = loadSceneSphere(scene)?.center ?? .zero
         let divisor = Scenes.declared(scene.lastPathComponent)?.clockDivisor ?? Scenes.unlisted.clockDivisor
         let (published, publish) = Block.Inbox.makeStream(bufferingPolicy: .unbounded)
