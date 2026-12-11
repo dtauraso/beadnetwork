@@ -62,6 +62,14 @@ final class GuideEntities {
         poles.show(flags, sceneCenter: sphere.center, sceneScale: key.radius, nodes: nodes)
     }
 
+    static func gripPoints(_ sphere: Startup.SceneSphere) -> (points: [Vectors.Vec3], radius: Double) {
+        let r = sphere.radius.rounded()
+        let points = angles.flatMap { a in
+            [Vectors.Vec3(r * cos(a), r * sin(a), 0), Vectors.Vec3(r * cos(a), 0, r * sin(a))]
+        }
+        return (points.map { sphere.center.add($0) }, max(r * handholdRadiusRatio, handholdMinRadius))
+    }
+
     static func navTubeR(_ nodeRadius: Double) -> Double {
         max(0.5, nodeRadius * 0.08)
     }

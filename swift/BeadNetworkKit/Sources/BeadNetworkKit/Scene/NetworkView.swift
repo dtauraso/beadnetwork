@@ -22,6 +22,8 @@ final class NetworkEntities {
     let sphere: Startup.SceneSphere?
     var flags = OverlayFlags.defaults()
     var shownFlags: OverlayFlags.State?
+    var selected = ""
+    var shownSelected = ""
     var update: EventSubscription?
 
     init(viewpoint: Camera.Viewpoint, edgeEnds: [Startup.EdgeEnds], sphere: Startup.SceneSphere?) {
@@ -41,9 +43,10 @@ final class NetworkEntities {
 
     func frame() {
         placeCamera()
-        if shownNodes != latest.nodesVersion || shownFlags != flags {
+        if shownNodes != latest.nodesVersion || shownFlags != flags || shownSelected != selected {
             shownNodes = latest.nodesVersion
             shownFlags = flags
+            shownSelected = selected
             let ids = latest.nodes.keys.sorted()
             nodes.showBody = flags["nodeBody"]
             nodes.showRing = flags["nodeRing"]
@@ -51,7 +54,7 @@ final class NetworkEntities {
                 latest.nodes[e.src].flatMap { s in latest.nodes[e.dst].flatMap { EdgeVectors.arrow(s.center, $0.center) } }
             } : [])
             guides.show(sphere, nodeRadius: ids.first.flatMap { latest.nodes[$0]?.radius }, flags: flags,
-                        nodes: ids.compactMap { id in latest.nodes[id].map { PoleEntities.Node(id: id, center: $0.center, radius: $0.radius, selected: false) } })
+                        nodes: ids.compactMap { id in latest.nodes[id].map { PoleEntities.Node(id: id, center: $0.center, radius: $0.radius, selected: id == selected) } })
             guides.place(viewpoint)
             nodes.show(ids.compactMap { latest.nodes[$0]?.center }, radii: ids.compactMap { latest.nodes[$0]?.radius })
             lines.show(latest.edges.keys.sorted().flatMap { latest.edges[$0] ?? [] })
@@ -127,7 +130,7 @@ public struct NetworkView: View {
                 if press == nil {
                     let from = resume ? g.location : g.startLocation
                     resume = false
-                    press = Orbit.Press(entities.viewpoint, view, sphere, entities.centers, from.x, from.y)
+                    press = Orbit.Press(entities.viewpoint, view, sphere, entities.centers, from.x, from.y, onGrip: onGrip(view, from))
                 }
                 if let v = press?.apply(g.location.x, g.location.y) {
                     entities.viewpoint = v
@@ -168,6 +171,22 @@ public struct NetworkView: View {
         )
     }
     #endif
+
+    func onGrip(_ view: Orbit.View, _ p: CGPoint) -> Bool {
+        guard let sphere, entities.flags["overlays"], entities.flags["handholds"] else {
+            return false
+        }
+        let grips = GuideEntities.gripPoints(sphere)
+        return Orbit.hitsAny(entities.viewpoint, view, p.x, p.y, grips.points, radius: grips.radius)
+    }
+
+    func select(_ size: CGSize) -> some Gesture {
+        SpatialTapGesture()
+            .onEnded { e in
+                let view = Orbit.View(width: size.width, height: size.height)
+                entities.selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, NodeGrab.targets(entities.latest.nodes))?.id ?? ""
+            }
+    }
 
     func zoom(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
@@ -210,6 +229,7 @@ public struct NetworkView: View {
                 entities.heightPx = Double(h)
             }
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
+            .simultaneousGesture(select(geo.size))
             #if canImport(UIKit)
             .gesture(pan(geo.size))
             #endif
