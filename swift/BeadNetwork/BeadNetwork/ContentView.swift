@@ -29,6 +29,8 @@ struct ContentView: View {
                             .padding(.top, 64)
                     }
                 }
+            } else {
+                Boot()
             }
         }
         .overlay(alignment: .top) {
