@@ -5,6 +5,7 @@ extension Topology {
         public var initList: [Int] = []
         public var repeats = false
         public var held: Int?
+        public var sendRules: [String: String] = [:]
     }
 
     public struct KindNode: Sendable, Hashable {
@@ -24,10 +25,16 @@ extension Topology {
             guard n.hasSuffix(".bin"), let i = Int(n.dropLast(4)) else { return nil }
             return (i, n)
         }.sorted { $0.0 < $1.0 }
+        let rulesDir = data.appending(path: "send-rules", directoryHint: .isDirectory)
+        var rules: [String: String] = [:]
+        for n in (try? FileManager.default.contentsOfDirectory(atPath: rulesDir.path)) ?? [] where n.hasSuffix(".bin") {
+            rules[String(n.dropLast(4))] = Files.read(rulesDir.appending(path: n), as: String.self) ?? ""
+        }
         return KindData(
             initList: ordered.compactMap { Files.read(initDir.appending(path: $0.1), as: Int.self) },
             repeats: Files.read(data.appending(path: "repeat.bin"), as: Bool.self) ?? false,
-            held: Files.read(data.appending(path: "state/held.bin"), as: Int.self))
+            held: Files.read(data.appending(path: "state/held.bin"), as: Int.self),
+            sendRules: rules)
     }
 
     public static func loadKindNodes(_ root: URL, _ sc: polarindex.SceneConstants) throws -> [KindNode] {
