@@ -16,10 +16,4 @@ public enum Pairs {
             self.moved = moved
         }
     }
-
-    public enum Msg: Sendable {
-        case change(Change)
-    }
-
-    public typealias Inbox = AsyncStream<Msg>
 }

@@ -11,7 +11,7 @@ public enum Startup {
         public let seed: Links.Seed
         public let ids: [String]
         public let mesh: Links.Mesh
-        public let pairs: Pairs.Inbox
+        public let pairs: Pairs.Handle
         public let tasks: [Task<Void, Never>]
     }
 
@@ -63,9 +63,9 @@ public enum Startup {
         let tickMs = Scalar.load(Scenes.tickMsFilePath(scene), clock.msPerTick, 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs)
         let nodesRoot = Scenes.nodesRoot(scene)
-        let (pairsStream, toPairs) = Pairs.Inbox.makeStream(bufferingPolicy: .bufferingOldest(Links.inboxDepth))
         var mesh = Links.Mesh()
         let inboxes = spec.nodes.map { mesh.claim($0.id) }
+        let (pairs, handle, toPairs) = Pairs.Runner.make(seed: seed, stepRoot: nodesRoot, mesh: mesh)
         var nodes: [PhiTheta.Node] = []
         for (n, inbox) in zip(spec.nodes, inboxes) {
             do {
@@ -74,7 +74,7 @@ public enum Startup {
                 throw LoadError(description: "wiring: build node \"\(n.id)\": \(error)")
             }
         }
-        let tasks = nodes.map { nd in Task { await nd.run() } }
-        return Scene(path: scene, nodesRoot: nodesRoot, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: pairsStream, tasks: tasks)
+        let tasks = [Task { await pairs.run() }] + nodes.map { nd in Task { await nd.run() } }
+        return Scene(path: scene, nodesRoot: nodesRoot, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: handle, tasks: tasks)
     }
 }
