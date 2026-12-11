@@ -11,7 +11,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if let network {
-                NetworkView(network: network)
+                NetworkView(network: network, reload: reload)
                     .id(loads)
             } else if let scene {
                 SceneView(scene: scene, reload: reload)
@@ -35,10 +35,11 @@ struct ContentView: View {
     }
 
     private func reload() {
-        for t in scene?.tasks ?? [] {
+        for t in (scene?.tasks ?? []) + (network?.tasks ?? []) {
             t.cancel()
         }
         scene = nil
+        network = nil
         open()
         loads += 1
     }
