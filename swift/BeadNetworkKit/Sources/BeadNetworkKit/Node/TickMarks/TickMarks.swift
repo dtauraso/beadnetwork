@@ -10,7 +10,7 @@ public enum TickMarks {
         public var theta: Bool
     }
 
-    static let nodeRingTubeRatio = 0.08
+    static let nodeRingTubeRatio = Geom.nodeRingTubeRatio
     static let arrowRingDiskTheta = 0.0
 
     public static func ticks(_ center: Vec3, nodeRadius: Double, count: Int) -> [Tick] {

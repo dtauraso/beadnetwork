@@ -2,7 +2,7 @@ import Foundation
 import RealityKit
 
 public enum NodeShape {
-    public static let ringTubeRatio = 0.08
+    public static let ringTubeRatio = Geom.nodeRingTubeRatio
     public static let ringSurfaceNu = 32
     public static let ringSurfaceNv = 8
     public static let ringRoughness: Float = 0.6
