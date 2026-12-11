@@ -61,7 +61,7 @@
 
 <h2>What carries over</h2>
 <ul>
-<li><b>The model.</b> Nodes and edges; a node as three tasks paced by three things; an edge with no task of its own; a bead owned by its source node's animation task from placement to delivery; the polar triangle A + D = B; one clock. MODEL.md holds in Swift with "task" for "goroutine".</li>
+<li><b>The model.</b> Nodes and edges; a node as three tasks paced by three things; an edge with no task of its own; a bead owned by its source node's animation task from placement to delivery; the polar triangle A + D = B; one clock, which is now the display's pulse (P10). MODEL.md holds in Swift with "task" for "goroutine".</li>
 <li><b>No shared memory.</b> A task's state is local to its loop. What one task gives another is a message. No locks, no atomics in the network (P103 ports the guard).</li>
 <li><b>The files.</b> The scene folder and every binary format stay byte for byte, so the Go editor and the iPad open the same scene until P104–P106.</li>
 <li><b>Loud failure.</b> A Go panic with a site tag becomes a preconditionFailure with the same text.</li>
@@ -71,7 +71,7 @@
 <h2>What changes</h2>
 <figure>
 <div class="key"><span class="kn"><i></i><b class="n">node (Go → Swift)</b></span><span class="ku"><i></i><b class="u">UI</b></span><span class="ks"><i></i><b class="s">drawn</b></span><span class="kp"><i></i><b>value, message, file</b></span></div>
-<svg class="v" viewBox="0 0 520 300" role="img" aria-label="A goroutine becomes a Task that owns its state; a channel becomes an AsyncStream inbox; select becomes one message enum; a block file becomes a value the owner publishes to the main actor; the webview becomes SwiftUI and RealityKit.">
+<svg class="v" viewBox="0 0 520 352" role="img" aria-label="A goroutine becomes a Task that owns its state; a ticker per goroutine becomes one display pulse sent as a message; a channel becomes an AsyncStream inbox; select becomes one message enum; a block file becomes a value the owner publishes to the main actor; the webview becomes SwiftUI and RealityKit.">
   <text class="title" x="20" y="24">Go</text><text class="title" x="290" y="24">Swift</text>
   <rect class="node-box" x="20" y="38" width="220" height="40" rx="6"/><text x="130" y="63" text-anchor="middle">goroutine + its state</text>
   <rect class="node-box" x="290" y="38" width="210" height="40" rx="6"/><text x="395" y="63" text-anchor="middle">Task + its local state</text>
@@ -83,7 +83,9 @@
   <rect class="ui-box" x="290" y="194" width="210" height="40" rx="6"/><text x="395" y="219" text-anchor="middle">value on the main actor, one writer</text>
   <rect class="screen-box" x="20" y="246" width="220" height="40" rx="6"/><text x="130" y="271" text-anchor="middle">webview: React, three.js</text>
   <rect class="screen-box" x="290" y="246" width="210" height="40" rx="6"/><text x="395" y="271" text-anchor="middle">SwiftUI, RealityKit</text>
-  <path class="arrow" d="M242,58 L286,58"/><path class="arrow" d="M242,110 L286,110"/><path class="arrow" d="M242,162 L286,162"/><path class="arrow" d="M242,214 L286,214"/><path class="arrow" d="M242,266 L286,266"/>
+  <rect class="plain-box" x="20" y="298" width="220" height="40" rx="6"/><text x="130" y="323" text-anchor="middle">a ticker per goroutine</text>
+  <rect class="plain-box" x="290" y="298" width="210" height="40" rx="6"/><text x="395" y="323" text-anchor="middle">one display pulse, a message</text>
+  <path class="arrow" d="M242,318 L286,318"/><path class="arrow" d="M242,58 L286,58"/><path class="arrow" d="M242,110 L286,110"/><path class="arrow" d="M242,162 L286,162"/><path class="arrow" d="M242,214 L286,214"/><path class="arrow" d="M242,266 L286,266"/>
 </svg>
 <figcaption>Each Go piece and what it becomes. A node is still three tasks with no shared memory (P52); a PhiTheta node is one, as it is one loop in Go today.</figcaption>
 </figure>
@@ -95,6 +97,19 @@
 <li><b>A select is one inbox.</b> Each task merges what it waits on into one enum. A Go state rendezvous (a send case in the select) is a read message carrying a continuation, answered inside the loop, so it comes after every earlier message to that task.</li>
 <li><b>Drawing is RealityKit, chrome is SwiftUI.</b> Both are what Apple's platforms settled on. The canvas widgets the chrome is drawn with today (Panel, Sheet, Board) are not ported (P98).</li>
 <li><b>go generate is a SwiftPM build-tool plugin</b> for the one thing that still needs generating: a kind's ports from its SPEC.md table (P53–P54).</li>
+</ul>
+
+<h2>The Apple silicon way</h2>
+<p>The port is not Go translated line by line. Where Go shaped how a thing is done, the Swift does it the way the iPad's chip and frameworks are built for. What the model says stays; how it runs changes.</p>
+<ul>
+<li><b>Time is the display.</b> One CADisplayLink paces everything: each displayed frame's pulse goes into every task's inbox. No task keeps a timer or sleeps (<a href="ground.html#p10">P10</a>, <a href="rings-node.html#p52">P52</a>, <a href="beads-kinds.html#p64">P64</a>).</li>
+<li><b>CPU and GPU share memory.</b> What moves each frame is written in place into the buffers the GPU draws: instance transforms for rings and beads, edge vertices. Never an Entity per bead or node, and never through SwiftUI (<a href="rings-node.html#p45">P45</a>, <a href="rings-node.html#p46">P46</a>, <a href="rings-node.html#p58">P58</a>, <a href="beads-kinds.html#p65">P65</a>).</li>
+<li><b>One inbox on the main actor.</b> Tasks send what they publish there; the latest per owner is drawn once a frame in RealityKit's update event (<a href="rings-node.html#p61">P61</a>).</li>
+<li><b>Files are mapped, not parsed.</b> The chip is little-endian, as the file format is, so a value is loaded where it lies; writes are atomic (<a href="files.html#p15">P15</a>).</li>
+<li><b>Performance cores for what paces motion.</b> The kind and animation tasks run at .userInitiated (<a href="rings-node.html#p52">P52</a>).</li>
+<li><b>Energy.</b> At speed 0 with nothing moving, the display link slows (<a href="retire.html#p97">P97</a>).</li>
+<li><b>Instruments.</b> Every task marks its work with signposts on one timeline (<a href="retire.html#p100">P100</a>).</li>
+<li><b>Double for the math, Float at the GPU.</b> The model's numbers stay Double, as Go's are; simd Float only where a value is handed to RealityKit (<a href="pairs-view.html#p25">P25</a>).</li>
 </ul>
 
 <h2>Checked on the iPad</h2>
@@ -115,11 +130,13 @@
 <tr><td>Ctrl, Shift, Alt, Meta</td><td>Not ported</td><td>Nothing reads them once pinch and two-finger drag take the wheel's two jobs</td><td><a href="scene.html#p85">P85</a></td></tr>
 </table>
 <p>Not checked: a mouse wheel or trackpad scroll (the recognizer is on the check screen, <code>allowedScrollTypesMask = .all</code>), since it needs a trackpad, and two-finger drag replaces it.</p>
+<p>Not checked yet, and checked on the iPad before the phase that needs it lands: the pulse at 120 Hz on the M4's ProMotion display (P10 ran on a 60 Hz Mac display), before <a href="pairs-view.html#p24">P24</a>; and LowLevelInstanceData rewritten every frame in the update event (the check drew 200 rings once), before <a href="rings-node.html#p45">P45</a>.</p>
 
 <h2>Choices that are mine, not the model's</h2>
 <ul>
 <li>One Swift module, BeadNetworkKit, with folders copying Categories/ and a caseless enum per Go package as its namespace (P1). One module per directory, as Go does, would be ~150 modules.</li>
 <li>Pairs is ported as it is (P21–P23), so P42 can compare the two editors; the span redesign removes it after the migration.</li>
+<li>A tick stays 16 ms of scaled time at any display rate, so tick counts and bead speeds match the Go editor (P42 compares them).</li>
 <li>Scenes live in the app's Documents folder and move between the Mac and the iPad through the Files app (P19).</li>
 <li>PulseLeft and PulseRight, and selectleft and selectright, are ported as separate kinds, as they are in Go.</li>
 <li>The handoff that started this suggested Go-written test vectors and Swift tests. They are left out: this repo has no tests.</li>
