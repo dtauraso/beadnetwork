@@ -76,11 +76,51 @@ extension SIMD3 where Scalar == Float {
 
 public struct SceneView: View {
     let scene: Startup.Scene
+    let sphere: Startup.SceneSphere?
     @State private var entities: SceneEntities
+    @State private var press: Orbit.Press?
+    @State private var pinch: Orbit.Pinch?
 
     public init(scene: Startup.Scene) {
         self.scene = scene
+        sphere = Startup.loadSceneSphere(scene.path)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path)))
+    }
+
+    var centers: [Vectors.Vec3] {
+        entities.drawn?.nodes.map(\.center) ?? []
+    }
+
+    func orbit(_ size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 1)
+            .onChanged { g in
+                if press == nil {
+                    press = Orbit.Press(entities.viewpoint, Orbit.View(width: size.width, height: size.height), sphere, centers, g.startLocation.x, g.startLocation.y)
+                }
+                if let v = press?.apply(g.location.x, g.location.y) {
+                    entities.viewpoint = v
+                }
+            }
+            .onEnded { _ in
+                press = nil
+                Camera.persistViewpoint(scene.path, entities.viewpoint)
+            }
+    }
+
+    var zoom: some Gesture {
+        MagnifyGesture()
+            .onChanged { g in
+                if pinch == nil {
+                    pinch = Orbit.Pinch(entities.viewpoint, centers)
+                }
+                if let p = pinch {
+                    entities.viewpoint = p.apply(g.magnification)
+                }
+            }
+            .onEnded { _ in
+                pinch = nil
+                Camera.persistViewpoint(scene.path, entities.viewpoint)
+            }
     }
 
     public var body: some View {
@@ -101,6 +141,7 @@ public struct SceneView: View {
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
+            .gesture(orbit(geo.size).simultaneously(with: zoom))
         }
         .ignoresSafeArea()
         .task {
