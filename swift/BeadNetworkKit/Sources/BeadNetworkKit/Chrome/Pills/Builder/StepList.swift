@@ -33,7 +33,13 @@ struct StepList: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .onChange(of: model.treeFind) { model.readTree() }
-            Text("showing " + crumbs).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text("showing " + crumbs).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button(model.folderLabel) { model.folderPlay() }
+                    .font(.callout.weight(model.folder != nil ? .semibold : .regular))
+                    .buttonStyle(.bordered)
+            }
             if model.tree.isEmpty && model.treeFind.isEmpty {
                 LinkRows(model: model)
             } else if model.tree.isEmpty {

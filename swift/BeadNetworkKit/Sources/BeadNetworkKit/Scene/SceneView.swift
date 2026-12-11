@@ -92,6 +92,7 @@ public struct SceneView: View {
     @State private var pinch: Orbit.Pinch?
     @State private var links: Builder.Model
     @State private var linksOpen = true
+    @State private var source = clock.Source()
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
@@ -176,6 +177,15 @@ public struct SceneView: View {
             if linksOpen {
                 LinksPanel(model: links)
                     .frame(width: 380)
+            }
+        }
+        .task {
+            let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)
+            source.add(inbox) { $0 }
+            source.start()
+            defer { source.stop() }
+            for await p in pulses {
+                links.pulse(p)
             }
         }
         .task {

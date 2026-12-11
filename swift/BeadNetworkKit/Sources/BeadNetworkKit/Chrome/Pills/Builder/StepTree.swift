@@ -36,6 +36,7 @@ extension Builder.Model {
     }
 
     public func toggleTreeFold(_ p: [Int]) {
+        stopPlay()
         if let r = tree.first(where: { $0.path == p }) {
             do {
                 try Files.writeAtomic(StepStore.pathDir(scene.path, p).appending(path: StepStore.fileTreeOpen), !r.open)
@@ -49,6 +50,7 @@ extension Builder.Model {
     func crosses(_ p: [Int]) -> Bool { steps.openTop > 0 && (p.isEmpty || p[0] != steps.openTop) }
 
     public func treeOpen(_ p: [Int]) {
+        stopPlay()
         if p == openPath {
             showStep(stepShown)
             return
@@ -150,6 +152,7 @@ extension Builder.Model {
     }
 
     public func treeStepOp(_ op: Builder.TreeOp, _ p: [Int]) {
+        stopPlay()
         if p.isEmpty {
             return
         }
