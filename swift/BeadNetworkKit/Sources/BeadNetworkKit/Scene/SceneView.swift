@@ -8,6 +8,7 @@ final class SceneEntities {
     var shown = -1
     var viewpoint: Camera.Viewpoint
     var heightPx = 0.0
+    var size = CGSize.zero
     var placed: (Camera.Viewpoint, Double)?
     let root = Entity()
     let camera = Entity()
@@ -96,7 +97,6 @@ public struct SceneView: View {
     @State private var linksOpen = true
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
-    @State private var size = CGSize.zero
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
@@ -109,7 +109,7 @@ public struct SceneView: View {
     }
 
     func home() {
-        guard let v = FitButton.home(centers.map { ($0, Double(SceneEntities.nodeRadius)) }, size: size) else {
+        guard let v = FitButton.home(centers.map { ($0, Double(SceneEntities.nodeRadius)) }, size: entities.size) else {
             return
         }
         entities.viewpoint = v
@@ -222,7 +222,7 @@ public struct SceneView: View {
                 }
             }
             .onChange(of: geo.size, initial: true) { _, s in
-                size = s
+                entities.size = s
             }
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)

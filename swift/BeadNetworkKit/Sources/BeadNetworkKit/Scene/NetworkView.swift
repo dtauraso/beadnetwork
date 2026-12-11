@@ -6,6 +6,7 @@ final class NetworkEntities {
     let latest = Block.Latest()
     var viewpoint: Camera.Viewpoint
     var heightPx = 0.0
+    var size = CGSize.zero
     var placed: (Camera.Viewpoint, Double)?
     var shownNodes = -1
     var shownBeads = -1
@@ -101,7 +102,7 @@ public struct NetworkView: View {
     @State private var flags: OverlayFlags.State
     @State private var selected = ""
     @State private var refused: String?
-    @State private var size = CGSize.zero
+    @State private var placing: String?
     let reload: (@MainActor () -> Void)?
 
     public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
@@ -178,7 +179,7 @@ public struct NetworkView: View {
     #endif
 
     func home() {
-        guard let v = FitButton.home(entities.latest.nodes.values.map { ($0.center, $0.radius) }, size: size) else {
+        guard let v = FitButton.home(entities.latest.nodes.values.map { ($0.center, $0.radius) }, size: entities.size) else {
             return
         }
         entities.viewpoint = v
@@ -208,10 +209,40 @@ public struct NetworkView: View {
         SpatialTapGesture()
             .onEnded { e in
                 let view = Orbit.View(width: size.width, height: size.height)
-                selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, NodeGrab.targets(entities.latest.nodes))?.id ?? ""
-                entities.selected = selected
+                let under = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, NodeGrab.targets(entities.latest.nodes))
                 refused = nil
+                if let kind = placing {
+                    placing = nil
+                    place(kind, view, e.location, under: under?.center)
+                    return
+                }
+                selected = under?.id ?? ""
+                entities.selected = selected
             }
+    }
+
+    func place(_ kind: String, _ view: Orbit.View, _ p: CGPoint, under: Vectors.Vec3?) {
+        guard let reload else {
+            return
+        }
+        let v = entities.viewpoint
+        let center = sphere?.center ?? .zero
+        let anchor = under ?? entities.latest.nodes[selected]?.center ?? center
+        let normal = v.pivot.sub(Camera.eyeOf(v)).normalize()
+        let drop = NodeGrab.planePoint(v, view, p.x, p.y, anchor, normal) ?? .zero
+        if let why = Dispatch.createNode(network.path, kind: kind, drop: drop, nodes: entities.latest.nodes, center: center) {
+            refused = why
+            return
+        }
+        reload()
+    }
+
+    var palette: [String] {
+        let s = Scenes.scene(for: network.path)
+        guard s.editable, s.nodePalette || s.plusButton, reload != nil else {
+            return []
+        }
+        return s.kinds
     }
 
     func zoom(_ size: CGSize) -> some Gesture {
@@ -252,7 +283,7 @@ public struct NetworkView: View {
                 }
             }
             .onChange(of: geo.size, initial: true) { _, s in
-                size = s
+                entities.size = s
             }
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
@@ -265,8 +296,22 @@ public struct NetworkView: View {
         }
         .ignoresSafeArea()
         .overlay(alignment: .topLeading) {
-            FitButton.Chip(action: home)
-                .padding(16)
+            HStack(spacing: 8) {
+                FitButton.Chip(action: home)
+                if !palette.isEmpty {
+                    Menu {
+                        ForEach(palette, id: \.self) { k in
+                            Button(k) { placing = k }
+                        }
+                    } label: {
+                        Label("Nodes", systemImage: "plus")
+                    }
+                    .menuOrder(.fixed)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                }
+            }
+            .padding(16)
         }
         .overlay(alignment: .bottomTrailing) {
             if Scenes.scene(for: network.path).overlaysDock {
@@ -276,6 +321,15 @@ public struct NetworkView: View {
         }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
+                if let placing {
+                    HStack {
+                        Text("Tap to place a \(placing) node")
+                        Button("Cancel") { self.placing = nil }
+                    }
+                    .font(.callout)
+                    .padding(8)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                }
                 if let refused {
                     Text(refused)
                         .font(.callout)
