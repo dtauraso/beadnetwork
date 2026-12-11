@@ -18,6 +18,8 @@ public struct LinksPanel: View {
                     if let e = empty {
                         Text(e.title).font(.body.weight(.semibold))
                         Text(e.sub).font(.callout).foregroundStyle(.secondary)
+                    } else {
+                        LinkRows(model: model)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
