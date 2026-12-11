@@ -71,6 +71,15 @@ extension Files {
             Double(bitPattern: try int(UInt64.self))
         }
 
+        public mutating func ints<T: FixedWidthInteger>(_ n: Int, _: T.Type = T.self) throws(ReadError) -> [T] {
+            var b = ByteReader(try take(n * MemoryLayout<T>.size))
+            return (0..<n).map { _ in try! b.int(T.self) }
+        }
+
+        public mutating func doubles(_ n: Int) throws(ReadError) -> [Double] {
+            try ints(n, UInt64.self).map(Double.init(bitPattern:))
+        }
+
         public mutating func str() throws(ReadError) -> String {
             let n = try int(UInt16.self)
             return String(decoding: try take(Int(n)), as: UTF8.self)
