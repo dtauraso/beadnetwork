@@ -40,7 +40,11 @@ extension BeadAnimation {
         @discardableResult
         public func place(_ port: String, _ value: Int) -> Int {
             let hs = handles[port] ?? []
+            if !hs.isEmpty {
+                Trace.log(Trace.node(id)).debug("fire \(port, privacy: .public) \(value)")
+            }
             for h in hs {
+                Trace.log(Trace.node(id)).debug("send \(h, privacy: .public) \(value)")
                 NodeRun.send(toAnim, .place(handle: h, value: value), "BeadAnimation.Ports.place")
             }
             return hs.count
