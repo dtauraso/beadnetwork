@@ -84,10 +84,31 @@ extension Builder.Model {
 
     func playTick(_ now: Int64) -> Bool {
         guard var p = play, now >= p.at else { return false }
+        if p.k % max(1, p.scale) == 0 {
+            sendPress(p.path, p.k / max(1, p.scale))
+        }
         p.at = now + 1
         p.k += 1
         play = p.k >= p.n ? nil : p
         return true
+    }
+
+    func sendPress(_ p: [Int], _ j: Int) {
+        for l in links {
+            let a = amountAt(p, StepStore.Edge(from: l.from, to: l.to))
+            var d = Axis.Ints()
+            var any = false
+            for ax in Builder.axes {
+                let total = a.d[ax.k], inc = max(1, a.inc[ax.k])
+                let done = j * inc
+                guard done < abs(total) else { continue }
+                d[ax.k] = (total < 0 ? -1 : 1) * min(inc, abs(total) - done)
+                any = true
+            }
+            if any {
+                send(Links.Envelope(to: l.to, msg: .amount(Links.Amount(pair: l.name, d: d))))
+            }
+        }
     }
 
     public func pulse(_ p: clock.Pulse) {
