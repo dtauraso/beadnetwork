@@ -34,6 +34,8 @@ public struct LinksPanel: View {
                     } else if let e = empty {
                         Text(e.title).font(.body.weight(.semibold))
                         Text(e.sub).font(.callout).foregroundStyle(.secondary)
+                        Button("Open Network…") { model.tab = Builder.tabNetwork }
+                            .buttonStyle(.bordered)
                     } else {
                         LinkRows(model: model)
                     }

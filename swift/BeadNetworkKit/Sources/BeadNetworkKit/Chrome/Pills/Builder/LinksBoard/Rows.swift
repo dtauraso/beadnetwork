@@ -5,6 +5,7 @@ extension Builder {
         public var link: Link.Link
         public var selected: Bool
         public var dir: Link.Angles
+        public var sum: String
 
         public var id: String { link.name }
         public var label: String { link.from + " → " + link.to }
@@ -25,7 +26,7 @@ extension Builder.Model {
                 return nil
             }
             let sel = node(id).selected
-            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, selected: $0.name == sel, dir: $0.dir()) })
+            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, selected: $0.name == sel, dir: $0.dir(), sum: Builder.sum(amount($0).d)) })
         }
     }
 }
@@ -49,6 +50,7 @@ struct LinkRows: View {
             GridRow {
                 Text("")
                 Text("pair")
+                Text("turn")
                 Text("")
                 Text("φ").gridColumnAlignment(.trailing)
                 Text("θ").gridColumnAlignment(.trailing)
@@ -64,6 +66,7 @@ struct LinkRows: View {
                             .fill(r.selected ? DialView.accent : .clear)
                             .frame(width: Self.dotPx, height: Self.dotPx)
                         Text(r.label)
+                        Text(r.sum).foregroundStyle(r.sum == Builder.notTurned ? .secondary : .primary)
                         DialView(dial: r.dial)
                             .frame(width: Self.dialPx, height: Self.dialPx)
                         Text(Builder.num(r.dir.phi))

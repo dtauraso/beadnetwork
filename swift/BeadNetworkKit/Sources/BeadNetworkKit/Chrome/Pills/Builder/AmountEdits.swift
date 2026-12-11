@@ -15,6 +15,13 @@ extension Builder {
 
     public static let axes = [AxisLabel(label: "φ", k: Axis.phi), AxisLabel(label: "θ", k: Axis.theta), AxisLabel(label: "r", k: Axis.r)]
 
+    public static let notTurned = "not turned"
+
+    public static func sum(_ d: Axis.Ints) -> String {
+        let parts = axes.filter { d[$0.k] != 0 }.map { signed(d[$0.k]) + $0.label }
+        return parts.isEmpty ? notTurned : parts.joined(separator: " ")
+    }
+
     public static func signed(_ n: Int) -> String {
         n > 0 ? "+\(n)" : String(n).replacingOccurrences(of: "-", with: "−")
     }
