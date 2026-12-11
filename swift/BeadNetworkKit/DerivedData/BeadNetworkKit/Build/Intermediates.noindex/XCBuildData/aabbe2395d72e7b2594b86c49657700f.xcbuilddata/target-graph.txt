@@ -1,0 +1,4 @@
+Target dependency graph (2 targets)
+Target 'BeadNetworkKit-product' in project 'BeadNetworkKit'
+➜ Explicit dependency on target 'BeadNetworkKit' in project 'BeadNetworkKit'
+Target 'BeadNetworkKit' in project 'BeadNetworkKit' (no dependencies)

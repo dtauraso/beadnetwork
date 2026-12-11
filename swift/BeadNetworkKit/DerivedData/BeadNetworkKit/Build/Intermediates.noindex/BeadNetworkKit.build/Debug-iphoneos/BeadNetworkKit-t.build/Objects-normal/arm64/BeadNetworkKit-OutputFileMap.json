@@ -66,6 +66,36 @@
     "swift-dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Turn.swiftdeps",
     "swiftmodule" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Turn~partial.swiftmodule"
   },
+  "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Msg.swift" : {
+    "const-values" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.swiftconstvalues",
+    "dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.d",
+    "diagnostics" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.dia",
+    "index-unit-output-path" : "/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.o",
+    "llvm-bc" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.bc",
+    "object" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.o",
+    "swift-dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg.swiftdeps",
+    "swiftmodule" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Msg~partial.swiftmodule"
+  },
+  "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Node.swift" : {
+    "const-values" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.swiftconstvalues",
+    "dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.d",
+    "diagnostics" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.dia",
+    "index-unit-output-path" : "/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.o",
+    "llvm-bc" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.bc",
+    "object" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.o",
+    "swift-dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node.swiftdeps",
+    "swiftmodule" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Node~partial.swiftmodule"
+  },
+  "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Ref.swift" : {
+    "const-values" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.swiftconstvalues",
+    "dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.d",
+    "diagnostics" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.dia",
+    "index-unit-output-path" : "/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.o",
+    "llvm-bc" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.bc",
+    "object" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.o",
+    "swift-dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref.swiftdeps",
+    "swiftmodule" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Ref~partial.swiftmodule"
+  },
   "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Vectors/Axis/Axis.swift" : {
     "const-values" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Axis.swiftconstvalues",
     "dependencies" : "/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/DerivedData/BeadNetworkKit/Build/Intermediates.noindex/BeadNetworkKit.build/Debug-iphoneos/BeadNetworkKit-t.build/Objects-normal/arm64/Axis.d",
