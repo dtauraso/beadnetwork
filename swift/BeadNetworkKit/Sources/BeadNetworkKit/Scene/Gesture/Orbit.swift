@@ -46,6 +46,16 @@ public enum Orbit {
         return (out, true)
     }
 
+    public static func hitsAny(_ v: Camera.Viewpoint, _ view: View, _ x: Double, _ y: Double, _ centers: [Vec3], radius: Double) -> Bool {
+        let eye = Camera.eyeOf(v)
+        let dir = ray(v, view, x, y)
+        return centers.contains { c in
+            let to = c.sub(eye)
+            let along = to.dot(dir)
+            return along > 0 && to.dot(to) - along * along <= radius * radius
+        }
+    }
+
     public static func seedPivot(_ v: Camera.Viewpoint, _ pivot: Vec3) -> Camera.Viewpoint {
         let eye = Camera.eyeOf(v)
         let spoke = eye.sub(pivot)
@@ -69,13 +79,15 @@ public enum Orbit {
         public let x: Double
         public let y: Double
         public let onRim: Bool
+        public let locked: Bool
 
-        public init?(_ v: Camera.Viewpoint, _ view: View, _ sphere: Startup.SceneSphere?, _ centers: [Vec3], _ x: Double, _ y: Double) {
+        public init?(_ v: Camera.Viewpoint, _ view: View, _ sphere: Startup.SceneSphere?, _ centers: [Vec3], _ x: Double, _ y: Double, onGrip: Bool = false) {
             guard let sphere, let hit = ballPoint(v, view, x, y, sphere, keepToRim: false) else {
                 return nil
             }
             camera = v
-            base = hit.onRim ? v : seedPivot(v, Camera.focusAhead(v, centers))
+            locked = hit.onRim || onGrip
+            base = locked ? v : seedPivot(v, Camera.focusAhead(v, centers))
             self.view = view
             self.sphere = sphere
             self.x = x
@@ -90,7 +102,7 @@ public enum Orbit {
                 return nil
             }
             var v = base
-            if onRim {
+            if locked {
                 v.orbitLocked(base, arc.from, arc.to, sphere.center)
             } else {
                 v.orbit(base, arc.from, arc.to, Camera.rotationScale(base, sphere.center, sphere.radius))

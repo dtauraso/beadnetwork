@@ -23,6 +23,8 @@ final class SceneEntities {
     let sphere: Startup.SceneSphere?
     var flags = OverlayFlags.defaults()
     var shownFlags: OverlayFlags.State?
+    var selected = ""
+    var shownSelected = ""
 
     static let nodeRadius = Float(Geom.nodeRadius("PhiTheta"))
 
@@ -54,11 +56,12 @@ final class SceneEntities {
     }
 
     func show() {
-        guard version != shown || shownFlags != flags, let d = drawn else {
+        guard version != shown || shownFlags != flags || shownSelected != selected, let d = drawn else {
             return
         }
         shown = version
         shownFlags = flags
+        shownSelected = selected
         center.position = SIMD3<Float>(d.sceneCenter)
         pairLines.show(d.tiltArrows(.start, size: Double(Self.nodeRadius)))
         refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
@@ -67,7 +70,7 @@ final class SceneEntities {
         labels.root.isEnabled = flags["labelsGlobal"]
         labels.place(viewpoint)
         guides.show(sphere, nodeRadius: Double(Self.nodeRadius), flags: flags,
-                    nodes: d.nodes.map { PoleEntities.Node(id: $0.id, center: $0.center, radius: Double(Self.nodeRadius), selected: false) })
+                    nodes: d.nodes.map { PoleEntities.Node(id: $0.id, center: $0.center, radius: Double(Self.nodeRadius), selected: $0.id == selected) })
         guides.place(viewpoint)
         nodes.showBody = flags["nodeBody"]
         nodes.showRing = flags["nodeRing"]
@@ -117,7 +120,8 @@ public struct SceneView: View {
                 if press == nil {
                     let from = resume ? g.location : g.startLocation
                     resume = false
-                    press = Orbit.Press(entities.viewpoint, Orbit.View(width: size.width, height: size.height), sphere, centers, from.x, from.y)
+                    let view = Orbit.View(width: size.width, height: size.height)
+                    press = Orbit.Press(entities.viewpoint, view, sphere, centers, from.x, from.y, onGrip: onGrip(view, from))
                 }
                 if let v = press?.apply(g.location.x, g.location.y) {
                     entities.viewpoint = v
@@ -151,6 +155,23 @@ public struct SceneView: View {
         )
     }
     #endif
+
+    func onGrip(_ view: Orbit.View, _ p: CGPoint) -> Bool {
+        guard let sphere, entities.flags["overlays"], entities.flags["handholds"] else {
+            return false
+        }
+        let grips = GuideEntities.gripPoints(sphere)
+        return Orbit.hitsAny(entities.viewpoint, view, p.x, p.y, grips.points, radius: grips.radius)
+    }
+
+    func select(_ size: CGSize) -> some Gesture {
+        SpatialTapGesture()
+            .onEnded { e in
+                let view = Orbit.View(width: size.width, height: size.height)
+                let targets = (entities.drawn?.nodes ?? []).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
+                entities.selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, targets)?.id ?? ""
+            }
+    }
 
     func zoom(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
@@ -195,6 +216,7 @@ public struct SceneView: View {
                 entities.heightPx = Double(h)
             }
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
+            .simultaneousGesture(select(geo.size))
             #if canImport(UIKit)
             .gesture(pan(geo.size))
             #endif
