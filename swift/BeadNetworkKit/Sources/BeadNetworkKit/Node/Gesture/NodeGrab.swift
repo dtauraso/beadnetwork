@@ -25,11 +25,23 @@ public enum NodeGrab {
         return t > 0 ? eye.add(dir.scale(t)) : nil
     }
 
-    public static func grab(_ v: Camera.Viewpoint, _ view: Orbit.View, _ x: Double, _ y: Double, _ nodes: [String: Block.NodeShown]) -> Held? {
+    public struct Target: Sendable {
+        public let id: String
+        public let center: Vec3
+        public let radius: Double
+
+        public init(id: String, center: Vec3, radius: Double) {
+            self.id = id
+            self.center = center
+            self.radius = radius
+        }
+    }
+
+    public static func hit(_ v: Camera.Viewpoint, _ view: Orbit.View, _ x: Double, _ y: Double, _ nodes: [Target]) -> Target? {
         let eye = Camera.eyeOf(v)
         let dir = Orbit.ray(v, view, x, y)
-        var best: (id: String, t: Double, center: Vec3)?
-        for (id, n) in nodes {
+        var best: (n: Target, t: Double)?
+        for n in nodes {
             let r = n.radius * (1 + Geom.nodeRingTubeRatio)
             let to = n.center.sub(eye)
             let along = to.dot(dir)
@@ -37,10 +49,19 @@ public enum NodeGrab {
             guard along > 0, perp2 <= r * r else { continue }
             let t = along - (r * r - perp2).squareRoot()
             if best == nil || t < best!.t {
-                best = (id, t, n.center)
+                best = (n, t)
             }
         }
-        guard let b = best else {
+        return best?.n
+    }
+
+    public static func targets(_ nodes: [String: Block.NodeShown]) -> [Target] {
+        nodes.map { Target(id: $0.key, center: $0.value.center, radius: $0.value.radius) }
+    }
+
+    public static func grab(_ v: Camera.Viewpoint, _ view: Orbit.View, _ x: Double, _ y: Double, _ nodes: [String: Block.NodeShown]) -> Held? {
+        let eye = Camera.eyeOf(v)
+        guard let b = hit(v, view, x, y, targets(nodes)) else {
             return nil
         }
         let normal = v.pivot.sub(eye).normalize()

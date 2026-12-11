@@ -31,7 +31,9 @@ struct OverlaysDock: View {
                 }
             }
         }
+        #if os(iOS)
         .menuActionDismissBehavior(.disabled)
+        #endif
         .menuOrder(.fixed)
         .buttonStyle(.borderedProminent)
     }

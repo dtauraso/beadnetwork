@@ -99,15 +99,26 @@ public enum Orbit {
         }
     }
 
+    public static func pan(_ v: Camera.Viewpoint, _ view: View, _ dx: Double, _ dy: Double) -> Camera.Viewpoint {
+        guard view.height > 0 else {
+            return v
+        }
+        let fov = Camera.fovDegForHeight(view.height) * .pi / 180
+        let worldPerPixel = 2 * v.r * tan(fov / 2) / view.height
+        var out = v
+        out.pan(Camera.panDisplacementPolar(v.pos, v.up, dx, dy, worldPerPixel))
+        return out
+    }
+
     public struct Pinch: Sendable {
         public let base: Camera.Viewpoint
         public let ray: Vec3
         public let distance: Double
 
-        public init(_ v: Camera.Viewpoint, _ centers: [Vec3]) {
+        public init(_ v: Camera.Viewpoint, _ centers: [Vec3], toward node: Vec3? = nil) {
             base = v
             let eye = Camera.eyeOf(v)
-            let toTarget = Camera.regionFocus(v, centers).sub(eye)
+            let toTarget = (node ?? Camera.regionFocus(v, centers)).sub(eye)
             distance = toTarget.length()
             ray = distance > 1e-9
                 ? toTarget.scale(1 / distance)

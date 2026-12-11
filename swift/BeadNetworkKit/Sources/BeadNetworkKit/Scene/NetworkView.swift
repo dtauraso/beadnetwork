@@ -92,6 +92,8 @@ public struct NetworkView: View {
     @State private var pinch: Orbit.Pinch?
     @State private var held: NodeGrab.Held?
     @State private var orbiting = false
+    @State private var panning = false
+    @State private var resume = false
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
@@ -106,6 +108,9 @@ public struct NetworkView: View {
     func orbit(_ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 1)
             .onChanged { g in
+                if panning {
+                    return
+                }
                 let view = Orbit.View(width: size.width, height: size.height)
                 if held == nil && !orbiting {
                     held = Scenes.scene(for: network.path).nodesDraggable
@@ -120,13 +125,16 @@ public struct NetworkView: View {
                     return
                 }
                 if press == nil {
-                    press = Orbit.Press(entities.viewpoint, view, sphere, entities.centers, g.startLocation.x, g.startLocation.y)
+                    let from = resume ? g.location : g.startLocation
+                    resume = false
+                    press = Orbit.Press(entities.viewpoint, view, sphere, entities.centers, from.x, from.y)
                 }
                 if let v = press?.apply(g.location.x, g.location.y) {
                     entities.viewpoint = v
                 }
             }
             .onEnded { _ in
+                resume = false
                 if held != nil {
                     held = nil
                     return
@@ -137,11 +145,37 @@ public struct NetworkView: View {
             }
     }
 
-    var zoom: some Gesture {
+    #if canImport(UIKit)
+    func pan(_ size: CGSize) -> TwoFingerPan {
+        TwoFingerPan(
+            began: {
+                if let p = press {
+                    entities.viewpoint = p.camera
+                }
+                press = nil
+                held = nil
+                orbiting = true
+                panning = true
+            },
+            changed: { dx, dy in
+                entities.viewpoint = Orbit.pan(entities.viewpoint, Orbit.View(width: size.width, height: size.height), dx, dy)
+            },
+            ended: {
+                panning = false
+                resume = true
+                Camera.persistViewpoint(network.path, entities.viewpoint)
+            }
+        )
+    }
+    #endif
+
+    func zoom(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
             .onChanged { g in
                 if pinch == nil {
-                    pinch = Orbit.Pinch(entities.viewpoint, entities.centers)
+                    let view = Orbit.View(width: size.width, height: size.height)
+                    let node = NodeGrab.hit(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, NodeGrab.targets(entities.latest.nodes))
+                    pinch = Orbit.Pinch(entities.viewpoint, entities.centers, toward: node?.center)
                 }
                 if let p = pinch {
                     entities.viewpoint = p.apply(g.magnification)
@@ -175,7 +209,10 @@ public struct NetworkView: View {
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
-            .gesture(orbit(geo.size).simultaneously(with: zoom))
+            .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
+            #if canImport(UIKit)
+            .gesture(pan(geo.size))
+            #endif
         }
         .ignoresSafeArea()
         .overlay(alignment: .bottomTrailing) {
