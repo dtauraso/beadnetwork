@@ -37,7 +37,7 @@ public struct LinksPanel: View {
                         Button("Open Network…") { model.tab = Builder.tabNetwork }
                             .buttonStyle(.bordered)
                     } else {
-                        LinkRows(model: model)
+                        StepList(model: model)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

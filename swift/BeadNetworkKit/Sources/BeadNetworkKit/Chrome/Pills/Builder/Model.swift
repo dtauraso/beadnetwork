@@ -29,6 +29,7 @@ public enum Builder {
         public var framePop = false
         public var tab = Builder.tabLinks
         public var newNode = Builder.NewNode()
+        public var steps: Builder.Steps
         public var frameDraft: [String: Double] = [:]
         public var reload: (@MainActor () -> Void)?
 
@@ -38,6 +39,8 @@ public enum Builder {
             frame = scene.seed.frame
             s = scene.seed.s
             tickMs = scene.seed.tickMs
+            steps = Self.loadSteps(scene.path)
+            rereadSteps()
         }
 
         public var on: Bool { !nodes.isEmpty }
