@@ -87,6 +87,8 @@ public struct SceneView: View {
     @State private var entities: SceneEntities
     @State private var press: Orbit.Press?
     @State private var pinch: Orbit.Pinch?
+    @State private var panning = false
+    @State private var resume = false
     @State private var links: Builder.Model
     @State private var linksOpen = true
     @State private var source = clock.Source()
@@ -109,24 +111,55 @@ public struct SceneView: View {
     func orbit(_ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 1)
             .onChanged { g in
+                if panning {
+                    return
+                }
                 if press == nil {
-                    press = Orbit.Press(entities.viewpoint, Orbit.View(width: size.width, height: size.height), sphere, centers, g.startLocation.x, g.startLocation.y)
+                    let from = resume ? g.location : g.startLocation
+                    resume = false
+                    press = Orbit.Press(entities.viewpoint, Orbit.View(width: size.width, height: size.height), sphere, centers, from.x, from.y)
                 }
                 if let v = press?.apply(g.location.x, g.location.y) {
                     entities.viewpoint = v
                 }
             }
             .onEnded { _ in
+                resume = false
                 press = nil
                 Camera.persistViewpoint(scene.path, entities.viewpoint)
             }
     }
 
-    var zoom: some Gesture {
+    #if canImport(UIKit)
+    func pan(_ size: CGSize) -> TwoFingerPan {
+        TwoFingerPan(
+            began: {
+                if let p = press {
+                    entities.viewpoint = p.camera
+                }
+                press = nil
+                panning = true
+            },
+            changed: { dx, dy in
+                entities.viewpoint = Orbit.pan(entities.viewpoint, Orbit.View(width: size.width, height: size.height), dx, dy)
+            },
+            ended: {
+                panning = false
+                resume = true
+                Camera.persistViewpoint(scene.path, entities.viewpoint)
+            }
+        )
+    }
+    #endif
+
+    func zoom(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
             .onChanged { g in
                 if pinch == nil {
-                    pinch = Orbit.Pinch(entities.viewpoint, centers)
+                    let view = Orbit.View(width: size.width, height: size.height)
+                    let targets = (entities.drawn?.nodes ?? []).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
+                    let node = NodeGrab.hit(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, targets)
+                    pinch = Orbit.Pinch(entities.viewpoint, centers, toward: node?.center)
                 }
                 if let p = pinch {
                     entities.viewpoint = p.apply(g.magnification)
@@ -161,7 +194,10 @@ public struct SceneView: View {
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
-            .gesture(orbit(geo.size).simultaneously(with: zoom))
+            .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
+            #if canImport(UIKit)
+            .gesture(pan(geo.size))
+            #endif
         }
         .ignoresSafeArea()
     }
