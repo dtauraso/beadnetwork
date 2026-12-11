@@ -5,11 +5,13 @@ struct ContentView: View {
     @State private var scene: Startup.Scene?
     @State private var problem: String?
     @State private var tried = false
+    @State private var loads = 0
 
     var body: some View {
         Group {
             if let scene {
-                SceneView(scene: scene)
+                SceneView(scene: scene, reload: reload)
+                    .id(loads)
             } else if tried {
                 ZStack(alignment: .top) {
                     RenderCheck()
@@ -26,6 +28,15 @@ struct ContentView: View {
         .task {
             open()
         }
+    }
+
+    private func reload() {
+        for t in scene?.tasks ?? [] {
+            t.cancel()
+        }
+        scene = nil
+        open()
+        loads += 1
     }
 
     private func open() {

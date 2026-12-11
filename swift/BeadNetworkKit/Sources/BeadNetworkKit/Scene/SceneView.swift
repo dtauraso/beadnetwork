@@ -93,11 +93,13 @@ public struct SceneView: View {
     @State private var links: Builder.Model
     @State private var linksOpen = true
 
-    public init(scene: Startup.Scene) {
+    public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
         sphere = Startup.loadSceneSphere(scene.path)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path)))
-        _links = State(initialValue: Builder.Model(scene: scene))
+        let links = Builder.Model(scene: scene)
+        links.reload = reload
+        _links = State(initialValue: links)
     }
 
     var centers: [Vectors.Vec3] {

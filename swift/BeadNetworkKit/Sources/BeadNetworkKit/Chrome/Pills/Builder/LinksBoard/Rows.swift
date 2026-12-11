@@ -72,7 +72,10 @@ struct LinkRows: View {
                     }
                     .font(.system(size: 14).monospacedDigit())
                     .contentShape(Rectangle())
-                    .onTapGesture { toggle(r.id) }
+                    .onTapGesture {
+                        toggle(r.id)
+                        model.select(r.link)
+                    }
                     if model.open.contains(r.id) {
                         TurnCard(model: model, link: r.link)
                     }
