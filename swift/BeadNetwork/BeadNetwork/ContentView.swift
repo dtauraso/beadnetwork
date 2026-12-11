@@ -3,13 +3,17 @@ import BeadNetworkKit
 
 struct ContentView: View {
     @State private var scene: Startup.Scene?
+    @State private var network: Startup.Network?
     @State private var problem: String?
     @State private var tried = false
     @State private var loads = 0
 
     var body: some View {
         Group {
-            if let scene {
+            if let network {
+                NetworkView(network: network)
+                    .id(loads)
+            } else if let scene {
                 SceneView(scene: scene, reload: reload)
                     .id(loads)
             } else if tried {
@@ -48,6 +52,10 @@ struct ContentView: View {
         }
         let entry = entries[Scenes.selectedIndex(entries)]
         do {
+            if Startup.isNetwork(entry.url) {
+                network = try Startup.loadNetwork(entry.url)
+                return
+            }
             scene = try Startup.load(entry.url)
         } catch {
             problem = "\(entry.scene.dir): \(error)"
