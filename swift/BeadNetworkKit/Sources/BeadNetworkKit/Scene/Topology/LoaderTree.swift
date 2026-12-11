@@ -29,9 +29,9 @@ public enum Topology {
         }
     }
 
-    public static func loadTree(_ root: URL) throws -> Spec {
+    public static func loadTree(_ root: URL, step: URL? = nil) throws -> Spec {
         var spec = Spec()
-        let nodesRoot = Scenes.nodesRoot(root)
+        let nodesRoot = step ?? Scenes.nodesRoot(root)
         let nodesDir = Files.nodesDir(nodesRoot)
         let ids: [String]
         do {
