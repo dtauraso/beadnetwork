@@ -8,7 +8,7 @@ extension Builder.Model {
 
     public func unlink(_ from: String, _ to: String) {
         if let l = link(from, to) {
-            amounts[l.name] = nil
+            removeEdges { $0.from == from && $0.to == to }
             open.remove(l.name)
         }
         scene.pairs.disconnect(from: from, to: to)

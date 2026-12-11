@@ -72,6 +72,7 @@ extension Builder.Model {
             refused = why
             return
         }
+        removeEdges { $0.from == id || $0.to == id }
         reload()
     }
 }

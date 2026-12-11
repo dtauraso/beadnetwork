@@ -44,12 +44,29 @@ extension Builder {
 }
 
 extension Builder.Model {
-    public func amount(_ l: Link.Link) -> Builder.Amount { amounts[l.name] ?? Builder.Amount() }
+    public func amount(_ l: Link.Link) -> Builder.Amount { amountOf(stepShown, l) ?? Builder.Amount() }
+
+    func edit(_ l: Link.Link, _ change: (inout Builder.Amount, String) -> String) -> Builder.Amount? {
+        let step = stepShown
+        guard var a = amountOf(step, l) else {
+            refused = refuseStep(step)
+            return nil
+        }
+        let r = change(&a, "step \(step) \(l.name)")
+        if !r.isEmpty {
+            refused = r
+            return nil
+        }
+        steps.closed = false
+        setAmount(stepPath(step), StepStore.Edge(from: l.from, to: l.to), a)
+        return a
+    }
 
     public func press(_ l: Link.Link, _ k: String, _ sign: Int) {
-        var a = amount(l)
-        a.step(k, sign)
-        amounts[l.name] = a
+        guard let a = edit(l, { a, _ in
+            a.step(k, sign)
+            return ""
+        }) else { return }
         let n = sign * a.inc[k]
         if n == 0 {
             return
@@ -60,13 +77,7 @@ extension Builder.Model {
     }
 
     public func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
-        var a = amount(l)
-        let r = Builder.incEdit(&a, k, sign, typed, l.name)
-        if !r.isEmpty {
-            refused = r
-            return
-        }
-        amounts[l.name] = a
+        _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
     }
 
     public func send(_ e: Links.Envelope) {
