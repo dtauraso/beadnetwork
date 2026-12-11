@@ -33,6 +33,14 @@ extension Builder.Model {
 struct LinkRows: View {
     let model: Builder.Model
 
+    func toggle(_ id: String) {
+        if model.open.contains(id) {
+            model.open.remove(id)
+        } else {
+            model.open.insert(id)
+        }
+    }
+
     static let dialPx: CGFloat = 20
     static let dotPx: CGFloat = 8
 
@@ -63,6 +71,11 @@ struct LinkRows: View {
                         Text(Builder.num(r.dir.r))
                     }
                     .font(.system(size: 14).monospacedDigit())
+                    .contentShape(Rectangle())
+                    .onTapGesture { toggle(r.id) }
+                    if model.open.contains(r.id) {
+                        TurnCard(model: model, link: r.link)
+                    }
                 }
             }
         }
