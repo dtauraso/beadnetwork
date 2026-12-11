@@ -25,7 +25,15 @@ enum Dispatch {
         try Files.writeAtomic(dir.appending(path: "edges.bin"), edges)
     }
 
+    static func refuseStructural(_ scene: URL, kind: String?) -> String? {
+        let s = Scenes.scene(for: scene)
+        if !s.editable { return "this scene does not take structural edits" }
+        if let kind, !s.kinds.isEmpty, !s.kinds.contains(kind) { return "this scene does not take \(kind) nodes" }
+        return nil
+    }
+
     static func addLinkNode(_ scene: URL, at: Links.Place) -> String? {
+        if let why = refuseStructural(scene, kind: kindPhiTheta) { return why }
         let root = Scenes.nodesRoot(scene)
         let id = newNodeID(root)
         do {
@@ -42,6 +50,7 @@ enum Dispatch {
     }
 
     static func removeLinkNode(_ scene: URL, _ id: String, others: [String]) -> String? {
+        if let why = refuseStructural(scene, kind: nil) { return why }
         let root = Scenes.nodesRoot(scene)
         for other in others where other != id {
             do {

@@ -40,6 +40,8 @@ public enum Scenes {
 
     public static func declared(_ dir: String) -> Scene? { all.first { $0.dir == dir } }
 
+    public static func scene(for path: URL) -> Scene { declared(path.lastPathComponent) ?? unlisted }
+
     public static func viewFilePath(_ root: URL, _ name: String) -> URL {
         root.appending(path: "view", directoryHint: .isDirectory).appending(path: name)
     }
