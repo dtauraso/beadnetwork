@@ -30,6 +30,9 @@ struct OverlaysDock: View {
                     }
                 }
             }
+            if scene.anglesPill {
+                TiltRingSection(path: path)
+            }
         }
         #if os(iOS)
         .menuActionDismissBehavior(.disabled)
