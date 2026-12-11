@@ -44,8 +44,11 @@ struct StepList: View {
                 case .row(let r):
                     row(r)
                     if r.shown && !model.steps.closed {
-                        LinkRows(model: model)
-                            .padding(.leading, CGFloat(r.depth) * 16 + 8)
+                        VStack(alignment: .leading, spacing: 8) {
+                            StepHead(model: model, step: model.stepShown)
+                            LinkRows(model: model)
+                        }
+                        .padding(.leading, CGFloat(r.depth) * 16 + 8)
                     }
                 case .add(let depth, let after):
                     Button("＋ step") { model.treeStepOp(.add, after) }
