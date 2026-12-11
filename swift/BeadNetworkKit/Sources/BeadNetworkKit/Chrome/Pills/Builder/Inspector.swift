@@ -1,5 +1,30 @@
 import SwiftUI
 
+struct TypedField: View {
+    let value: String
+    let typed: (Double) -> Void
+
+    @State private var draft = ""
+
+    var body: some View {
+        TextField("", text: $draft)
+            .multilineTextAlignment(.center)
+            #if os(iOS)
+            .keyboardType(.numbersAndPunctuation)
+            #endif
+            .onSubmit {
+                if let v = Double(draft.replacingOccurrences(of: "−", with: "-")) {
+                    typed(v)
+                }
+                draft = value
+            }
+            .onAppear { draft = value }
+            .onChange(of: value) { _, v in
+                draft = v
+            }
+    }
+}
+
 struct StepperCell: View {
     let value: String
     var faded = false
@@ -7,30 +32,12 @@ struct StepperCell: View {
     let up: () -> Void
     var typed: ((Double) -> Void)?
 
-    @State private var draft = ""
-    @FocusState private var editing: Bool
-
     var body: some View {
         HStack(spacing: 0) {
             Button("−", action: down).frame(width: 28)
             Group {
                 if let typed {
-                    TextField("", text: $draft)
-                        .multilineTextAlignment(.center)
-                        #if os(iOS)
-                        .keyboardType(.numbersAndPunctuation)
-                        #endif
-                        .focused($editing)
-                        .onSubmit {
-                            if let v = Double(draft.replacingOccurrences(of: "−", with: "-")) {
-                                typed(v)
-                            }
-                            draft = value
-                        }
-                        .onAppear { draft = value }
-                        .onChange(of: value) { _, v in
-                            if !editing { draft = v }
-                        }
+                    TypedField(value: value, typed: typed)
                 } else {
                     Text(value).foregroundStyle(faded ? .secondary : .primary)
                 }

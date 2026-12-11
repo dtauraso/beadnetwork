@@ -26,6 +26,9 @@ public enum Builder {
         public var refused = ""
         public var amounts: [String: Builder.Amount] = [:]
         public var open: Set<String> = []
+        public var framePop = false
+        public var frameDraft: [String: Double] = [:]
+        public var reload: (@MainActor () -> Void)?
 
         public init(scene: Startup.Scene) {
             self.scene = scene

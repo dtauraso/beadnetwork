@@ -9,9 +9,15 @@ public struct LinksPanel: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Builder.linksLabel)
-                .font(.headline)
-                .padding(12)
+            HStack {
+                Text(Builder.linksLabel).font(.headline)
+                Spacer()
+                Button("Frame") { model.openFrame(!model.framePop) }
+                    .popover(isPresented: Binding(get: { model.framePop }, set: { if !$0 { model.openFrame(false) } })) {
+                        FramePopover(model: model)
+                    }
+            }
+            .padding(12)
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
