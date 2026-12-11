@@ -12,7 +12,7 @@ final class SceneEntities {
     let root = Entity()
     let camera = Entity()
     let center = ModelEntity(mesh: .generateSphere(radius: 3), materials: [UnlitMaterial(color: .gray)])
-    var nodes: [String: ModelEntity] = [:]
+    let nodes = NodeShape.Nodes()
     var update: EventSubscription?
     let pairLines = ArrowEntities(color: ArrowEntities.startVector)
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
@@ -20,8 +20,6 @@ final class SceneEntities {
     let labels = LabelEntities()
 
     static let nodeRadius: Float = 400 / 27
-    let nodeMesh = MeshResource.generateSphere(radius: nodeRadius)
-    let nodeMaterial = SimpleMaterial(color: .systemTeal, isMetallic: false)
 
     init(viewpoint: Camera.Viewpoint) {
         self.viewpoint = viewpoint
@@ -59,22 +57,7 @@ final class SceneEntities {
         ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)))
         labels.show(d, nodeRadius: Double(Self.nodeRadius))
         labels.place(viewpoint)
-        var seen = Set<String>()
-        for n in d.nodes {
-            seen.insert(n.id)
-            let e = nodes[n.id] ?? {
-                let e = ModelEntity(mesh: nodeMesh, materials: [nodeMaterial])
-                e.name = "node-" + n.id
-                root.addChild(e)
-                nodes[n.id] = e
-                return e
-            }()
-            e.position = SIMD3<Float>(n.center)
-        }
-        for (id, e) in nodes where !seen.contains(id) {
-            e.removeFromParent()
-            nodes[id] = nil
-        }
+        nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius))
     }
 }
 
@@ -149,6 +132,7 @@ public struct SceneView: View {
                 e.root.addChild(e.refArrows.root)
                 e.root.addChild(e.ticks.root)
                 e.root.addChild(e.labels.root)
+                e.root.addChild(e.nodes.root)
                 e.root.addChild(e.camera)
                 let light = DirectionalLight()
                 light.look(at: .zero, from: [200, 300, 400], relativeTo: nil)
