@@ -7,6 +7,7 @@ extension Startup {
         public let published: Block.Inbox
         public let kindInboxes: [AsyncStream<NodeRun.KindMsg>.Continuation]
         public let animInboxes: [AsyncStream<NodeRun.AnimMsg>.Continuation]
+        public let geomInboxes: [String: AsyncStream<NodeRun.GeomMsg>.Continuation]
         public let tasks: [Task<Void, Never>]
     }
 
@@ -61,6 +62,7 @@ extension Startup {
         let geomBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.GeomMsg.self) }
         let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, $0) })
         let kindNames = kinds.mapValues(\.rawValue)
+        let nodesDir = Files.nodesDir(Scenes.nodesRoot(scene))
         var tasks: [Task<Void, Never>] = []
         for (i, n) in nodes.enumerated() {
             let kind = kinds[n.id]!
@@ -75,7 +77,13 @@ extension Startup {
             let targets = Dictionary(uniqueKeysWithValues: n.edges.map {
                 ($0.handle, BeadAnimation.Target(inbox: kindBoxes[index[$0.target]!].1, port: $0.targetPort))
             })
-            let geom = NodeRun.GeomTask(node: n, kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish)
+            var partnerIDs = Set(n.edges.map(\.target))
+            for m in nodes where m.edges.contains(where: { $0.target == n.id }) {
+                partnerIDs.insert(m.id)
+            }
+            partnerIDs.remove(n.id)
+            let partners = Dictionary(uniqueKeysWithValues: partnerIDs.map { ($0, geomBoxes[index[$0]!].1) })
+            let geom = NodeRun.GeomTask(node: n, nodeDir: nodesDir.appending(path: n.id, directoryHint: .isDirectory), kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish, partners: partners)
             geom.derive()
             let anim = BeadAnimation.Animation(id: n.id, inbox: animBoxes[i].0, edges: n.edges, targets: targets, publish: publish, clockDivisor: divisor)
             let kt = NodeRun.KindTask(inbox: kindBoxes[i].0, kind: kind.build(n.data), ports: BeadAnimation.Ports(id: n.id, handles: handles, toAnim: animBoxes[i].1, publish: publish))
@@ -83,6 +91,6 @@ extension Startup {
             tasks.append(Task(priority: .userInitiated) { await anim.run() })
             tasks.append(Task { await geom.run() })
         }
-        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), tasks: tasks)
+        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks)
     }
 }

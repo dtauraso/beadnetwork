@@ -18,6 +18,8 @@ public enum NodeRun {
 
     public enum GeomMsg: Sendable {
         case derive
+        case drag(target: Vectors.Vec3)
+        case neighborMoved(sender: String, delta: polarindex.Offset)
     }
 
     public static func inbox<M: Sendable>(_ of: M.Type) -> (AsyncStream<M>, AsyncStream<M>.Continuation) {
