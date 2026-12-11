@@ -10,12 +10,13 @@ public struct LinksPanel: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Picker("", selection: $model.netOpen) {
-                    Text(Builder.linksLabel).tag(false)
-                    Text("Network").tag(true)
+                Picker("", selection: $model.tab) {
+                    Text(Builder.linksLabel).tag(Builder.tabLinks)
+                    Text("Network").tag(Builder.tabNetwork)
+                    Text("New").tag(Builder.tabNew)
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 200)
+                .frame(width: 260)
                 Spacer()
                 Button("Frame") { model.openFrame(!model.framePop) }
                     .popover(isPresented: Binding(get: { model.framePop }, set: { if !$0 { model.openFrame(false) } })) {
@@ -26,7 +27,9 @@ public struct LinksPanel: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if model.netOpen {
+                    if model.tab == Builder.tabNew {
+                        NewNodeCard(model: model)
+                    } else if model.tab == Builder.tabNetwork {
                         NetworkCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.body.weight(.semibold))

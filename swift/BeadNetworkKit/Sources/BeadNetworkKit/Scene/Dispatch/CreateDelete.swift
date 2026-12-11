@@ -1,0 +1,65 @@
+import Foundation
+
+enum Dispatch {
+    static let kindPhiTheta = "PhiTheta"
+
+    static func nodeIDs(_ root: URL) -> [Int] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: Files.nodesDir(root).path)) ?? []
+        return names.compactMap { Int($0) }.sorted()
+    }
+
+    static func largestNodeID(_ root: URL) -> Int { nodeIDs(root).last ?? 0 }
+
+    static func newNodeID(_ root: URL) -> String { String(largestNodeID(root) + 1) }
+
+    static func countEdgeFiles(_ root: URL) -> Int {
+        nodeIDs(root).reduce(0) { total, id in
+            let dir = Files.nodeDir(root, String(id)).appending(path: "edges", directoryHint: .isDirectory)
+            return total + ((try? FileManager.default.contentsOfDirectory(atPath: dir.path))?.count ?? 0)
+        }
+    }
+
+    static func writeCounts(_ scene: URL, nodes: Int, edges: Int) throws {
+        let dir = scene.appending(path: "counts", directoryHint: .isDirectory)
+        try Files.writeAtomic(dir.appending(path: "nodes.bin"), nodes)
+        try Files.writeAtomic(dir.appending(path: "edges.bin"), edges)
+    }
+
+    static func addLinkNode(_ scene: URL, at: Links.Place) -> String? {
+        let root = Scenes.nodesRoot(scene)
+        let id = newNodeID(root)
+        do {
+            try Files.writeNewPlaceNode(root, id, kindPhiTheta, at)
+        } catch {
+            return "could not write node \(id): \(error)"
+        }
+        do {
+            try writeCounts(scene, nodes: largestNodeID(root), edges: countEdgeFiles(root))
+        } catch {
+            return "could not update the counts: \(error)"
+        }
+        return nil
+    }
+
+    static func removeLinkNode(_ scene: URL, _ id: String, others: [String]) -> String? {
+        let root = Scenes.nodesRoot(scene)
+        for other in others where other != id {
+            do {
+                try Store.removeLinksTo(Files.nodeDir(root, other), from: id)
+            } catch {
+                return "could not remove \(id)→\(other): \(error)"
+            }
+        }
+        do {
+            try Files.removeNodeDir(root, id)
+        } catch {
+            return "could not remove node \(id): \(error)"
+        }
+        do {
+            try writeCounts(scene, nodes: largestNodeID(root), edges: countEdgeFiles(root))
+        } catch {
+            return "could not update the counts: \(error)"
+        }
+        return nil
+    }
+}
