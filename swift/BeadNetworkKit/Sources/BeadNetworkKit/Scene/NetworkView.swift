@@ -370,7 +370,9 @@ public struct NetworkView: View {
             source.start()
             defer { source.stop() }
             for await v in network.published {
+                let s = Trace.publish.beginInterval("publish")
                 entities.latest.take(v)
+                Trace.publish.endInterval("publish", s)
             }
         }
         .onDisappear {

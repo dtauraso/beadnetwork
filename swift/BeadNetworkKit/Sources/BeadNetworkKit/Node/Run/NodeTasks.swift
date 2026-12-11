@@ -14,9 +14,12 @@ extension NodeRun {
             var k = kind
             var p = ports
             var last: Int64?
+            let log = Trace.log(Trace.node(p.id))
+            let sp = Trace.signposter(Trace.node(p.id))
             for await msg in inbox {
                 switch msg {
                 case .bead(let port, let v):
+                    log.debug("recv \(port, privacy: .public) \(v)")
                     p.take(port, v)
                 case .outSteps(let h, let s):
                     p.steps[h] = s
@@ -26,7 +29,9 @@ extension NodeRun {
                         continue
                     }
                     last = t
+                    let s = sp.beginInterval("step", "tick \(t)")
                     k.step(t, &p)
+                    sp.endInterval("step", s)
                 }
             }
         }

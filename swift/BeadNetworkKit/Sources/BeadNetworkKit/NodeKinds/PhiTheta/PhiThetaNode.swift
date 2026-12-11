@@ -6,7 +6,7 @@ public enum PhiTheta {
         public let description: String
     }
 
-    static let log = Logger(subsystem: "BeadNetwork", category: "PhiTheta")
+    static let log = Trace.log("PhiTheta")
 
     public struct Node: Sendable {
         let inbox: Links.Inbox

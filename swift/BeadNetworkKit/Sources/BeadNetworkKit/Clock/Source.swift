@@ -53,6 +53,8 @@ extension clock {
         }
 
         public func frame(atSeconds seconds: Double) {
+            let s = Trace.clock.beginInterval("pulse")
+            defer { Trace.clock.endInterval("pulse", s) }
             let start = startSeconds ?? seconds
             startSeconds = start
             latest = latest.next(atMs: (seconds - start) * 1000, speed: speed)

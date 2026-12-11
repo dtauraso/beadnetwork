@@ -2,7 +2,7 @@ import Foundation
 import os
 
 public enum Files {
-    static let log = Logger(subsystem: "BeadNetwork", category: "Files")
+    static let log = Trace.log("Files")
 
     public struct LeafError: Error, CustomStringConvertible {
         public let description: String

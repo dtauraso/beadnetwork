@@ -29,6 +29,7 @@ extension BeadAnimation {
             })
             var geom: [String: Placement] = [:]
             var at: Int64?
+            let sp = Trace.signposter(Trace.node(id))
             for await msg in inbox {
                 switch msg {
                 case .geom(let h, let p):
@@ -53,6 +54,8 @@ extension BeadAnimation {
                     }
                     while now < slot {
                         now += 1
+                        let s = sp.beginInterval("bead step", "slot \(now)")
+                        defer { sp.endInterval("bead step", s) }
                         for h in lines.keys {
                             guard let t = targets[h] else { continue }
                             lines[h]?.step { v in

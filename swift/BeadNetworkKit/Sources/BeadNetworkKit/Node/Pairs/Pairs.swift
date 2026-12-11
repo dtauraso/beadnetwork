@@ -3,7 +3,7 @@ import os
 
 extension Pairs {
     static let mismatchTolerance = 1e-6
-    static let log = Logger(subsystem: "BeadNetwork", category: "Pairs")
+    static let log = Trace.log("Pairs")
 
     public struct State: Sendable {
         public let frame: Link.Frame
