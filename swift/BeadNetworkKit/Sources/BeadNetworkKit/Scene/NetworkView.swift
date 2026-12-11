@@ -87,7 +87,9 @@ public struct NetworkView: View {
             .onChanged { g in
                 let view = Orbit.View(width: size.width, height: size.height)
                 if held == nil && !orbiting {
-                    held = NodeGrab.grab(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, entities.latest.nodes)
+                    held = Scenes.scene(for: network.path).nodesDraggable
+                        ? NodeGrab.grab(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, entities.latest.nodes)
+                        : nil
                     orbiting = held == nil
                 }
                 if let h = held {

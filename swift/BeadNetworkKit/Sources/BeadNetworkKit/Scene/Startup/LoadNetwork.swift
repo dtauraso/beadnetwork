@@ -73,7 +73,7 @@ extension Startup {
         try checkEdges(nodes, kinds)
         reportEdgeClosure(nodes, constants)
         let center = loadSceneSphere(scene)?.center ?? .zero
-        let divisor = Scenes.declared(scene.lastPathComponent)?.clockDivisor ?? Scenes.unlisted.clockDivisor
+        let divisor = Scenes.scene(for: scene).clockDivisor
         let (published, publish) = Block.Inbox.makeStream(bufferingPolicy: .unbounded)
         let kindBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.KindMsg.self) }
         let animBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.AnimMsg.self) }
