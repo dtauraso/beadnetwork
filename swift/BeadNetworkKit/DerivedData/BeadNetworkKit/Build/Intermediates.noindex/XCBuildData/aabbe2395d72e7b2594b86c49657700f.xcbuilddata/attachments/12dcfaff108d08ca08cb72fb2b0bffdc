@@ -1,0 +1,4 @@
+module BeadNetworkKit {
+header "BeadNetworkKit-Swift.h"
+export *
+}

@@ -4,6 +4,9 @@
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/Frame.swift
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/Link.swift
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/Turn.swift
+/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Msg.swift
+/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Node.swift
+/Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Ref.swift
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Vectors/Axis/Axis.swift
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Vectors/Lattice/Lattice.swift
 /Users/David/Documents/github/beadnetwork/swift/BeadNetworkKit/Sources/BeadNetworkKit/Vectors/Polar/Polar.swift
