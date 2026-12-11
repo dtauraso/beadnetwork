@@ -1,6 +1,8 @@
 public enum lattice {
     public static let pulseSpeedWuPerMs = 0.04
 
+    public static let pulseSpeedWuPerTick = pulseSpeedWuPerMs * Double(clock.msPerTick)
+
     public static let beadRadius = 4.0
 
     public static let beadRingTubeRatio = 0.12
