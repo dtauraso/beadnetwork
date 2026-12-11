@@ -18,6 +18,7 @@ final class SceneEntities {
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
     let ticks = TickEntities()
     let labels = LabelEntities()
+    let lights = SceneEnvironment.Lights()
 
     static let nodeRadius: Float = 400 / 27
 
@@ -134,9 +135,8 @@ public struct SceneView: View {
                 e.root.addChild(e.labels.root)
                 e.root.addChild(e.nodes.root)
                 e.root.addChild(e.camera)
-                let light = DirectionalLight()
-                light.look(at: .zero, from: [200, 300, 400], relativeTo: nil)
-                e.root.addChild(light)
+                e.root.addChild(e.lights.root)
+                e.lights.light(e.root)
                 content.add(e.root)
                 e.update = content.subscribe(to: SceneEvents.Update.self) { _ in
                     MainActor.assumeIsolated { e.frame() }
