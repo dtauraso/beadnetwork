@@ -31,7 +31,7 @@ extension Links {
         case setRef(SetRef)
         case connect(from: String)
         case disconnect(from: String)
-        case read(CheckedContinuation<State, Never>)
+        case read(CheckedContinuation<State?, Never>)
         case pulse(clock.Pulse)
     }
 
