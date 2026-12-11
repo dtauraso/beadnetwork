@@ -13,13 +13,13 @@ struct TimeEndNode: Kind {
     mutating func step(_ tick: Int64, _ ports: inout BeadAnimation.Ports) {
         if shown == nil {
             shown = NodeKind.noValue
-            ports.show(held: [NodeKind.noValue])
+            ports.show(Interior.held(NodeKind.noValue))
         }
         guard let v = ports.recv("In") else {
             return
         }
         if v != shown {
-            ports.show(held: [v])
+            ports.show(Interior.held(v))
         }
         shown = v
         held = v

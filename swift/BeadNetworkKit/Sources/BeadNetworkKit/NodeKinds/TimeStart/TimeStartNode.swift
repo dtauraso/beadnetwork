@@ -15,7 +15,7 @@ struct TimeStartNode: Kind {
     mutating func step(_ tick: Int64, _ ports: inout BeadAnimation.Ports) {
         if shown == nil {
             shown = NodeKind.noValue
-            ports.show(held: [NodeKind.noValue])
+            ports.show(Interior.held(NodeKind.noValue))
         }
         if windowActive {
             while ports.recv("In") != nil {}
@@ -29,7 +29,7 @@ struct TimeStartNode: Kind {
 
     mutating func consume(_ v: Int, _ tick: Int64, _ ports: BeadAnimation.Ports) {
         if v != shown {
-            ports.show(held: [v])
+            ports.show(Interior.held(v))
         }
         shown = v
         let prev = held

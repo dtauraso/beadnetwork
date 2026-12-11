@@ -37,7 +37,7 @@ struct InputNode: Kind {
     }
 
     func show(_ ports: BeadAnimation.Ports) {
-        ports.show(held: working)
+        ports.show(Interior.grid(working: working, backup: backup))
     }
 
     mutating func step(_ tick: Int64, _ ports: inout BeadAnimation.Ports) {
