@@ -82,6 +82,7 @@ extension Builder.Model {
             _ = steps.disk.stepHead(n)
         }
         readAmounts()
+        readTree()
     }
 
     var innerPath: [Int] {

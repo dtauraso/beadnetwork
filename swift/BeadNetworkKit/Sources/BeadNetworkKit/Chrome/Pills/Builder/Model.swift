@@ -26,6 +26,8 @@ public enum Builder {
         public var refused = ""
         public var amts: [String: [StepStore.Edge: Builder.Amount]] = [:]
         public var leaves: [[Int]] = []
+        public var tree: [StepStore.StepRow] = []
+        public var treeFind = ""
         public var open: Set<String> = []
         public var framePop = false
         public var tab = Builder.tabLinks
