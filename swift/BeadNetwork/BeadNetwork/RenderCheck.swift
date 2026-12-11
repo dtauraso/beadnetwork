@@ -13,10 +13,12 @@ struct RenderCheck: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            RealityView { content in
-                print("CHECK scene built")
-                content.camera = .virtual
-                content.add(makeScene())
+            GeometryReader { geo in
+                RealityView { content in
+                    print("CHECK scene built")
+                    content.camera = .virtual
+                    content.add(makeScene(heightPx: Float(geo.size.height)))
+                }
             }
             .ignoresSafeArea()
             Color.clear
@@ -73,11 +75,10 @@ struct RenderCheck: View {
 private let focalPx: Float = 900
 
 
-private func makeScene() -> Entity {
-    let root = Entity()
+private func makeScene(heightPx: Float) -> Entity {
+    let root = Entity() 
 
     let cam = Entity()
-    let heightPx = Float(UIScreen.main.bounds.height)
     let fov = 2 * atan(heightPx / (2 * focalPx)) * 180 / .pi
     cam.components.set(PerspectiveCameraComponent(near: 0.1, far: 20000, fieldOfViewInDegrees: fov))
     cam.look(at: .zero, from: [0, 0, 500], relativeTo: nil)

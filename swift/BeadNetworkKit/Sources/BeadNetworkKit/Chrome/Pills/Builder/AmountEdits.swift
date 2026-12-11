@@ -47,6 +47,7 @@ extension Builder.Model {
     public func amount(_ l: Link.Link) -> Builder.Amount { amountOf(stepShown, l) ?? Builder.Amount() }
 
     func edit(_ l: Link.Link, _ change: (inout Builder.Amount, String) -> String) -> Builder.Amount? {
+        stopPlay()
         let step = stepShown
         guard var a = amountOf(step, l) else {
             refused = refuseStep(step)

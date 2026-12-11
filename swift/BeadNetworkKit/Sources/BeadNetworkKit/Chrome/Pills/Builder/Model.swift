@@ -35,6 +35,9 @@ public enum Builder {
         public var steps: Builder.Steps
         public var frameDraft: [String: Double] = [:]
         public var reload: (@MainActor () -> Void)?
+        public var folder: Builder.FolderRun?
+        public var play: Builder.Play?
+        public var now: Int64 = 0
 
         public init(scene: Startup.Scene) {
             self.scene = scene
