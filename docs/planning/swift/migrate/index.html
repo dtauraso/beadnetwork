@@ -63,7 +63,7 @@
 <ul>
 <li><b>The model.</b> Nodes and edges; a node as three tasks paced by three things; an edge with no task of its own; a bead owned by its source node's animation task from placement to delivery; the polar triangle A + D = B; one clock, which is now the display's pulse (P10). MODEL.md holds in Swift with "task" for "goroutine".</li>
 <li><b>No shared memory.</b> A task's state is local to its loop. What one task gives another is a message. No locks, no atomics in the network (P103 ports the guard).</li>
-<li><b>The files.</b> The scene folder and every binary format stay byte for byte, so the Go editor and the iPad open the same scene until P104–P106.</li>
+<li><b>The files.</b> The scene folder and every binary format stay byte for byte, so the Go editor and the iPad open the same scene until P104–P106. They are read mapped and written atomically (<a href="files.html#p15">P15</a>).</li>
 <li><b>Loud failure.</b> A Go panic with a site tag becomes a preconditionFailure with the same text.</li>
 <li><b>No tests</b>, as CLAUDE.md says. The check is the two editors agreeing on one scene (P42) and the app failing loudly when it is wrong.</li>
 </ul>
@@ -90,26 +90,14 @@
 <figcaption>Each Go piece and what it becomes. A node is still three tasks with no shared memory (P52); a PhiTheta node is one, as it is one loop in Go today.</figcaption>
 </figure>
 <ul>
-<li><b>One process.</b> There is no VS Code host, no webview, no stdin bridge, no host pushing bytes. So the block-file layouts, the generated value files, the TS readers and senders, the raw-input record, the wire format and the edit-op attributes are not ported. What a block file holds becomes a value its owner publishes to the main actor, with one writer per value as now.</li>
+<li><b>One process.</b> There is no VS Code host, no webview, no stdin bridge, no host pushing bytes. So the block-file layouts, the generated value files, the TS readers and senders, the raw-input record, the wire format and the edit-op attributes are not ported. What a block file holds becomes a value its owner sends to the main actor's one inbox, which keeps the latest per owner, one writer per value as now (<a href="rings-node.html#p61">P61</a>).</li>
 <li><b>A goroutine is a Task, not an actor.</b> An actor's state can be reached by any caller with await, which is request and response; a Task looping over its own inbox keeps one owner reached only by messages, which is what a goroutine is here.</li>
 <li><b>Swift 6, strict.</b> The package and the app build in Swift 6 language mode, so a data race is a compile error, not a warning. That costs little here, because nothing is shared: a task's state is the locals of its loop, and what crosses a task line is a value. So every message, report, link, place and amount is a <code>Sendable</code> struct or enum, and a class that crosses is a design error to fix, not to annotate. The package has no default isolation, since its tasks run off the main thread; the app keeps <code>MainActor</code> as its default, as the UI is the main actor. <code>@unchecked Sendable</code>, <code>nonisolated(unsafe)</code> and <code>@preconcurrency</code> are not used: each turns the check off where it matters, and a guard fails on any of them (P1).</li>
 <li><b>A channel is an AsyncStream</b>, buffered like the Go channel. A Go send blocks when the buffer is full and a Swift yield cannot, so a dropped message is a preconditionFailure: the same loud failure Go gives at its pending-send bound.</li>
 <li><b>A select is one inbox.</b> Each task merges what it waits on into one enum. A Go state rendezvous (a send case in the select) is a read message carrying a continuation, answered inside the loop, so it comes after every earlier message to that task.</li>
-<li><b>Drawing is RealityKit, chrome is SwiftUI.</b> Both are what Apple's platforms settled on. The canvas widgets the chrome is drawn with today (Panel, Sheet, Board) are not ported (P98).</li>
+<li><b>Time is the display's pulse.</b> Go gives each goroutine its own ticker and sleeps; here one CADisplayLink sends each displayed frame's pulse into every task's inbox, and no task keeps a timer or sleeps (<a href="ground.html#p10">P10</a>). The tasks that pace motion run on the performance cores (<a href="rings-node.html#p52">P52</a>), and at speed 0 the link slows (<a href="retire.html#p97">P97</a>).</li>
+<li><b>Drawing is RealityKit, chrome is SwiftUI.</b> Both are what Apple's platforms settled on. The CPU and GPU share memory, so what moves each frame (ring and bead instances, edge vertices) is written in place into the buffers the GPU draws, in RealityKit's update event: never an Entity per bead or node, and nothing per-frame through SwiftUI (<a href="rings-node.html#p45">P45</a>, <a href="rings-node.html#p58">P58</a>). The math stays Double; Float only where a value is handed to RealityKit. The canvas widgets the chrome is drawn with today (Panel, Sheet, Board) are not ported (P98).</li>
 <li><b>go generate is a SwiftPM build-tool plugin</b> for the one thing that still needs generating: a kind's ports from its SPEC.md table (P53–P54).</li>
-</ul>
-
-<h2>The Apple silicon way</h2>
-<p>The port is not Go translated line by line. Where Go shaped how a thing is done, the Swift does it the way the iPad's chip and frameworks are built for. What the model says stays; how it runs changes.</p>
-<ul>
-<li><b>Time is the display.</b> One CADisplayLink paces everything: each displayed frame's pulse goes into every task's inbox. No task keeps a timer or sleeps (<a href="ground.html#p10">P10</a>, <a href="rings-node.html#p52">P52</a>, <a href="beads-kinds.html#p64">P64</a>).</li>
-<li><b>CPU and GPU share memory.</b> What moves each frame is written in place into the buffers the GPU draws: instance transforms for rings and beads, edge vertices. Never an Entity per bead or node, and never through SwiftUI (<a href="rings-node.html#p45">P45</a>, <a href="rings-node.html#p46">P46</a>, <a href="rings-node.html#p58">P58</a>, <a href="beads-kinds.html#p65">P65</a>).</li>
-<li><b>One inbox on the main actor.</b> Tasks send what they publish there; the latest per owner is drawn once a frame in RealityKit's update event (<a href="rings-node.html#p61">P61</a>).</li>
-<li><b>Files are mapped, not parsed.</b> The chip is little-endian, as the file format is, so a value is loaded where it lies; writes are atomic (<a href="files.html#p15">P15</a>).</li>
-<li><b>Performance cores for what paces motion.</b> The kind and animation tasks run at .userInitiated (<a href="rings-node.html#p52">P52</a>).</li>
-<li><b>Energy.</b> At speed 0 with nothing moving, the display link slows (<a href="retire.html#p97">P97</a>).</li>
-<li><b>Instruments.</b> Every task marks its work with signposts on one timeline (<a href="retire.html#p100">P100</a>).</li>
-<li><b>Double for the math, Float at the GPU.</b> The model's numbers stay Double, as Go's are; simd Float only where a value is handed to RealityKit (<a href="pairs-view.html#p25">P25</a>).</li>
 </ul>
 
 <h2>Checked on the iPad</h2>
