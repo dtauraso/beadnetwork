@@ -13,6 +13,7 @@ extension Pairs {
         var follows: [String: String] = [:]
         public let seeded: [Link.Link]
         public let seededAt: [String: Links.Place]
+        public var keepsCrumbs = false
         var crumbs: [(label: String, text: String)] = []
 
         public init(seed: Links.Seed) {
@@ -111,7 +112,9 @@ extension Pairs {
         }
 
         mutating func breadcrumb(_ label: String, _ text: String, _ v: Link.Vec3 = .zero) {
-            crumbs.append((label, text))
+            if keepsCrumbs {
+                crumbs.append((label, text))
+            }
             Pairs.log.debug("\(label, privacy: .public): \(text, privacy: .public) (\(v.x), \(v.y), \(v.z))")
         }
 
