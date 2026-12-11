@@ -24,7 +24,8 @@ public enum Builder {
         public var s: Int
         public var tickMs: Int
         public var refused = ""
-        public var amounts: [String: Builder.Amount] = [:]
+        public var amts: [String: [StepStore.Edge: Builder.Amount]] = [:]
+        public var leaves: [[Int]] = []
         public var open: Set<String> = []
         public var framePop = false
         public var tab = Builder.tabLinks
