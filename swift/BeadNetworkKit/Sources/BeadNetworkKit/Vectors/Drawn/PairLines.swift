@@ -49,4 +49,5 @@ extension Pairs.Drawn {
 
 extension ArrowEntities {
     static let startVector = SimpleMaterial.Color(red: 0x9C / 255, green: 0x5C / 255, blue: 0xFF / 255, alpha: 1)
+    static let refVector = SimpleMaterial.Color(red: 0xFF / 255, green: 0xD2 / 255, blue: 0x3F / 255, alpha: 1)
 }
