@@ -22,8 +22,23 @@ extension clock {
             super.init()
         }
 
+        public var gesturing = false {
+            didSet { pace() }
+        }
+
         public func setSpeed(_ speed: Double) {
             self.speed = max(speed, 0)
+            pace()
+        }
+
+        private var rate: CAFrameRateRange {
+            speed == 0 && !gesturing
+                ? CAFrameRateRange(minimum: 4, maximum: 15, preferred: 10)
+                : CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        }
+
+        private func pace() {
+            link?.preferredFrameRateRange = rate
         }
 
         public func add<M: Sendable>(_ inbox: AsyncStream<M>.Continuation, _ wrap: @escaping @Sendable (Pulse) -> M) {
@@ -53,7 +68,7 @@ extension clock {
                 preconditionFailure("clock.Source.start: no screen to drive the pulse")
             }
             #endif
-            l.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+            l.preferredFrameRateRange = rate
             l.add(to: .main, forMode: .common)
             link = l
         }

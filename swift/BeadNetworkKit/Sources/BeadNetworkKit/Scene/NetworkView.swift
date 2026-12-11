@@ -103,6 +103,7 @@ public struct NetworkView: View {
     @State private var selected = ""
     @State private var refused: String?
     @State private var placing: String?
+    @State private var speed: Double
     let reload: (@MainActor () -> Void)?
 
     public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
@@ -112,6 +113,7 @@ public struct NetworkView: View {
         self.sphere = sphere
         _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path), edgeEnds: network.edgeEnds, sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(network.path), Scenes.scene(for: network.path)))
+        _speed = State(initialValue: Scenes.loadSpeed(network.path))
     }
 
     func orbit(_ size: CGSize) -> some Gesture {
@@ -314,8 +316,13 @@ public struct NetworkView: View {
             .padding(16)
         }
         .overlay(alignment: .bottomTrailing) {
-            OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
-                .padding(16)
+            HStack(alignment: .bottom, spacing: 8) {
+                if Scenes.scene(for: network.path).speedSlider && !Scenes.scene(for: network.path).overlaysDock {
+                    SpeedPanel(speed: $speed)
+                }
+                OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags, speed: $speed)
+            }
+            .padding(16)
         }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
@@ -345,6 +352,13 @@ public struct NetworkView: View {
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f
         }
+        .onChange(of: held != nil) { _, g in
+            source.gesturing = g
+        }
+        .onChange(of: speed) { _, s in
+            source.setSpeed(Speed.clockSpeed(s, Scenes.scene(for: network.path)))
+            Speed.save(network.path, s)
+        }
         .task {
             for k in network.kindInboxes {
                 source.add(k) { .pulse($0) }
@@ -352,7 +366,7 @@ public struct NetworkView: View {
             for a in network.animInboxes {
                 source.add(a) { .pulse($0) }
             }
-            source.setSpeed(Scenes.loadSpeed(network.path))
+            source.setSpeed(Speed.clockSpeed(speed, Scenes.scene(for: network.path)))
             source.start()
             defer { source.stop() }
             for await v in network.published {

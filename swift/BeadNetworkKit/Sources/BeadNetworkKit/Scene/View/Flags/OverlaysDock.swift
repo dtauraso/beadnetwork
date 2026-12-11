@@ -4,6 +4,7 @@ struct OverlaysDock: View {
     let path: URL
     let scene: Scenes.Scene
     @Binding var flags: OverlayFlags.State
+    var speed: Binding<Double>?
 
     func binding(_ name: String) -> Binding<Bool> {
         Binding(
@@ -44,6 +45,9 @@ struct OverlaysDock: View {
                         }
                     }
                 }
+            }
+            if let speed, scene.speedSlider, scene.overlaysDock {
+                SpeedSection(speed: speed)
             }
             if scene.anglesPill {
                 TiltRingSection(path: path)
