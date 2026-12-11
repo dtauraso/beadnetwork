@@ -24,6 +24,8 @@ public enum Builder {
         public var s: Int
         public var tickMs: Int
         public var refused = ""
+        public var amounts: [String: Builder.Amount] = [:]
+        public var open: Set<String> = []
 
         public init(scene: Startup.Scene) {
             self.scene = scene

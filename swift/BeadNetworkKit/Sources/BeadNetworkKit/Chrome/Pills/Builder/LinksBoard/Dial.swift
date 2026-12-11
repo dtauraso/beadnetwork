@@ -18,14 +18,14 @@ extension Builder {
 struct DialView: View {
     let dial: Builder.Dial
 
-    static let turnTicks = Double(Link.turnTicks)
-    static let phiInk = Color(red: 1, green: 0x9F / 255.0, blue: 0x1C / 255.0)
-    static let thetaInk = Color(red: 0x3D / 255.0, green: 0xDC / 255.0, blue: 0x84 / 255.0)
-    static let guide = Color(red: 0xdd / 255.0, green: 0xe1 / 255.0, blue: 0xe6 / 255.0)
-    static let tick = Color(red: 0xc8 / 255.0, green: 0xcc / 255.0, blue: 0xd2 / 255.0)
-    static let startInk = Color(red: 0x9a / 255.0, green: 0xa0 / 255.0, blue: 0xa8 / 255.0)
-    static let ink = Color(red: 0x22 / 255.0, green: 0x22 / 255.0, blue: 0x22 / 255.0)
-    static let accent = Color(red: 0x15 / 255.0, green: 0x65 / 255.0, blue: 0xc0 / 255.0)
+    nonisolated static let turnTicks = Double(Link.turnTicks)
+    nonisolated static let phiInk = Color(red: 1, green: 0x9F / 255.0, blue: 0x1C / 255.0)
+    nonisolated static let thetaInk = Color(red: 0x3D / 255.0, green: 0xDC / 255.0, blue: 0x84 / 255.0)
+    nonisolated static let guide = Color(red: 0xdd / 255.0, green: 0xe1 / 255.0, blue: 0xe6 / 255.0)
+    nonisolated static let tick = Color(red: 0xc8 / 255.0, green: 0xcc / 255.0, blue: 0xd2 / 255.0)
+    nonisolated static let startInk = Color(red: 0x9a / 255.0, green: 0xa0 / 255.0, blue: 0xa8 / 255.0)
+    nonisolated static let ink = Color(red: 0x22 / 255.0, green: 0x22 / 255.0, blue: 0x22 / 255.0)
+    nonisolated static let accent = Color(red: 0x15 / 255.0, green: 0x65 / 255.0, blue: 0xc0 / 255.0)
 
     var body: some View {
         Canvas { c, size in
