@@ -99,8 +99,12 @@ public struct NetworkView: View {
     @State private var resume = false
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
+    @State private var selected = ""
+    @State private var refused: String?
+    let reload: (@MainActor () -> Void)?
 
-    public init(network: Startup.Network) {
+    public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
+        self.reload = reload
         self.network = network
         let sphere = Startup.loadSceneSphere(network.path)
         self.sphere = sphere
@@ -172,6 +176,17 @@ public struct NetworkView: View {
     }
     #endif
 
+    func deleteSelected() {
+        guard !selected.isEmpty, let reload else {
+            return
+        }
+        if let why = Dispatch.deleteNode(network.path, selected) {
+            refused = why
+            return
+        }
+        reload()
+    }
+
     func onGrip(_ view: Orbit.View, _ p: CGPoint) -> Bool {
         guard let sphere, entities.flags["overlays"], entities.flags["handholds"] else {
             return false
@@ -184,7 +199,9 @@ public struct NetworkView: View {
         SpatialTapGesture()
             .onEnded { e in
                 let view = Orbit.View(width: size.width, height: size.height)
-                entities.selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, NodeGrab.targets(entities.latest.nodes))?.id ?? ""
+                selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, NodeGrab.targets(entities.latest.nodes))?.id ?? ""
+                entities.selected = selected
+                refused = nil
             }
     }
 
@@ -240,6 +257,22 @@ public struct NetworkView: View {
                 OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags)
                     .padding(16)
             }
+        }
+        .overlay(alignment: .bottomLeading) {
+            VStack(alignment: .leading, spacing: 8) {
+                if let refused {
+                    Text(refused)
+                        .font(.callout)
+                        .padding(8)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                }
+                if !selected.isEmpty && Scenes.scene(for: network.path).editable && reload != nil {
+                    Button("Delete \(selected)", role: .destructive, action: deleteSelected)
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.delete, modifiers: [])
+                }
+            }
+            .padding(16)
         }
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f

@@ -49,6 +49,44 @@ enum Dispatch {
         return nil
     }
 
+    static func removeEdgesTo(_ root: URL, _ id: String) throws {
+        let fm = FileManager.default
+        for n in nodeIDs(root).map(String.init) {
+            let node = Files.nodeDir(root, n)
+            let edges = node.appending(path: "edges", directoryHint: .isDirectory)
+            for label in (try? fm.contentsOfDirectory(atPath: edges.path)) ?? [] {
+                let dir = edges.appending(path: label, directoryHint: .isDirectory)
+                guard Files.read(dir.appending(path: "target.bin"), as: String.self) == id else { continue }
+                try fm.removeItem(at: dir)
+                let drag = node.appending(path: "drag/edges/\(label)", directoryHint: .isDirectory)
+                if fm.fileExists(atPath: drag.path) {
+                    try fm.removeItem(at: drag)
+                }
+            }
+        }
+    }
+
+    static func deleteNode(_ scene: URL, _ id: String) -> String? {
+        if let why = refuseStructural(scene, kind: nil) { return why }
+        let root = Scenes.nodesRoot(scene)
+        do {
+            try Files.removeNodeDir(root, id)
+        } catch {
+            return "could not remove node \(id): \(error)"
+        }
+        do {
+            try removeEdgesTo(root, id)
+        } catch {
+            return "could not remove edges into \(id): \(error)"
+        }
+        do {
+            try writeCounts(scene, nodes: largestNodeID(root), edges: countEdgeFiles(root))
+        } catch {
+            return "could not update the counts: \(error)"
+        }
+        return nil
+    }
+
     static func removeLinkNode(_ scene: URL, _ id: String, others: [String]) -> String? {
         if let why = refuseStructural(scene, kind: nil) { return why }
         let root = Scenes.nodesRoot(scene)
