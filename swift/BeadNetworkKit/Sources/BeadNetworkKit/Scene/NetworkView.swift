@@ -72,6 +72,8 @@ public struct NetworkView: View {
     @State private var entities: NetworkEntities
     @State private var press: Orbit.Press?
     @State private var pinch: Orbit.Pinch?
+    @State private var held: NodeGrab.Held?
+    @State private var orbiting = false
     @State private var source = clock.Source()
 
     public init(network: Startup.Network) {
@@ -83,14 +85,30 @@ public struct NetworkView: View {
     func orbit(_ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 1)
             .onChanged { g in
+                let view = Orbit.View(width: size.width, height: size.height)
+                if held == nil && !orbiting {
+                    held = NodeGrab.grab(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, entities.latest.nodes)
+                    orbiting = held == nil
+                }
+                if let h = held {
+                    if let t = h.target(entities.viewpoint, view, g.location.x, g.location.y), let inbox = network.geomInboxes[h.node] {
+                        NodeRun.send(inbox, .drag(target: t), "NetworkView.drag")
+                    }
+                    return
+                }
                 if press == nil {
-                    press = Orbit.Press(entities.viewpoint, Orbit.View(width: size.width, height: size.height), sphere, entities.centers, g.startLocation.x, g.startLocation.y)
+                    press = Orbit.Press(entities.viewpoint, view, sphere, entities.centers, g.startLocation.x, g.startLocation.y)
                 }
                 if let v = press?.apply(g.location.x, g.location.y) {
                     entities.viewpoint = v
                 }
             }
             .onEnded { _ in
+                if held != nil {
+                    held = nil
+                    return
+                }
+                orbiting = false
                 press = nil
                 Camera.persistViewpoint(network.path, entities.viewpoint)
             }
