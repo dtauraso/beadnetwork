@@ -32,6 +32,3 @@ is the distance between two of them, and a drag says where the point went. Do no
 per-scene quantised drag that steps the node one `beadStepR` at a time. It reads as smooth only
 when the step is small against the scene, and a two-node scene ~40 across would move a fifth of
 itself per step.
-
-**Coplanar rings** (`coplanarEdges`) is declared per scene but nothing reads it: no Swift code
-swings a ring onto its edge.

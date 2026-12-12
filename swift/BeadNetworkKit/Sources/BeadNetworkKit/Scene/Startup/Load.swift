@@ -58,7 +58,7 @@ public enum Startup {
         try fitTopStepsS(scene)
         let spec = try Topology.loadTree(scene)
         for n in spec.nodes where n.type != "PhiTheta" {
-            throw LoadError(description: "scene names node type \"\(n.type)\" (node \"\(n.id)\"), which no kind builds in this build — only PhiTheta is ported, and the other kinds come with P62–P75")
+            throw LoadError(description: "scene names node type \"\(n.type)\" (node \"\(n.id)\"), and a φ, θ scene holds only PhiTheta nodes — the other kinds load in a network scene, through loadNetwork")
         }
         let s = Scalar.load(Scenes.openSFilePath(scene), 1, 1)
         let tickMs = Scalar.load(Scenes.tickMsFilePath(scene), clock.msPerTick, 1)

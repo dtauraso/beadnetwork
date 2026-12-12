@@ -89,8 +89,7 @@ See [docs/model/editor-surface.md](docs/model/editor-surface.md).
 
 ## Scenes
 
-See [docs/model/scenes.md](docs/model/scenes.md) for what a scene is, how a tab switch works,
-and the per-scene fork of node behaviour (coplanar rings). The scene list and each scene's
+See [docs/model/scenes.md](docs/model/scenes.md) for what a scene is and how a tab switch works. The scene list and each scene's
 fields are in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneList/Scenes.swift`.
 
 **Exception:** the φ, θ card nodes (`PhiTheta.Node`) have no beads, so the bead sections do

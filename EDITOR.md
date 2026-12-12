@@ -25,10 +25,10 @@ xcodebuild -project swift/BeadNetwork/BeadNetwork.xcodeproj -scheme BeadNetwork 
 The app opens the scene folders in its own Documents folder, one tab each, and says
 `no scene in Documents` when there are none. Copy a seed in:
 
-- **iPad:** Xcode › Window › Devices and Simulators › the iPad › BeadNetwork ›
-  Download Container, add the seeds (`topology` for the ring, `topology-phi-theta`
-  for φ, θ, `topology-alpha`) under `AppData/Documents`, then Replace Container.
-  The app does not share its Documents with the Files app.
+- **iPad:** in the Files app, On My iPad › BeadNetwork, drop in the seed folders
+  (`topology` for the ring, `topology-phi-theta` for φ, θ, `topology-alpha`); AirDrop
+  or iCloud Drive gets them there from the Mac. Xcode › Window › Devices and Simulators
+  › the iPad › BeadNetwork › Download/Replace Container does the same.
 - **Simulator:**
 
   ```sh

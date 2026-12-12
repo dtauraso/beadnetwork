@@ -4,7 +4,6 @@ public enum Scenes {
     public struct Scene: Sendable, Hashable {
         public var name = ""
         public var dir = ""
-        public var coplanarEdges = false
         public var upAxis = false
         public var clockDivisor = 1.0
         public var editable = false
@@ -26,11 +25,11 @@ public enum Scenes {
               speedSlider: true, anglesPill: true, plusButton: true, nodePalette: true, overlaysDock: true,
               removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
               fixedOverlays: ["nodeBody", "nodeRing", "edgeVectors", "phiTicks", "thetaTicks"]),
-        Scene(name: "φ, θ", dir: "topology-phi-theta", coplanarEdges: true, clockDivisor: 8, editable: true,
+        Scene(name: "φ, θ", dir: "topology-phi-theta", clockDivisor: 8, editable: true,
               kinds: ["PhiTheta"], overlaysDock: true, hiddenOverlays: ["edgeVectors"],
               removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
               fixedOverlays: ["nodeBody", "nodeRing"]),
-        Scene(name: "alpha", dir: "topology-alpha", coplanarEdges: true, clockDivisor: 8, editable: true,
+        Scene(name: "alpha", dir: "topology-alpha", clockDivisor: 8, editable: true,
               kinds: ["PhiTheta"], overlaysDock: true, hiddenOverlays: ["edgeVectors"],
               removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
               fixedOverlays: ["nodeBody", "nodeRing"]),
