@@ -48,7 +48,7 @@ struct InputNode: Kind {
             feedbackRing(&ports)
             return
         }
-        let cadence = Self.cadenceTicks(ports.steps("OutCadence"))
+        let cadence = Self.cadenceTicks(ports.steps(ports.wired("OutCadence") ? "OutCadence" : "ToExcitatory"))
         let last = lastFire ?? (tick - cadence)
         lastFire = last
         guard (repeats || emitted < initList.count) && tick - last >= cadence else {

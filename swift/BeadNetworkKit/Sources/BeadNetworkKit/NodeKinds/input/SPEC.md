@@ -32,7 +32,7 @@ The source: emits its own authored list of values, last one first, optionally re
 
 | Name | Direction | EdgeKind | Optional | Notes |
 |------|-----------|----------|----------|-------|
-| OutCadence | out | chain | yes | broadcast output, gated like ToExcitatory (not required); its edge length is the one that sets this node's own emission cadence |
+| OutCadence | out | chain | yes | broadcast output, gated like ToExcitatory (not required); its edge length is the one that sets this node's own emission cadence, and when it is not wired, ToExcitatory's edge length sets it, so a bead is emitted no faster than one crosses |
 | ToExcitatory | out | chain | yes | fans the emitted value out to whatever samples and holds it; active when wired |
 | FeedbackIn | in | chain | yes | receives step (1=advance, 0=hold index) from whatever computes it; enables feedback-ring mode when wired |
 
