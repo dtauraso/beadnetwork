@@ -1,13 +1,9 @@
 import Foundation
 import RealityKit
+import Metal
 
 extension NodeShape {
-    public static let roughness: Float = 0.05
-    public static let metalness: Float = 0
-    public static let clearcoat: Float = 1
-    public static let clearcoatRoughness: Float = 0.02
-    public static let specular: Float = 1
-    public static let opacity: Float = 0.12
+    public static let glassShader = "nodeGlass"
     public static let fill: UInt32 = 0xffffff
     public static let stroke: UInt32 = 0x888888
 
@@ -21,17 +17,28 @@ extension NodeShape {
     }
 
     @MainActor
-    static func bodyMaterial(_ hex: UInt32 = fill) -> PhysicallyBasedMaterial {
-        var m = PhysicallyBasedMaterial()
-        m.baseColor = .init(tint: color(hex))
-        m.roughness = .init(floatLiteral: roughness)
-        m.metallic = .init(floatLiteral: metalness)
-        m.clearcoat = .init(floatLiteral: clearcoat)
-        m.clearcoatRoughness = .init(floatLiteral: clearcoatRoughness)
-        m.specular = .init(floatLiteral: specular)
-        m.blending = .transparent(opacity: .init(floatLiteral: opacity))
-        m.writesDepth = false
-        return m
+    static let shaders: MTLLibrary = {
+        guard let device = MTLCreateSystemDefaultDevice() else {
+            preconditionFailure("NodeShape.shaders: no Metal device, so the node glass cannot draw")
+        }
+        do {
+            return try device.makeDefaultLibrary(bundle: .module)
+        } catch {
+            preconditionFailure("NodeShape.shaders: the package's Metal library did not load: \(error)")
+        }
+    }()
+
+    @MainActor
+    static func bodyMaterial(_ hex: UInt32 = fill) -> CustomMaterial {
+        do {
+            var m = try CustomMaterial(surfaceShader: .init(named: glassShader, in: shaders), lightingModel: .lit)
+            m.baseColor = .init(tint: color(hex))
+            m.blending = .transparent(opacity: .init(floatLiteral: 1))
+            m.writesDepth = false
+            return m
+        } catch {
+            preconditionFailure("NodeShape.bodyMaterial: the \(glassShader) surface shader did not build: \(error)")
+        }
     }
 
     @MainActor
