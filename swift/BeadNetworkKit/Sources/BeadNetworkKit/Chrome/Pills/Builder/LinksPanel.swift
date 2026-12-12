@@ -45,9 +45,6 @@ public struct LinksPanel: View {
             }
         }
         .boardPanel()
-        .overlay(alignment: .leading) {
-            Rectangle().fill(Board.guide).frame(width: 1)
-        }
     }
 
     var empty: (title: String, sub: String)? {

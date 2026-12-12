@@ -10,7 +10,6 @@ public struct SceneView: View {
     @State var panning = false
     @State var resume = false
     @State private var links: Builder.Model
-    @State private var linksOpen = true
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
@@ -30,6 +29,16 @@ public struct SceneView: View {
         }
         entities.viewpoint = v
         Camera.persistViewpoint(scene.path, v)
+    }
+
+    var dockTabs: [Dock.Tab] {
+        let s = Scenes.scene(for: scene.path)
+        var tabs = [Dock.Tab(label: OverlayFlags.dockLabel, content: AnyView(OverlaysDock(path: scene.path, scene: s, flags: $flags)))]
+        if s.anglesPill {
+            tabs.append(Dock.Tab(label: TiltRing.label, content: AnyView(TiltRingSection(live: scene.live))))
+        }
+        tabs.append(Dock.Tab(label: Builder.linksLabel, content: AnyView(LinksPanel(model: links))))
+        return tabs
     }
 
     var centers: [Vectors.Vec3] {
@@ -103,6 +112,7 @@ public struct SceneView: View {
             RealityView { content in
                 content.camera = .virtual
                 let e = entities
+                e.camera.addChild(SceneEnvironment.backdrop())
                 e.root.addChild(e.center)
                 e.root.addChild(e.pairLines.root)
                 e.root.addChild(e.refArrows.root)
@@ -139,24 +149,12 @@ public struct SceneView: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        VStack(spacing: 0) {
             stage
-                .overlay(alignment: .bottomLeading) {
-                    Button(Builder.linksLabel) { linksOpen.toggle() }
-                        .buttonStyle(ChipStyle(active: linksOpen))
-                        .padding(16)
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    OverlaysDock(path: scene.path, live: scene.live, scene: Scenes.scene(for: scene.path), flags: $flags)
-                        .padding(16)
-                }
                 .onChange(of: flags, initial: true) { _, f in
                     entities.flags = f
                 }
-            if linksOpen {
-                LinksPanel(model: links)
-                    .frame(width: 380)
-            }
+            Dock(path: scene.path, tabs: dockTabs)
         }
         .task {
             let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)

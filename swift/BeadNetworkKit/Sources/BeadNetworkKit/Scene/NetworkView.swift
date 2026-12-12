@@ -29,11 +29,24 @@ public struct NetworkView: View {
         _speed = State(initialValue: Scenes.loadSpeed(network.path))
     }
 
+    var dockTabs: [Dock.Tab] {
+        let s = Scenes.scene(for: network.path)
+        var tabs = [Dock.Tab(label: OverlayFlags.dockLabel, content: AnyView(OverlaysDock(path: network.path, scene: s, flags: $flags)))]
+        if s.speedSlider {
+            tabs.append(Dock.Tab(label: Speed.label, content: AnyView(SpeedSection(speed: $speed))))
+        }
+        if s.anglesPill {
+            tabs.append(Dock.Tab(label: TiltRing.label, content: AnyView(TiltRingSection(live: network.live))))
+        }
+        return tabs
+    }
+
     public var body: some View {
         GeometryReader { geo in
             RealityView { content in
                 content.camera = .virtual
                 let e = entities
+                e.camera.addChild(SceneEnvironment.backdrop())
                 e.root.addChild(e.nodes.root)
                 e.root.addChild(e.lines.root)
                 e.root.addChild(e.beads.root)
@@ -79,15 +92,6 @@ public struct NetworkView: View {
             }
             .padding(16)
         }
-        .overlay(alignment: .bottomTrailing) {
-            HStack(alignment: .bottom, spacing: 8) {
-                if Scenes.scene(for: network.path).speedSlider && !Scenes.scene(for: network.path).overlaysDock {
-                    SpeedPanel(speed: $speed)
-                }
-                OverlaysDock(path: network.path, live: network.live, scene: Scenes.scene(for: network.path), flags: $flags, speed: $speed)
-            }
-            .padding(16)
-        }
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
                 if let placing {
@@ -109,6 +113,9 @@ public struct NetworkView: View {
                 }
             }
             .padding(16)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Dock(path: network.path, tabs: dockTabs)
         }
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f

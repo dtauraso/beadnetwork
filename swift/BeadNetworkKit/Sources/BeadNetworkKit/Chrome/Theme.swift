@@ -41,7 +41,6 @@ extension View {
     public func beadTheme() -> some View {
         tint(Theme.accent)
             .foregroundStyle(Theme.text)
-            .preferredColorScheme(.dark)
     }
 }
 

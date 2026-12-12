@@ -33,31 +33,16 @@ struct SpeedSection: View {
     @Binding var speed: Double
 
     var body: some View {
-        Section("speed — how fast the network runs") {
-            Picker(Speed.label, selection: $speed) {
+        SheetGroup(title: "speed — how fast the network runs") {
+            HStack(spacing: 6) {
+                Text("speed")
+                    .font(.system(size: Board.px, weight: .medium))
+                    .foregroundStyle(Board.ink)
                 ForEach(Speed.settings, id: \.self) { s in
-                    Text(s.shown).tag(s.speed)
+                    Button(s.shown) { speed = s.speed }
+                        .buttonStyle(SheetCell(on: s.speed == speed))
                 }
             }
-            .pickerStyle(.inline)
         }
-    }
-}
-
-struct SpeedPanel: View {
-    @Binding var speed: Double
-
-    var body: some View {
-        let i = Binding<Double>(
-            get: { Double(Speed.nearest(speed)) },
-            set: { speed = Speed.settings[Int($0.rounded())].speed }
-        )
-        HStack(spacing: 8) {
-            Text("\(Speed.label) \(Speed.settings[Speed.nearest(speed)].shown)")
-                .monospacedDigit()
-            Slider(value: i, in: 0...Double(Speed.settings.count - 1), step: 1)
-                .frame(width: 140)
-        }
-        .popoverBox()
     }
 }

@@ -57,6 +57,7 @@ struct ContentView: View {
                 PoleDrawer()
             }
         }
+        .preferredColorScheme(field ? .dark : .light)
     }
 
     private func reload() {

@@ -30,21 +30,38 @@ public enum TiltRing {
 struct TiltRingSection: View {
     let live: Package.Live
 
-    var points: Int32 { TiltRing.load(live) }
+    @State private var points: Int32 = 0
 
     func step(_ by: Int32) {
-        _ = TiltRing.set(live, points + by)
+        if TiltRing.set(live, points + by) {
+            points += by
+        }
     }
 
     var body: some View {
-        Section("\(TiltRing.label): \(TiltRing.latticeName.lowercased()) \(points)") {
-            ControlGroup {
-                Button("Fewer", systemImage: "minus") { step(-TiltRing.pointsStep) }
+        SheetGroup(title: "tilt ring") {
+            HStack(spacing: 6) {
+                HStack {
+                    Text(TiltRing.latticeName).foregroundStyle(Board.mute)
+                    Spacer(minLength: 12)
+                    Text("\(points)").monospacedDigit().foregroundStyle(Board.ink)
+                }
+                .font(.system(size: Board.px, weight: .medium))
+                .padding(.horizontal, 6)
+                .frame(width: 170)
+                .frame(minHeight: Board.rowH)
+                .boardBox()
+                Button("−") { step(-TiltRing.pointsStep) }
+                    .buttonStyle(SheetCell())
                     .disabled(points <= TiltRing.pointsMin)
-                Button("More", systemImage: "plus") { step(TiltRing.pointsStep) }
+                Button("+") { step(TiltRing.pointsStep) }
+                    .buttonStyle(SheetCell())
                     .disabled(points >= TiltRing.pointsMax)
+                Text("steps of \(TiltRing.pointsStep), from \(TiltRing.pointsMin) to \(TiltRing.pointsMax)")
+                    .font(.system(size: Board.px, weight: .medium))
+                    .foregroundStyle(Board.ink)
             }
-            Text("steps of \(TiltRing.pointsStep), from \(TiltRing.pointsMin) to \(TiltRing.pointsMax)")
         }
+        .onAppear { points = TiltRing.load(live) }
     }
 }
