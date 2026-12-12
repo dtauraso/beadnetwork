@@ -16,6 +16,7 @@
 
 <h1>The saver</h1>
 <p class="lede">Each node's position, out-edges and stored vectors are owned by its geometry task (MODEL.md), so no task holds the whole network. The package gets one owner, the scene's saver: a task that blocks on its own <code>AsyncStream</code> inbox and is paced by nothing, like the geometry task. It is the only code that writes the package, and it writes only the files a change touched.</p>
+<p>This replaces <code>.claude/rules/persistence-ownership.md</code>. That rule dates from when Go goroutines wrote files for TS to read, so whoever owned a value wrote that value's file. In Swift, a value's owner is the task holding it in memory, and the view reads it there. The disk only has to outlive the process, and one writer can do that. Today's code still follows the old rule (<code>GeomTask.write</code>, <code>writeAtomicIfChanged</code>), so the rule is deleted in the commit that starts the saver.</p>
 
 <h2>Every edit is a message</h2>
 <figure>
@@ -33,7 +34,7 @@
   <text x="240" y="190" class="m">.constants</text>
   <line x1="240" y1="204" x2="240" y2="224" class="arrow"/>
   <rect x="60" y="226" width="360" height="50" rx="6" class="ui"/>
-  <text x="240" y="244">the step store, one step at a time</text>
+  <text x="240" y="244">the step store, and a φθ node picking a link</text>
   <text x="240" y="262" class="m">.step(path, change) · .stepRemoved(path)</text>
   <line x1="240" y1="276" x2="240" y2="306" class="arrow"/>
   <rect x="110" y="308" width="260" height="44" rx="6" class="node"/>
@@ -68,17 +69,17 @@
   <text x="110" y="30">drag node 4</text>
   <line x1="200" y1="30" x2="236" y2="30" class="arrow"/>
   <rect x="240" y="10" width="220" height="40" rx="6" class="link"/>
-  <text x="350" y="30" class="m">nodes/4/node.json + edges</text>
+  <text x="350" y="30" class="m">nodes/4/node.json + edges/</text>
   <rect x="20" y="80" width="180" height="40" rx="6" class="scr"/>
   <text x="110" y="100">rename step 1/3</text>
   <line x1="200" y1="100" x2="236" y2="100" class="arrow"/>
   <rect x="240" y="80" width="220" height="40" rx="6" class="link"/>
   <text x="350" y="100" class="m">steps/1/steps/3/step.json</text>
   <rect x="20" y="150" width="180" height="40" rx="6" class="scr"/>
-  <text x="110" y="170">pick an amount in step 1</text>
+  <text x="110" y="170">set amount 2→4 in step 1</text>
   <line x1="200" y1="170" x2="236" y2="170" class="arrow"/>
   <rect x="240" y="150" width="220" height="40" rx="6" class="link"/>
-  <text x="350" y="170" class="m">steps/1/amounts/7.json</text>
+  <text x="350" y="170" class="m">steps/1/amounts/2To4.json</text>
   <rect x="20" y="220" width="180" height="40" rx="6" class="scr"/>
   <text x="110" y="240">Apply the constants</text>
   <line x1="200" y1="240" x2="236" y2="240" class="arrow"/>
@@ -98,16 +99,16 @@
 <p>A change can touch several files, and several files cannot be replaced in one step. So a file that names another is written after it and removed before it. A crash between two writes then never leaves an edge or amount naming a node that is not there.</p>
 <figure>
 <svg viewBox="0 0 480 390">
-  <text x="240" y="14" class="t">Place node 9 with edge 12</text>
+  <text x="240" y="14" class="t">Place node 9 with an edge to node 4</text>
   <rect x="120" y="32" width="240" height="40" rx="6" class="link"/>
   <text x="240" y="52" class="m">1 · write nodes/9/node.json</text>
   <line x1="240" y1="72" x2="240" y2="96" class="arrow"/>
-  <rect x="120" y="98" width="240" height="40" rx="6" class="link"/>
-  <text x="240" y="118" class="m">2 · write edges/12.json</text>
+  <rect x="80" y="98" width="320" height="40" rx="6" class="link"/>
+  <text x="240" y="118" class="m">2 · write nodes/9/edges/9To4.json</text>
   <line x1="20" y1="160" x2="460" y2="160" class="band"/>
   <text x="240" y="186" class="t">Delete node 4</text>
-  <rect x="120" y="204" width="240" height="40" rx="6" class="gone"/>
-  <text x="240" y="224" class="m">1 · remove node 4's edges</text>
+  <rect x="60" y="204" width="360" height="40" rx="6" class="gone"/>
+  <text x="240" y="224" class="m">1 · remove edges, links, amounts naming 4</text>
   <line x1="240" y1="244" x2="240" y2="268" class="arrow"/>
   <rect x="120" y="270" width="240" height="40" rx="6" class="gone"/>
   <text x="240" y="290" class="m">2 · remove nodes/4/</text>
