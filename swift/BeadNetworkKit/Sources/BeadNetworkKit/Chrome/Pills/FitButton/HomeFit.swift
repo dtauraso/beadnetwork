@@ -40,10 +40,10 @@ public enum FitButton {
         let action: () -> Void
 
         var body: some View {
-            Button(FitButton.label, action: action)
-                .font(.title3)
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+            Button(action: action) {
+                Text(FitButton.label).frame(minWidth: 14)
+            }
+            .buttonStyle(ChipStyle())
         }
     }
 }

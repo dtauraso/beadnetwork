@@ -79,7 +79,7 @@ struct StepHead: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 stepper("×\(st.playScale)") { model.scaleBy(step, $0) }
-                Text("press all \(model.links.count) links:").font(.caption).foregroundStyle(.secondary)
+                Text("press all \(model.links.count) links:").font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
             }
             HStack(spacing: 8) {
                 locks(st)
@@ -101,18 +101,18 @@ struct StepHead: View {
             Button("−") { go(-1) }.frame(width: 28, height: 32).contentShape(Rectangle())
             if let tap {
                 Button(label, action: tap)
-                    .font(.callout.weight(on ? .semibold : .regular))
-                    .foregroundStyle(on ? DialView.accent : .primary)
-                    .frame(minWidth: 32, minHeight: 32)
-                    .background(on ? DialView.accent.opacity(0.15) : Color.clear)
+                    .font(.system(size: Board.chipPx, weight: on ? .semibold : .regular))
+                    .foregroundStyle(on ? Board.accent : Board.ink)
+                    .frame(minWidth: 32, minHeight: 30)
+                    .background(on ? Board.on : Color.clear)
                     .contentShape(Rectangle())
             } else {
-                Text(label).font(.callout).frame(minWidth: 24)
+                Text(label).font(.system(size: Board.chipPx)).foregroundStyle(Board.ink).frame(minWidth: 24)
             }
             Button("＋") { go(1) }.frame(width: 28, height: 32).contentShape(Rectangle())
         }
-        .foregroundStyle(DialView.accent)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 5))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.secondary.opacity(0.3)))
+        .foregroundStyle(Board.accent)
+        .boardBox()
+        .clipShape(RoundedRectangle(cornerRadius: Board.radius))
     }
 }

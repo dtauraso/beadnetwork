@@ -20,7 +20,7 @@ public struct SceneTabs: View {
     }
 
     public var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 2) {
             ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
                 Button {
                     if Self.select(entries, i, loaded: selected) {
@@ -28,17 +28,18 @@ public struct SceneTabs: View {
                     }
                 } label: {
                     Text(e.scene.name)
-                        .font(.callout.weight(i == selected ? .semibold : .regular))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .foregroundStyle(i == selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                        .background(i == selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: Capsule())
-                        .contentShape(Capsule())
+                        .font(.system(size: Theme.fontSize))
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 26)
+                        .foregroundStyle(i == selected ? Theme.accentInk : Theme.text)
+                        .background(i == selected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 4))
+                        .contentShape(RoundedRectangle(cornerRadius: 4))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(.thinMaterial, in: Capsule())
+        .padding(3)
+        .background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.radiusChip))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radiusChip).strokeBorder(Theme.border))
     }
 }

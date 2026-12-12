@@ -143,7 +143,7 @@ public struct SceneView: View {
             stage
                 .overlay(alignment: .bottomLeading) {
                     Button(Builder.linksLabel) { linksOpen.toggle() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ChipStyle(active: linksOpen))
                         .padding(16)
                 }
                 .overlay(alignment: .bottomTrailing) {

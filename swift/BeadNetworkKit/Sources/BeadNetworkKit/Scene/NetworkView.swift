@@ -71,11 +71,10 @@ public struct NetworkView: View {
                             Button(k) { placing = k }
                         }
                     } label: {
-                        Label("Nodes", systemImage: "plus")
+                        Text("＋ Nodes").chip()
                     }
                     .menuOrder(.fixed)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .buttonStyle(.plain)
                 }
             }
             .padding(16)
@@ -95,20 +94,17 @@ public struct NetworkView: View {
                     HStack {
                         Text("Tap to place a \(placing) node")
                         Button("Cancel") { self.placing = nil }
+                            .buttonStyle(ChipStyle())
                     }
-                    .font(.callout)
-                    .padding(8)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                    .popoverBox()
                 }
                 if let refused {
                     Text(refused)
-                        .font(.callout)
-                        .padding(8)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .popoverBox()
                 }
                 if !selected.isEmpty && Scenes.scene(for: network.path).editable && reload != nil {
                     Button("Delete \(selected)", role: .destructive, action: deleteSelected)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(ChipStyle(active: true))
                         .keyboardShortcut(.delete, modifiers: [])
                 }
             }

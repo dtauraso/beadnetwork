@@ -9,22 +9,18 @@ public struct LinksPanel: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Picker("", selection: $model.tab) {
-                    Text(Builder.linksLabel).tag(Builder.tabLinks)
-                    Text("Network").tag(Builder.tabNetwork)
-                    Text("New").tag(Builder.tabNew)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 260)
+            HStack(spacing: 0) {
+                BoardTabs(tabs: [(Builder.linksLabel, Builder.tabLinks), ("Network", Builder.tabNetwork), ("New", Builder.tabNew)], selected: $model.tab)
                 Spacer()
                 Button("Frame") { model.openFrame(!model.framePop) }
+                    .buttonStyle(BoardChip(lit: model.framePop))
+                    .padding(.trailing, 8)
                     .popover(isPresented: Binding(get: { model.framePop }, set: { if !$0 { model.openFrame(false) } })) {
                         FramePopover(model: model)
                     }
             }
-            .padding(12)
-            Divider()
+            .background(Board.card)
+            Rectangle().fill(Board.guide).frame(height: 1)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if model.tab == Builder.tabNew {
@@ -33,10 +29,10 @@ public struct LinksPanel: View {
                         NetworkCard(model: model)
                         ReadoutCard(model: model)
                     } else if let e = empty {
-                        Text(e.title).font(.body.weight(.semibold))
-                        Text(e.sub).font(.callout).foregroundStyle(.secondary)
+                        Text(e.title).font(.system(size: 15, weight: .semibold))
+                        Text(e.sub).font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
                         Button("Open Network…") { model.tab = Builder.tabNetwork }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(BoardChip(pri: true))
                     } else {
                         StepList(model: model)
                     }
@@ -48,7 +44,10 @@ public struct LinksPanel: View {
                 toast
             }
         }
-        .background(.regularMaterial)
+        .boardPanel()
+        .overlay(alignment: .leading) {
+            Rectangle().fill(Board.guide).frame(width: 1)
+        }
     }
 
     var empty: (title: String, sub: String)? {
@@ -63,12 +62,13 @@ public struct LinksPanel: View {
 
     var toast: some View {
         HStack(alignment: .top) {
-            Text(model.refused).font(.callout)
+            Text(model.refused).font(.system(size: Board.chipPx)).foregroundStyle(Board.warn)
             Spacer()
-            Button("✕") { model.refused = "" }
+            Button("✕") { model.refused = "" }.foregroundStyle(Board.warn)
         }
         .padding(10)
-        .background(Color.orange.opacity(0.2), in: RoundedRectangle(cornerRadius: 8))
+        .background(Board.warnFill, in: RoundedRectangle(cornerRadius: Board.radius))
+        .overlay(RoundedRectangle(cornerRadius: Board.radius).strokeBorder(Board.warn.opacity(0.4)))
         .padding(12)
     }
 }

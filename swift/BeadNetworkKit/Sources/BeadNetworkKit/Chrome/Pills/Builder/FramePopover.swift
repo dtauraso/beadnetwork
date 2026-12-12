@@ -105,7 +105,7 @@ struct FramePopover: View {
     var body: some View {
         let f = model.frame
         VStack(alignment: .leading, spacing: 10) {
-            Text("shared by every step").font(.caption).foregroundStyle(.secondary)
+            Text("SHARED BY EVERY STEP").font(.system(size: Board.smallPx, weight: .semibold)).tracking(0.6).foregroundStyle(Board.mute)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 row("s", "ticks per 1/12 turn · applies now") {
                     box(TypedField(value: String(model.sceneS)) { model.setSceneS($0) }, lit: false)
@@ -121,20 +121,23 @@ struct FramePopover: View {
             HStack {
                 Spacer()
                 Button("Cancel") { model.openFrame(false) }
+                    .buttonStyle(BoardChip())
                 Button("Apply") { model.applyFrame() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(BoardChip(pri: true))
                     .disabled(model.frameDraft.isEmpty)
             }
         }
         .padding(16)
         .frame(width: 540)
+        .boardPanel()
+        .presentationBackground(Board.card)
     }
 
     func row(_ label: String, _ what: String, @ViewBuilder _ field: () -> some View) -> some View {
         GridRow {
-            Text(label).font(.system(size: 16, weight: .semibold))
+            Text(label).font(.system(size: Board.px, weight: .bold))
             field()
-            Text(what).font(.caption).foregroundStyle(.secondary)
+            Text(what).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
         }
     }
 
@@ -148,7 +151,9 @@ struct FramePopover: View {
     func box(_ field: some View, lit: Bool) -> some View {
         field
             .frame(width: 100)
-            .padding(.vertical, 3)
-            .background(RoundedRectangle(cornerRadius: 5).stroke(lit ? DialView.accent : DialView.guide))
+            .padding(.horizontal, 6)
+            .frame(minHeight: Board.rowH)
+            .background(lit ? Board.on : Board.white, in: RoundedRectangle(cornerRadius: Board.radius))
+            .overlay(RoundedRectangle(cornerRadius: Board.radius).strokeBorder(lit ? Board.accent : Board.edge))
     }
 }

@@ -30,7 +30,7 @@ struct OverlaysDock: View {
 
     var body: some View {
         let open = Set(OverlayFlags.toggleable(scene))
-        Menu(OverlayFlags.dockLabel) {
+        Menu {
             ForEach(OverlayFlags.dockRows, id: \.name) { row in
                 let shown = row.flags.filter(open.contains)
                 if !shown.isEmpty {
@@ -53,11 +53,17 @@ struct OverlaysDock: View {
             if scene.anglesPill {
                 TiltRingSection(live: live)
             }
+        } label: {
+            HStack(spacing: 6) {
+                Text(OverlayFlags.dockLabel)
+                Text("▲").font(.system(size: 9))
+            }
+            .chip()
         }
         #if os(iOS)
         .menuActionDismissBehavior(.disabled)
         #endif
         .menuOrder(.fixed)
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.plain)
     }
 }

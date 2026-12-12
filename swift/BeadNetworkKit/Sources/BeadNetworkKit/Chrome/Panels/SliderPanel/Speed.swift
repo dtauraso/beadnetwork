@@ -58,8 +58,6 @@ struct SpeedPanel: View {
             Slider(value: i, in: 0...Double(Speed.settings.count - 1), step: 1)
                 .frame(width: 140)
         }
-        .font(.callout)
-        .padding(8)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .popoverBox()
     }
 }

@@ -39,16 +39,17 @@ struct StepperCell: View {
                 if let typed {
                     TypedField(value: value, typed: typed)
                 } else {
-                    Text(value).foregroundStyle(faded ? .secondary : .primary)
+                    Text(value).foregroundStyle(faded ? Board.dimInk : Board.ink)
                 }
             }
             .frame(width: 44)
             Button("＋", action: up).frame(width: 28)
         }
         .buttonStyle(.borderless)
-        .font(.system(size: 14).monospacedDigit())
-        .padding(.vertical, 3)
-        .background(RoundedRectangle(cornerRadius: 5).stroke(DialView.guide))
+        .font(.system(size: Board.chipPx).monospacedDigit())
+        .foregroundStyle(Board.accent)
+        .frame(minHeight: Board.rowH)
+        .boardBox()
     }
 }
 
@@ -65,11 +66,11 @@ struct TurnCard: View {
                 Text("")
                 Text("one press")
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(Board.mute)
             ForEach(Builder.axes, id: \.k) { ax in
                 GridRow {
-                    Text(ax.label).font(.body.weight(.semibold))
+                    Text(ax.label).font(.system(size: Board.px, weight: .bold))
                     StepperCell(value: Builder.signed(a.d[ax.k]), faded: a.d[ax.k] == 0,
                                 down: { model.press(link, ax.k, -1) },
                                 up: { model.press(link, ax.k, 1) })
@@ -87,7 +88,7 @@ struct TurnCard: View {
             }
         }
         .padding(10)
-        .background(.white, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(DialView.guide))
+        .background(Board.white, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Board.guide))
     }
 }

@@ -72,7 +72,7 @@ struct NetworkCard: View {
 
     func ref(_ id: String, _ label: String, _ k: String, _ v: Int) -> some View {
         HStack(spacing: 4) {
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(Board.mute)
             StepperCell(value: String(v), down: { model.setRef(id, k, -1) }, up: { model.setRef(id, k, 1) },
                         typed: { model.setRef(id, k, 0, typed: $0) })
         }
@@ -80,13 +80,14 @@ struct NetworkCard: View {
 
     static func box<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.body.weight(.semibold))
-            Text(sub).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.system(size: Board.px, weight: .bold))
+            Text(sub).font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
             body()
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).stroke(DialView.guide))
+        .background(Board.white, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Board.guide))
     }
 }
 
@@ -104,16 +105,8 @@ struct FlowChips: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(chips) { c in
-                    Button(action: c.act) {
-                        Text(c.label)
-                            .font(.callout)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .foregroundStyle(c.lit ? Color.white : Color.secondary)
-                            .background(Capsule().fill(c.lit ? Color.accentColor : Color.clear))
-                            .overlay(Capsule().stroke(c.lit ? Color.accentColor : DialView.guide))
-                    }
-                    .buttonStyle(.plain)
+                    Button(c.label, action: c.act)
+                        .buttonStyle(BoardChip(lit: c.lit))
                 }
             }
         }

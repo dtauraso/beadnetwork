@@ -84,7 +84,7 @@ struct NewNodeCard: View {
         VStack(alignment: .leading, spacing: 12) {
             NetworkCard.box("new node", "placed from a center node, as a link from it would be") {
                 HStack(alignment: .top, spacing: 6) {
-                    Text("center").foregroundStyle(.secondary).frame(width: 56, alignment: .leading)
+                    Text("center").foregroundStyle(Board.mute).frame(width: 56, alignment: .leading)
                     FlowChips(chips: model.nodes.map { id in
                         Chip(label: id, lit: id == model.newCenter) { model.newNode.center = id }
                     })
@@ -106,10 +106,10 @@ struct NewNodeCard: View {
 
     func at(_ label: String, _ note: String, _ k: String, _ v: Double) -> some View {
         HStack(spacing: 4) {
-            Text(label).font(.body.weight(.semibold)).frame(width: 24, alignment: .leading)
+            Text(label).font(.system(size: Board.px, weight: .bold)).frame(width: 24, alignment: .leading)
             StepperCell(value: Builder.num(v), down: { model.newEdit(k, -1) }, up: { model.newEdit(k, 1) },
                         typed: { model.newEdit(k, 0, typed: $0) })
-            Text(note).font(.caption).foregroundStyle(.secondary).padding(.leading, 6)
+            Text(note).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute).padding(.leading, 6)
         }
     }
 }

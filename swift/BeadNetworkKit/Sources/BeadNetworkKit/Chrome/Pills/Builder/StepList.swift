@@ -30,20 +30,23 @@ struct StepList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("find a step…", text: $model.treeFind)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .font(.system(size: Board.chipPx))
+                .padding(.horizontal, 6)
+                .frame(minHeight: Board.rowH)
+                .boardBox()
                 .autocorrectionDisabled()
                 .onChange(of: model.treeFind) { model.readTree() }
             HStack {
-                Text("showing " + crumbs).font(.caption).foregroundStyle(.secondary)
+                Text("showing " + crumbs).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
                 Spacer()
                 Button(model.folderLabel) { model.folderPlay() }
-                    .font(.callout.weight(model.folder != nil ? .semibold : .regular))
-                    .buttonStyle(.bordered)
+                    .buttonStyle(BoardChip(lit: model.folder != nil))
             }
             if model.tree.isEmpty && model.treeFind.isEmpty {
                 LinkRows(model: model)
             } else if model.tree.isEmpty {
-                Text("no step name contains \"\(model.treeFind)\"").font(.callout).foregroundStyle(.secondary)
+                Text("no step name contains \"\(model.treeFind)\"").font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
             }
             ForEach(items, id: \.self) { item in
                 switch item {
@@ -57,8 +60,9 @@ struct StepList: View {
                         .padding(.leading, CGFloat(r.depth) * 16 + 8)
                     }
                 case .add(let depth, let after):
-                    Button("＋ step") { model.treeStepOp(.add, after) }
-                        .font(.callout)
+                    Button("＋ add step") { model.treeStepOp(.add, after) }
+                        .font(.system(size: Board.chipPx))
+                        .foregroundStyle(Board.mute)
                         .padding(.leading, CGFloat(depth) * 16 + 22)
                 }
             }
@@ -88,7 +92,8 @@ struct StepList: View {
                 model.toggleTreeFold(r.path)
             } label: {
                 Image(systemName: r.open ? "chevron.down" : "chevron.right")
-                    .font(.callout.weight(.semibold))
+                    .font(.system(size: Board.smallPx, weight: .semibold))
+                    .foregroundStyle(Board.mute)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
                     .opacity(r.kids > 0 ? 1 : 0)
@@ -100,9 +105,10 @@ struct StepList: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(r.label)
-                        .font(.body.weight(r.here ? .semibold : .regular))
+                        .font(.system(size: Board.px, weight: r.here ? .bold : .regular))
+                        .foregroundStyle(r.here ? Board.ink : Board.mute)
                     if r.kids > 0 {
-                        Text("\(r.kids)").font(.caption).foregroundStyle(.secondary)
+                        Text("\(r.kids)").font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
                     }
                 }
             }
@@ -121,12 +127,15 @@ struct StepList: View {
                 Button("Move later") { model.treeStepOp(.later, r.path) }
                 Button("Delete step", role: .destructive) { model.treeStepOp(.drop, r.path) }
             } label: {
-                Image(systemName: "ellipsis.circle")
+                Image(systemName: "ellipsis")
+                    .font(.system(size: Board.chipPx, weight: .semibold))
+                    .foregroundStyle(Board.mute)
+                    .frame(width: 32, height: 28)
             }
         }
         .padding(.vertical, 4)
         .padding(.leading, CGFloat(r.depth) * 16 + 4)
         .padding(.trailing, 8)
-        .background(r.shown ? DialView.accent.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(r.shown ? Board.on : Color.clear, in: RoundedRectangle(cornerRadius: Board.radius))
     }
 }

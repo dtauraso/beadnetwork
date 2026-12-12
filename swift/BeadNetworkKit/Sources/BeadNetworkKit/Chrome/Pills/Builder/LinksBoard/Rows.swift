@@ -56,24 +56,24 @@ struct LinkRows: View {
                 Text("θ").gridColumnAlignment(.trailing)
                 Text("r").gridColumnAlignment(.trailing)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(Board.mute)
             ForEach(model.nodeRows()) { n in
-                Divider().gridCellUnsizedAxes(.horizontal)
+                Rectangle().fill(Board.hair).frame(height: 1).gridCellUnsizedAxes(.horizontal)
                 ForEach(n.rows) { r in
                     GridRow {
                         Circle()
                             .fill(r.selected ? DialView.accent : .clear)
                             .frame(width: Self.dotPx, height: Self.dotPx)
                         Text(r.label)
-                        Text(r.sum).foregroundStyle(r.sum == Builder.notTurned ? .secondary : .primary)
+                        Text(r.sum).foregroundStyle(r.sum == Builder.notTurned ? Board.mute : Board.ink)
                         DialView(dial: r.dial)
                             .frame(width: Self.dialPx, height: Self.dialPx)
                         Text(Builder.num(r.dir.phi))
                         Text(Builder.num(r.dir.theta))
                         Text(Builder.num(r.dir.r))
                     }
-                    .font(.system(size: 14).monospacedDigit())
+                    .font(.system(size: Board.px).monospacedDigit())
                     .contentShape(Rectangle())
                     .onTapGesture {
                         toggle(r.id)
