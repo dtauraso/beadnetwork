@@ -20,8 +20,6 @@ LIB_DIR="$SCRIPT_DIR/lib"
 # has to run in the one process that decides pass/fail.
 source "$LIB_DIR/env.sh"
 source "$LIB_DIR/changed-files.sh"
-source "$LIB_DIR/go-checks.sh"
-source "$LIB_DIR/ts-checks.sh"
 source "$LIB_DIR/swift-checks.sh"
 source "$LIB_DIR/guards.sh"
 source "$LIB_DIR/branch-name.sh"
@@ -39,17 +37,12 @@ if [ "$MODE" = "cli" ]; then
 else
   changed="$(collect_changed_since_last_check)"
 fi
-go_changed=$(echo "$changed" | grep -E '\.go$' || true)
-ts_changed=$(echo "$changed" | grep -E '\.' | grep -E '\.(ts|tsx)$' || true)
-css_changed=$(echo "$changed" | grep -E '\.' | grep -E '\.css$' || true)
 swift_changed=$(echo "$changed" | grep -E '(\.swift|\.pbxproj)$' || true)
 
 fail=0
 out=""
 TOTAL_T0=$SECONDS
 
-run_go_checks
-run_ts_checks
 run_swift_checks
 
 if [ "$MODE" = "cli" ] || [ -n "$(printf '%s' "$changed" | tr -d '[:space:]')" ]; then

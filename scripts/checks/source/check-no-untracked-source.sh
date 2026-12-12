@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# PLACEMENT: none | repo-wide hygiene check that every *.go/*.ts/*.tsx/*.js/*.jsx/*.sh/*.py file is git-visible (tracked or intent-to-add)
+# PLACEMENT: none | repo-wide hygiene check that every *.swift/*.js/*.jsx/*.sh/*.py file is git-visible (tracked or intent-to-add)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-INCLUDE_RE='\.(go|ts|tsx|js|jsx|sh|py)$'
+INCLUDE_RE='\.(swift|js|jsx|sh|py)$'
 
 untracked=()
 while IFS= read -r f; do
@@ -21,7 +21,7 @@ if [ ${#untracked[@]} -eq 0 ]; then
   exit 0
 fi
 
-echo "no-untracked-source: ${#untracked[@]} untracked source file(s) — these are INVISIBLE to the six git-ls-files-driven guards (doc-symbols, doc-citations, no-nul-bytes, send-rule-parity, generated, kind-imports), so they are currently unchecked:" >&2
+echo "no-untracked-source: ${#untracked[@]} untracked source file(s) — these are INVISIBLE to the git-ls-files-driven guards (doc-symbols, doc-citations, no-nul-bytes, file-size, dir-size), so they are currently unchecked:" >&2
 for f in "${untracked[@]}"; do
   echo "  $f" >&2
 done

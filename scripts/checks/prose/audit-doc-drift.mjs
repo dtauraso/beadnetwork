@@ -12,13 +12,13 @@ const mdFiles = execSync(
 ).toString().trim().split("\n");
 
 const srcFiles = execSync(
-  `git ls-files '*.go' '*.ts' '*.tsx' '*.sh' '*.mjs' '*.yml' '*.yaml' '.gitignore' 'Makefile' '**/.gitignore' '**/Makefile' ':!:**/node_modules/**' ':!:docs/planning/**' ':!:**/*_generated.go' ':!:**/out/**'`,
+  `git ls-files '*.swift' '*.sh' '*.mjs' '*.yml' '*.yaml' '.gitignore' 'Makefile' '**/.gitignore' '**/Makefile' ':!:docs/planning/**'`,
   { cwd: root },
 ).toString().trim().split("\n");
 
 const linkRe = /\]\(([^)#?]+)(?:[#?][^)]*)?\)/g;
 
-const inlineRe = /`([^`\s]*\/[^`\s]+\.(?:md|ts|tsx|go|json|svg|sh|mjs|yml|yaml))`/g;
+const inlineRe = /`([^`\s]*\/[^`\s]+\.(?:md|ts|tsx|go|swift|json|svg|sh|mjs|yml|yaml))`/g;
 
 const srcRefRe =
   /\b(docs\/[A-Za-z0-9_./-]+\.(?:md|html)|MODEL\.md|CLAUDE\.md)\b/g;

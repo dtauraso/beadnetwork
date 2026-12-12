@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# PLACEMENT: **/*.{go,ts,tsx,js,jsx,json,md,sh,css} | must not contain a literal 0x00 byte
+# PLACEMENT: **/*.{swift,js,jsx,json,md,sh,css} | must not contain a literal 0x00 byte
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-INCLUDE_EXT_RE='\.(go|ts|tsx|js|jsx|json|md|sh|css)$'
+INCLUDE_EXT_RE='\.(swift|js|jsx|json|md|sh|css)$'
 
 HITS=0
 report() {
