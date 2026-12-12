@@ -18,7 +18,7 @@
 
 <h2>Migration</h2>
 <figure>
-<svg viewBox="0 0 480 720">
+<svg viewBox="0 0 480 740">
   <rect x="160" y="10" width="160" height="40" rx="6" class="scr"/>
   <text x="240" y="30">the app launches</text>
   <line x1="240" y1="50" x2="240" y2="80" class="arrow"/>
@@ -43,15 +43,16 @@
   <text x="240" y="410">you check the scene in the editor</text>
   <text x="240" y="430" class="s">the old folder stays beside the package</text>
   <line x1="240" y1="446" x2="240" y2="476" class="arrow"/>
-  <rect x="80" y="478" width="320" height="76" rx="6" class="gone"/>
+  <rect x="60" y="478" width="360" height="94" rx="6" class="gone"/>
   <text x="240" y="498">a later commit deletes together</text>
-  <text x="240" y="518" class="s">the folders, Files.Leaf, ValueFile.swift, Bytes.swift,</text>
-  <text x="240" y="536" class="s">the pairs.bin and node-file formats, NodeFiles.swift</text>
-  <line x1="240" y1="554" x2="240" y2="584" class="arrow"/>
-  <rect x="120" y="586" width="240" height="44" rx="6" class="link"/>
-  <text x="240" y="608">only the package is read</text>
-  <text x="240" y="670" class="s">It runs in the app, so the iPad's own steps,</text>
-  <text x="240" y="688" class="s">which differ from the repo's, convert where they are.</text>
+  <text x="240" y="518" class="s">topology/, topology-alpha/, topology-phi-theta/,</text>
+  <text x="240" y="536" class="s">Files.Leaf, ValueFile.swift, Bytes.swift, NodeFiles.swift,</text>
+  <text x="240" y="554" class="s">the pairs.bin and node-file formats</text>
+  <line x1="240" y1="572" x2="240" y2="602" class="arrow"/>
+  <rect x="120" y="604" width="240" height="44" rx="6" class="link"/>
+  <text x="240" y="626">only the package is read</text>
+  <text x="240" y="688" class="s">It runs in the app, so the iPad's own steps,</text>
+  <text x="240" y="706" class="s">which differ from the repo's, convert where they are.</text>
 </svg>
 <figcaption>Migration is one pass per scene, at launch, on each device. The same later commit drops the <code>.gitignore</code> lines for <code>topology*/view/</code>, <code>nodes/*/drag/</code>, <code>counts/</code> and <code>steps/</code>. They made part of the repo checkout a private save area while the Go editor ran on it; the app's Documents folder is that area now, and nothing writes those paths.</figcaption>
 </figure>
