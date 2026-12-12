@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "BeadNetworkKit", targets: ["BeadNetworkKit"]),
         .executable(name: "ReadScene", targets: ["ReadScene"]),
+        .executable(name: "ConvertScene", targets: ["ConvertScene"]),
     ],
     targets: [
         .target(name: "BeadNetworkKit", exclude: [
@@ -16,5 +17,6 @@ let package = Package(
             "Ring/check-swift-no-entity-per-instance.sh",
         ]),
         .executableTarget(name: "ReadScene", dependencies: ["BeadNetworkKit"]),
+        .executableTarget(name: "ConvertScene", dependencies: ["BeadNetworkKit"]),
     ]
 )
