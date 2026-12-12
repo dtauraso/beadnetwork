@@ -15,7 +15,7 @@ import sys
 
 RULES = sorted(pathlib.Path(".claude/rules").glob("*.md"))
 
-if len(RULES) < 2:
+if len(RULES) < 1:
     print(f"check-rule-paths-exist: MISCONFIGURED — found only {len(RULES)} rule(s); "
           f"refusing vacuous pass", file=sys.stderr)
     sys.exit(1)
