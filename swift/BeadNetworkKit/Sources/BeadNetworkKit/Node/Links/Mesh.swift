@@ -46,7 +46,7 @@ extension Links {
                 case .terminated:
                     c.resume(returning: nil)
                 case .dropped:
-                    preconditionFailure("Links.Mesh.read: node \(id)'s links inbox is full (\(inboxDepth)) and dropped a read — Go's send blocks there, so the node has stopped taking its inbox")
+                    preconditionFailure("Links.Mesh.read: node \(id)'s links inbox is full (\(inboxDepth)) and dropped a read — a send that waited would block there, so the node has stopped taking its inbox")
                 @unknown default:
                     preconditionFailure("Links.Mesh.read: an AsyncStream yield returned a result this code does not know")
                 }
@@ -61,7 +61,7 @@ extension Links {
             case .enqueued, .terminated:
                 break
             case .dropped:
-                preconditionFailure("Links.Mesh.deliver: node \(to)'s links inbox is full (\(inboxDepth)) and dropped a message — Go's send blocks there, so the node has stopped taking its inbox")
+                preconditionFailure("Links.Mesh.deliver: node \(to)'s links inbox is full (\(inboxDepth)) and dropped a message — a send that waited would block there, so the node has stopped taking its inbox")
             @unknown default:
                 preconditionFailure("Links.Mesh.deliver: an AsyncStream yield returned a result this code does not know")
             }

@@ -7,8 +7,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
 FOUND=$(find . \
-  -type d \( -name node_modules -o -name out -o -name .git -o -name view \
-             -o -name .probe -o -name .beadnetwork-cache \) -prune -o \
+  -type d \( -name .git -o -name .build -o -name view -o -name .beadnetwork-cache \) -prune -o \
   -name 'check-*.sh' -type f -print \
   | sed 's|^\./||' | sort)
 

@@ -74,7 +74,7 @@ public enum PhiTheta {
             case .enqueued, .terminated:
                 break
             case .dropped:
-                preconditionFailure("PhiTheta.tellPairs: node \(peer.id) found the Pairs inbox full (\(Links.inboxDepth)) and dropped a change — Go's send blocks there, so Pairs has stopped taking its inbox")
+                preconditionFailure("PhiTheta.tellPairs: node \(peer.id) found the Pairs inbox full (\(Links.inboxDepth)) and dropped a change — a send that waited would block there, so Pairs has stopped taking its inbox")
             @unknown default:
                 preconditionFailure("PhiTheta.tellPairs: an AsyncStream yield returned a result this code does not know")
             }

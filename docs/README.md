@@ -14,7 +14,7 @@ history, and the repo holds what is current. If a page here is wrong, fix it or 
 
 | Doc | What it covers |
 |---|---|
-| [entities.md](model/entities.md) | The entities: bead, wire, node goroutine, input port, clock. |
+| [entities.md](model/entities.md) | The entities: bead, bead line, node task, node input, pulse. |
 | [editor-surface.md](model/editor-surface.md) | The editor surface — streams, blocks, who writes what. |
 | [timing.md](model/timing.md) | Timing — ticks, dwell, in-flight revision. |
 | [lifecycle.md](model/lifecycle.md) | Lifecycle — load, run, respawn. |

@@ -22,7 +22,7 @@ struct ReadoutCard: View {
     let model: Builder.Model
 
     var body: some View {
-        NetworkCard.box("numbers", "each node's place and ref, and each pair, to compare with VS Code") {
+        NetworkCard.box("numbers", "each node's place and ref, and each pair") {
             Text(model.readoutLines.joined(separator: "\n"))
                 .font(.system(size: 12).monospacedDigit())
                 .textSelection(.enabled)

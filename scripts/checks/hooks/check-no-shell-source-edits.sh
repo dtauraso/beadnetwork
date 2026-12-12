@@ -37,7 +37,7 @@ if [ "$mechanism" = "a redirect" ]; then scan="$targets"; fi
 
 stripped="$(printf '%s' "$scan" \
   | sed -E 's#(/private)?/tmp/[^[:space:]"'"'"']*##g' \
-  | sed -E 's#[^[:space:]"'"'"']*/(node_modules|\.probe|handoff-archive)/[^[:space:]"'"'"']*##g' \
+  | sed -E 's#[^[:space:]"'"'"']*/(handoff-archive)/[^[:space:]"'"'"']*##g' \
   | sed -E 's#[^[:space:]"'"'"']*/?out/[^[:space:]"'"'"']*##g' \
   | sed -E 's#/dev/(null|stderr|stdout)##g')"
 

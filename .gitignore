@@ -1,200 +1,33 @@
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# Local working notes / scratch
-/notes/
-/cascade-parity-plan.md
-/plugin-code-smells.md
-
-# Probe output at the repo root (transient). Anchored on purpose: one written anywhere
-# else is a bug, and leaving it unignored is what surfaces it.
-/.probe/
-
-# The checks' own state (stop-checks' last run and last verified tree; not for VCS)
-/.beadnetwork-cache/
-# The pre-rename name, kept ignored on purpose: renaming the rule alone
-# un-ignored the directory that still existed on disk, and the next `git add -A`
-# committed a 4.6MB binary out of it.
-/.wirefold-cache/
-
-# One-file-per-writer split of the scene sidecar above: each of these has exactly ONE
-# writer, which is what let sceneFileMu be deleted rather than narrowed. camera/overlays/
-# sphere are the same kind of auto-written, locally-preferred view state scene.json was —
-# not for VCS.
-# nodes/<id>/local-polars.json is NOT listed here: it carries the same authoritative
-# per-node data base.json does (which IS tracked), so it stays trackable too. A node's
-# position itself lives in base.json (base) plus nodes/<id>/drag/position.json (delta,
-# gitignored above), not a separate position.json.
-/topology/view/camera/
-/topology/view/sphere/
-
-# One flag, one file: the overlays and panels dirs hold a bool per flag, same locally-
-# preferred view state the single files were.
-/topology/view/overlays/
-/topology/view/panels/
-
-# The same state, now one block file per concern instead of a directory of
-# one-value files. The dirs above stay listed so an older scene tree is still
-# ignored while its leftovers sit there.
-# Globbed over scene trees, not enumerated per scene: every one of these is written
-# by the running sim in EVERY scene, so a new scene tree that had to be added to a
-# list would arrive un-ignored, and the first `git add -A` would commit its output.
-# camera/ and sphere/ below stay per-scene, because the pair tree tracks its seeds.
-topology*/view/overlays.bin
-topology*/view/panels.bin
-topology*/view/tick-ms.bin
-topology*/view/open-step.bin
-topology*/view/camera.bin
-
-# One value, one file, for chrome Go draws rather than streams: each piece writes
-# its layout here every time it changes. It is DERIVED - Go recomputes the whole
-# piece from the model each frame - so it is the same not-for-VCS kind as the dirs
-# above, not saved state.
-topology*/view/chrome/
-
-# The current input the gesture goroutine reads. It is the live pointer, not
-# saved state — committing it would commit where a mouse was.
-topology*/view/input/
-
-# The per-tick scene, now that the content buffer's blocks cross as files: one
-# block file per owner under nodes/<row>/ and edges/<row>/, plus the singletons
-# beside them. Go rewrites every one of these from the model on the tick that
-# changes it, so they are DERIVED — the same not-for-VCS kind as chrome/ above,
-# and committing them would commit a moment mid-animation.
-topology*/view/nodes/
-topology*/view/edges/
-topology*/view/pairs/
-topology*/view/owner-counts.bin
-topology*/view/pointer-target.bin
-topology*/view/node-ring-points.bin
-topology*/view/bead-ring-points.bin
-# The pre-split name, kept ignored on purpose: renaming the rule alone un-ignored
-# the file that still existed on disk, and `git add -A` committed it — the same
-# accident that put a 4.6MB binary in history during the beadnetwork rename.
-topology*/view/ring-points.bin
-topology*/view/slider-panel.bin
-topology*/view/speed.bin
-topology*/view/card-s.bin
-topology*/view/card-m.bin
-topology*/view/s.bin
-topology*/view/links-preview.bin
-
-# Which tab is open. It is written every time you click the tab strip and read once
-# on spawn, so it is the same live view state as camera/ above — committing it made
-# every branch carry whichever scene the last session happened to leave open.
-topology*/view/scene/
-
-# macOS
 .DS_Store
-
-.claude/scheduled_tasks.lock
-
-# Agent worktrees (temporary, per-agent scratch checkouts)
-.claude/worktrees/
-
-# Python bytecode from the delegation hooks (scripts/*.py).
 __pycache__/
 *.pyc
+.claude/scheduled_tasks.lock
+.claude/worktrees/
 
-# LIVE SCENE STATE, written continuously by the running sim — untracked on purpose.
-#
-# view/*.json (camera pose, overlay flags, scene sphere, selected tab) is written by the
-# view-owner goroutine and is rewritten while you orbit or toggle anything, so it stays
-# .gitignore'd the ordinary way.
-#
-# A node's own position and each of its outgoing edges' geometry delta live under a
-# gitignored drag/ directory (drag/index-*.json, drag/edges/<label>.json) as an ACCUMULATED
-# DELTA composed onto the tracked base.json/<label>.json seed. skip-worktree (the previous
-# mechanism, `src/Node/Wiring/gitskip`) is gone: it only suppressed status/diff reporting, so
-# `git checkout` still refused to switch branches when a marked file differed from the
-# index, forcing drag output into a commit. A plain gitignored subdirectory has no such
-# failure mode.
-topology*/view/*.json
+# Stamps the check scripts keep between runs.
+/.beadnetwork-cache/
+
+# View state the editor writes as you use it: preferred, local, not shared.
+topology*/view/camera.bin
+topology*/view/overlays.bin
+topology*/view/open-step.bin
+topology*/view/speed.bin
+topology*/view/s.bin
+topology*/view/tick-ms.bin
+topology*/view/lattice.bin
+topology*/view/scene/
+/topology/view/sphere/
+
+# Drag offsets and counts the editor writes over the tracked base positions.
 topology*/nodes/*/drag/
 topology*/steps/*/nodes/*/drag/
-
-# Whether a node's drag rule is currently ACTIVE is persisted output, deliberately separate
-# from the rule's VALUES (drag.phi/drag.maxTheta), which stay in the tracked base.json seed.
-# One flag per file under rule-active/, including one per edge under rule-active/edges/.
-topology*/nodes/*/rule-active/
-
-# Trace events. Go appends one fixed-width binary record per event to the file
-# belonging to the item the event is ABOUT, beside that item's other blocks.
-# The per-item ones need no rule — view/nodes/ and view/edges/ are already
-# ignored wholesale above, so trace.bin, interior-trace.bin and beads-trace.bin
-# are covered there. Only the VIEW owner's own file sits directly under view/,
-# which IS otherwise tracked, so it is the one that needs naming. Diagnostics,
-# not scene state, and they grow without bound while the editor runs.
-topology*/view/trace.bin
-
-# The running process's own identity, rewritten every spawn so the renderer can tell it was
-# replaced by a rebuild. Runtime state, not scene state — tracked, it would dirty the tree
-# on every single run.
-topology*/view/spawn.bin
-
-# The φ, θ and alpha tabs' node counts, and every top step: written from editor use, kept local.
-topology-phi-theta/counts/nodes.bin
-topology-phi-theta/steps/
 topology-alpha/counts/nodes.bin
-topology-alpha/steps/
+topology-phi-theta/counts/nodes.bin
 
-# A top step's step state (the press locks in press/ and nodes/<id>/press/, and each step's
-# directory under steps/: its head locks and its copies of the links, each with its pick):
-# set from the Links pill while the editor is used, kept local.
+# The φ, θ steps you author in the editor.
+topology-alpha/steps/
+topology-phi-theta/steps/
 topology*/steps/*/press/
 topology*/steps/*/nodes/*/press/
 topology*/steps/*/steps/
-
-# Link files the editor adds to a top step (a link drawn while using it, or a field a link
-# gains, such as one-*.bin): written from editor use, kept local.
 topology*/steps/*/nodes/*/links/

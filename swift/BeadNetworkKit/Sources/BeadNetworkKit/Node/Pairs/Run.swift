@@ -45,7 +45,7 @@ extension Pairs {
             case .terminated:
                 return false
             case .dropped:
-                preconditionFailure("Pairs.Handle.\(what): the Pairs inbox is full (\(Links.inboxDepth)) and dropped a message — Go's send blocks there, so Pairs has stopped taking its inbox")
+                preconditionFailure("Pairs.Handle.\(what): the Pairs inbox is full (\(Links.inboxDepth)) and dropped a message — a send that waited would block there, so Pairs has stopped taking its inbox")
             @unknown default:
                 preconditionFailure("Pairs.Handle.\(what): an AsyncStream yield returned a result this code does not know")
             }
