@@ -29,5 +29,5 @@ topology-alpha/steps/
 topology-phi-theta/steps/
 topology*/steps/*/press/
 topology*/steps/*/nodes/*/press/
-topology*/steps/*/steps/
-topology*/steps/*/nodes/*/links/
+/topology/steps/*/steps/
+/topology/steps/*/nodes/*/links/

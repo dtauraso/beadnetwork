@@ -1,0 +1,16 @@
+{
+  "both" : false,
+  "lockOn" : {
+    "phi" : false,
+    "r" : false,
+    "theta" : false
+  },
+  "locks" : {
+    "phi" : 0,
+    "r" : 0,
+    "theta" : 0
+  },
+  "name" : "rotate triangle changes triangle shape",
+  "playScale" : 1,
+  "s" : 100
+}

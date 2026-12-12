@@ -1,0 +1,11 @@
+{
+  "handle" : "Out",
+  "kind" : "chain",
+  "offset" : {
+    "phi" : -10,
+    "r" : 71,
+    "theta" : 1
+  },
+  "target" : "9",
+  "targetPort" : "FromLeft"
+}

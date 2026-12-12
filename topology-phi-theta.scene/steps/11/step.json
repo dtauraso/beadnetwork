@@ -1,0 +1,15 @@
+{
+  "both" : false,
+  "lockOn" : {
+    "phi" : false,
+    "r" : false,
+    "theta" : false
+  },
+  "locks" : {
+    "phi" : 0,
+    "r" : 0,
+    "theta" : 0
+  },
+  "playScale" : 1,
+  "s" : 1000
+}

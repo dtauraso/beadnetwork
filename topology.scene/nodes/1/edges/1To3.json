@@ -1,0 +1,11 @@
+{
+  "handle" : "ToExcitatory",
+  "kind" : "chain",
+  "offset" : {
+    "phi" : -8,
+    "r" : 89,
+    "theta" : 352
+  },
+  "target" : "3",
+  "targetPort" : "In"
+}
