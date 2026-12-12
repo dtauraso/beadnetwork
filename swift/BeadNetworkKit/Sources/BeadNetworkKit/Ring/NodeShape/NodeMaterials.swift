@@ -31,7 +31,7 @@ extension NodeShape {
     @MainActor
     static func bodyMaterial(_ hex: UInt32 = fill) -> CustomMaterial {
         do {
-            var m = try CustomMaterial(surfaceShader: .init(named: glassShader, in: shaders), lightingModel: .lit)
+            var m = try CustomMaterial(surfaceShader: .init(named: glassShader, in: shaders), lightingModel: .unlit)
             m.baseColor = .init(tint: color(hex))
             m.blending = .transparent(opacity: .init(floatLiteral: 1))
             m.writesDepth = false
