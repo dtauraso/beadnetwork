@@ -2,14 +2,12 @@ import Foundation
 import RealityKit
 
 extension NodeShape {
-    public static let transmission: Float = 1
-    public static let roughness: Float = 0.12
-    public static let ior: Float = 1.5
+    public static let roughness: Float = 0.05
     public static let metalness: Float = 0
-    public static let clearcoat: Float = 0
-    public static let clearcoatRoughness: Float = 0.1
-    public static let opacity: Float = 0.92
-    public static let glassGlow: Float = 0.6
+    public static let clearcoat: Float = 1
+    public static let clearcoatRoughness: Float = 0.02
+    public static let specular: Float = 1
+    public static let opacity: Float = 0.12
     public static let fill: UInt32 = 0xffffff
     public static let stroke: UInt32 = 0x888888
 
@@ -30,10 +28,8 @@ extension NodeShape {
         m.metallic = .init(floatLiteral: metalness)
         m.clearcoat = .init(floatLiteral: clearcoat)
         m.clearcoatRoughness = .init(floatLiteral: clearcoatRoughness)
-        m.specular = .init(floatLiteral: (ior - 1) * (ior - 1) / ((ior + 1) * (ior + 1)) / 0.08)
-        m.blending = .transparent(opacity: .init(floatLiteral: opacity * (1 - 0.5 * transmission)))
-        m.emissiveColor = .init(color: color(hex))
-        m.emissiveIntensity = glassGlow
+        m.specular = .init(floatLiteral: specular)
+        m.blending = .transparent(opacity: .init(floatLiteral: opacity))
         m.writesDepth = false
         return m
     }

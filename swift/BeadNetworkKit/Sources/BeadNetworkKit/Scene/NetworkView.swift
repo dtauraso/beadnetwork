@@ -46,7 +46,6 @@ public struct NetworkView: View {
             RealityView { content in
                 content.camera = .virtual
                 let e = entities
-                e.camera.addChild(SceneEnvironment.backdrop())
                 e.root.addChild(e.nodes.root)
                 e.root.addChild(e.lines.root)
                 e.root.addChild(e.beads.root)
@@ -67,6 +66,7 @@ public struct NetworkView: View {
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
+            .background(Color(rgb: SceneEnvironment.background))
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
             .simultaneousGesture(select(geo.size))
             .simultaneousGesture(fingers(geo.size))

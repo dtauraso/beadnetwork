@@ -112,7 +112,6 @@ public struct SceneView: View {
             RealityView { content in
                 content.camera = .virtual
                 let e = entities
-                e.camera.addChild(SceneEnvironment.backdrop())
                 e.root.addChild(e.center)
                 e.root.addChild(e.pairLines.root)
                 e.root.addChild(e.refArrows.root)
@@ -134,6 +133,7 @@ public struct SceneView: View {
             .onChange(of: geo.size.height, initial: true) { _, h in
                 entities.heightPx = Double(h)
             }
+            .background(Color(rgb: SceneEnvironment.background))
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
             .simultaneousGesture(select(geo.size))
             .simultaneousGesture(fingers(geo.size))
