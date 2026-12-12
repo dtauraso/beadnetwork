@@ -10,7 +10,7 @@ CALL='\b(preconditionFailure|fatalError|assertionFailure|precondition|assert)\('
 SITE='"([A-Za-z_][A-Za-z0-9_]*|\\\([A-Za-z_][A-Za-z0-9_]*\))(\.([A-Za-z_][A-Za-z0-9_]*|\\\([A-Za-z_][A-Za-z0-9_]*\)))*: '
 NAMED="\\b(preconditionFailure|fatalError|assertionFailure)\\($SITE|\\b(precondition|assert)\\(.*, $SITE"
 
-bad="$(grep -rnE "$CALL" --include='*.swift' swift | grep -vE "$NAMED" || true)"
+bad="$(grep -rnE "$CALL" --include='*.swift' --exclude-dir=.build --exclude-dir=DerivedData swift | grep -vE "$NAMED" || true)"
 
 if [[ -z "$bad" ]]; then
   exit 0
