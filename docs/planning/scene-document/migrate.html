@@ -53,7 +53,7 @@
   <text x="240" y="670" class="s">It runs in the app, so the iPad's own steps,</text>
   <text x="240" y="688" class="s">which differ from the repo's, convert where they are.</text>
 </svg>
-<figcaption>Migration is one pass per scene, at launch, on each device.</figcaption>
+<figcaption>Migration is one pass per scene, at launch, on each device. The same later commit drops the <code>.gitignore</code> lines for <code>topology*/view/</code>, <code>nodes/*/drag/</code>, <code>counts/</code> and <code>steps/</code>. They made part of the repo checkout a private save area while the Go editor ran on it; the app's Documents folder is that area now, and nothing writes those paths.</figcaption>
 </figure>
 
 <h2>Checks</h2>
