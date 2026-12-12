@@ -17,7 +17,9 @@ extension Scenes {
         }
         let dirs = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
         let byName = Dictionary(dirs.map { ($0.lastPathComponent, $0) }, uniquingKeysWith: { a, _ in a })
-        let known = all.compactMap { s in byName[s.dir].map { Entry(url: $0, scene: s) } }
+        let known = all.compactMap { s in
+            byName[s.dir].map { Entry(url: $0, scene: s) } ?? (s.field ? Entry(url: root.appending(path: s.dir), scene: s) : nil)
+        }
         let rest = byName.keys.filter { declared($0) == nil }.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }.map { dir in
             var s = unlisted
             s.name = dir

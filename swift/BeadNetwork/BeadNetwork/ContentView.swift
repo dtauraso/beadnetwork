@@ -4,6 +4,7 @@ import BeadNetworkKit
 struct ContentView: View {
     @State private var scene: Startup.Scene?
     @State private var network: Startup.Network?
+    @State private var field = false
     @State private var problem: String?
     @State private var tried = false
     @State private var loads = 0
@@ -13,7 +14,10 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if let network {
+            if field {
+                InterferenceView()
+                    .id(loads)
+            } else if let network {
                 NetworkView(network: network, reload: reload)
                     .id(loads)
             } else if let scene {
@@ -56,6 +60,7 @@ struct ContentView: View {
         }
         scene = nil
         network = nil
+        field = false
         tried = false
         loads += 1
     }
@@ -70,6 +75,10 @@ struct ContentView: View {
         }
         loaded = Scenes.selectedIndex(entries)
         let entry = entries[loaded]
+        if entry.scene.field {
+            field = true
+            return
+        }
         do {
             if Startup.isNetwork(entry.url) {
                 network = try Startup.loadNetwork(entry.url)
