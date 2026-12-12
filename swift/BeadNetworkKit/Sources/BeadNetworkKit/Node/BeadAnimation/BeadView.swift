@@ -16,7 +16,7 @@ public enum BeadView {
             self.radius = radius
             var b: [Int: NodeShape.Instanced] = [:]
             for (v, c) in fill {
-                b[v] = NodeShape.Instanced(mesh: .generateSphere(radius: 1), material: UnlitMaterial(color: NodeShape.color(c)))
+                b[v] = NodeShape.Instanced(mesh: (try? NodeShape.beadSphereMesh()) ?? .generateSphere(radius: 1), material: UnlitMaterial(color: NodeShape.color(c)))
             }
             bodies = b
             ring = NodeShape.Instanced(mesh: (try? NodeShape.ringMesh(tubeRatio, name: "bead-ring")) ?? .generateSphere(radius: 0), material: UnlitMaterial(color: NodeShape.color(ringColor)))
