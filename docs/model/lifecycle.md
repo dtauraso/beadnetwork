@@ -24,8 +24,7 @@ delivery; the view is never asked when a bead arrived.
 
 - A destination node takes values on its inputs and holds them in node-local state.
 - When the node's firing rule is satisfied, it fires.
-- **One edge per input.** An input is a role named in the kind's SPEC.md `## Ports` table, and
-  it is fed by EXACTLY ONE edge. Fan-in is not part of the model. A node that needs several
+- **One edge per input.** An input is a role named in the kind's `ports` list, and it is fed by EXACTLY ONE edge. Fan-in is not part of the model. A node that needs several
   sources declares distinct inputs (e.g. a gate's separate left and right inputs). Several
   beads may still be in flight toward one input at once, each with its own placement. The
   loader refuses a fan-in topology (`checkEdges`).
@@ -37,9 +36,6 @@ does not wait on the destination: there is no busy state, no acknowledgment, no 
 An inbox is NOT a blocking handshake. `NodeRun.send` yields and returns, and a full inbox is a
 `preconditionFailure`, never a wait. Coordination between nodes is the topology and each node's
 local rule, not a delivery guarantee between the two.
-
-A node's port may carry a send rule (`consumeGated` or `fireAndForget`). The loader validates
-the name; the rules themselves are not built.
 
 Nodes time their processing in **ticks**: a firing rule may span a tick-count window (e.g. a
 gate's inhibit window is K ticks), compared against the `tick` of the pulse the kind is

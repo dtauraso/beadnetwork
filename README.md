@@ -12,7 +12,7 @@ One Swift 6 iPad app, holding two things:
 
 1. **A concurrent dataflow runtime.** Behaviour emerges from how nodes are wired together, not from procedural code. Each node is a few Swift tasks talking through `AsyncStream` inboxes, in place of conventional control flow. [MODEL.md](MODEL.md) pins the model.
 
-2. **A visual editor** (SwiftUI and RealityKit). The scene on disk is the spec for the topology: a tree of folders and one-value files, read at load. A node kind's behaviour is Swift code beside its own SPEC.md.
+2. **A visual editor** (SwiftUI and RealityKit). The scene on disk is the spec for the topology: a tree of folders and one-value files, read at load. A node kind is Swift code: its ports and its firing rule.
 
 ## Running it
 
@@ -30,7 +30,7 @@ swift/
   BeadNetworkKit/   the Swift package: the library and the ReadScene command
     Sources/BeadNetworkKit/
       Node/           a node's tasks, its beads, edges, interior, files
-      NodeKinds/      the node kinds, each with its SPEC.md
+      NodeKinds/      the node kinds, one directory each
       Scene/          loading a scene, the view, camera, gestures, the scene list
       Chrome/         the UI that is not the diagram
       Clock/  Ring/  Vectors/  Trace/

@@ -37,7 +37,6 @@ git ls-files -z '*.swift' 2>/dev/null \
   | sort -u > "$TMP/from_code.txt" || true
 
 DOCS=(CLAUDE.md MODEL.md)
-while IFS= read -r spec; do DOCS+=("$spec"); done < <(git ls-files 'swift/BeadNetworkKit/Sources/BeadNetworkKit/NodeKinds/*/SPEC.md' 2>/dev/null || true)
 
 : > "$TMP/from_md.txt"
 for d in "${DOCS[@]}"; do
@@ -93,7 +92,7 @@ while IFS= read -r sym; do
   echo "  ghost: \`$sym\`"
 
   git grep -nE "(\`[^\`]*${sym}[^\`]*\`|<code[^>]*>[^<]*${sym}[^<]*</code>)" \
-    -- '*.swift' CLAUDE.md MODEL.md 'swift/BeadNetworkKit/Sources/BeadNetworkKit/NodeKinds/*/SPEC.md' 'docs/**/*.html' 'docs/**/*.html' 2>/dev/null \
+    -- '*.swift' CLAUDE.md MODEL.md 'docs/**/*.html' 'docs/**/*.html' 2>/dev/null \
     | head -3 | sed 's/^/      /' || true
 done < "$TMP/ghosts.txt"
 

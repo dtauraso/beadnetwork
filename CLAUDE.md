@@ -42,13 +42,12 @@ the node input, and the pulse.
 **Node kinds:** adding a kind takes, in the same commit:
 1. A case in `NodeKind` (`swift/BeadNetworkKit/Sources/BeadNetworkKit/NodeKinds/NodeKind.swift`) and its arms in `ports` and `build`.
 2. A directory `NodeKinds/<Kind>/` with the kind's `<Kind>Node.swift` (a `Kind`, with its
-   `ports`) and its `SPEC.md`. Directory casing is mixed and both are live: PascalCase (`Time`,
+   `ports`). Directory casing is mixed and both are live: PascalCase (`Time`,
    `TimeEnd`, `TimeStart`, `PulseLeft`, `PulseRight`, `PhiTheta`) and lowercase (`input`, `pulse`,
    `selectleft`, `selectright`) — don't infer one from the other.
-3. The SPEC.md added to `exclude` in `swift/BeadNetworkKit/Package.swift`.
-4. The kind added to the `kinds` of every scene in `Scenes.all` that offers it.
+3. The kind added to the `kinds` of every scene in `Scenes.all` that offers it.
 
-A kind's ports are its SPEC.md `## Ports` table, copied by hand into its `ports` list: direction
+A kind's ports are its static `ports` list, the one declaration of them: direction
 `in`, `out`, or `broadcast` (an out that fans to every downstream edge). Detail:
 `.claude/rules/node-kinds.md`.
 

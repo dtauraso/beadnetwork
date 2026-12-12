@@ -32,8 +32,7 @@
   its own state. They are peers sharing nothing but the id. The kind task receives values on
   its inputs, holds them in node-local state until its firing rule is satisfied, then fires.
 
-- **Node input.** A ROLE, not a place: declared by the node kind in its SPEC.md `## Ports`
-  table and in the kind's own `ports` list, checked at load, never drawn and never hit. **One
+- **Node input.** A ROLE, not a place: declared by the node kind in its own `ports` list, checked at load, never drawn and never hit. **One
   input is fed by exactly one edge**; a node that needs several sources declares several
   inputs. Inputs carry no geometry of their own: an edge attaches at its two nodes' surfaces.
 

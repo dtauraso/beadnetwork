@@ -29,18 +29,15 @@ extension Startup {
     static func checkEdges(_ nodes: [Topology.KindNode], _ kinds: [String: NodeKind]) throws {
         var fed: [String: String] = [:]
         for n in nodes {
-            for (port, rule) in n.data.sendRules.sorted(by: { $0.key < $1.key }) where !["", "consumeGated", "fireAndForget"].contains(rule) {
-                throw LoadError(description: "node \(n.id) port \(port): invalid sendRule \"\(rule)\": must be one of \"consumeGated\", \"fireAndForget\"")
-            }
             for e in n.edges {
                 guard let src = kinds[n.id], src.outPort(e.handle) != nil else {
-                    throw LoadError(description: "edge \(e.label): node \(n.id) (\(n.type)) has no out port \"\(e.handle)\" in its kind's ## Ports table")
+                    throw LoadError(description: "edge \(e.label): node \(n.id) (\(n.type)) has no out port \"\(e.handle)\" in its kind's ports")
                 }
                 guard let dst = kinds[e.target] else {
                     throw LoadError(description: "edge \(e.label): node \(n.id) aims at node \"\(e.target)\", which the scene does not hold")
                 }
                 guard dst.hasIn(e.targetPort) else {
-                    throw LoadError(description: "edge \(e.label): node \(e.target) (\(dst.rawValue)) has no in port \"\(e.targetPort)\" in its kind's ## Ports table")
+                    throw LoadError(description: "edge \(e.label): node \(e.target) (\(dst.rawValue)) has no in port \"\(e.targetPort)\" in its kind's ports")
                 }
                 let key = "\(e.target).\(e.targetPort)"
                 if let other = fed[key] {

@@ -22,7 +22,7 @@ topology/
 ├── nodes/<id>/
 │   ├── base/                type, index-phi/-theta/-r: the authored position — TRACKED
 │   ├── drag/                index-phi/-theta/-r: the node's position delta — written by the app
-│   ├── data/                the kind's own data (init, repeat, send-rules/<port>)
+│   ├── data/                the kind's own data (init, repeat, state/held)
 │   ├── edges/<label>/       OUTGOING only: wiring and the authored delta — TRACKED
 │   └── drag/edges/<label>/  that edge's accumulated delta — written by the app
 └── view/                    camera, overlays, s.bin, tick-ms.bin — one value per file

@@ -16,18 +16,15 @@ runs once per new tick, with the node's `BeadAnimation.Ports` to take values fro
 place beads on (`place`), read an out-edge's step count from (`steps`), and show its held values
 through (`show`). It owns its state, and nothing else touches it.
 
-**A kind's ports come from its SPEC.md `## Ports` table.** `Name` and `Direction` are the columns
-that matter; `Direction` is `in`, `out`, or `broadcast` (an out that fans to every downstream
-edge, whose handles are the port name plus a number). The table is copied by hand into the
-kind's static `ports`; nothing generates it, so a change to one is a change to both. The loader
+**A kind's ports are its static `ports` list**, the one declaration of them. Each has a name
+and a direction: `in`, `out`, or `broadcast` (an out that fans to every downstream
+edge, whose handles are the port name plus a number). The loader
 checks every edge against them (`checkEdges`): an edge from a port the kind does not list as an
 out, or into one it does not list as an in, is a `LoadError`.
 
 **Do not derive ports from field types.** A generator once took any field of a port type as a
 port, and a helper struct that merely held one grew a phantom port on every kind it served. The
-table is the one declaration.
+`ports` list is the one declaration.
 
 The φ, θ kind (`PhiTheta`) is not a `Kind`: it has no beads and does not take the pulse. Its
 nodes are `PhiTheta.Node` tasks, loaded by `Startup.load`.
-
-Each kind's role is documented in its SPEC.md, not duplicated here.
