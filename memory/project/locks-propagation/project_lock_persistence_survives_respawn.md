@@ -7,8 +7,8 @@ metadata:
 
 SUPERSEDED: this describes an older `RootMove`/`eqNodeNode` cascade model; the code
 has since moved to the decentralized `moveMsgKindEqualize`/`moveMsgKindTrigger` model
-in `Categories/Scene/Dispatch/move_dispatch.go` (see [[project_lock_propagation_decentralized]]).
-`eqNodeNode`, `RootMove`, and `Categories/Node/Wiring/locks.go` no longer exist — kept here as
+in `Categories/Scene/Dispatch/move_dispatch.go` (removed with the Go) (see [[project_lock_propagation_decentralized]]).
+`eqNodeNode`, `RootMove`, and `Categories/Node/Wiring/locks.go` (removed with the Go) no longer exist — kept here as
 historical record of the persistence bug and its original fix, not as a current map.
 
 Polar node-node locks (formerly `eqNodeNode`) were enforced ONLY

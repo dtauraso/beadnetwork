@@ -7,7 +7,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-ALLOWLIST="$SCRIPT_DIR/../doc-symbols-allow.txt"
+ALLOWLIST="$SCRIPT_DIR/doc-symbols-allow.txt"
+if [[ ! -f "$ALLOWLIST" ]]; then
+  echo "doc-symbols: allowlist $ALLOWLIST is missing" >&2
+  exit 1
+fi
 
 IDENT_RE='([A-Z][a-z0-9]+([A-Z][a-z0-9]*)+|[a-z][a-z0-9]*([A-Z][a-z0-9]*)+)'
 
@@ -28,6 +32,7 @@ git ls-files -z '*.swift' 2>/dev/null \
   | xargs -0 -r grep -hE '^[[:space:]]*(//|\*)' 2>/dev/null \
   | grep -viE "$HISTORY_RE" \
   | grep -oE '`[^`]+`' \
+    | grep -v '/' \
   | grep -oE "$IDENT_RE" \
   | sort -u > "$TMP/from_code.txt" || true
 
@@ -40,6 +45,7 @@ for d in "${DOCS[@]}"; do
 
   grep -viE "$HISTORY_RE" "$d" 2>/dev/null \
     | grep -oE '`[^`]+`' \
+    | grep -v '/' \
     | grep -oE "$IDENT_RE" >> "$TMP/from_md.txt" || true
 done
 sort -u -o "$TMP/from_md.txt" "$TMP/from_md.txt"

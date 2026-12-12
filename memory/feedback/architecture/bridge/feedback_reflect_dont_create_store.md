@@ -10,7 +10,7 @@ state-authority/conduit for a streamed value. TS may only REFLECT Go's last-stre
 value, read-only.
 
 **Why:** the model keeps all authority in Go (see [[project_go_visual_vocabulary]] and
-MODEL.md "Editor surface"). A TS store quietly makes TS an authority and is drift.
+MODEL.md "Drawing", which was "Editor surface" when TS drew). A TS store quietly makes TS an authority and is drift.
 
 **Current mechanism (post agnostic-content-buffer refactor):** there are NO webview stores
 anymore — the erase deleted them and `Start/extension/webview/check-no-webview-state.sh` now GUARDS against

@@ -4,152 +4,65 @@
 
 ## Node positions & movement locks (the polar model)
 
-Editor-time node geometry and lock propagation are **pure polar**. The scene sphere's center
-is the only cartesian value that is **persisted and authoritative** — the world anchor. It is
-not the only cartesian value that exists: the camera pose, port anchors, bead segments and
-per-node world centers are cartesian too. The invariant is narrower and stronger than
-"cartesian appears once": every other cartesian is **derived** from this anchor
-(`sceneCenter + polar2cart(…)`) or **quarantined at the renderer edge** — none is persisted,
-and none is a source of truth.
+Node geometry is **pure polar**. The scene sphere's centre is the only cartesian value that is
+**persisted and authoritative**: the world anchor. It is not the only cartesian value that
+exists (the camera pose, bead segments and node world centres are cartesian too), but every
+other one is **derived** from this anchor (`sceneCenter + polar2cart(…)`, `EdgeGeom.worldPos`)
+or lives only in the view. None is persisted, and none is a source of truth.
 
-- **Scene sphere** — a first-class, persisted reference (NOT the derived content-sphere
-  centroid, which moves with the nodes and is circular). It has a **cartesian center** and a **radius** that fits the diagram.
+- **Scene sphere.** A persisted reference (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/Startup/SceneSphere.swift`), not the
+  centroid of the nodes, which moves with them. It has a cartesian centre and a radius that
+  fits the diagram. **It is established once and never moves.** It is a separate thing from the
+  camera pivot, and orbit, pan and pinch all leave it alone.
 
-  **It is established once and never moves.**
+  > **Rejected: pan moves the sphere.** Coupling a camera move to the sphere once left the two
+  > out of step until a later update reconciled them with a jump. The cost of a fixed sphere,
+  > stated so it is a choice: the polar frame is best conditioned near the centre it was fitted
+  > to. Pan far away and drag there, and you work at large `r`, where a small angular step moves
+  > a node a long way. If that becomes real friction, a scene pan is its own gesture, never a
+  > side effect of a camera move.
 
-  It is a SEPARATE entity from the camera pivot, and **both camera gestures leave it alone**:
-  orbit must not move it, and `PanViewpoint` is a pure CAMERA move that deliberately does not
-  touch it.
+- **A centre is a sum of polar vectors from ONE centre, the scene sphere's.** There is NO
+  hierarchy between nodes: every node hangs off the scene centre directly, one hop.
 
-  > **Rejected: pan moves the sphere.** The model once said camera pan should translate the
-  > center by the same delta, holding node world positions fixed while their scene polars
-  > recomputed about the new center. Coupling pan/dolly to the sphere left `ui.SceneSphere`
-  > diverged from the movers' held center until a later broadcast reconciled it with a jump —
-  > the "zoom got canceled" symptom. It was decoupled, a separate scene-pan gesture was named
-  > as the proper home, and that gesture was never built. The claim is now DROPPED rather than
-  > pending: the sphere is a load-time-fitted constant.
-  >
-  > The cost, stated so it is a choice and not an accident: the polar frame is best
-  > conditioned near the center it was fitted to. Pan the camera far away and drag there, and
-  > you work at large `r`, where a small angular step moves a node a long way. If that becomes
-  > real friction in the editor, THAT is the reason to revisit — and the trap to avoid is the
-  > one above: a scene pan is its own gesture, never a side effect of a camera move.
-- **A centre is a sum of polar vectors from ONE centre — the scene sphere's centre.**
-  `scene centre --vector--> node`, `node --vector--> that edge's FIRST BEAD`, and
-  `bead centre = (scene centre -> node) + (node -> bead)`. There is NO hierarchy between
-  nodes: every node hangs off the scene centre directly, one hop (scene -> node -> bead,
-  two levels — a rooted/parent layout was tried and rejected,
-  `memory/project/layout-model/project_layout_model_evolution.md`).
-- **A node is a point and an edge is the triple that closes the triangle.** A node's own
-  point is `(r,φ,θ)` about the scene-sphere centre, in the QUANTISED integer form
-  (`polarindex.Index` — `IndexTheta`/`IndexPhi`/`IndexR` × the scene's own constants,
-  `Categories/Vectors/polarindex/polar_index.go`), persisted (the SOLE authored position; there is no continuous
-  `scenePolar*` shadow any more, so the value IS index × constant, never a second stored
-  copy). An edge carries `D`, the triple from its source to its target, persisted the same
-  way in that edge's own file under its source (INTEGER steps, not a continuous
-  `deltaPolar*`). The two are one triangle:
+- **A node is a point and an edge is the triple that closes the triangle.** A node's own point
+  is a quantised index (`polarindex.Index`: φ, θ and r indexes × the scene's own constants,
+  `swift/BeadNetworkKit/Sources/BeadNetworkKit/Vectors/PolarIndex/PolarIndex.swift`), persisted as its `base` plus its `drag` offset. That
+  is the sole authored position: the value IS index × constant, never a second stored copy. An
+  edge carries `D`, the triple from its source to its target, persisted the same way in that
+  edge's own files under its source (integer steps).
 
   ```
   A = the source's own point       D = the edge's triple       B = the target's point
   A + D = B
   ```
 
-  **`D` starts AT THE SOURCE**, and everything else follows from that. Because the vector
-  begins there, its `φ` IS the angle from that node's own +y pole to its neighbour, its `θ`
-  the turn around that pole, its `r` the distance — so the out-angle constraint is read off
-  the very number it is applied to.
+  **`D` starts AT THE SOURCE.** Its `φ` IS the angle from that node's own +y pole to its
+  neighbour, its `θ` the turn around that pole, its `r` the distance. At load each edge is
+  checked to close (`reportEdgeClosure`), and one that does not is reported with both ids and
+  all three triples.
 
-  Placement WALKS: a node's point is its source's point composed with `D`, outward from each
-  seed (a node no edge reaches, or the first node of a ring), which is the only point read as
-  final.
-
-  A move is the same triangle. Drag a node by `Δ`: every side it touches loses `Δ`, and the
-  node at the other end of each of those edges takes that same `Δ` onto its own side. No node
-  reads another node's position — it is TOLD the difference.
+- **A move is the same triangle.** Drag a node by `Δ`: every edge it owns loses `Δ`, and each
+  partner is TOLD `Δ` (`.neighborMoved`) and adds it to its own edges toward the mover
+  (`NodeRun.GeomTask.drag`, `neighborMoved`). No node reads another node's position. Each task
+  persists its own changed offsets and derives its edges again.
 
   **Do not "tidy" a triple after arithmetic.** Folding a result back into canonical ranges
   (`r ≥ 0`, `φ ∈ [0,π]`) removes nothing: each fold pays for itself by rewriting the other two
   components, so the triple points somewhere the arithmetic never said. One such fold broke
-  `A + (B − A) = B` and walked node 2 outward 118 → 373 → 1891 across reloads, stacked on
-  node 3 — the blow-up this page says cannot happen, reached through an arithmetic that
-  quietly moved what it claimed to tidy.
-- **A node holds its own side of every edge it touches** (`owners.Deltas`,
-  `Categories/Node/OutEdges/node_deltas.go`): the triple FROM ITSELF TO the node at the
-  other end, stored from-self whichever way the edge points, so a move is uniform across
-  in-edges and out-edges alike. The edge's own `D` is the out entry as-is and the negation
-  of the in entry.
+  `A + (B − A) = B` and walked a node outward 118 → 373 → 1891 across reloads.
 
-  The angle constraints (`φ = π/2`, `|θ| ≤ π/2`) are constraints ON `D`. They always were —
-  they describe where a node sits about the one it hangs from, not its place in the world —
-  so they are applied to the triple directly, with no holder frame to convert in and out of
-  (`Categories/Node/node_movers.go`).
+  **This is not the rejected double-link.** An earlier model had each endpoint of an edge
+  holding its OWN quantised bearing and distance to the other, re-quantised on every drag, and
+  the two were measured disagreeing with the node's own position. Here there is ONE record of a
+  node's position, and an edge's triple is maintained by composition, never re-derived.
 
-  **A drag is applied BY the node it moves.** No node reads another's state: a neighbour that
-  wants a node moved computes the `Δ` from ITS OWN numbers — its own point before and after,
-  and its own side of the edge before and after (`Categories/NodeKinds/input/drag.go`) — and
-  TELLS it, and the node told commits it. There are no per-node drag rules: the editable
-  per-node and per-edge rules, their panel and the rule-channel overlay were removed, and a
-  node with no kind behaviour moves freely.
+- **Every bead on an edge is a placement along that edge's segment**: `slot × slotR` from the
+  source's rim. It is never stored as an independent absolute position. The animation task
+  publishes the world position itself, so the view sums nothing.
 
-  **Do not key a node's constraint on the HOLDER's kind** — "constrained because something of
-  kind `Input` points at it" cannot name the node it is about, so every target inherits the
-  same angles and the length one drag states gets imposed on that target's siblings: dragging
-  node 2 teleports node 3 and the two read as welded together. What is keyed by kind is only
-  what is genuinely about being an input node — the shared length across its outgoing paths,
-  and the half-turn snap on its own drag — and it is no longer a kind CHECK inside shared
-  code. **A node owns the function that trims it, not only the numbers it trims to.** The
-  kind states its own drag behaviour from its own package, exactly as it states its ports; a kind that
-  registers nothing is not trimmed at all. `Categories/Node` composes the delta,
-  asks the node to trim it, and commits — it does not know what an `Input` is.
-
-  `D.r` is a genuine DISTANCE — the length of the vector to the neighbour — so it is always
-  at or above zero and "the longest path" is a plain maximum. (It was briefly a difference of
-  two radii, and so could be negative; that was the same mistake as clamping the wrong phi,
-  and it is gone with it.)
-
-  **This is not the rejected double-link.** An earlier "local polar" model had each endpoint
-  of an edge holding its OWN quantised bearing/distance to the other node, re-quantized
-  node-to-node on every drag, and was measured disagreeing with the node's own scene polar
-  (node 3 by +3.24 world units, node 4 by −3.08, against a step of 8.96 — two
-  half-authoritative records for one position). Here there is ONE record: the edge file. A target's in-entry is not a second
-  authority — it is what its source TOLD it, it is never persisted, and no node's position
-  is derived from it. The loader asserts the triangle closes on load, per component, and
-  panics with both ids and all three triples if it does not.
-- **Every bead on an edge is a placement ALONG that edge's stored path vector** — index ×
-  `lattice.BeadStepR` from the source's rim along the path's direction, the first bead
-  included. The first bead is no longer a separately-authored vector; its aim and the
-  chain's length both read the one stored path above. The placement is owned by that bead's
-  own goroutine (the deleted `beadchain` actor's
-  `Bead`) — ownership + message passing, one writer, no locks/atomics
-  (`Categories/Node/checks/check-no-network-locks.sh`, empty allowlist) — resolved from the node's own live
-  aim broadcast rather than a second
-  stored copy. It is NEVER stored as an independent absolute position — it is computed at
-  ONE site by summation: the node's world center (already `sceneCenter +
-  polar2cart(polarindex.ToPolar(index, sc))`) plus this node-local vector, at the render/decode boundary
-  — the summation site is GONE. **Do not stream a node's centre plus each bead's NODE-LOCAL
-  offset as two columns to be summed on decode.** That saves a write when a node moves, but
-  it belongs to a chain a NODE lays toward a neighbour whose position it caches, and there is
-  no such cache. Beads are placed by the EDGE they travel, on the segment that edge already holds, and the
-  bead file holds the world position itself: no offset, no origin, nothing to sum
-  (`Categories/Node/BeadAnimation/ChainBeadInstances.tsx`). Beads after the first
-  keep their existing chain-relative placement (index × `lattice.BeadStepR` along the same aim)
-  — this model change is about the node's coordinate, the per-edge first-bead vector, and
-  this one summation site, not the rest of the chain.
-- **The node STORES ITS SUM** — its own world center — so a bead's polar view starts from that stored sum rather than
-  re-walking to the scene centre on every read. With no ancestors, only that node can
-  invalidate it, and it owns it (single-writer, its own goroutine).
-- **No blow-up, by construction.** The offset is STORED and only carried through the
-  composition or nudged one component — it is NEVER re-derived as `cart2polar(node − center)`
-  from a live world during a propagation wave. That reconstruction against a mid-moving center is the
-  bug that made positions fly to infinity. A moved center rigidly translates its satellites
-  (offset unchanged ⇒ locks stay satisfied ⇒ the wave terminates). This is STRUCTURAL, not a
-  test: the reconstruction that caused the blow-up has no call site to write. Nav is held
-  polar-only by `Start/extension/webview/scene/check-polar-only-nav.sh`.
-- **Panel-authored locks must be structurally incapable of a position blow-up.** If one
-  happens, the implementation is wrong (an offset was reconstructed from a moving reference),
-  not the locks.
-
-A drag commits a polar INDEX: `CommitNodeMoveLocal`
-(`Categories/Node/node_movers.go`) takes the committed index, shifts the node's
-own deltas by the difference, applies its centre, and broadcasts the move to its partners.
-Beads are not consulted and do not move the node.
+- **No blow-up, by construction.** An offset is STORED and only carried through composition or
+  shifted by a told `Δ`. It is NEVER re-derived as `cart2polar(node − center)` from a live
+  world while a move is spreading. That reconstruction against a moving reference is what once
+  sent positions to infinity, and it has no call site to write. The one place a cartesian point
+  becomes polar is a drag's target, measured once against the fixed sphere.

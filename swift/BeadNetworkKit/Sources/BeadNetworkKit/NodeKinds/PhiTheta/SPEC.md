@@ -13,7 +13,7 @@ change to one node reaches another only as a message between them. The node's lo
 | c_r | `constants/constant-r.bin`: the length of one radial index step |
 | ρ | `constants/rho.bin`: the length of one unit of a link's `r` (the node radius when absent) |
 | s | `view/s.bin`: ticks a twelfth of a turn — the ONE `s` of the sequence, used by every node and link; it rises to the lcm of what every start needs, so every node gets the same number of ticks |
-| Δt | `view/tick-ms.bin`: ms one human tick lasts (default 16); a change reaches every node as `SetTickMs`, with no reload |
+| Δt | `view/tick-ms.bin`: ms one human tick lasts (default 16); a change reaches every node as `setTickMs`, with no reload |
 
 A place `I = (I_r, I_φ, I_θ)` is a float index: `C = O + polar_to_cart(I_r·c_r, I_φ·2π/T_φ, I_θ·2π/T_θ)`.
 
@@ -82,7 +82,7 @@ the start part and the end of the Δ part, each only when that part covers some 
 - **Connect** (UI → b, carrying a's place): b measures a new link a→b and sends a **Linked** with
   its place, so a draws it and tells b when it moves.
 - **Edits** (a step's start, Δ and increment for the link — UI → b): b changes the angles it holds and places
-  itself at `GridAt(C_a + d)`.
+  itself at the grid point of `C_a + d` (`snap`).
 - **SetS** (UI → every node): the sequence's new `s`, a whole number of at least 1 — a frame `s`
   edit, or a start that needs more ticks raising it to the lcm every start needs. Each node stores
   it as the `s` of start, Δ and increment on every link it holds. No number changes, so no
@@ -96,14 +96,14 @@ the start part and the end of the Δ part, each only when that part covers some 
 
 ## Time — machine ticks become one human tick
 
-Nothing on this tab sleeps: not the node's goroutine, not its geometry goroutine (it writes the
+Nothing on this tab sleeps: not the node's goroutine, not its geometry task (it writes the
 block files once per human tick), and not the gesture actor while the tab is open (it reads
 input every pass and refreshes the pills once per human tick); a node has no bead animation.
 
 The node's loop has no timer: it waits on a message, a state read or shutdown, and nothing
 else, so with nothing happening it never wakes. A message is applied, persisted and told to
-Pairs when it arrives. Δt reaches the node only to set its geometry goroutine's tick
-(`SetTickMs`); the geometry goroutine, not the node, is what draws once per human tick.
+Pairs when it arrives. Δt reaches the node only to set its geometry task's tick
+(`setTickMs`); the geometry task, not the node, is what draws once per human tick.
 
 ## Description
 

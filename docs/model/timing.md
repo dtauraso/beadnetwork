@@ -5,52 +5,40 @@
 ## Geometry and time
 
 - Geometry sets traversal in SLOTS, not in ticks: a bead crosses `steps` of them, where
-  `steps` is `edgegeom.EdgeStepCount`, computed by the SOURCE NODE from its own live
-  measured distance to the target — one integer, not an arc length divided by a speed.
-  Geometry has no other effect on timing.
-- A slot is one radial index (`lattice.SlotR`), and it is exactly the distance a bead
-  covers in one pulse at the authored pulse speed.
-- A bead's position is its slot. `slot × SlotR` along the segment, arithmetic, with no
-  fraction of an elapsed time in it — so nothing accumulates drift and a skipped frame
-  costs nothing. Reaching the last slot IS arrival; no clock is compared against a
-  deadline to discover it.
-- A bead in flight does not hear about a drag. It captures the segment and step count it
-  was placed on and keeps them to the end, so a node that moves afterwards changes
-  nothing about it — not its direction, not its distance, not where it stops. Only beads
-  placed after the move use the new geometry, which they get from the placement. There is
-  no in-flight revision and no fractional progress to preserve.
-- Go computes and streams the absolute bead position, on the EdgeBead columns, read and drawn by
-  `Categories/Node/BeadAnimation/ChainBeadInstances.tsx`. The editor
-  does not interpolate, does not own positions, and is never asked when a bead arrived.
-- Durations are counted in slots at `lattice.PulsesPerSlot`, the one number every duration
-  shares: the animation goroutine sleeps it per slot, and Time, TimeStart, input's cadence
-  and the held driver's hold each multiply their own step count by it. A window and the
-  traversal it waits for move together by construction.
+  `steps` is `EdgeGeom.stepCount`, computed by the SOURCE node from its own live distance to
+  the target. It is one integer, not an arc length divided by a speed. Geometry has no other
+  effect on timing.
+- A slot is one radial step (`slotR`), the distance a bead covers in one slot period.
+- A bead's position is its slot: `slot × slotR` along the segment, arithmetic, with no fraction
+  of elapsed time in it, so nothing drifts and a skipped frame costs nothing. Reaching the last
+  slot IS arrival.
+- A bead in flight does not hear about a drag. It keeps the placement it was given to the end,
+  so a node that moves afterwards changes nothing about it. Only beads placed after the move
+  use the new geometry. There is no in-flight revision and no fractional progress to preserve.
+- The animation task publishes the absolute bead position, and the view draws it
+  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/BeadAnimation/BeadView.swift`). The view does
+  not interpolate and does not own positions.
+- Durations are counted in slots at `pulsesPerSlot` ticks each, scaled by the scene's clock
+  divisor. The animation task steps once per slot, and the timed kinds (Time, TimeStart, input's
+  cadence) multiply their own step count by the same number, so a window and the traversal it
+  waits for move together by construction.
 
 ## Driver
 
-**Self-scheduling node goroutines.** A node is three goroutines, each paced by a different
-thing:
+**Self-scheduling node tasks.** A node is three tasks, each paced by a different thing:
 
-- the **kind** goroutine — the kind's `Update`, paced by the sim clock; it decides values
-- the **animation** goroutine — `BeadAnimation.RunBeadAnimation`, one per node with outputs;
-  it advances every bead the node owns by one slot per wake and writes its bead stream
-- the **geometry** goroutine — `RunGeometry`
+- the **kind** task, `NodeRun.KindTask`: steps the kind once per new tick; it decides values
+- the **animation** task, `BeadAnimation.Animation`: advances every bead the node owns by one
+  slot per slot period, and publishes them
+- the **geometry** task, `NodeRun.GeomTask`: runs when a message arrives
 
-A `BeadLine` is state one of them owns, not a fourth goroutine: it holds the segment, the step
-count and the beads on it, and the animation goroutine steps it.
+A `BeadLine` is state the animation task owns, not a fourth task.
 
-There is no central walker and no play/pause gate.
+There is no central walker and no play/pause gate. Speed is how fast `scaledMs` advances:
+at speed 0 it stops, so the pulse still arrives and nothing steps. A speed change takes
+hold on the next frame.
 
-The animation goroutine parks between slots, waiting on BOTH a timer and the slider's own
-channel, so a speed change takes hold at once rather than after the rest of a sleep. At
-slider 0 it parks on the channel alone: paused is no wait at all, not a very long one.
-Delivery is not triggered by the renderer — there is no cross-boundary delivery signal.
-
-There is one tick clock (the human-speed clock) but no lockstep round or simultaneity
-layer: goroutines schedule independently against the shared tick, each sleeping and
-re-reading `Tick()` on its own — they are not aligned into global rounds, and the network
-does not count rounds. Coordination between nodes happens through the values nodes emit and
-the topology — not through round-alignment or a delivery handshake. Any reasoning that treats
-activity as a sequence of globally-aligned lockstep rounds is drift; re-derive from local
-rules that wait on ticks over channels.
+Every task gets the same pulse from the display link, but there is no lockstep round: each
+task decides for itself what that pulse means (a new tick, a new slot, or nothing), and the
+network does not count rounds. Coordination between nodes happens through the values they
+emit and the topology, not through round alignment or a delivery handshake.

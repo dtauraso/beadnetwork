@@ -140,9 +140,8 @@ The `## View` section is required for any kind that has a TSX render. It drives 
 - `bg`, `border`, `text` — required hex colors.
 - `minWidth` — optional integer pixel width.
 - `shape`, `fill`, `stroke`, `width`, `height` — optional
-  fields; `width`/`height` also drive the generated Go
-  `Categories/Node/Geom/geom_node_dims_gen.go`, falling back to
-  110×60 if omitted.
+  fields; `width`/`height` once drove a generated Go dims table, which was removed with
+  the Go, falling back to 110×60 if omitted.
 
 A missing `## View` section (or one missing the `Field`/`Value` table columns) is a **hard
 error**: the kind scanner (`each kind's own `portsdef``) fails the whole build, it is
