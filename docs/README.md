@@ -21,12 +21,6 @@ history, and the repo holds what is current. If a page here is wrong, fix it or 
 | [polar-model.md](model/polar-model.md) | The polar model — index × constant, base composed with drag. |
 | [scenes.md](model/scenes.md) | Scenes — a scene declares its own tab and its own forks. |
 
-## Polar geometry & layout
-
-| Doc | What it covers |
-|---|---|
-| [pole-singularity/index.html](polar-geometry/pole-singularity/index.html) | The layout pole singularity — φ grid vs great-circle bearing. |
-
 ## Planning
 
 `docs/planning/` holds plans, finished and future, and they stay on `main`. Screenshots taken during a change go under `docs/planning/visual-editor/screenshots/`
