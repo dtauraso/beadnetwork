@@ -33,6 +33,7 @@ extension NodeShape {
         do {
             var m = try CustomMaterial(surfaceShader: .init(named: glassShader, in: shaders), lightingModel: .unlit)
             m.baseColor = .init(tint: color(hex))
+            m.custom.value = glassEmission(hex)
             m.blending = .transparent(opacity: .init(floatLiteral: 1))
             m.writesDepth = false
             return m
