@@ -7,7 +7,6 @@ final class NetworkEntities {
     var viewpoint: Camera.Viewpoint
     var heightPx = 0.0
     var size = CGSize.zero
-    var placed: (Camera.Viewpoint, Double)?
     var shownNodes = -1
     var shownBeads = -1
     let root = Entity()
@@ -72,10 +71,6 @@ final class NetworkEntities {
     }
 
     func placeCamera() {
-        if let p = placed, p.0 == viewpoint, p.1 == heightPx {
-            return
-        }
-        placed = (viewpoint, heightPx)
         guides.place(viewpoint)
         let v = viewpoint
         let up = Camera.anglesToWorldOffset(1, v.up.phi, v.up.theta).normalize()

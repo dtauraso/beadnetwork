@@ -9,7 +9,6 @@ final class SceneEntities {
     var viewpoint: Camera.Viewpoint
     var heightPx = 0.0
     var size = CGSize.zero
-    var placed: (Camera.Viewpoint, Double)?
     let root = Entity()
     let camera = Entity()
     let center = ModelEntity(mesh: .generateSphere(radius: 3), materials: [UnlitMaterial(color: .gray)])
@@ -40,10 +39,6 @@ final class SceneEntities {
     }
 
     func placeCamera() {
-        if let p = placed, p.0 == viewpoint, p.1 == heightPx {
-            return
-        }
-        placed = (viewpoint, heightPx)
         let v = viewpoint
         let up = Camera.anglesToWorldOffset(1, v.up.phi, v.up.theta).normalize()
         camera.look(at: SIMD3<Float>(v.pivot), from: SIMD3<Float>(Camera.eyeOf(v)), upVector: SIMD3<Float>(up), relativeTo: nil)
