@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 TS_ROOTS=(
-  "Start"
   "Categories/Scene/Camera"
   "Categories/Chrome"
   "Categories/Clock"
@@ -14,5 +13,4 @@ TS_ROOTS=(
   "Categories/Ring/NodeShape"
   "Categories/Ring/Bead"
   "Categories/Scene"
-  "Start/extension"
 )
