@@ -93,8 +93,11 @@
 <figcaption>No tests. A failure announces itself in a live session, and you check the behaviour.</figcaption>
 </figure>
 
-<h2>Open question</h2>
-<p>Whether the package is tracked in git. Tracked, the steps you author get history and a backup off the device. Ignored, they live only on each device, as the <code>steps/</code> folders do now. Recommended: track the repo's packages as seeds and as a record, and copy a package back from the iPad on purpose when it should be kept.</p>
+<h2>Git: track the packages, copy back on purpose</h2>
+<p>The repo tracks <code>topology.scene/</code>, <code>topology-alpha.scene/</code> and <code>topology-phi-theta.scene/</code>, as the seeds a device starts from and as the record of states worth keeping. The app never writes the checkout: a drag changes only the device's copy, so editing makes no diff and never blocks a branch switch. To keep a state, Claude copies the package back into the repo from the iPad (<code>xcrun devicectl device copy from</code>, while it is connected) or the simulator (<code>xcrun simctl get_app_container</code>), shows the diff, and commits it when you agree. Since every item is its own file, the diff is the items that changed.</p>
+
+<h2>The Nov 29 backup</h2>
+<p><code>backups/scenes-before-one-in-2026-11-29.tgz</code> holds <code>topology/</code>, <code>topology-alpha/</code> and <code>topology-phi-theta/</code> as they were before that day's format change, kept as reference for the animation redesign. Its folders are in a form today's readers load (step nodes with <code>node.bin</code>, <code>drag/</code>, <code>press/</code>, no <code>pairs.bin</code>), so the same migration converts it: unpack it, write each scene's package, and archive the three packages in its place under the same name. This runs after the scenes are migrated and checked and before the commit that deletes the old readers, since only they read its format. It is deleted when the redesign no longer needs it.</p>
 </main>
 </body>
 </html>
