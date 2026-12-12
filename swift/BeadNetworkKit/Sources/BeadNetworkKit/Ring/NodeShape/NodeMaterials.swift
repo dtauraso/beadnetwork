@@ -43,11 +43,9 @@ extension NodeShape {
     }
 
     @MainActor
-    static func ringMaterial(_ hex: UInt32 = stroke) -> PhysicallyBasedMaterial {
-        var m = PhysicallyBasedMaterial()
-        m.baseColor = .init(tint: color(hex))
-        m.roughness = .init(floatLiteral: ringRoughness)
-        m.metallic = .init(floatLiteral: 0)
+    static func ringMaterial(_ hex: UInt32 = stroke) -> UnlitMaterial {
+        var m = UnlitMaterial(color: .white, applyPostProcessToneMap: false)
+        m.color = .init(tint: .white, texture: .init(rimTexture(hex), sampler: rimSampler))
         return m
     }
 }

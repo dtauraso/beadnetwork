@@ -4,7 +4,7 @@ import RealityKit
 public enum NodeShape {
     public static let ringTubeRatio = Geom.nodeRingTubeRatio
     public static let ringSurfaceNu = 32
-    public static let ringSurfaceNv = 8
+    public static let ringSurfaceNv = 64
     public static let ringRoughness: Float = 0.6
 
     @MainActor
@@ -31,6 +31,9 @@ public enum NodeShape {
         var d = MeshDescriptor(name: name)
         d.positions = MeshBuffer(pts)
         d.normals = MeshBuffer(normals.map { simd_normalize($0) })
+        d.textureCoordinates = MeshBuffer((0..<nv).flatMap { j in
+            [SIMD2<Float>](repeating: SIMD2(Float(rimCoord(tubeRatio, j, nv)), 0.5), count: nu)
+        })
         d.primitives = .triangles(indices)
         return try MeshResource.generate(from: [d])
     }
