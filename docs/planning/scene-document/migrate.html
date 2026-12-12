@@ -23,7 +23,7 @@
   <text x="240" y="30">the app launches</text>
   <line x1="240" y1="50" x2="240" y2="80" class="arrow"/>
   <rect x="100" y="82" width="280" height="44" rx="6" class="plain"/>
-  <text x="240" y="104">does the scene have scene.json?</text>
+  <text x="240" y="104">does the scene have its package?</text>
   <line x1="380" y1="104" x2="414" y2="104" class="arrow"/>
   <text x="396" y="92" class="s">yes</text>
   <text x="420" y="104" class="s left">load</text>
@@ -33,15 +33,15 @@
   <text x="240" y="178">read the folder with today's readers</text>
   <text x="240" y="198" class="s">base, drag, edges, constants, steps</text>
   <line x1="240" y1="214" x2="240" y2="244" class="arrow"/>
-  <rect x="160" y="246" width="160" height="40" rx="6" class="link"/>
-  <text x="240" y="266">write scene.json</text>
+  <rect x="130" y="246" width="220" height="40" rx="6" class="link"/>
+  <text x="240" y="266" class="m">write topology.scene/</text>
   <line x1="240" y1="286" x2="240" y2="316" class="arrow"/>
   <rect x="140" y="318" width="200" height="40" rx="6" class="node"/>
-  <text x="240" y="338">load from scene.json</text>
+  <text x="240" y="338">load from the package</text>
   <line x1="240" y1="358" x2="240" y2="388" class="arrow"/>
   <rect x="100" y="390" width="280" height="56" rx="6" class="scr"/>
   <text x="240" y="410">you check the scene in the editor</text>
-  <text x="240" y="430" class="s">the old folder stays beside the file</text>
+  <text x="240" y="430" class="s">the old folder stays beside the package</text>
   <line x1="240" y1="446" x2="240" y2="476" class="arrow"/>
   <rect x="80" y="478" width="320" height="76" rx="6" class="gone"/>
   <text x="240" y="498">a later commit deletes together</text>
@@ -49,7 +49,7 @@
   <text x="240" y="536" class="s">the pairs.bin and node-file formats, NodeFiles.swift</text>
   <line x1="240" y1="554" x2="240" y2="584" class="arrow"/>
   <rect x="120" y="586" width="240" height="44" rx="6" class="link"/>
-  <text x="240" y="608">only scene.json is read</text>
+  <text x="240" y="608">only the package is read</text>
   <text x="240" y="670" class="s">It runs in the app, so the iPad's own steps,</text>
   <text x="240" y="688" class="s">which differ from the repo's, convert where they are.</text>
 </svg>
@@ -93,7 +93,7 @@
 </figure>
 
 <h2>Open question</h2>
-<p>Whether <code>scene.json</code> is tracked in git. Tracked, the steps you author get history and a backup off the device. Ignored, they live only on each device, as the <code>steps/</code> folders do now.</p>
+<p>Whether the package is tracked in git. Tracked, the steps you author get history and a backup off the device. Ignored, they live only on each device, as the <code>steps/</code> folders do now.</p>
 </main>
 </body>
 </html>

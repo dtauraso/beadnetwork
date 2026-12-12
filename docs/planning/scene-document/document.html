@@ -14,85 +14,109 @@
 <nav class="tabs"><a href="index.html">Why</a><a href="document.html" aria-current="page">The document</a><a href="saver.html">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
 
 <h1>The document</h1>
-<p class="lede">One <code>scene.json</code> per scene holds the network you author and the φ, θ step tree. Every field comes from a file a loader reads today, and no field holds anything Go or TS needed.</p>
+<p class="lede">A scene is saved as a document package, a folder such as <code>topology.scene/</code> of <code>Codable</code> JSON files. Every field comes from a file a loader reads today, and no field holds anything Go or TS needed.</p>
 
-<h2>What it holds</h2>
+<h2>If it can grow, it is split</h2>
 <figure>
-<svg viewBox="0 0 480 720">
-  <rect x="160" y="10" width="160" height="40" rx="6" class="link"/>
-  <text x="240" y="30" class="m">scene.json</text>
-  <line x1="240" y1="50" x2="240" y2="74" class="arrow"/>
-  <rect x="60" y="76" width="360" height="56" rx="6" class="link"/>
-  <text x="240" y="96" class="t">constants</text>
-  <text x="240" y="116" class="s">ρ, constant r, max index φ, max index θ</text>
-  <line x1="240" y1="132" x2="240" y2="156" class="arrow"/>
-  <rect x="60" y="158" width="360" height="74" rx="6" class="link"/>
-  <text x="240" y="178" class="t">nodes</text>
-  <text x="240" y="198" class="s">id, kind, polar index (φ, θ, r), gate,</text>
-  <text x="240" y="216" class="s">initial values, repeat, initial held</text>
-  <line x1="240" y1="232" x2="240" y2="256" class="arrow"/>
-  <rect x="60" y="258" width="360" height="74" rx="6" class="link"/>
-  <text x="240" y="278" class="t">edges</text>
-  <text x="240" y="298" class="s">from, to, kind, delta index (φ, θ, r),</text>
-  <text x="240" y="316" class="s">source handle, target handle</text>
-  <line x1="240" y1="332" x2="240" y2="356" class="arrow"/>
-  <rect x="60" y="358" width="360" height="56" rx="6" class="link"/>
-  <text x="240" y="378" class="t">steps</text>
-  <text x="240" y="398" class="s">the step tree, φ, θ scenes</text>
-  <line x1="240" y1="414" x2="240" y2="438" class="arrow"/>
-  <rect x="90" y="440" width="300" height="250" rx="8" class="plain"/>
-  <text x="240" y="460" class="t">a step</text>
-  <rect x="115" y="476" width="250" height="40" rx="6" class="link"/>
-  <text x="240" y="496">name</text>
-  <line x1="240" y1="516" x2="240" y2="532" class="arrow"/>
-  <rect x="115" y="534" width="250" height="44" rx="6" class="link"/>
-  <text x="240" y="550">nodes</text>
-  <text x="240" y="567" class="s">kind, at φ θ r, press locks, play scale</text>
-  <line x1="240" y1="578" x2="240" y2="594" class="arrow"/>
-  <rect x="115" y="596" width="250" height="44" rx="6" class="link"/>
-  <text x="240" y="612">amounts</text>
-  <text x="240" y="629" class="s">from, to, φ θ r, increments, picked</text>
-  <line x1="240" y1="640" x2="240" y2="656" class="arrow"/>
-  <rect x="115" y="658" width="250" height="24" rx="6" class="link"/>
-  <text x="240" y="670" class="s">child steps, each a step</text>
-  <path d="M365,670 C430,670 430,460 390,460" class="arrow"/>
+<svg viewBox="0 0 480 300">
+  <rect x="140" y="10" width="200" height="40" rx="6" class="plain"/>
+  <text x="240" y="30">something the scene holds</text>
+  <line x1="240" y1="50" x2="240" y2="80" class="arrow"/>
+  <rect x="140" y="82" width="200" height="40" rx="6" class="plain"/>
+  <text x="240" y="102">can it grow?</text>
+  <line x1="240" y1="122" x2="240" y2="152" class="arrow"/>
+  <text x="256" y="137" class="s">yes</text>
+  <rect x="40" y="154" width="400" height="56" rx="6" class="link"/>
+  <text x="240" y="174">a folder, one fixed-size file per item</text>
+  <text x="240" y="194" class="s">nodes, edges, steps, a step's nodes and amounts, initial values</text>
+  <line x1="240" y1="210" x2="240" y2="226" class="arrow"/>
+  <text x="256" y="218" class="s">no</text>
+  <rect x="40" y="228" width="400" height="56" rx="6" class="link"/>
+  <text x="240" y="248">a field in a fixed-size file</text>
+  <text x="240" y="268" class="s">constants, a node's kind and position, a step's name</text>
 </svg>
-<figcaption>One file, read top to bottom. A step holds its own nodes and amounts, and its child steps nest inside it.</figcaption>
+<figcaption>No file holds a list that grows. A change to one item rewrites that item's file and no other.</figcaption>
 </figure>
 
-<h2>Base and drag become one position</h2>
-<p>A node's tracked <code>base/</code> and ignored <code>drag/</code> exist so git kept the authored position while your moves stayed local. In the document a node has one position, and a drag changes it.</p>
+<h2>The package</h2>
 <figure>
-<svg viewBox="0 0 480 430">
-  <text x="240" y="16" class="t">Today: two layers</text>
-  <rect x="110" y="34" width="260" height="46" rx="6" class="gone"/>
-  <text x="240" y="50" class="m">base/index-phi.bin</text>
-  <text x="240" y="68" class="s">tracked in git</text>
-  <text x="240" y="98" class="t">+</text>
-  <rect x="110" y="114" width="260" height="46" rx="6" class="gone"/>
-  <text x="240" y="130" class="m">drag/index-phi.bin</text>
-  <text x="240" y="148" class="s">ignored, wins when present</text>
-  <line x1="240" y1="160" x2="240" y2="190" class="arrow"/>
-  <rect x="140" y="192" width="200" height="40" rx="6" class="node"/>
-  <text x="240" y="212">the position at load</text>
-  <line x1="20" y1="256" x2="460" y2="256" class="band"/>
-  <text x="240" y="282" class="t">Planned: one field</text>
-  <rect x="110" y="300" width="260" height="46" rx="6" class="link"/>
-  <text x="240" y="316" class="m">nodes[4].index</text>
-  <text x="240" y="334" class="s">a drag rewrites it</text>
-  <line x1="240" y1="346" x2="240" y2="376" class="arrow"/>
-  <rect x="140" y="378" width="200" height="40" rx="6" class="node"/>
-  <text x="240" y="398">the position at load</text>
+<svg viewBox="0 0 480 650">
+  <line x1="40" y1="46" x2="40" y2="390" class="band"/>
+  <line x1="40" y1="83" x2="60" y2="83" class="band"/>
+  <line x1="40" y1="134" x2="60" y2="134" class="band"/>
+  <line x1="40" y1="290" x2="60" y2="290" class="band"/>
+  <line x1="40" y1="390" x2="60" y2="390" class="band"/>
+  <line x1="80" y1="150" x2="80" y2="239" class="band"/>
+  <line x1="80" y1="183" x2="100" y2="183" class="band"/>
+  <line x1="80" y1="239" x2="100" y2="239" class="band"/>
+  <line x1="80" y1="306" x2="80" y2="339" class="band"/>
+  <line x1="80" y1="339" x2="100" y2="339" class="band"/>
+  <line x1="80" y1="406" x2="80" y2="607" class="band"/>
+  <line x1="80" y1="439" x2="100" y2="439" class="band"/>
+  <line x1="80" y1="495" x2="100" y2="495" class="band"/>
+  <line x1="80" y1="551" x2="100" y2="551" class="band"/>
+  <line x1="80" y1="607" x2="100" y2="607" class="band"/>
+  <rect x="20" y="10" width="200" height="36" rx="6" class="plain"/>
+  <text x="120" y="28" class="m">topology.scene/</text>
+  <rect x="60" y="60" width="400" height="46" rx="6" class="link"/>
+  <text x="260" y="76" class="m">scene.json</text>
+  <text x="260" y="94" class="s">constants: ρ, r, max index φ, max index θ</text>
+  <rect x="60" y="118" width="140" height="32" rx="6" class="plain"/>
+  <text x="130" y="134" class="m">nodes/</text>
+  <rect x="100" y="160" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="176" class="m">4/node.json</text>
+  <text x="280" y="194" class="s">kind, index φ θ r, gate, repeat, initial held</text>
+  <rect x="100" y="216" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="232" class="m">4/initial/0.json</text>
+  <text x="280" y="250" class="s">one initial value</text>
+  <rect x="60" y="274" width="140" height="32" rx="6" class="plain"/>
+  <text x="130" y="290" class="m">edges/</text>
+  <rect x="100" y="316" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="332" class="m">7.json</text>
+  <text x="280" y="350" class="s">from, to, kind, offset φ θ r, handles</text>
+  <rect x="60" y="374" width="140" height="32" rx="6" class="plain"/>
+  <text x="130" y="390" class="m">steps/</text>
+  <rect x="100" y="416" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="432" class="m">1/step.json</text>
+  <text x="280" y="450" class="s">name</text>
+  <rect x="100" y="472" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="488" class="m">1/nodes/4.json</text>
+  <text x="280" y="506" class="s">kind, at φ θ r, press locks, play scale</text>
+  <rect x="100" y="528" width="360" height="46" rx="6" class="link"/>
+  <text x="280" y="544" class="m">1/amounts/7.json</text>
+  <text x="280" y="562" class="s">from, to, φ θ r, increments, picked</text>
+  <rect x="100" y="584" width="360" height="46" rx="6" class="plain"/>
+  <text x="280" y="600" class="m">1/steps/3/</text>
+  <text x="280" y="618" class="s">a child step, the same shape</text>
 </svg>
-<figcaption>The two layers served git, not the editor. One field is what the editor needs.</figcaption>
+<figcaption>A file's name is its item's id. A step is a folder, and its child steps are folders inside it.</figcaption>
 </figure>
 
-<h2>What gets no field</h2>
+<h2>One file per item, not per value</h2>
+<figure>
+<svg viewBox="0 0 480 290">
+  <text x="240" y="16" class="t">Today: a file per value</text>
+  <rect x="80" y="34" width="320" height="74" rx="6" class="gone"/>
+  <text x="240" y="54" class="m">nodes/4/base/type.bin · gate.bin</text>
+  <text x="240" y="72" class="m">index-phi.bin · index-theta.bin</text>
+  <text x="240" y="90" class="m">index-r.bin · drag/index-phi.bin …</text>
+  <line x1="240" y1="108" x2="240" y2="138" class="arrow"/>
+  <line x1="20" y1="152" x2="460" y2="152" class="band"/>
+  <text x="240" y="178" class="t">Planned: a file per item</text>
+  <rect x="110" y="196" width="260" height="46" rx="6" class="link"/>
+  <text x="240" y="212" class="m">nodes/4/node.json</text>
+  <text x="240" y="230" class="s">every fixed field of node 4, one position</text>
+  <text x="240" y="270" class="s">The drag layer folds into the one position.</text>
+</svg>
+<figcaption><code>base/</code> was tracked and <code>drag/</code> ignored so git kept the authored position while your moves stayed local. That served git, not the editor. A drag rewrites the one position.</figcaption>
+</figure>
+
+<h2>What gets no file</h2>
 <figure>
 <svg viewBox="0 0 480 300">
   <rect x="60" y="10" width="360" height="56" rx="6" class="gone"/>
   <text x="240" y="30">counts/nodes.bin, counts/edges.bin</text>
-  <text x="240" y="50" class="s">the lengths of nodes and edges</text>
+  <text x="240" y="50" class="s">the number of files in nodes/ and edges/</text>
   <line x1="240" y1="66" x2="240" y2="96" class="arrow"/>
   <rect x="60" y="98" width="360" height="56" rx="6" class="gone"/>
   <text x="240" y="118">the drag layer</text>
@@ -101,7 +125,7 @@
   <rect x="60" y="186" width="360" height="74" rx="6" class="node"/>
   <text x="240" y="206">running state</text>
   <text x="240" y="226" class="s">beads in flight and live held values stay in the tasks;</text>
-  <text x="240" y="244" class="s">the document holds a node's initial held, not its live one</text>
+  <text x="240" y="244" class="s">the package holds a node's initial held, not its live one</text>
 </svg>
 <figcaption>What can be counted, folded, or only exists while the network runs is not saved.</figcaption>
 </figure>

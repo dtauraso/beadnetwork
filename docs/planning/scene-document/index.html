@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plan: a scene is one saved document</title>
+<title>Plan: a scene is one saved package</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,8 +15,8 @@
 </defs></svg>
 <nav class="tabs"><a href="index.html" aria-current="page">Why</a><a href="document.html">The document</a><a href="saver.html">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
 
-<h1>Plan: a scene is one saved document</h1>
-<p class="lede">A scene's authored content survives a relaunch as one <code>Codable</code> file, <code>scene.json</code>, in the app's Documents. The per-value <code>.bin</code> files, their byte formats and the layered folders they sit in leave the app.</p>
+<h1>Plan: a scene is one saved package</h1>
+<p class="lede">A scene's authored content survives a relaunch as a document package, <code>topology.scene/</code>, in the app's Documents: <code>Codable</code> JSON files, each a fixed size, because anything that can grow is a folder with one file per item. The per-value <code>.bin</code> files, their byte formats and the layered folders they sit in leave the app.</p>
 
 <div class="key">
   <span class="kn"><i></i>a task in the network</span>
@@ -27,7 +27,7 @@
 </div>
 
 <h2>Why</h2>
-<p>The <code>.bin</code> layout was built as a channel. Go wrote a value, TS watched the file and drew it, and one value per file let each side see exactly what changed. The editor is now one Swift process. The tasks own the running state and publish it, and the view reads what they publish, so no reader on another side is left. What has to outlive the process is the content you author: the network and the φ, θ steps. That is a document, and it is kept as one.</p>
+<p>The <code>.bin</code> layout was built as a channel. Go wrote a value, TS watched the file and drew it, and one value per file let each side see exactly what changed. The editor is now one Swift process. The tasks own the running state and publish it, and the view reads what they publish, so no reader on another side is left. What has to outlive the process is the content you author: the network and the φ, θ steps. That is a document, and it is kept as one package.</p>
 
 <figure>
 <svg viewBox="0 0 480 560">
@@ -88,8 +88,8 @@
   <text x="240" y="476" class="s">base and drag folded into one position</text>
   <line x1="240" y1="494" x2="240" y2="530" class="arrow"/>
   <rect x="140" y="532" width="200" height="50" rx="6" class="link"/>
-  <text x="240" y="557" class="m">scene.json</text>
-  <text x="240" y="614" class="s">one file per scene</text>
+  <text x="240" y="557" class="m">topology.scene/</text>
+  <text x="240" y="614" class="s">one package per scene, one file per item</text>
 </svg>
 <figcaption>Each kind of file is sorted by whether it outlives the process. Only the authored kind is saved.</figcaption>
 </figure>
