@@ -15,6 +15,7 @@ public enum Scenes {
         public var plusButton = false
         public var nodePalette = false
         public var overlaysDock = false
+        public var explainer = false
         public var hiddenOverlays: [String] = []
         public var removedOverlays: [String] = []
         public var fixedOverlays: [String] = []
@@ -28,7 +29,7 @@ public enum Scenes {
               fixedOverlays: ["nodeBody", "nodeRing", "edgeVectors", "phiTicks", "thetaTicks"]),
         Scene(name: "waves", dir: "interference", field: true),
         Scene(name: "φ, θ", dir: "topology-phi-theta", clockDivisor: 8, editable: true,
-              kinds: ["PhiTheta"], overlaysDock: true, hiddenOverlays: ["edgeVectors"],
+              kinds: ["PhiTheta"], overlaysDock: true, explainer: true, hiddenOverlays: ["edgeVectors"],
               removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
               fixedOverlays: ["nodeBody", "nodeRing"]),
         Scene(name: "alpha", dir: "topology-alpha", clockDivisor: 8, editable: true,
