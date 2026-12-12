@@ -133,21 +133,40 @@ extension NetworkView {
         return s.kinds
     }
 
+    func fingers(_ size: CGSize) -> some Gesture {
+        Orbit.TwoTouch.fingers { c in
+            let view = Orbit.View(width: size.width, height: size.height)
+            guard let c else {
+                if two != nil {
+                    two = nil
+                    panning = false
+                    resume = true
+                    Camera.persistViewpoint(network.path, entities.viewpoint)
+                }
+                return
+            }
+            if two == nil {
+                let node = NodeGrab.hit(entities.viewpoint, view, c.x, c.y, NodeGrab.targets(entities.latest.nodes))
+                two = Orbit.TwoTouch(Orbit.Pinch(press?.camera ?? entities.viewpoint, entities.centers, toward: node?.center), at: c)
+                press = nil
+                held = nil
+                orbiting = true
+                panning = true
+            }
+            two?.now = c
+            if let t = two {
+                entities.viewpoint = t.viewpoint(view)
+            }
+        }
+    }
+
     func zoom(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
             .onChanged { g in
-                if pinch == nil {
-                    let view = Orbit.View(width: size.width, height: size.height)
-                    let node = NodeGrab.hit(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, NodeGrab.targets(entities.latest.nodes))
-                    pinch = Orbit.Pinch(entities.viewpoint, entities.centers, toward: node?.center)
+                two?.magnification = g.magnification
+                if let t = two {
+                    entities.viewpoint = t.viewpoint(Orbit.View(width: size.width, height: size.height))
                 }
-                if let p = pinch {
-                    entities.viewpoint = p.apply(g.magnification)
-                }
-            }
-            .onEnded { _ in
-                pinch = nil
-                Camera.persistViewpoint(network.path, entities.viewpoint)
             }
     }
 }

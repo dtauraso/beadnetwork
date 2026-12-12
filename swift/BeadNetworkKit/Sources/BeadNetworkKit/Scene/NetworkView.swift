@@ -6,7 +6,7 @@ public struct NetworkView: View {
     let sphere: Startup.SceneSphere?
     @State var entities: NetworkEntities
     @State var press: Orbit.Press?
-    @State var pinch: Orbit.Pinch?
+    @State var two: Orbit.TwoTouch?
     @State var held: NodeGrab.Held?
     @State var orbiting = false
     @State var panning = false
@@ -56,6 +56,7 @@ public struct NetworkView: View {
             }
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
             .simultaneousGesture(select(geo.size))
+            .simultaneousGesture(fingers(geo.size))
             #if canImport(UIKit)
             .gesture(pan(geo.size))
             #endif

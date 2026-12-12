@@ -145,5 +145,9 @@ public enum Orbit {
             v.pan(ray.scale(distance * (1 - 1 / magnification)))
             return v
         }
+
+        public func apply(_ magnification: Double, _ view: View, _ dx: Double, _ dy: Double) -> Camera.Viewpoint {
+            Orbit.pan(apply(magnification), view, dx, dy)
+        }
     }
 }

@@ -19,8 +19,7 @@ struct TwoFingerPan: UIGestureRecognizerRepresentable {
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
         let g = UIPanGestureRecognizer()
-        g.minimumNumberOfTouches = 2
-        g.maximumNumberOfTouches = 2
+        g.allowedTouchTypes = []
         g.allowedScrollTypesMask = .continuous
         g.delegate = context.coordinator
         return g

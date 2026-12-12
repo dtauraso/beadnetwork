@@ -4,11 +4,11 @@ import RealityKit
 public struct SceneView: View {
     let scene: Startup.Scene
     let sphere: Startup.SceneSphere?
-    @State private var entities: SceneEntities
-    @State private var press: Orbit.Press?
-    @State private var pinch: Orbit.Pinch?
-    @State private var panning = false
-    @State private var resume = false
+    @State var entities: SceneEntities
+    @State var press: Orbit.Press?
+    @State var two: Orbit.TwoTouch?
+    @State var panning = false
+    @State var resume = false
     @State private var links: Builder.Model
     @State private var linksOpen = true
     @State private var source = clock.Source()
@@ -98,25 +98,6 @@ public struct SceneView: View {
             }
     }
 
-    func zoom(_ size: CGSize) -> some Gesture {
-        MagnifyGesture()
-            .onChanged { g in
-                if pinch == nil {
-                    let view = Orbit.View(width: size.width, height: size.height)
-                    let targets = (entities.drawn?.nodes ?? []).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
-                    let node = NodeGrab.hit(entities.viewpoint, view, g.startLocation.x, g.startLocation.y, targets)
-                    pinch = Orbit.Pinch(entities.viewpoint, centers, toward: node?.center)
-                }
-                if let p = pinch {
-                    entities.viewpoint = p.apply(g.magnification)
-                }
-            }
-            .onEnded { _ in
-                pinch = nil
-                Camera.persistViewpoint(scene.path, entities.viewpoint)
-            }
-    }
-
     var stage: some View {
         GeometryReader { geo in
             RealityView { content in
@@ -145,6 +126,7 @@ public struct SceneView: View {
             }
             .gesture(orbit(geo.size).simultaneously(with: zoom(geo.size)))
             .simultaneousGesture(select(geo.size))
+            .simultaneousGesture(fingers(geo.size))
             #if canImport(UIKit)
             .gesture(pan(geo.size))
             #endif
