@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The saver</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+  <marker id="head-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--node)"/></marker>
+</defs></svg>
+<nav class="tabs"><a href="index.html">Why</a><a href="document.html">The document</a><a href="saver.html" aria-current="page">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
+
+<h1>The saver</h1>
+<p class="lede">Each node's position, out-edges and stored vectors are owned by its geometry task (MODEL.md), so no task holds the whole network. The document gets one owner, the scene's saver: a task that blocks on its own <code>AsyncStream</code> inbox and is paced by nothing, like the geometry task. At load it is given the decoded document, and it is the only code that writes <code>scene.json</code>.</p>
+
+<h2>Every edit is a message</h2>
+<figure>
+<svg viewBox="0 0 480 750">
+  <rect x="60" y="10" width="360" height="50" rx="6" class="ui"/>
+  <text x="240" y="28">Dispatch: create, delete</text>
+  <text x="240" y="46" class="m">.created(node, edges) · .deleted(node)</text>
+  <line x1="240" y1="60" x2="240" y2="80" class="arrow"/>
+  <rect x="60" y="82" width="360" height="50" rx="6" class="node"/>
+  <text x="240" y="100">a node's geometry task, on a drag</text>
+  <text x="240" y="118" class="m">.moved(node, index, outEdges)</text>
+  <line x1="240" y1="132" x2="240" y2="152" class="arrow"/>
+  <rect x="60" y="154" width="360" height="50" rx="6" class="ui"/>
+  <text x="240" y="172">the frame popover's Apply</text>
+  <text x="240" y="190" class="m">.constants</text>
+  <line x1="240" y1="204" x2="240" y2="224" class="arrow"/>
+  <rect x="60" y="226" width="360" height="50" rx="6" class="ui"/>
+  <text x="240" y="244">the step store: name, heads, amounts, nodes</text>
+  <text x="240" y="262" class="m">.steps(tree)</text>
+  <line x1="240" y1="276" x2="240" y2="306" class="arrow"/>
+  <rect x="110" y="308" width="260" height="44" rx="6" class="node"/>
+  <text x="240" y="330">the saver's inbox</text>
+  <line x1="240" y1="352" x2="240" y2="382" class="arrow-n"/>
+  <rect x="110" y="384" width="260" height="56" rx="6" class="node"/>
+  <text x="240" y="404">the saver applies it</text>
+  <text x="240" y="423" class="s">to its own copy of the document</text>
+  <line x1="240" y1="440" x2="240" y2="470" class="arrow-n"/>
+  <rect x="110" y="472" width="260" height="56" rx="6" class="node"/>
+  <text x="240" y="492">is the inbox empty?</text>
+  <text x="240" y="511" class="s">more waiting: apply them first</text>
+  <path d="M110,500 C50,500 50,412 108,412" class="arrow-n"/>
+  <text x="40" y="456" class="s">no</text>
+  <line x1="240" y1="528" x2="240" y2="558" class="arrow-n"/>
+  <text x="256" y="543" class="s">yes</text>
+  <rect x="110" y="560" width="260" height="44" rx="6" class="node"/>
+  <text x="240" y="582">write atomically</text>
+  <line x1="240" y1="604" x2="240" y2="634" class="arrow"/>
+  <rect x="160" y="636" width="160" height="40" rx="6" class="link"/>
+  <text x="240" y="656" class="m">scene.json</text>
+  <text x="240" y="712" class="s">No task reads the saver's copy, and a send to it does not wait.</text>
+</svg>
+<figcaption>Each place that writes <code>.bin</code> files today sends the saver a message instead. The saver only receives, so it adds no path by which one task waits on another.</figcaption>
+</figure>
+
+<h2>A drag is one write</h2>
+<figure>
+<svg viewBox="0 0 480 520">
+  <rect x="140" y="10" width="200" height="40" rx="6" class="scr"/>
+  <text x="240" y="30">your hand drags node 4</text>
+  <line x1="240" y1="50" x2="240" y2="76" class="arrow"/>
+  <rect x="120" y="78" width="240" height="40" rx="6" class="node"/>
+  <text x="240" y="98">geometry task: .drag × 60 a second</text>
+  <line x1="240" y1="118" x2="240" y2="144" class="arrow-n"/>
+  <rect x="150" y="146" width="180" height="28" rx="5" class="node"/>
+  <text x="240" y="160" class="m">.moved</text>
+  <rect x="150" y="180" width="180" height="28" rx="5" class="node"/>
+  <text x="240" y="194" class="m">.moved</text>
+  <rect x="150" y="214" width="180" height="28" rx="5" class="node"/>
+  <text x="240" y="228" class="m">.moved</text>
+  <text x="240" y="258" class="s">…</text>
+  <rect x="150" y="272" width="180" height="28" rx="5" class="node"/>
+  <text x="240" y="286" class="m">.moved</text>
+  <text x="400" y="222" class="s">each applied</text>
+  <text x="400" y="238" class="s">to the copy</text>
+  <line x1="240" y1="300" x2="240" y2="330" class="arrow-n"/>
+  <rect x="140" y="332" width="200" height="40" rx="6" class="scr"/>
+  <text x="240" y="352">your hand stops</text>
+  <line x1="240" y1="372" x2="240" y2="398" class="arrow"/>
+  <rect x="140" y="400" width="200" height="40" rx="6" class="node"/>
+  <text x="240" y="420">the inbox runs dry</text>
+  <line x1="240" y1="440" x2="240" y2="466" class="arrow"/>
+  <rect x="140" y="468" width="200" height="40" rx="6" class="link"/>
+  <text x="240" y="488">one write of scene.json</text>
+</svg>
+<figcaption>The saver rewrites the file at most once each time its inbox empties, so sixty moves a second become one write.</figcaption>
+</figure>
+</main>
+</body>
+</html>

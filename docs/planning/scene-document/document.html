@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The document</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--fg)"/></marker>
+</defs></svg>
+<nav class="tabs"><a href="index.html">Why</a><a href="document.html" aria-current="page">The document</a><a href="saver.html">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
+
+<h1>The document</h1>
+<p class="lede">One <code>scene.json</code> per scene holds the network you author and the φ, θ step tree. Every field comes from a file a loader reads today, and no field holds anything Go or TS needed.</p>
+
+<h2>What it holds</h2>
+<figure>
+<svg viewBox="0 0 480 720">
+  <rect x="160" y="10" width="160" height="40" rx="6" class="link"/>
+  <text x="240" y="30" class="m">scene.json</text>
+  <line x1="240" y1="50" x2="240" y2="74" class="arrow"/>
+  <rect x="60" y="76" width="360" height="56" rx="6" class="link"/>
+  <text x="240" y="96" class="t">constants</text>
+  <text x="240" y="116" class="s">ρ, constant r, max index φ, max index θ</text>
+  <line x1="240" y1="132" x2="240" y2="156" class="arrow"/>
+  <rect x="60" y="158" width="360" height="74" rx="6" class="link"/>
+  <text x="240" y="178" class="t">nodes</text>
+  <text x="240" y="198" class="s">id, kind, polar index (φ, θ, r), gate,</text>
+  <text x="240" y="216" class="s">initial values, repeat, initial held</text>
+  <line x1="240" y1="232" x2="240" y2="256" class="arrow"/>
+  <rect x="60" y="258" width="360" height="74" rx="6" class="link"/>
+  <text x="240" y="278" class="t">edges</text>
+  <text x="240" y="298" class="s">from, to, kind, delta index (φ, θ, r),</text>
+  <text x="240" y="316" class="s">source handle, target handle</text>
+  <line x1="240" y1="332" x2="240" y2="356" class="arrow"/>
+  <rect x="60" y="358" width="360" height="56" rx="6" class="link"/>
+  <text x="240" y="378" class="t">steps</text>
+  <text x="240" y="398" class="s">the step tree, φ, θ scenes</text>
+  <line x1="240" y1="414" x2="240" y2="438" class="arrow"/>
+  <rect x="90" y="440" width="300" height="250" rx="8" class="plain"/>
+  <text x="240" y="460" class="t">a step</text>
+  <rect x="115" y="476" width="250" height="40" rx="6" class="link"/>
+  <text x="240" y="496">name</text>
+  <line x1="240" y1="516" x2="240" y2="532" class="arrow"/>
+  <rect x="115" y="534" width="250" height="44" rx="6" class="link"/>
+  <text x="240" y="550">nodes</text>
+  <text x="240" y="567" class="s">kind, at φ θ r, press locks, play scale</text>
+  <line x1="240" y1="578" x2="240" y2="594" class="arrow"/>
+  <rect x="115" y="596" width="250" height="44" rx="6" class="link"/>
+  <text x="240" y="612">amounts</text>
+  <text x="240" y="629" class="s">from, to, φ θ r, increments, picked</text>
+  <line x1="240" y1="640" x2="240" y2="656" class="arrow"/>
+  <rect x="115" y="658" width="250" height="24" rx="6" class="link"/>
+  <text x="240" y="670" class="s">child steps, each a step</text>
+  <path d="M365,670 C430,670 430,460 390,460" class="arrow"/>
+</svg>
+<figcaption>One file, read top to bottom. A step holds its own nodes and amounts, and its child steps nest inside it.</figcaption>
+</figure>
+
+<h2>Base and drag become one position</h2>
+<p>A node's tracked <code>base/</code> and ignored <code>drag/</code> exist so git kept the authored position while your moves stayed local. In the document a node has one position, and a drag changes it.</p>
+<figure>
+<svg viewBox="0 0 480 430">
+  <text x="240" y="16" class="t">Today: two layers</text>
+  <rect x="110" y="34" width="260" height="46" rx="6" class="gone"/>
+  <text x="240" y="50" class="m">base/index-phi.bin</text>
+  <text x="240" y="68" class="s">tracked in git</text>
+  <text x="240" y="98" class="t">+</text>
+  <rect x="110" y="114" width="260" height="46" rx="6" class="gone"/>
+  <text x="240" y="130" class="m">drag/index-phi.bin</text>
+  <text x="240" y="148" class="s">ignored, wins when present</text>
+  <line x1="240" y1="160" x2="240" y2="190" class="arrow"/>
+  <rect x="140" y="192" width="200" height="40" rx="6" class="node"/>
+  <text x="240" y="212">the position at load</text>
+  <line x1="20" y1="256" x2="460" y2="256" class="band"/>
+  <text x="240" y="282" class="t">Planned: one field</text>
+  <rect x="110" y="300" width="260" height="46" rx="6" class="link"/>
+  <text x="240" y="316" class="m">nodes[4].index</text>
+  <text x="240" y="334" class="s">a drag rewrites it</text>
+  <line x1="240" y1="346" x2="240" y2="376" class="arrow"/>
+  <rect x="140" y="378" width="200" height="40" rx="6" class="node"/>
+  <text x="240" y="398">the position at load</text>
+</svg>
+<figcaption>The two layers served git, not the editor. One field is what the editor needs.</figcaption>
+</figure>
+
+<h2>What gets no field</h2>
+<figure>
+<svg viewBox="0 0 480 300">
+  <rect x="60" y="10" width="360" height="56" rx="6" class="gone"/>
+  <text x="240" y="30">counts/nodes.bin, counts/edges.bin</text>
+  <text x="240" y="50" class="s">the lengths of nodes and edges</text>
+  <line x1="240" y1="66" x2="240" y2="96" class="arrow"/>
+  <rect x="60" y="98" width="360" height="56" rx="6" class="gone"/>
+  <text x="240" y="118">the drag layer</text>
+  <text x="240" y="138" class="s">folded into the node's one position</text>
+  <line x1="240" y1="154" x2="240" y2="184" class="arrow"/>
+  <rect x="60" y="186" width="360" height="74" rx="6" class="node"/>
+  <text x="240" y="206">running state</text>
+  <text x="240" y="226" class="s">beads in flight and live held values stay in the tasks;</text>
+  <text x="240" y="244" class="s">the document holds a node's initial held, not its live one</text>
+</svg>
+<figcaption>What can be counted, folded, or only exists while the network runs is not saved.</figcaption>
+</figure>
+</main>
+</body>
+</html>
