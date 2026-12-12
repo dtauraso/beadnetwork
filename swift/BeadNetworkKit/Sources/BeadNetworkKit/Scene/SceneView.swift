@@ -153,13 +153,13 @@ public struct SceneView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            stage
-                .onChange(of: flags, initial: true) { _, f in
-                    entities.flags = f
-                }
-            Dock(path: scene.path, tabs: dockTabs, folded: $dockFolded)
-        }
+        stage
+            .onChange(of: flags, initial: true) { _, f in
+                entities.flags = f
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Dock(path: scene.path, tabs: dockTabs, folded: $dockFolded)
+            }
         .task {
             let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)
             source.add(inbox) { $0 }
