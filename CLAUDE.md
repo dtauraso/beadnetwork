@@ -82,7 +82,7 @@ irrelevant matches from build output, planning docs, and the auto-memory dir.
   noise: `--exclude-dir={.build,.git,handoff-archive,memory}`.
 - **`find`**: never run `find .` unguarded. Scope it to a subtree, and skip `.build/` and `.git/`.
 - **`ls`**: prefer a specific subdir over wide listings; pipe to `head` if you only need a sample.
-- `memory/` and any branch-local `docs/planning/` doc contain domain vocabulary — grep them only
+- `memory/` and `docs/planning/` contain domain vocabulary — grep them only
   when the question is about *planning state*, not when looking for code.
 
 ## There are no tests. Do not add any.
@@ -195,4 +195,4 @@ the session goes to `memory/` as a lesson, and what became code is already in gi
 **Plan docs are allowed, per change, in `docs/planning/`**, for a change that reverses a
 documented invariant or ripples across code and several pages at once. A plan doc states intent,
 not live state: no "current step", no checkboxes, no summary of what is done
-(`check-no-state-cache.sh`). Delete the plan when the change lands; git history is the archive.
+(`check-no-state-cache.sh`). Plans stay on `main` when the change lands.
