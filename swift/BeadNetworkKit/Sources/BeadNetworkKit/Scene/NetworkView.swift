@@ -13,6 +13,7 @@ public struct NetworkView: View {
     @State var resume = false
     @State var source = clock.Source()
     @State var flags: OverlayFlags.State
+    @State var dockFolded = false
     @State var selected = ""
     @State var refused: String?
     @State var placing: String?
@@ -78,6 +79,7 @@ public struct NetworkView: View {
         .overlay(alignment: .topLeading) {
             HStack(spacing: 8) {
                 FitButton.Chip(action: home)
+                DockToggle(path: network.path, folded: $dockFolded)
                 if !palette.isEmpty {
                     Menu {
                         ForEach(palette, id: \.self) { k in
@@ -115,7 +117,7 @@ public struct NetworkView: View {
             .padding(16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Dock(path: network.path, tabs: dockTabs)
+            Dock(path: network.path, tabs: dockTabs, folded: $dockFolded)
         }
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f

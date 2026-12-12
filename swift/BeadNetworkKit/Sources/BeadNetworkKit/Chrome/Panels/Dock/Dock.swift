@@ -9,7 +9,7 @@ struct Dock: View {
     let path: URL
     let tabs: [Tab]
     @State private var tab = ""
-    @State private var folded = false
+    @Binding var folded: Bool
     @State private var height: CGFloat = 280
     @State private var grabbed: CGFloat?
 

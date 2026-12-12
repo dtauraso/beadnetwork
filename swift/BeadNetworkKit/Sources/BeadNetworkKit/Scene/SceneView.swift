@@ -12,6 +12,7 @@ public struct SceneView: View {
     @State private var links: Builder.Model
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
+    @State private var dockFolded = false
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
@@ -143,8 +144,11 @@ public struct SceneView: View {
         }
         .ignoresSafeArea()
         .overlay(alignment: .topLeading) {
-            FitButton.Chip(action: home)
-                .padding(16)
+            HStack(spacing: 8) {
+                FitButton.Chip(action: home)
+                DockToggle(path: scene.path, folded: $dockFolded)
+            }
+            .padding(16)
         }
     }
 
@@ -154,7 +158,7 @@ public struct SceneView: View {
                 .onChange(of: flags, initial: true) { _, f in
                     entities.flags = f
                 }
-            Dock(path: scene.path, tabs: dockTabs)
+            Dock(path: scene.path, tabs: dockTabs, folded: $dockFolded)
         }
         .task {
             let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)
