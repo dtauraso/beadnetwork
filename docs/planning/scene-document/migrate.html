@@ -14,48 +14,55 @@
 <nav class="tabs"><a href="index.html">Why</a><a href="document.html">The document</a><a href="saver.html">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html" aria-current="page">Migration, checks</a></nav>
 
 <h1>Migration, checks</h1>
-<p class="lede">Each scene folder converts once, in the app, on each device. Then the old readers and folders are deleted together.</p>
+<p class="lede">The scenes convert once, on the Mac, in one change: ordered commits on one branch, reviewed and merged together. The app never carries migration code.</p>
 
-<h2>Migration</h2>
+<h2>One change, in order</h2>
 <figure>
-<svg viewBox="0 0 480 740">
-  <rect x="160" y="10" width="160" height="40" rx="6" class="scr"/>
-  <text x="240" y="30">the app launches</text>
-  <line x1="240" y1="50" x2="240" y2="80" class="arrow"/>
-  <rect x="100" y="82" width="280" height="44" rx="6" class="plain"/>
-  <text x="240" y="104">does the scene have its package?</text>
-  <line x1="380" y1="104" x2="414" y2="104" class="arrow"/>
-  <text x="396" y="92" class="s">yes</text>
-  <text x="420" y="104" class="s left">load</text>
-  <line x1="240" y1="126" x2="240" y2="156" class="arrow"/>
-  <text x="254" y="141" class="s">no</text>
-  <rect x="80" y="158" width="320" height="56" rx="6" class="gone"/>
-  <text x="240" y="178">read the folder with today's readers</text>
-  <text x="240" y="198" class="s">constants, base, drag, pairs.bin, node.bin, data, steps</text>
-  <line x1="240" y1="214" x2="240" y2="244" class="arrow"/>
-  <rect x="130" y="246" width="220" height="40" rx="6" class="link"/>
-  <text x="240" y="266" class="m">write topology.scene/</text>
-  <line x1="240" y1="286" x2="240" y2="316" class="arrow"/>
-  <rect x="140" y="318" width="200" height="40" rx="6" class="node"/>
-  <text x="240" y="338">load from the package</text>
-  <line x1="240" y1="358" x2="240" y2="388" class="arrow"/>
-  <rect x="100" y="390" width="280" height="56" rx="6" class="scr"/>
-  <text x="240" y="410">you check the scene in the editor</text>
-  <text x="240" y="430" class="s">the old folder stays beside the package</text>
-  <line x1="240" y1="446" x2="240" y2="476" class="arrow"/>
-  <rect x="60" y="478" width="360" height="94" rx="6" class="gone"/>
-  <text x="240" y="498">a later commit deletes together</text>
-  <text x="240" y="518" class="s">topology/, topology-alpha/, topology-phi-theta/,</text>
-  <text x="240" y="536" class="s">Files.Leaf, ValueFile.swift, Bytes.swift, NodeFiles.swift,</text>
-  <text x="240" y="554" class="s">the pairs.bin and node-file formats</text>
-  <line x1="240" y1="572" x2="240" y2="602" class="arrow"/>
-  <rect x="120" y="604" width="240" height="44" rx="6" class="link"/>
-  <text x="240" y="626">only the package is read</text>
-  <text x="240" y="688" class="s">It runs in the app, so the iPad's own steps,</text>
-  <text x="240" y="706" class="s">which differ from the repo's, convert where they are.</text>
+<svg viewBox="0 0 480 790">
+  <rect x="60" y="10" width="360" height="56" rx="6" class="gone"/>
+  <text x="240" y="30">1 · delete the ownership rule</text>
+  <text x="240" y="50" class="s m">.claude/rules/persistence-ownership.md</text>
+  <line x1="240" y1="66" x2="240" y2="90" class="arrow"/>
+  <rect x="60" y="92" width="360" height="56" rx="6" class="node"/>
+  <text x="240" y="112">2 · add a converter beside ReadScene</text>
+  <text x="240" y="132" class="s">reads an old folder with today's readers, writes its package</text>
+  <line x1="240" y1="148" x2="240" y2="172" class="arrow"/>
+  <rect x="60" y="174" width="360" height="74" rx="6" class="scr"/>
+  <text x="240" y="194">3 · pull the devices' scenes to the Mac</text>
+  <text x="240" y="214" class="s">the iPad's Documents (devicectl) and the simulator's (simctl),</text>
+  <text x="240" y="232" class="s">to a folder outside the checkout; the devices are untouched</text>
+  <line x1="240" y1="248" x2="240" y2="272" class="arrow"/>
+  <rect x="60" y="274" width="360" height="92" rx="6" class="link"/>
+  <text x="240" y="294">4 · convert, and commit the packages</text>
+  <text x="240" y="314" class="s">the iPad's three scenes, and the Nov 29 backup;</text>
+  <text x="240" y="332" class="s">it lists where the simulator's or the repo's copy differs</text>
+  <text x="240" y="350" class="s">from the iPad's, and you choose before anything is deleted</text>
+  <line x1="240" y1="366" x2="240" y2="390" class="arrow"/>
+  <rect x="40" y="392" width="400" height="110" rx="6" class="gone"/>
+  <text x="240" y="412">5 · switch the app to the package</text>
+  <text x="240" y="432" class="s">load reads packages, the saver writes them; deleted together:</text>
+  <text x="240" y="450" class="s">topology/, topology-alpha/, topology-phi-theta/, the converter,</text>
+  <text x="240" y="468" class="s">Files.Leaf, ValueFile.swift, Bytes.swift, NodeFiles.swift,</text>
+  <text x="240" y="486" class="s">the pairs.bin and node-file formats, the .gitignore lines</text>
+  <line x1="240" y1="502" x2="240" y2="526" class="arrow"/>
+  <rect x="60" y="528" width="360" height="56" rx="6" class="scr"/>
+  <text x="240" y="548">6 · copy the packages to the devices</text>
+  <text x="240" y="568" class="s">the iPad (devicectl copy to) and the simulator</text>
+  <line x1="240" y1="584" x2="240" y2="608" class="arrow"/>
+  <rect x="60" y="610" width="360" height="56" rx="6" class="scr"/>
+  <text x="240" y="630">7 · you check, on the simulator, then the iPad</text>
+  <text x="240" y="650" class="s">then the branch merges</text>
+  <text x="240" y="720" class="s">Between 3 and 6, don't edit on the iPad:</text>
+  <text x="240" y="738" class="s">the packages replace what step 3 pulled.</text>
 </svg>
-<figcaption>Migration is one pass per scene, at launch, on each device. The same later commit drops the <code>.gitignore</code> lines for <code>topology*/view/</code>, <code>nodes/*/drag/</code>, <code>counts/</code> and <code>steps/</code>. They made part of the repo checkout a private save area while the Go editor ran on it; the app's Documents folder is that area now, and nothing writes those paths.</figcaption>
+<figcaption>The converter uses the old readers, so it is deleted with them in step 5. The pulled folder from step 3 stays until step 7 passes: it can put any device back as it was. The scene list shows only <code>*.scene</code> packages, so an old folder left on a device is inert; delete it in the Files app.</figcaption>
 </figure>
+
+<h2>What step 5 removes from .gitignore</h2>
+<p>The lines for <code>topology*/view/</code>, <code>nodes/*/drag/</code>, <code>counts/</code> and <code>steps/</code>. They made part of the repo checkout a private save area while the Go editor ran on it. The app's Documents folder is that area now, and nothing writes those paths.</p>
+
+<h2>The Nov 29 backup</h2>
+<p><code>backups/scenes-before-one-in-2026-11-29.tgz</code> holds <code>topology/</code>, <code>topology-alpha/</code> and <code>topology-phi-theta/</code> as they were before that day's format change, as reference for the animation redesign. Today's readers load its folders (step nodes with <code>node.bin</code>, <code>drag/</code>, <code>press/</code>, no <code>pairs.bin</code>), so step 4 converts it too: unpack it, write each scene's package, and archive the three packages in its place under the same name. It is deleted when the redesign no longer needs it.</p>
 
 <h2>Checks</h2>
 <figure>
@@ -88,16 +95,13 @@
   <line x1="240" y1="492" x2="240" y2="506" class="arrow"/>
   <rect x="100" y="508" width="280" height="34" rx="6" class="scr"/>
   <text x="240" y="525">each one comes back</text>
-  <text x="240" y="572" class="s">On the simulator, then on the iPad after its migration.</text>
+  <text x="240" y="572" class="s">On the simulator, then on the iPad once step 6 copies the packages.</text>
 </svg>
 <figcaption>No tests. A failure announces itself in a live session, and you check the behaviour.</figcaption>
 </figure>
 
 <h2>Git: track the packages, copy back on purpose</h2>
 <p>The repo tracks <code>topology.scene/</code>, <code>topology-alpha.scene/</code> and <code>topology-phi-theta.scene/</code>, as the seeds a device starts from and as the record of states worth keeping. The app never writes the checkout: a drag changes only the device's copy, so editing makes no diff and never blocks a branch switch. To keep a state, Claude copies the package back into the repo from the iPad (<code>xcrun devicectl device copy from</code>, while it is connected) or the simulator (<code>xcrun simctl get_app_container</code>), shows the diff, and commits it when you agree. Since every item is its own file, the diff is the items that changed.</p>
-
-<h2>The Nov 29 backup</h2>
-<p><code>backups/scenes-before-one-in-2026-11-29.tgz</code> holds <code>topology/</code>, <code>topology-alpha/</code> and <code>topology-phi-theta/</code> as they were before that day's format change, kept as reference for the animation redesign. Its folders are in a form today's readers load (step nodes with <code>node.bin</code>, <code>drag/</code>, <code>press/</code>, no <code>pairs.bin</code>), so the same migration converts it: unpack it, write each scene's package, and archive the three packages in its place under the same name. This runs after the scenes are migrated and checked and before the commit that deletes the old readers, since only they read its format. It is deleted when the redesign no longer needs it.</p>
 </main>
 </body>
 </html>
