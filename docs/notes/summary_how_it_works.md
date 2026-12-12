@@ -9,8 +9,8 @@ link is held by the node it goes into, and a node holds one link in. A link hold
 its Δ sum: whole ticks for φ, θ and r, counted at S ticks per step. There is no start
 under it; the Δ sum is the whole link.
 
-- **To read it:** `Categories/Node/Link/link.go`, type `Link`: `From`, `To`, `Delta`
-  (a `Sum`: `Phi`, `Theta`, `R`, `S`). `Categories/Node/Links/peer.go`, `Peer.in`: the one
+- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/Link.swift`, type `Link`: `from`, `to`, `delta`
+  (a `Sum`: `phi`, `theta`, `r`, `s`). `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Peer.swift`, `Peer`: the one
   link in.
 
 ## Steps
@@ -27,12 +27,12 @@ from what it sent before. The node adds that to its link's Δ sum and nothing el
 is the UI sending a step's amount a press at a time.
 
 - **To read it:**
-  - `Categories/Chrome/Pills/Builder/StepStore/amounts.go`, `Amount.Step`: a press adds
+  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/AmountEdits.swift`, `Amount.step`: a press adds
     sign × increment to one whole-number Δ, and nothing else.
-  - `Categories/Chrome/Pills/Builder/step_amounts.go`, `Model.sends`: the difference sent
+  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/StepAmounts.swift`: the difference sent
     to each link's node.
-  - `Categories/Node/Links/amount.go`, `Peer.amount`: the node adds it to its link.
-  - `Categories/Node/Link/link.go`, `Sum.Add`: an amount in steps becomes S ticks per step.
+  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Peer+Edits.swift`, `amount`: the node adds it to its link.
+  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/Link.swift`, `Sum.add`: an amount in steps becomes S ticks per step.
 
 ## Two angles
 
@@ -41,8 +41,8 @@ once, from the totals, and then turned by the reference of the node the link com
 No step is applied on top of another step, so the order the steps were made in never
 reaches the result.
 
-- **To read it:** `link.go`, `Link.Dir`: one sum per angle; `frame.go`, `Frame.Vec`: x,
-  y, z made once, from those two sums; `turn.go`, `Frame.LinkVec`: turned by the sender's
+- **To read it:** `Link.swift`, `dir`: one sum per angle; `Frame.swift`, `vec`: x,
+  y, z made once, from those two sums; `Turn.swift`, `linkVec`: turned by the sender's
   reference.
 
 ## Moving nodes
@@ -54,13 +54,14 @@ round starts. When its sender moves, the node notes the sender's new place and d
 move until one of those two happens. Places are never turned back into links; the Δ sum
 is the only thing a link stores.
 
-- **To read it:** `peer_moves.go`, `Peer.shift`: the node goes to its sender's place plus
-  its link, called from `Peer.amount` and `Peer.stepAll`; `Peer.moved`: a sender's move is
-  noted, and nothing moves.
+- **To read it:** this section was written against the Go editor, where each node moved
+  itself. In Swift the places are kept by one task, `Pairs.Runner`
+  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Pairs/Pairs.swift`, `take` and `move`), which
+  each node tells of its changes.
 
 ## The network
 
-Each node runs on its own goroutine, with its own inbox.
+Each node runs as its own task, with its own inbox.
 
 1. A round starts when the UI sends it to every node, right after it sends the amounts.
 2. Each node moves to the end of its link, if it is not there. A node with no link in counts as
@@ -77,19 +78,19 @@ Each change is checked where it is made:
 - Nothing ties the angles of different links together. Each link turns by its own amount.
 
 - **To read it:**
-  - `peer_moves.go`, `Peer.stepAll`, `Peer.tell` and `Peer.recover`: the round, the place
-    sent on, the place heard.
-  - `peer.go`, `Peer.Ready`: shown once every neighbour is heard.
-  - `Categories/Chrome/Pills/Builder/amount_edits.go`, `Model.headEdit`: a length below
+  - The round was the Go editor's. In Swift, `Pairs.Runner`
+    (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Pairs/Run.swift`) takes each node's change
+    and places the nodes it moves.
+  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/AmountEdits.swift`: a length below
     zero is refused.
-  - `peer_edits.go`, `Peer.connect`, and `peer.go`, `NewPeer`: one link in.
+  - `Peer+Edits.swift`, `connect`: one link in.
 
 ## Time
 
 Every node counts ticks from one shared clock, each with its own copy. The tick length is
 set from the UI, and a step is shown a couple of ticks after it is sent.
 
-- **To read it:** `Categories/Clock/human_tick.go`, `HumanTick`: every node counts ticks
+- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Clock/Pulse.swift`, `humanTick`: every node counts ticks
   from one shared start.
 
 ## Top steps
@@ -97,7 +98,7 @@ set from the UI, and a step is shown a couple of ticks after it is sent.
 Each top step is its own folder of nodes and links, one value per file, and holds its inner
 steps under its own `steps/`.
 
-- **To read it:** `Categories/Scene/Scenes/top_steps.go`, `TopStepDir`: one folder per
+- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/Scenes/TopSteps.swift`, `topStepDir`: one folder per
   top step.
 
 ## The screen
@@ -107,19 +108,19 @@ file. The screen reads those files and draws them; it works out no positions of 
 A UI sits on top of this for setting the angles and the many other settings that control
 the 3D rotations.
 
-- **To read it:** `Categories/Node/Files/nodefile_place.go`, `WritePlace`, and
-  `Categories/Node/Links/Store/node_file.go`, `WriteNode`: each node's links in one file,
+- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/Store/NodeFile.swift`,
+  `writeNode`: each node's links in one file,
   written by the node that owns it.
 
 ## The rules, to check without the screen
 
 These rules are enough to recompute every position from the saved values, with no code
-from this repo. `go run ./scripts/readscene -json <scene dir>` prints most of them: the
+from this repo. `swift run ReadScene -json <scene dir>` prints most of them: the
 frame (ρ, constant-r, max-index-φ, max-index-θ), each node's s and place, and each link's
 Δ, in steps, with its S. A node's reference is in its own ref file.
 
-The rules are what the editor's Go does: the link in `Categories/Node/Link/`, the node in
-`Categories/Node/Links/`, and the step amounts in `Categories/Chrome/Pills/Builder/`.
+The rules are what the editor's Swift does: the link in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Link/`, the node in
+`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Links/`, and the step amounts in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/`.
 
 For a link, S is its ticks per step, and one turn is T = 12·S ticks.
 

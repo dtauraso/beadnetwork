@@ -13,11 +13,11 @@ if not base:
     print("SCANNED 0 file(s), no base ref")
     sys.exit(0)
 
-LINE = {".go": "//", ".ts": "//", ".tsx": "//", ".js": "//", ".jsx": "//",
+LINE = {".swift": "//", ".js": "//", ".jsx": "//",
         ".sh": "#", ".py": "#", ".css": None, ".md": None}
 
 KEEP = re.compile(
-    r"^!|go:|frametag:|^\+build|nolint|shellcheck|eslint|@ts-|prettier|istanbul|coding[:=]|"
+    r"^!|swift-tools-version|shellcheck|coding[:=]|"
     r"Code generated|DO NOT EDIT|@generated|PLACEMENT:|^[A-Z][A-Z0-9_]{3,}$")
 
 FENCE_START = re.compile(r"^[A-Z][A-Z0-9_]*_START$")

@@ -33,7 +33,7 @@ while IFS= read -r f; do
   else
     staged+=("$f")
   fi
-done < <(git diff --cached --name-only --diff-filter=ACM -- '*.go' '*.ts' '*.tsx')
+done < <(git diff --cached --name-only --diff-filter=ACM -- '*.swift')
 
 if [ "${#skipped[@]}" -gt 0 ]; then
   printf 'pre-commit: not stripping (staged and unstaged edits both present): %s\n' "${skipped[@]}" >&2

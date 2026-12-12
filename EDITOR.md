@@ -1,87 +1,54 @@
-# Topology Editor (VS Code extension)
+# The editor (iPad app)
 
-Editor for the `topology/` directory tree.
+The editor is the iPad app in `swift/BeadNetwork/`, over the package in
+`swift/BeadNetworkKit/`. If you have no Xcode or clone yet, see
+[SETUP.md](SETUP.md) first.
 
-It is a **command-activated webview panel**, not a custom editor bound to a file
-type — opening a `.json` file will not launch it.
-
----
-
-# Setup from a brand-new Mac
-
-If you already have Go, Node, VS Code and a clone of the repo, skip to
-[Build](#build). Otherwise see [SETUP.md](SETUP.md) — no prior setup assumed.
-
----
-
-# Build
-
-From the repo root:
+## Build
 
 ```sh
-npm install
-npm run build
+open swift/BeadNetwork/BeadNetwork.xcodeproj
 ```
 
-`npm install` takes a minute or two and prints a lot of text; that is normal.
+In Xcode pick a destination (an iPad simulator, or your iPad plugged in) and press
+**Cmd**+**R**. The first build compiles the package from scratch and is slower.
 
-The build step regenerates node definitions using the Go toolchain, so it fails
-with `go: command not found` if Go is missing — that error means the prerequisite
-is absent, not that the build is broken.
-
-## Run it
+From the command line, the same build `scripts/stop-checks.sh` runs:
 
 ```sh
-code .
+xcodebuild -project swift/BeadNetwork/BeadNetwork.xcodeproj -scheme BeadNetwork \
+  -destination 'generic/platform=iOS Simulator' build
 ```
 
-That opens this folder in VS Code. Press **F5**. A second VS Code window opens
-(the Extension Development Host). In that new window:
+## Scenes
 
-1. It already has this repo open as its folder — the launch config passes
-   `${workspaceFolder}` for exactly that. The extension resolves everything
-   relative to the FIRST workspace folder, so if you open a subfolder instead it
-   fails to find the topology tree.
-2. In the file list on the left, right-click the `topology` folder →
-   **Topology: Open Editor**. (Or `Cmd`+`Shift`+`P` → **Topology: Open Editor**,
-   which resolves `topology/` from the workspace root.)
+The app opens the scene folders in its own Documents folder, one tab each, and says
+`no scene in Documents` when there are none. Copy a seed in:
 
-The panel compiles the Go binary on open. First open is
-slower because it compiles from scratch.
+- **iPad:** Xcode › Window › Devices and Simulators › the iPad › BeadNetwork ›
+  Download Container, add the seeds (`topology` for the ring, `topology-phi-theta`
+  for φ, θ, `topology-alpha`) under `AppData/Documents`, then Replace Container.
+  The app does not share its Documents with the Files app.
+- **Simulator:**
 
-## Rebuilding while you work
+  ```sh
+  D=$(xcrun simctl get_app_container booted com.dtauraso.BeadNetwork data)
+  cp -R topology topology-phi-theta "$D/Documents/"
+  ```
 
-`npm run watch` rebuilds the webview bundle on save. What you do after a rebuild
-depends on which side changed:
+  then run the app again.
 
-- **webview code** (`Start/extension/webview/`) — close and reopen the panel.
-- **extension-host code** — `Cmd`+`Shift`+`P` →
-  **Developer: Reload Window** in the Extension Development Host.
+The app writes drags and view state back into those folders, not into the repo.
 
-## Architecture
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map (extension side,
-webview side, message protocol).
-
-## Packaging a .vsix
-
-To install into your normal VS Code instead of running the dev host. The
-`package` script calls `vsce`, which is not in `devDependencies`, so run it
-through `npx`:
+## Reading a scene without the app
 
 ```sh
-npx --yes @vscode/vsce package   # → beadnetwork-0.0.1.vsix
-code --install-extension beadnetwork-0.0.1.vsix
+cd swift/BeadNetworkKit
+swift run ReadScene ../../topology          # text
+swift run ReadScene -json ../../topology    # JSON
 ```
 
-The extension id changed with the repo rename (`topology-vscode` → `beadnetwork`),
-and VS Code treats a new id as a different extension. If you have the old one
-installed, uninstall it once — otherwise both are present and both register
-`Topology: Open Editor`:
+## Logs
 
-```sh
-code --uninstall-extension dtauraso.topology-vscode
-```
-
-The installed extension still needs Go on your PATH and the repo open as the
-workspace folder.
+The app logs through `os.Logger` and marks its work with signposts: watch them in
+Console.app (filter on the app), or record them in Instruments.

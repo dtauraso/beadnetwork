@@ -90,7 +90,7 @@ against, which part the replacement serves.
 column that is already gone; the replacement reads the live schema only."
 
 **Answer:** Same reason as the mouse. The current camera keeps decimal rotations stacked on
-top of each other (`Categories/Scene/Camera/viewpoint.go`, `Rotate` and `Orbit`), outside
+top of each other (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/Camera/Viewpoint.swift`, `rotate` and `orbit`), outside
 the integer counts. The replacement is a node, held in integer counts of its own
 spherical-coordinate angles like everything else.
 
@@ -120,7 +120,7 @@ reload."
 - The nodes at the edges of the range send their point plus an extra distance, so the
   whole node is inside the frame, not a quarter of it.
 - The ranges, widened that way, become what three.js needs, made once from the totals
-  (`Categories/Scene/Camera/SceneCamera.tsx`):
+  (the TS editor's camera component, since removed):
 
 | Three.js needs | From the camera node |
 |---|---|

@@ -66,7 +66,7 @@ readonly DEAD_COMMENT_TOKENS=(
 
 fail=0
 
-all_hits="$(git ls-files -z --cached --others --exclude-standard '*.go' '*.ts' '*.tsx' \
+all_hits="$(git ls-files -z --cached --others --exclude-standard '*.swift' \
     | xargs -0 grep -nIF -f <(printf '%s\n' "${DEAD_COMMENT_TOKENS[@]}") -- 2>/dev/null \
     | grep -vF "scripts/checks/prose/check-comment-vocab.sh" \
     | grep -E ':[[:space:]]*(//|\*|#)' || true)"
