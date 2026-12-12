@@ -15,51 +15,46 @@
 <nav class="tabs"><a href="index.html">Why</a><a href="document.html">The document</a><a href="saver.html" aria-current="page">The saver</a><a href="load.html">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
 
 <h1>The saver</h1>
-<p class="lede">Each node's position, out-edges and stored vectors are owned by its geometry task (MODEL.md), so no task holds the whole network. The package gets one owner, the scene's saver: a task that blocks on its own <code>AsyncStream</code> inbox and is paced by nothing, like the geometry task. It is the only code that writes the package, and it writes only the files a change touched.</p>
+<p class="lede">The open scene has one saved copy, <code>Package.Live</code>: the whole package as one value, on the main actor. Everything that changes the scene changes that copy, and the saver writes it. The saver is a task that blocks on its own <code>AsyncStream</code> inbox and is paced by nothing. It is the only code that writes the package, and it writes only the files that differ from what it last wrote. Nothing reads the package back while the app runs.</p>
 <p>This replaces <code>.claude/rules/persistence-ownership.md</code>. That rule dates from when Go goroutines wrote files for TS to read, so whoever owned a value wrote that value's file. In Swift, a value's owner is the task holding it in memory, and the view reads it there. The disk only has to outlive the process, and one writer can do that. The rule no longer describes the code either: it says only a node's geometry task writes inside <code>nodes/&lt;id&gt;/</code>, but Dispatch writes base and edges there and removes links, the φθ kind task writes <code>node.bin</code>, and the tilt ring writes the tilt. So the first commit of this change deletes the rule, before any code moves.</p>
 
-<h2>Every edit is a message</h2>
+<h2>One copy, and every change goes to it</h2>
 <figure>
-<svg viewBox="0 0 480 760">
+<svg viewBox="0 0 480 710">
   <rect x="60" y="10" width="360" height="50" rx="6" class="ui"/>
-  <text x="240" y="28">Dispatch: create, delete</text>
-  <text x="240" y="46" class="m">.created(node, edges) · .deleted(node)</text>
-  <line x1="240" y1="60" x2="240" y2="80" class="arrow"/>
-  <rect x="60" y="82" width="360" height="50" rx="6" class="node"/>
-  <text x="240" y="100">a node's geometry task, on a drag</text>
-  <text x="240" y="118" class="m">.moved(node, index, outEdges)</text>
-  <line x1="240" y1="132" x2="240" y2="152" class="arrow"/>
-  <rect x="60" y="154" width="360" height="50" rx="6" class="ui"/>
-  <text x="240" y="172">the frame popover's Apply</text>
-  <text x="240" y="190" class="m">.constants</text>
-  <line x1="240" y1="204" x2="240" y2="224" class="arrow"/>
-  <rect x="60" y="226" width="360" height="50" rx="6" class="ui"/>
-  <text x="240" y="244">the step store, and a φθ node picking a link</text>
-  <text x="240" y="262" class="m">.step(path, change) · .stepRemoved(path)</text>
-  <line x1="240" y1="276" x2="240" y2="306" class="arrow"/>
-  <rect x="110" y="308" width="260" height="44" rx="6" class="node"/>
-  <text x="240" y="330">the saver's inbox</text>
-  <line x1="240" y1="352" x2="240" y2="382" class="arrow-n"/>
-  <rect x="110" y="384" width="260" height="56" rx="6" class="node"/>
-  <text x="240" y="404">apply it to the saver's copy</text>
-  <text x="240" y="423" class="s">and mark the files it touched</text>
-  <line x1="240" y1="440" x2="240" y2="470" class="arrow-n"/>
-  <rect x="110" y="472" width="260" height="56" rx="6" class="node"/>
-  <text x="240" y="492">is the inbox empty?</text>
-  <text x="240" y="511" class="s">more waiting: apply them first</text>
-  <path d="M110,500 C50,500 50,412 108,412" class="arrow-n"/>
-  <text x="40" y="456" class="s">no</text>
-  <line x1="240" y1="528" x2="240" y2="558" class="arrow-n"/>
-  <text x="256" y="543" class="s">yes</text>
-  <rect x="90" y="560" width="300" height="56" rx="6" class="node"/>
-  <text x="240" y="580">write each marked file atomically</text>
-  <text x="240" y="599" class="s">then clear the marks</text>
-  <line x1="240" y1="616" x2="240" y2="646" class="arrow"/>
-  <rect x="160" y="648" width="160" height="40" rx="6" class="link"/>
-  <text x="240" y="668" class="m">topology.scene/</text>
-  <text x="240" y="728" class="s">No task reads the saver's copy, and a send to it does not wait.</text>
+  <text x="240" y="28">the Builder, Dispatch, the frame, the tilt ring</text>
+  <text x="240" y="46" class="m">live.edit { change }</text>
+  <path d="M60,35 H30 V200 H108" class="arrow"/>
+  <rect x="110" y="84" width="260" height="50" rx="6" class="node"/>
+  <text x="240" y="102">a node's task, on a drag or a pick</text>
+  <text x="240" y="120" class="m">.placeNode · .places · .kindNode</text>
+  <line x1="240" y1="134" x2="240" y2="174" class="arrow-n"/>
+  <text x="250" y="154" class="s left">a message to Live's inbox</text>
+  <rect x="110" y="176" width="260" height="50" rx="6" class="link"/>
+  <text x="240" y="194">the one copy, on the main actor</text>
+  <text x="240" y="212" class="m">Package.Live.doc</text>
+  <line x1="240" y1="226" x2="240" y2="256" class="arrow-n"/>
+  <rect x="110" y="258" width="260" height="56" rx="6" class="node"/>
+  <text x="240" y="278">did the copy change?</text>
+  <text x="240" y="297" class="s">yes: send it, whole, by value</text>
+  <line x1="240" y1="314" x2="240" y2="344" class="arrow-n"/>
+  <rect x="110" y="346" width="260" height="56" rx="6" class="node"/>
+  <text x="240" y="366">the saver's inbox</text>
+  <text x="240" y="385" class="s">holds only the newest copy</text>
+  <line x1="240" y1="402" x2="240" y2="432" class="arrow-n"/>
+  <rect x="90" y="434" width="300" height="56" rx="6" class="node"/>
+  <text x="240" y="454">lay out the copy's files</text>
+  <text x="240" y="473" class="s">and compare them with the last write</text>
+  <line x1="240" y1="490" x2="240" y2="520" class="arrow-n"/>
+  <rect x="90" y="522" width="300" height="56" rx="6" class="node"/>
+  <text x="240" y="542">write the files that differ</text>
+  <text x="240" y="561" class="s">remove the files that are gone</text>
+  <line x1="240" y1="578" x2="240" y2="608" class="arrow"/>
+  <rect x="160" y="610" width="160" height="40" rx="6" class="link"/>
+  <text x="240" y="630" class="m">topology.scene/</text>
+  <text x="240" y="690" class="s">Nothing reads the package back, and a send to the saver does not wait.</text>
 </svg>
-<figcaption>Each place that writes <code>.bin</code> files today sends the saver a message instead. The saver only receives, so it adds no path by which one task waits on another.</figcaption>
+<figcaption>Each place that wrote <code>.bin</code> files changes the one copy instead: directly on the main actor, or by message from a node's task. A task only sends, so the copy adds no path by which one task waits on another. An edit whose step or node is gone is dropped.</figcaption>
 </figure>
 
 <h2>A change writes only its files</h2>
@@ -89,14 +84,14 @@
   <text x="110" y="310">drag for two seconds</text>
   <line x1="200" y1="310" x2="236" y2="310" class="arrow"/>
   <rect x="240" y="290" width="220" height="40" rx="6" class="link"/>
-  <text x="350" y="310">one write, when the inbox empties</text>
-  <text x="240" y="370" class="s">Sixty .moved a second are applied to the copy; the files are written once.</text>
+  <text x="350" y="310">a write each time the saver is free</text>
+  <text x="240" y="370" class="s">Sixty moves a second change the copy; the saver takes only the newest one.</text>
 </svg>
 <figcaption>The cost of a save is the size of the items you changed, however large the scene grows.</figcaption>
 </figure>
 
 <h2>Order keeps every name resolvable</h2>
-<p>A change can touch several files, and several files cannot be replaced in one step. So a file that names another is written after it and removed before it. A crash between two writes then never leaves an edge or amount naming a node that is not there.</p>
+<p>A change can touch several files, and several files cannot be replaced in one step. So the saver writes every <code>scene.json</code>, <code>node.json</code> and <code>step.json</code> before the files under them, and removes them after. A crash between two writes then never leaves an edge or amount naming a node that is not there.</p>
 <figure>
 <svg viewBox="0 0 480 390">
   <text x="240" y="14" class="t">Place node 9 with an edge to node 4</text>
@@ -112,8 +107,8 @@
   <line x1="240" y1="244" x2="240" y2="268" class="arrow"/>
   <rect x="120" y="270" width="240" height="40" rx="6" class="gone"/>
   <text x="240" y="290" class="m">2 · remove nodes/4/</text>
-  <text x="240" y="340" class="s">A removed step's folder is renamed out of the package first,</text>
-  <text x="240" y="358" class="s">then deleted, so no crash leaves half a subtree.</text>
+  <text x="240" y="340" class="s">A removed step loses its amounts and nodes first,</text>
+  <text x="240" y="358" class="s">and its step.json last, so a crash leaves a smaller step.</text>
 </svg>
 <figcaption>A crash mid-drag can leave an edge's offset from before the drag. The scene still loads, and the next drag rewrites it.</figcaption>
 </figure>

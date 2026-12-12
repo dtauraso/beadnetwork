@@ -60,12 +60,12 @@
   <text x="120" y="28" class="m">topology.scene/</text>
   <rect x="60" y="60" width="400" height="46" rx="6" class="link"/>
   <text x="260" y="76" class="m">scene.json</text>
-  <text x="260" y="94" class="s">the frame: constant r, ρ, max index φ, θ, tick ms, s</text>
+  <text x="260" y="94" class="s">the frame: constant r, ρ, max index φ, θ; tick ms, tilt points, sphere</text>
   <rect x="60" y="118" width="140" height="32" rx="6" class="plain"/>
   <text x="130" y="134" class="m">nodes/</text>
   <rect x="100" y="160" width="360" height="46" rx="6" class="link"/>
   <text x="280" y="176" class="m">4/node.json</text>
-  <text x="280" y="194" class="s">kind, gate, index φ θ r, tilt, repeat, held at start</text>
+  <text x="280" y="194" class="s">kind, index φ θ r or at, ref, picked link, repeat, held</text>
   <rect x="100" y="216" width="360" height="46" rx="6" class="link"/>
   <text x="280" y="232" class="m">4/sends/0.json</text>
   <text x="280" y="250" class="s">one value an input node sends, in order</text>
@@ -76,7 +76,7 @@
   <text x="130" y="346" class="m">steps/</text>
   <rect x="100" y="372" width="360" height="46" rx="6" class="link"/>
   <text x="280" y="388" class="m">1/step.json</text>
-  <text x="280" y="406" class="s">name, locks φ θ r and which are on, both, play scale</text>
+  <text x="280" y="406" class="s">name, locks and which are on, both, play scale, s</text>
   <rect x="100" y="428" width="360" height="46" rx="6" class="link"/>
   <text x="280" y="444" class="m">1/nodes/4/node.json</text>
   <text x="280" y="462" class="s">kind, at φ θ r, ref, locks, play scale, selected link</text>
@@ -125,8 +125,8 @@
   <line x1="240" y1="148" x2="240" y2="172" class="arrow"/>
   <rect x="60" y="174" width="360" height="74" rx="6" class="gone"/>
   <text x="240" y="194">unread by Swift</text>
-  <text x="240" y="214" class="s">pairs.bin's pair list, unfold/, cards/, view/sphere/,</text>
-  <text x="240" y="232" class="s">press/network-open.bin, amounts' old picked.bin</text>
+  <text x="240" y="214" class="s">pairs.bin's pair list, unfold/, cards/, gate.bin, press/,</text>
+  <text x="240" y="232" class="s">a node's tilt, amounts' old picked.bin</text>
   <line x1="240" y1="248" x2="240" y2="272" class="arrow"/>
   <rect x="60" y="274" width="360" height="74" rx="6" class="node"/>
   <text x="240" y="294">running state</text>

@@ -16,7 +16,7 @@
 <nav class="tabs"><a href="index.html">Why</a><a href="document.html">The document</a><a href="saver.html">The saver</a><a href="load.html" aria-current="page">Load, view state</a><a href="migrate.html">Migration, checks</a></nav>
 
 <h1>Load, view state</h1>
-<p class="lede"><code>Startup</code> reads the package once and hands each task its own part. How you were looking at a scene is kept by SwiftUI, apart from the document.</p>
+<p class="lede"><code>Startup</code> reads the package once and hands each task its own part. The decoded package stays open as the one copy, <code>Package.Live</code>, which the saver writes. How you were looking at a scene is kept in UserDefaults, apart from the document.</p>
 
 <h2>Load</h2>
 <figure>
@@ -47,13 +47,13 @@
   <text x="240" y="454">geometry task</text>
   <line x1="240" y1="472" x2="240" y2="496" class="arrow-n"/>
   <rect x="140" y="498" width="200" height="36" rx="6" class="node"/>
-  <text x="240" y="516">the saver, with the whole copy</text>
+  <text x="240" y="516">Package.Live: the one copy</text>
 </svg>
 <figcaption>An undecodable file is refused at load with its path and the decoder's message. The app does not start a scene from a partial document.</figcaption>
 </figure>
 
 <h2>View state</h2>
-<p>View preferences are not part of the document. They move to SwiftUI's own storage, which keeps them without files of ours.</p>
+<p>View preferences are not part of the document. They move to UserDefaults, under keys named for the scene (<code>ViewState</code>), which keeps them without files of ours.</p>
 <figure>
 <svg viewBox="0 0 480 360">
   <rect x="20" y="10" width="440" height="56" rx="6" class="gone"/>
@@ -61,12 +61,12 @@
   <text x="240" y="50" class="m">open-step.bin · a step's open, tree-open, view/</text>
   <line x1="240" y1="66" x2="240" y2="96" class="arrow"/>
   <rect x="60" y="98" width="360" height="56" rx="6" class="ui"/>
-  <text x="240" y="118" class="m">@SceneStorage</text>
+  <text x="240" y="118" class="m">scene.<text x="240" y="118" class="m">@SceneStorage</text>lt;name<text x="240" y="118" class="m">@SceneStorage</text>gt;.camera …</text>
   <text x="240" y="138" class="s">camera, speed, overlays, open and expanded steps</text>
   <line x1="240" y1="154" x2="240" y2="184" class="arrow"/>
   <rect x="100" y="186" width="280" height="56" rx="6" class="ui"/>
-  <text x="240" y="206" class="m">@AppStorage</text>
-  <text x="240" y="226" class="s">the selected scene and tab: for the app</text>
+  <text x="240" y="206" class="m">selectedScene</text>
+  <text x="240" y="226" class="s">the selected scene: for the app</text>
   <line x1="240" y1="242" x2="240" y2="272" class="arrow"/>
   <rect x="140" y="274" width="200" height="40" rx="6" class="scr"/>
   <text x="240" y="294">the view opens as you left it</text>
