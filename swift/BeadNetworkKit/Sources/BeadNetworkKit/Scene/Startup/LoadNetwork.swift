@@ -3,6 +3,7 @@ import Foundation
 extension Startup {
     public struct Network: Sendable {
         public let path: URL
+        public let live: Package.Live
         public let ids: [String]
         public let published: Block.Inbox
         public let kindInboxes: [AsyncStream<NodeRun.KindMsg>.Continuation]
@@ -15,15 +16,6 @@ extension Startup {
     public struct EdgeEnds: Sendable, Hashable {
         public let src: String
         public let dst: String
-    }
-
-    public static func isNetwork(_ scene: URL) -> Bool {
-        let nodesDir = Files.nodesDir(Scenes.nodesRoot(scene))
-        let ids = (try? FileManager.default.contentsOfDirectory(atPath: nodesDir.path)) ?? []
-        return ids.contains { id in
-            let t = Files.read(nodesDir.appending(path: "\(id)/base/\(Files.fileType)"), as: String.self)
-            return t != nil && t != "PhiTheta"
-        }
     }
 
     static func checkEdges(_ nodes: [Topology.KindNode], _ kinds: [String: NodeKind]) throws {
@@ -62,10 +54,12 @@ extension Startup {
         }
     }
 
-    public static func loadNetwork(_ scene: URL) throws -> Network {
-        try Scenes.oldSequences(scene)
-        let constants = try Scenes.loadSceneFrame(scene)
-        let nodes = try Topology.loadKindNodes(scene, constants)
+    @MainActor
+    public static func loadNetwork(_ live: Package.Live) throws -> Network {
+        let doc = live.doc
+        let scene = live.url
+        let constants = try Scenes.frame(doc.scene)
+        let nodes = try Topology.kindNodes(doc, constants)
         var kinds: [String: NodeKind] = [:]
         for n in nodes {
             guard let k = NodeKind(rawValue: n.type) else {
@@ -75,7 +69,7 @@ extension Startup {
         }
         try checkEdges(nodes, kinds)
         reportEdgeClosure(nodes, constants)
-        let center = loadSceneSphere(scene)?.center ?? .zero
+        let center = sphere(doc.scene)?.center ?? .zero
         let divisor = Scenes.scene(for: scene).clockDivisor
         let (published, publish) = Block.Inbox.makeStream(bufferingPolicy: .unbounded)
         let kindBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.KindMsg.self) }
@@ -83,7 +77,7 @@ extension Startup {
         let geomBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.GeomMsg.self) }
         let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, $0) })
         let kindNames = kinds.mapValues(\.rawValue)
-        let nodesDir = Files.nodesDir(Scenes.nodesRoot(scene))
+        let edits = live.begin(top: 0)
         var tasks: [Task<Void, Never>] = []
         for (i, n) in nodes.enumerated() {
             let kind = kinds[n.id]!
@@ -104,7 +98,7 @@ extension Startup {
             }
             partnerIDs.remove(n.id)
             let partners = Dictionary(uniqueKeysWithValues: partnerIDs.map { ($0, geomBoxes[index[$0]!].1) })
-            let geom = NodeRun.GeomTask(node: n, nodeDir: nodesDir.appending(path: n.id, directoryHint: .isDirectory), kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish, partners: partners)
+            let geom = NodeRun.GeomTask(node: n, edits: edits, kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish, partners: partners)
             geom.derive()
             let anim = BeadAnimation.Animation(id: n.id, inbox: animBoxes[i].0, edges: n.edges, targets: targets, publish: publish, clockDivisor: divisor)
             let kt = NodeRun.KindTask(inbox: kindBoxes[i].0, kind: kind.build(n.data), ports: BeadAnimation.Ports(id: n.id, handles: handles, toAnim: animBoxes[i].1, publish: publish))
@@ -112,7 +106,7 @@ extension Startup {
             tasks.append(Task(priority: .userInitiated) { await anim.run() })
             tasks.append(Task { await geom.run() })
         }
-        return Network(path: scene, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks,
+        return Network(path: scene, live: live, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks,
                        edgeEnds: nodes.flatMap { n in n.edges.map { EdgeEnds(src: n.id, dst: $0.target) } })
     }
 }

@@ -4,6 +4,7 @@ import BeadNetworkKit
 struct ContentView: View {
     @State private var scene: Startup.Scene?
     @State private var network: Startup.Network?
+    @State private var live: Package.Live?
     @State private var field = false
     @State private var problem: String?
     @State private var tried = false
@@ -85,11 +86,15 @@ struct ContentView: View {
             return
         }
         do {
-            if Startup.isNetwork(entry.url) {
-                network = try Startup.loadNetwork(entry.url)
+            if live?.url != entry.url {
+                live = try Package.Live.open(entry.url)
+            }
+            guard let live else { return }
+            if Startup.isNetwork(live.doc) {
+                network = try Startup.loadNetwork(live)
                 return
             }
-            scene = try Startup.load(entry.url)
+            scene = try Startup.load(live, top: Scenes.openTopStep(entry.url, live.doc))
         } catch {
             problem = "\(entry.scene.dir): \(error)"
         }

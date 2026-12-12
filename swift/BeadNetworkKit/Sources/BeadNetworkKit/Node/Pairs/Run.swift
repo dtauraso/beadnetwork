@@ -56,7 +56,7 @@ extension Pairs {
         var state: State
         let inbox: Inbox
         let mesh: Links.Mesh
-        let file: URL?
+        let edits: Package.Edits?
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Drawn>.Continuation
 
@@ -67,10 +67,10 @@ extension Pairs {
             public let drawn: AsyncStream<Drawn>
         }
 
-        public static func make(seed: Links.Seed, stepRoot: URL?, sceneCenter: Link.Vec3, mesh: Links.Mesh) -> Made {
+        public static func make(seed: Links.Seed, edits: Package.Edits?, sceneCenter: Link.Vec3, mesh: Links.Mesh) -> Made {
             let (stream, cont) = Inbox.makeStream(bufferingPolicy: .bufferingOldest(Links.inboxDepth))
             let (drawn, out) = AsyncStream<Drawn>.makeStream(bufferingPolicy: .bufferingNewest(1))
-            let r = Runner(state: State(seed: seed), inbox: stream, mesh: mesh, file: stepRoot.map(filePath), sceneCenter: sceneCenter, out: out)
+            let r = Runner(state: State(seed: seed), inbox: stream, mesh: mesh, edits: edits, sceneCenter: sceneCenter, out: out)
             return Made(runner: r, handle: Handle(inbox: cont), toPairs: cont, drawn: drawn)
         }
 
@@ -107,15 +107,11 @@ extension Pairs {
             out.yield(state.drawn(sceneCenter))
         }
 
-        mutating func save() {
-            guard let file, !state.places.isEmpty else {
+        func save() {
+            guard let edits, !state.places.isEmpty else {
                 return
             }
-            do {
-                try writeFile(file, File(places: state.places, pairs: state.pairs))
-            } catch {
-                state.breadcrumb("pairs-file-write", String(describing: error))
-            }
+            edits.send(.places(state.places))
         }
     }
 }

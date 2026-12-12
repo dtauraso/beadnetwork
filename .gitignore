@@ -7,27 +7,3 @@ __pycache__/
 # Stamps the check scripts keep between runs.
 /.beadnetwork-cache/
 
-# View state the editor writes as you use it: preferred, local, not shared.
-topology*/view/camera.bin
-topology*/view/overlays.bin
-topology*/view/open-step.bin
-topology*/view/speed.bin
-topology*/view/s.bin
-topology*/view/tick-ms.bin
-topology*/view/lattice.bin
-topology*/view/scene/
-/topology/view/sphere/
-
-# Drag offsets and counts the editor writes over the tracked base positions.
-topology*/nodes/*/drag/
-topology*/steps/*/nodes/*/drag/
-topology-alpha/counts/nodes.bin
-topology-phi-theta/counts/nodes.bin
-
-# The φ, θ steps you author in the editor.
-topology-alpha/steps/
-topology-phi-theta/steps/
-topology*/steps/*/press/
-topology*/steps/*/nodes/*/press/
-/topology/steps/*/steps/
-/topology/steps/*/nodes/*/links/

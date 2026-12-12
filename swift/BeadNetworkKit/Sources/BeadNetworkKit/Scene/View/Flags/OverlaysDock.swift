@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OverlaysDock: View {
     let path: URL
+    let live: Package.Live
     let scene: Scenes.Scene
     @Binding var flags: OverlayFlags.State
     var speed: Binding<Double>?
@@ -50,7 +51,7 @@ struct OverlaysDock: View {
                 SpeedSection(speed: speed)
             }
             if scene.anglesPill {
-                TiltRingSection(path: path)
+                TiltRingSection(live: live)
             }
         }
         #if os(iOS)

@@ -16,7 +16,7 @@ public struct SceneView: View {
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
-        sphere = Startup.loadSceneSphere(scene.path)
+        sphere = Startup.sphere(scene.live.doc.scene)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(scene.path), Scenes.scene(for: scene.path)))
         let links = Builder.Model(scene: scene)
@@ -147,7 +147,7 @@ public struct SceneView: View {
                         .padding(16)
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    OverlaysDock(path: scene.path, scene: Scenes.scene(for: scene.path), flags: $flags)
+                    OverlaysDock(path: scene.path, live: scene.live, scene: Scenes.scene(for: scene.path), flags: $flags)
                         .padding(16)
                 }
                 .onChange(of: flags, initial: true) { _, f in

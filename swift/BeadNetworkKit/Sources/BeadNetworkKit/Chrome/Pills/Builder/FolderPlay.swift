@@ -39,14 +39,11 @@ extension Builder.Model {
     }
 
     func scaleAt(_ p: [Int]) -> Int {
-        if StepStore.levelOf(Array(p.dropLast())) == steps.disk.level, let last = p.last {
-            return steps.disk.headOf(last).playScale
-        }
-        return stepDir(p).map { StepStore.readStep($0).playScale } ?? 1
+        StepStore.Step(doc.step(full(p))?.file ?? Package.StepFile()).playScale
     }
 
     func startRun(_ p: [Int], _ now: Int64) {
-        if StepStore.levelOf(Array(p.dropLast())) == steps.disk.level, let last = p.last {
+        if Array(p.dropLast()) == steps.level, let last = p.last {
             steps.shown = last
             steps.closed = false
             readTree()
@@ -56,7 +53,7 @@ extension Builder.Model {
     }
 
     func startFolder(_ now: Int64) {
-        let paths = leavesUnder(StepStore.levelPath(steps.disk.level))
+        let paths = leavesUnder(steps.level)
         guard let first = paths.first else { return }
         folder = Builder.FolderRun(paths: paths)
         startRun(first, now)

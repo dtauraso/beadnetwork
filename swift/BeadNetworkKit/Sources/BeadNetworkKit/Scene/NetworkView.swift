@@ -22,7 +22,7 @@ public struct NetworkView: View {
     public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
         self.reload = reload
         self.network = network
-        let sphere = Startup.loadSceneSphere(network.path)
+        let sphere = Startup.sphere(network.live.doc.scene)
         self.sphere = sphere
         _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path), edgeEnds: network.edgeEnds, sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(network.path), Scenes.scene(for: network.path)))
@@ -85,7 +85,7 @@ public struct NetworkView: View {
                 if Scenes.scene(for: network.path).speedSlider && !Scenes.scene(for: network.path).overlaysDock {
                     SpeedPanel(speed: $speed)
                 }
-                OverlaysDock(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags, speed: $speed)
+                OverlaysDock(path: network.path, live: network.live, scene: Scenes.scene(for: network.path), flags: $flags, speed: $speed)
             }
             .padding(16)
         }

@@ -28,11 +28,7 @@ extension Builder.Model {
             return
         }
         tickMs = v
-        do {
-            try Scalar.write(Scenes.tickMsFilePath(scene.path), Int32(v))
-        } catch {
-            refused = "could not write Δt: \(error)"
-        }
+        scene.live.edit { $0.scene.tickMs = v }
         send(Links.Envelope(to: Links.all, msg: .setTickMs(v)))
     }
 
@@ -42,11 +38,7 @@ extension Builder.Model {
             return
         }
         s = Int(v)
-        do {
-            try Scalar.write(Scenes.openSFilePath(scene.path), Int32(s))
-        } catch {
-            refused = "could not write s: \(error)"
-        }
+        saveS()
         for id in nodes {
             scene.mesh.send(from: "", Links.Envelope(to: id, msg: .setS(s)))
         }
@@ -90,29 +82,20 @@ extension Builder.Model {
         guard let reload else {
             return
         }
-        do {
-            try Scenes.writeFrame(scene.path, f)
-        } catch {
-            refused = "could not write the frame: \(error)"
-            return
+        scene.live.edit { d in
+            d.scene.maxIndexPhi = f.tphi
+            d.scene.maxIndexTheta = f.ttheta
+            d.scene.constantR = f.cr
+            d.scene.rho = f.rho
         }
-        do {
-            try Scalar.write(Scenes.openSFilePath(scene.path), Int32(s))
-        } catch {
-            refused = "could not write s: \(error)"
-            return
-        }
+        saveS()
         reload()
     }
-}
 
-extension Scenes {
-    static func writeFrame(_ root: URL, _ f: Link.Frame) throws {
-        let dir = constantsDir(root)
-        try Files.writeAtomicIfChanged(dir.appending(path: "max-index-phi.bin"), f.tphi)
-        try Files.writeAtomicIfChanged(dir.appending(path: "max-index-theta.bin"), f.ttheta)
-        try Files.writeAtomicIfChanged(dir.appending(path: "constant-r.bin"), f.cr)
-        try Files.writeAtomicIfChanged(dir.appending(path: "rho.bin"), f.rho)
+    func saveS() {
+        guard scene.top > 0 else { return }
+        let s = s
+        scene.live.edit { $0.edit([scene.top]) { $0.file.s = s } }
     }
 }
 

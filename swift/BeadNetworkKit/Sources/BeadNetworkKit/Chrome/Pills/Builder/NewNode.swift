@@ -57,7 +57,7 @@ extension Builder.Model {
         guard let reload, !nodes.isEmpty else {
             return
         }
-        if let why = Dispatch.addLinkNode(scene.path, at: newPlace()) {
+        if let why = Dispatch.addLinkNode(scene.live, top: scene.top, at: newPlace()) {
             refused = why
             return
         }
@@ -68,7 +68,7 @@ extension Builder.Model {
         guard let reload else {
             return
         }
-        if let why = Dispatch.removeLinkNode(scene.path, id, others: nodes) {
+        if let why = Dispatch.removeLinkNode(scene.live, top: scene.top, id) {
             refused = why
             return
         }

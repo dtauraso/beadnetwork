@@ -23,19 +23,13 @@ extension StepStore.Step {
 
 extension Builder.Model {
     func editHead(_ step: Int, _ change: (inout StepStore.Step) -> Void) {
-        var st = steps.disk.stepHead(step)
+        var st = headOf(step)
         change(&st)
-        steps.disk.heads[step] = st
-        guard let lvl = steps.disk.lvl else { return }
-        do {
-            try StepStore.writeStep(StepStore.stepDir(lvl, step), st)
-        } catch {
-            refused = "step \(step) head: \(error)"
-        }
+        scene.live.edit { $0.edit(full(steps.level + [step])) { st.put(&$0.file) } }
     }
 
     public func lockGlyph(_ step: Int, _ k: String) -> String {
-        let st = steps.disk.headOf(step)
+        let st = headOf(step)
         if !st.isOn(k) {
             return "·"
         }
@@ -62,7 +56,7 @@ extension Builder.Model {
             refused = refuseStep(step)
             return
         }
-        if steps.disk.headOf(step).isOn(k) {
+        if headOf(step).isOn(k) {
             editHead(step) { $0.lockAll[k] = sign }
         }
         steps.shown = step
@@ -81,7 +75,7 @@ struct StepHead: View {
     let step: Int
 
     var body: some View {
-        let st = model.steps.disk.headOf(step)
+        let st = model.headOf(step)
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 stepper("×\(st.playScale)") { model.scaleBy(step, $0) }

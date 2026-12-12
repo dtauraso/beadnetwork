@@ -6,7 +6,7 @@ public enum OverlayFlags {
         "nodeRing", "edgeVectors", "nodePoleSphere", "allPoleSpheres", "phiTicks", "thetaTicks",
     ]
     static let defaultOff: Set<String> = ["allPoleSpheres"]
-    static let blockRelPath = "overlays.bin"
+    static let key = "overlays"
 
     public struct State: Sendable, Hashable {
         var on: [String: Bool]
@@ -20,8 +20,6 @@ public enum OverlayFlags {
     public static func defaults() -> State {
         State(on: Dictionary(uniqueKeysWithValues: names.map { ($0, !defaultOff.contains($0)) }))
     }
-
-    static func path(_ root: URL) -> URL { Scenes.viewFilePath(root, blockRelPath) }
 
     public static func forScene(_ s: State, _ scene: Scenes.Scene) -> State {
         var out = s
@@ -41,41 +39,14 @@ public enum OverlayFlags {
 
     public static func load(_ root: URL) -> State {
         var s = defaults()
-        guard let raw = Files.mapped(path(root)) else {
-            return s
-        }
-        let b = [UInt8](raw)
-        var off = 0
-        for name in names {
-            if off == b.count {
-                break
-            }
-            guard off + 4 <= b.count else {
-                return defaults()
-            }
-            let n = Int(b[off]) | Int(b[off + 1]) << 8 | Int(b[off + 2]) << 16 | Int(b[off + 3]) << 24
-            off += 4
-            guard off + n <= b.count else {
-                return defaults()
-            }
-            if n >= 1 {
-                s[name] = b[off] != 0
-            }
-            off += n
+        for (name, on) in ViewState.flags(root, key) where names.contains(name) {
+            s[name] = on
         }
         return s
     }
 
     public static func save(_ root: URL, _ s: State) {
-        var out = Data()
-        for name in names {
-            out.append(contentsOf: [1, 0, 0, 0, s[name] ? 1 : 0])
-        }
-        do {
-            try Files.writeBytesAtomic(path(root), out)
-        } catch {
-            Files.logPersistErr("OverlayFlags.save", path(root), error)
-        }
+        ViewState.set(root, key, Dictionary(uniqueKeysWithValues: names.map { ($0, s[$0]) }))
     }
 
     public static let dockLabel = "Overlays"

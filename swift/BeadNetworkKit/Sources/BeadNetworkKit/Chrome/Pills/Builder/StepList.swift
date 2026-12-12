@@ -78,7 +78,7 @@ struct StepList: View {
     var crumbs: String {
         let p = model.openPath
         return p.indices.map { i in
-            StepStore.labelAt(StepStore.pathDir(model.scene.path, Array(p.prefix(i))), p[i])
+            StepStore.label(model.doc.step(Array(p.prefix(i + 1))), p[i])
         }.joined(separator: " / ")
     }
 

@@ -15,16 +15,16 @@ public enum PhiTheta {
         var peer: Links.Peer
         var refused = ""
         var tickMs: Int
-        let persistRoot: URL?
+        let edits: Package.Edits?
 
-        public init(id: String, seed: Links.Seed, inbox: Links.Inbox, mesh: Links.Mesh, toPairs: Pairs.Inbox.Continuation, persistRoot: URL? = nil) throws {
+        public init(id: String, seed: Links.Seed, inbox: Links.Inbox, mesh: Links.Mesh, toPairs: Pairs.Inbox.Continuation, edits: Package.Edits? = nil) throws {
             if seed.places[id] == nil {
-                throw BuildError(description: "PhiTheta: node \"\(id)\" has no float place (base/at-r.bin, at-phi.bin, at-theta.bin) — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one")
+                throw BuildError(description: "PhiTheta: node \"\(id)\" has no `at` place in its node.json — a links node is placed on the scene sphere by its own place, and has nowhere to stand without one")
             }
             self.inbox = inbox
             self.mesh = mesh
             self.toPairs = toPairs
-            self.persistRoot = persistRoot
+            self.edits = edits
             peer = Links.Peer(id: id, seed: seed)
             tickMs = max(seed.tickMs, 1)
             breadcrumb("built", "node=\(id) s=\(peer.s) in=\(peer.ins.map(\.name))")
@@ -89,13 +89,7 @@ public enum PhiTheta {
         }
 
         func writeNode() {
-            guard let root = persistRoot else { return }
-            let nd = peer.node
-            do {
-                try Store.writeNode(Store.nodePath(Files.nodeDir(root, nd.id)), nd)
-            } catch {
-                breadcrumb("node-persist", String(describing: error))
-            }
+            edits?.send(.placeNode(peer.node))
         }
 
         func breadcrumb(_ label: String, _ value: String) {

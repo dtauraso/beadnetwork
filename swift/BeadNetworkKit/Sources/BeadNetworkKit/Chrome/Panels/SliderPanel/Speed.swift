@@ -21,12 +21,7 @@ public enum Speed {
     }
 
     public static func save(_ root: URL, _ user: Double) {
-        let url = Scenes.viewFilePath(root, "speed.bin")
-        do {
-            try Files.writeAtomic(url, user)
-        } catch {
-            Files.log.error("speed: \(url.path, privacy: .public): \(error, privacy: .public)")
-        }
+        ViewState.set(root, "speed", user)
     }
 
     public static func nearest(_ user: Double) -> Int {

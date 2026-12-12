@@ -1,17 +1,14 @@
 import Foundation
 
 extension Builder.Model {
-    func stepPath(_ step: Int) -> [Int] { StepStore.levelPath(steps.disk.level) + [step] }
-
-    func stepDir(_ p: [Int]) -> URL? { steps.disk.root.map { StepStore.pathDir($0, p) } }
+    func stepPath(_ step: Int) -> [Int] { steps.level + [step] }
 
     public func readAmounts() {
         amts = [:]
-        leaves = []
-        guard let root = steps.disk.root else { return }
-        leaves = StepStore.leaves(root)
+        let base = steps.base
+        leaves = StepStore.leaves(doc, base).map { Array($0.dropFirst(base.count)) }
         for p in leaves {
-            amts[StepStore.pathKey(p)] = StepStore.readAmounts(StepStore.pathDir(root, p))
+            amts[StepStore.pathKey(p)] = StepStore.amounts(doc.step(full(p)))
         }
     }
 
@@ -43,24 +40,24 @@ extension Builder.Model {
             leaves.append(p)
             leaves.sort { $0.lexicographicallyPrecedes($1) }
         }
-        guard let dir = stepDir(p) else { return }
-        do {
-            try StepStore.writeAmount(dir, e, a)
-        } catch {
-            refused = "step \(StepStore.pathKey(p)) \(e.from)→\(e.to): \(error)"
-        }
+        scene.live.edit { $0.edit(full(p)) { $0.amounts[StepStore.name(e)] = StepStore.file(e, a) } }
     }
 
     public func removeEdges(_ drop: (StepStore.Edge) -> Bool) {
         for p in leaves {
             let key = StepStore.pathKey(p)
-            for e in (amts[key] ?? [:]).keys where drop(e) {
+            let gone = (amts[key] ?? [:]).keys.filter(drop)
+            if gone.isEmpty {
+                continue
+            }
+            for e in gone {
                 amts[key]?[e] = nil
-                guard let dir = stepDir(p) else { continue }
-                do {
-                    try StepStore.removeAmount(dir, e)
-                } catch {
-                    refused = "step \(key) \(e.from)→\(e.to): \(error)"
+            }
+            scene.live.edit { d in
+                d.edit(full(p)) { s in
+                    for e in gone {
+                        s.amounts[StepStore.name(e)] = nil
+                    }
                 }
             }
         }

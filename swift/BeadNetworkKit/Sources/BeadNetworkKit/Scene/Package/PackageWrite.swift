@@ -1,16 +1,14 @@
 import Foundation
 
 extension Package {
+    public typealias FileMap = [String: Data]
+
     public static func nodeDir(_ base: URL, _ id: String) -> URL {
         base.appending(path: dirNodes, directoryHint: .isDirectory).appending(path: id, directoryHint: .isDirectory)
     }
 
     public static func stepDir(_ base: URL, _ n: Int) -> URL {
         base.appending(path: dirSteps, directoryHint: .isDirectory).appending(path: String(n), directoryHint: .isDirectory)
-    }
-
-    public static func stepDir(_ scene: URL, path: [Int]) -> URL {
-        path.reduce(scene) { stepDir($0, $1) }
     }
 
     public static func json(_ name: String) -> String { name + ".json" }
@@ -25,52 +23,54 @@ extension Package {
         return d
     }
 
-    public static func put<T: Encodable>(_ url: URL, _ v: T) throws {
-        let data = try encode(v)
-        if (try? Data(contentsOf: url)) == data {
-            return
-        }
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try data.write(to: url, options: .atomic)
+    static func add<T: Encodable>(_ out: inout FileMap, _ path: String, _ v: T) throws {
+        out[path] = try encode(v)
     }
 
-    public static func writeNode(_ dir: URL, _ n: Node) throws {
-        try put(dir.appending(path: fileNode), n.file)
+    static func nodeFiles(_ out: inout FileMap, _ dir: String, _ n: Node) throws {
+        try add(&out, dir + fileNode, n.file)
         for (i, v) in n.sends.enumerated() {
-            try put(dir.appending(path: dirSends).appending(path: json(String(i))), SendFile(value: v))
+            try add(&out, dir + dirSends + "/" + json(String(i)), SendFile(value: v))
         }
         for (label, e) in n.edges {
-            try put(dir.appending(path: dirEdges).appending(path: json(label)), e)
+            try add(&out, dir + dirEdges + "/" + json(label), e)
         }
         for (from, l) in n.links {
-            try put(dir.appending(path: dirIn).appending(path: json(from)), l)
+            try add(&out, dir + dirIn + "/" + json(from), l)
         }
     }
 
-    public static func writeStep(_ dir: URL, _ s: Step) throws {
-        try put(dir.appending(path: fileStep), s.file)
-        for (id, n) in s.nodes {
-            try writeNode(nodeDir(dir, id), n)
+    static func nodesFiles(_ out: inout FileMap, _ dir: String, _ nodes: [String: Node]) throws {
+        for (id, n) in nodes {
+            try nodeFiles(&out, dir + dirNodes + "/" + id + "/", n)
         }
+    }
+
+    static func stepFiles(_ out: inout FileMap, _ dir: String, _ s: Step) throws {
+        try add(&out, dir + fileStep, s.file)
+        try nodesFiles(&out, dir, s.nodes)
         for a in s.amounts.values {
-            try put(dir.appending(path: dirAmounts).appending(path: json(amountName(a))), a)
+            try add(&out, dir + dirAmounts + "/" + json(amountName(a)), a)
         }
         for (k, child) in s.steps {
-            try writeStep(stepDir(dir, k), child)
+            try stepFiles(&out, dir + dirSteps + "/\(k)/", child)
         }
+    }
+
+    public static func files(_ doc: Doc) throws -> FileMap {
+        var out: FileMap = [:]
+        try add(&out, fileScene, doc.scene)
+        try nodesFiles(&out, "", doc.nodes)
+        for (k, s) in doc.steps {
+            try stepFiles(&out, dirSteps + "/\(k)/", s)
+        }
+        return out
     }
 
     public static func write(_ scene: URL, _ doc: Doc) throws {
-        let fm = FileManager.default
-        if fm.fileExists(atPath: scene.path) {
+        if FileManager.default.fileExists(atPath: scene.path) {
             throw PackageError(description: "Package.write: \(scene.path) already exists, and a whole package is written only where none is")
         }
-        try put(scene.appending(path: fileScene), doc.scene)
-        for (id, n) in doc.nodes {
-            try writeNode(nodeDir(scene, id), n)
-        }
-        for (k, s) in doc.steps {
-            try writeStep(stepDir(scene, k), s)
-        }
+        _ = try save(scene, files(doc), was: nil)
     }
 }

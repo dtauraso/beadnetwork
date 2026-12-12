@@ -11,7 +11,7 @@ func fail(_ msg: String, _ code: Int32) -> Never {
 }
 
 let usage = """
-usage: ReadScene [-json] <scene dir> [top step ...]
+usage: ReadScene [-json] <X.scene> [top step ...]
 
 Prints the values a scene's top steps are saved as: the frame, each node's
 place, and each link's Δ, with the x, y, z the app makes from them. Run it
@@ -29,14 +29,20 @@ guard let rootArg = args.first else {
     fail(usage, 2)
 }
 let root = URL(filePath: rootArg, directoryHint: .isDirectory)
-var steps = Scenes.topSteps(root)
+let doc: Package.Doc
+do {
+    doc = try Package.read(root)
+} catch {
+    fail("ReadScene: \(root.path): \(error)", 1)
+}
+var steps = Scenes.topSteps(doc)
 if args.count > 1 {
     steps = args.dropFirst().map { a in
         guard let k = Int(a) else { fail("ReadScene: step \"\(a)\" is not a number", 2) }
         return k
     }
 }
-let stepRoots: [(Int, URL)] = steps.isEmpty ? [(0, Scenes.nodesRoot(root))] : steps.map { ($0, Scenes.topStepDir(root, $0)) }
+let tops = steps.isEmpty ? [0] : steps
 
 struct JSONAngles: Encodable {
     let phi, theta, r: Double
@@ -63,35 +69,16 @@ struct JSONStep: Encodable {
     let links: [JSONLink]
 }
 
-func pairsLines(_ dir: URL, _ seed: Links.Seed) -> String {
-    let f: Pairs.File
-    do {
-        guard let got = try Pairs.readFile(Pairs.filePath(dir)) else { return "  pairs.bin  (none)\n" }
-        f = got
-    } catch {
-        return "  pairs.bin  \(error)\n"
-    }
-    var s = "  pairs.bin  \(f.places.count) places, \(f.pairs.count) pairs\n"
-    for id in f.places.keys.sorted() where seed.places[id] == nil {
-        s += "    place \(id.padding(toLength: 3, withPad: " ", startingAt: 0)) has no node in this step\n"
-    }
-    for l in f.pairs {
-        let note = seed.links.contains(l) ? "same as node.bin" : "differs from node.bin"
-        s += "    pair \(l.name)  Δ φ=\(l.delta.phi) θ=\(l.delta.theta) r=\(l.delta.r) s=\(l.delta.s)   \(note)\n"
-    }
-    return s
-}
-
 var out = ""
 var json: [JSONStep] = []
 var status: Int32 = 0
-for (k, dir) in stepRoots {
+for k in tops {
     do {
-        let spec = try Topology.loadTree(root, step: dir)
-        let s = Scalar.load(Scenes.sFilePath(dir), 1, 1)
+        let spec = try Topology.spec(doc, top: k)
+        let s = max(1, doc.step([k])?.file.s ?? 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: clock.msPerTick)
         let f = seed.frame
-        let name = Files.read(dir.appending(path: StepStore.fileStepName), as: String.self) ?? ""
+        let name = doc.step([k])?.file.name ?? ""
         if asJSON {
             json.append(JSONStep(
                 step: k, name: name, s: seed.s, rho: f.rho, constantR: f.cr, maxIndexPhi: f.tphi, maxIndexTheta: f.ttheta,
@@ -110,7 +97,6 @@ for (k, dir) in stepRoots {
             let v = f.at(p)
             out += "  node \(n.id.padding(toLength: 3, withPad: " ", startingAt: 0)) place φ=\(num(p.phi)) θ=\(num(p.theta)) r=\(num(p.r))   x=\(num(v.x)) y=\(num(v.y)) z=\(num(v.z))\n"
         }
-        out += pairsLines(dir, seed)
         for l in spec.links {
             let d = l.dir()
             let v = f.vec(1, d)

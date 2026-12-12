@@ -1,51 +1,61 @@
 import Foundation
 
 extension Builder {
-    public static let fileStepOpen = "open.bin"
+    static let keyStepOpen = "stepOpen"
+    static let keyTreeOpen = "treeOpen"
 
     public enum StepOp: Sendable {
         case add, copy, drop, earlier, later
     }
 
     public struct Steps: Sendable {
-        public var disk: StepStore.Disk
+        public var level: [Int] = []
         public var openTop = 0
         public var shown = 0
         public var closed = false
         public var open: [String: Bool] = [:]
 
-        func key(_ step: Int) -> String { "\(disk.level)#\(step)" }
-    }
-}
+        var base: [Int] { openTop > 0 ? [openTop] : [] }
 
-extension Scenes {
-    public static func writeOpenStep(_ scene: URL, _ path: [Int]) throws {
-        try Files.writeAtomic(viewFilePath(scene, fileOpenStep), StepStore.pathKey(path))
+        func key(_ step: Int) -> String { StepStore.pathKey(base + level + [step]) }
     }
 }
 
 extension Builder.Model {
-    static func loadSteps(_ scene: URL) -> Builder.Steps {
-        let root = Scenes.nodesRoot(scene)
-        var st = Builder.Steps(disk: StepStore.Disk(root: root))
-        st.openTop = Scenes.openTopStep(scene)
-        var p = Scenes.openStepPath(scene)
+    static func loadSteps(_ scene: Startup.Scene) -> Builder.Steps {
+        var st = Builder.Steps()
+        st.openTop = scene.top
+        var p = Scenes.openStepPath(scene.path)
         if st.openTop > 0 {
             if p.count > 1 && p[0] == st.openTop {
                 p.removeFirst()
             } else {
-                p = Scenes.openStepPath(root)
+                p = Scenes.openStepPath(scene.path, top: st.openTop)
             }
         }
-        if let last = p.last, FileManager.default.fileExists(atPath: root.appending(path: StepStore.levelOf(p)).path) {
-            st.disk.level = StepStore.levelOf(Array(p.dropLast()))
+        if let last = p.last, scene.live.doc.step(st.base + p) != nil {
+            st.level = Array(p.dropLast())
             st.shown = last
         }
+        st.open = ViewState.flags(scene.path, Builder.keyStepOpen)
         return st
     }
 
+    var doc: Package.Doc { scene.live.doc }
+
+    func full(_ inner: [Int]) -> [Int] { steps.base + inner }
+
+    var numbers: [Int] {
+        let ns = doc.numbers(full(steps.level))
+        return ns.isEmpty ? [1] : ns
+    }
+
+    func headOf(_ step: Int) -> StepStore.Step {
+        StepStore.Step(doc.step(full(steps.level + [step]))?.file ?? Package.StepFile())
+    }
+
     public var stepShown: Int {
-        let ns = steps.disk.numbers
+        let ns = numbers
         if ns.contains(steps.shown) {
             return steps.shown
         }
@@ -55,38 +65,18 @@ extension Builder.Model {
     public func stepOpen(_ step: Int) -> Bool { steps.open[steps.key(step)] ?? (step == stepShown) }
 
     func setStepOpen(_ step: Int, _ on: Bool) {
+        guard step > 0 else { return }
         steps.open[steps.key(step)] = on
-        guard let lvl = steps.disk.lvl, step > 0 else { return }
-        do {
-            try Scalar.write(StepStore.stepDir(lvl, step).appending(path: Builder.fileStepOpen), on ? 1 : 0)
-        } catch {
-            refused = "step \(step) open: \(error)"
-        }
-    }
-
-    func readStepsOpen() {
-        guard let lvl = steps.disk.lvl else { return }
-        for n in steps.disk.numbers {
-            let v = Scalar.load(StepStore.stepDir(lvl, n).appending(path: Builder.fileStepOpen), -1, 0)
-            if v >= 0 {
-                steps.open[steps.key(n)] = v == 1
-            }
-        }
+        ViewState.setFlag(scene.path, Builder.keyStepOpen, steps.key(step), on)
     }
 
     public func rereadSteps() {
-        steps.disk.heads = [:]
-        steps.disk.readNumbers()
-        readStepsOpen()
-        for n in steps.disk.numbers {
-            _ = steps.disk.stepHead(n)
-        }
         readAmounts()
         readTree()
     }
 
     var innerPath: [Int] {
-        var p = StepStore.levelPath(steps.disk.level)
+        var p = steps.level
         let n = stepShown
         if n > 0 {
             p.append(n)
@@ -94,16 +84,12 @@ extension Builder.Model {
         return p
     }
 
-    var openPath: [Int] { steps.openTop > 0 ? [steps.openTop] + innerPath : innerPath }
+    var openPath: [Int] { full(innerPath) }
 
     func saveOpen() {
-        do {
-            try Scenes.writeOpenStep(scene.path, openPath)
-            if let root = steps.disk.root, root.standardizedFileURL != scene.path.standardizedFileURL {
-                try Scenes.writeOpenStep(root, innerPath)
-            }
-        } catch {
-            refused = "open step: \(error)"
+        Scenes.writeOpenStep(scene.path, openPath)
+        if steps.openTop > 0 {
+            Scenes.writeOpenStep(scene.path, innerPath, top: steps.openTop)
         }
     }
 
@@ -125,36 +111,29 @@ extension Builder.Model {
         saveOpen()
     }
 
+    static func cleanName(_ name: String, _ n: Int) -> String? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty || name == "step \(n)" ? nil : name
+    }
+
     public func nameStep(_ n: Int, _ name: String) {
-        let r = steps.disk.nameStep(n, name)
-        if !r.isEmpty {
-            refused = r
-        }
+        namePath(full(steps.level + [n]), name)
     }
 
     public func stepDirOp(_ op: Builder.StepOp, _ n: Int) {
-        let r: String
-        do {
-            r = try stepDirOpThrows(op, n)
-        } catch {
-            r = "step \(n): \(error)"
-        }
+        let r = stepOp(op, n)
         if !r.isEmpty {
             refused = r
         }
         saveOpen()
     }
 
-    func stepDirOpThrows(_ op: Builder.StepOp, _ n: Int) throws -> String {
-        guard let lvl = steps.disk.lvl else {
-            return "steps are kept in the scene's steps/ folder, and this scene has none, so nothing changed"
-        }
-        try steps.disk.writeHeads()
-        let ns = StepStore.readStepNumbers(lvl)
+    func stepOp(_ op: Builder.StepOp, _ n: Int) -> String {
+        let lv = full(steps.level)
+        let ns = doc.numbers(lv)
         guard ns.contains(n) else {
-            return "step \(n): there is no steps/\(n) folder, so nothing changed"
+            return "step \(n): there is no step \(n) here, so nothing changed"
         }
-        let fm = FileManager.default
         switch op {
         case .earlier, .later:
             let by = op == .earlier ? -1 : 1
@@ -162,36 +141,32 @@ extension Builder.Model {
             if i < 0 || i >= ns.count {
                 return "step \(n) is already the \(by < 0 ? "first" : "last") step, so it stays"
             }
-            return try moveStep(ns, from: n, to: ns[i])
-        case .add:
-            try steps.disk.shiftSteps(ns, after: n, by: 1)
-            try fm.createDirectory(at: StepStore.stepDir(lvl, n + 1), withIntermediateDirectories: true)
-            steps.shown = n + 1
-            setStepOpen(n + 1, true)
-        case .copy:
-            try steps.disk.shiftSteps(ns, after: n, by: 1)
-            try fm.copyItem(at: StepStore.stepDir(lvl, n), to: StepStore.stepDir(lvl, n + 1))
+            let to = ns[i]
+            scene.live.edit { $0.editKids(lv) { Package.swap(&$0, n, to) } }
+            steps.shown = to
+            steps.closed = false
+        case .add, .copy:
+            scene.live.edit { d in
+                d.editKids(lv) { kids in
+                    let copy = op == .copy ? kids[n] ?? Package.Step() : Package.Step()
+                    Package.shift(&kids, after: n, by: 1)
+                    kids[n + 1] = copy
+                }
+            }
             steps.shown = n + 1
             setStepOpen(n + 1, true)
         case .drop:
             if ns.count == 1 {
                 return "step \(n) is the only step, so it stays"
             }
-            try fm.removeItem(at: StepStore.stepDir(lvl, n))
-            try steps.disk.shiftSteps(ns, after: n, by: -1)
+            scene.live.edit { d in
+                d.editKids(lv) { kids in
+                    kids[n] = nil
+                    Package.shift(&kids, after: n, by: -1)
+                }
+            }
             steps.shown = n
         }
-        rereadSteps()
-        return ""
-    }
-
-    func moveStep(_ ns: [Int], from: Int, to: Int) throws -> String {
-        let refused = try steps.disk.moveDir(ns, from: from, to: to)
-        if !refused.isEmpty {
-            return refused
-        }
-        steps.shown = to
-        steps.closed = false
         rereadSteps()
         return ""
     }

@@ -39,7 +39,7 @@ extension NodeRun {
 
     struct GeomTask: Sendable {
         var node: Topology.KindNode
-        let nodeDir: URL
+        let edits: Package.Edits?
         let kinds: [String: String]
         let center: Vectors.Vec3
         let constants: polarindex.SceneConstants
@@ -77,11 +77,9 @@ extension NodeRun {
             }
             for i in node.edges.indices {
                 node.edges[i].drag = polarindex.sum(node.edges[i].drag, polarindex.neg(d))
-                persist(node.edges[i])
             }
             node.drag = polarindex.delta(moved, node.base)
-            let dir = Files.placeDirs(nodeDir).drag
-            write(dir, "", node.drag)
+            persist()
             derive()
             for (id, p) in partners {
                 NodeRun.send(p, .neighborMoved(sender: node.id, delta: d), "NodeRun.GeomTask.drag \(node.id) -> \(id)")
@@ -92,27 +90,16 @@ extension NodeRun {
             var any = false
             for i in node.edges.indices where node.edges[i].target == sender {
                 node.edges[i].drag = polarindex.sum(node.edges[i].drag, d)
-                persist(node.edges[i])
                 any = true
             }
             if any {
+                persist()
                 derive()
             }
         }
 
-        func persist(_ e: EdgeTable.Edge) {
-            write(nodeDir.appending(path: "drag/edges/\(e.label)", directoryHint: .isDirectory), "", e.drag)
-        }
-
-        func write(_ dir: URL, _ prefix: String, _ o: polarindex.Offset) {
-            do {
-                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                try Files.writeAtomicIfChanged(dir.appending(path: "\(prefix)index-phi.bin"), o.phi)
-                try Files.writeAtomicIfChanged(dir.appending(path: "\(prefix)index-theta.bin"), o.theta)
-                try Files.writeAtomicIfChanged(dir.appending(path: "\(prefix)index-r.bin"), o.r)
-            } catch {
-                preconditionFailure("NodeRun.GeomTask.write: node \(node.id) could not persist its drag to \(dir.path): \(error)")
-            }
+        func persist() {
+            edits?.send(.kindNode(id: node.id, index: selfIdx, offsets: Dictionary(uniqueKeysWithValues: node.edges.map { ($0.label, $0.delta) })))
         }
 
         func derive() {

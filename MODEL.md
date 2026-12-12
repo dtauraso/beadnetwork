@@ -26,7 +26,9 @@ have three different clocks. Each task reads its own `AsyncStream` inbox and own
 - The **geometry task** (`NodeRun.GeomTask`) is paced by nothing. It BLOCKS on its inbox
   (`.derive`, `.drag`, `.neighborMoved`) and runs when a message arrives, so a drag is served
   at the rate of the hand that is dragging. It owns the node's own polar position, its stored
-  vector to each neighbour, and **its own out-edges**. It persists the drag index files.
+  vector to each neighbour, and **its own out-edges**. What it changes it sends, as a
+  `Package.Edit`, to the scene's one saved copy (`Package.Live`, on the main actor); the saver
+  writes that copy to the `.scene` package. Nothing reads the package back while it runs.
 
 **This is deliberately NOT one clock per node.** When geometry was done in the kind's paced
 loop, a node accepted at most one move per cycle (up to ~1 s at low speed), while a hand
@@ -37,7 +39,7 @@ geometry task sends the animation task each edge's `.geom` placement (segment an
 count), and sends the kind task `.outSteps`. There is no lock, no actor shared between nodes
 and no atomic in the network (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/check-swift-no-locks.sh`).
 
-**An edge has NO task.** Its segment, its step count and its persisted drag file are all
+**An edge has NO task.** Its segment, its step count and its saved offset are all
 derived by the SOURCE node's geometry task, from the node's own polar position composed with
 the stored vector to that neighbour. Nothing holds a copy of the far end's absolute position:
 when a neighbour moves, the node is told how far it moved (`.neighborMoved`) and shifts its

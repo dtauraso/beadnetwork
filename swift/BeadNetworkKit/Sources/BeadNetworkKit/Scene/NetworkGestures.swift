@@ -78,7 +78,7 @@ extension NetworkView {
         guard !selected.isEmpty, let reload else {
             return
         }
-        if let why = Dispatch.deleteNode(network.path, selected) {
+        if let why = Dispatch.deleteNode(network.live, selected) {
             refused = why
             return
         }
@@ -118,7 +118,7 @@ extension NetworkView {
         let anchor = under ?? entities.latest.nodes[selected]?.center ?? center
         let normal = v.pivot.sub(Camera.eyeOf(v)).normalize()
         let drop = NodeGrab.planePoint(v, view, p.x, p.y, anchor, normal) ?? .zero
-        if let why = Dispatch.createNode(network.path, kind: kind, drop: drop, nodes: entities.latest.nodes, center: center) {
+        if let why = Dispatch.createNode(network.live, kind: kind, drop: drop, nodes: entities.latest.nodes, center: center) {
             refused = why
             return
         }

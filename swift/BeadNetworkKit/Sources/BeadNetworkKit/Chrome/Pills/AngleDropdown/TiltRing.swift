@@ -8,44 +8,32 @@ public enum TiltRing {
     public static let pointsStep: Int32 = 4
     public static let defaultPoints = polarindex.fullTurnPhiIdx
 
-    public static func path(_ root: URL) -> URL { Scenes.viewFilePath(root, "lattice.bin") }
-
-    public static func load(_ root: URL) -> Int32 {
-        Int32(Scalar.load(path(root), Int(defaultPoints), Int(Int32.min)))
+    @MainActor
+    public static func load(_ live: Package.Live) -> Int32 {
+        Int32(live.doc.scene.tiltPoints ?? Int(defaultPoints))
     }
 
     public static func valid(_ p: Int32) -> Bool {
         p >= pointsMin && p <= pointsMax && p % pointsStep == 0
     }
 
-    public static func set(_ root: URL, _ p: Int32) -> Bool {
+    @MainActor
+    public static func set(_ live: Package.Live, _ p: Int32) -> Bool {
         guard valid(p) else {
             return false
         }
-        do {
-            try Scalar.write(path(root), p)
-        } catch {
-            Files.log.error("tilt ring: \(path(root).path, privacy: .public): \(error, privacy: .public)")
-            return false
-        }
+        live.edit { $0.scene.tiltPoints = Int(p) }
         return true
     }
 }
 
 struct TiltRingSection: View {
-    let path: URL
-    @State private var points: Int32
+    let live: Package.Live
 
-    init(path: URL) {
-        self.path = path
-        _points = State(initialValue: TiltRing.load(path))
-    }
+    var points: Int32 { TiltRing.load(live) }
 
     func step(_ by: Int32) {
-        let next = points + by
-        if TiltRing.set(path, next) {
-            points = next
-        }
+        _ = TiltRing.set(live, points + by)
     }
 
     var body: some View {

@@ -45,7 +45,7 @@ public enum Builder {
             frame = scene.seed.frame
             s = scene.seed.s
             tickMs = scene.seed.tickMs
-            steps = Self.loadSteps(scene.path)
+            steps = Self.loadSteps(scene)
             rereadSteps()
         }
 
@@ -75,7 +75,7 @@ public enum Builder {
                 }
             }
             read = got
-            links = Store.sortLinks(await scene.pairs.read() ?? [])
+            links = Pairs.sortLinks(await scene.pairs.read() ?? [])
             places = await scene.pairs.places() ?? [:]
         }
     }

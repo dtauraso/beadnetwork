@@ -15,12 +15,7 @@ public struct SceneTabs: View {
         guard entries.indices.contains(i), i != loaded else {
             return false
         }
-        do {
-            try Scenes.writeSelected(entries[i])
-        } catch {
-            FileHandle.standardError.write(Data("scene tab: could not persist selection to \(Scenes.selectionFilePath(Scenes.anchor).path): \(error) — staying on the current scene\n".utf8))
-            return false
-        }
+        Scenes.writeSelected(entries[i])
         return true
     }
 
