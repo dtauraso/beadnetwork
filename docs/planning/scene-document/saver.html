@@ -16,7 +16,7 @@
 
 <h1>The saver</h1>
 <p class="lede">Each node's position, out-edges and stored vectors are owned by its geometry task (MODEL.md), so no task holds the whole network. The package gets one owner, the scene's saver: a task that blocks on its own <code>AsyncStream</code> inbox and is paced by nothing, like the geometry task. It is the only code that writes the package, and it writes only the files a change touched.</p>
-<p>This replaces <code>.claude/rules/persistence-ownership.md</code>. That rule dates from when Go goroutines wrote files for TS to read, so whoever owned a value wrote that value's file. In Swift, a value's owner is the task holding it in memory, and the view reads it there. The disk only has to outlive the process, and one writer can do that. Today's code still follows the old rule (<code>GeomTask.write</code>, <code>writeAtomicIfChanged</code>), so the rule is deleted in the commit that starts the saver.</p>
+<p>This replaces <code>.claude/rules/persistence-ownership.md</code>. That rule dates from when Go goroutines wrote files for TS to read, so whoever owned a value wrote that value's file. In Swift, a value's owner is the task holding it in memory, and the view reads it there. The disk only has to outlive the process, and one writer can do that. The rule no longer describes the code either: it says only a node's geometry task writes inside <code>nodes/&lt;id&gt;/</code>, but Dispatch writes base and edges there and removes links, the φθ kind task writes <code>node.bin</code>, and the tilt ring writes the tilt. So the first commit of this change deletes the rule, before any code moves.</p>
 
 <h2>Every edit is a message</h2>
 <figure>

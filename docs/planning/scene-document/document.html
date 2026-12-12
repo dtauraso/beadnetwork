@@ -109,7 +109,7 @@
   <text x="240" y="230" class="m">node.json: index or at</text>
   <text x="240" y="248" class="s">a drag rewrites it</text>
 </svg>
-<figcaption><code>base/</code> was tracked and <code>drag/</code> ignored so git kept the authored position while moves stayed local; <code>pairs.bin</code> was the TS side's copy. One position is what the editor needs.</figcaption>
+<figcaption><code>drag/</code> was split off and ignored because the Go editor ran on the repo checkout: a drag rewrote a tracked file, and git then refused to switch branches. The app now runs on copies in its own Documents folder, so a drag never touches the checkout. A drag is still saved because it moves a node, and where a node sits is authored work that must survive a relaunch. It is saved as the node's one position; whether it reaches git follows the package's open question. <code>pairs.bin</code> was the TS side's copy.</figcaption>
 </figure>
 
 <h2>What gets no file</h2>
