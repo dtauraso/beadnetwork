@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var loads = 0
     @State private var entries: [Scenes.Entry] = []
     @State private var loaded = 0
+    @State private var stopping: [Task<Void, Never>] = []
 
     var body: some View {
         Group {
@@ -31,6 +32,13 @@ struct ContentView: View {
                 }
             } else {
                 Boot()
+                    .task(id: loads) {
+                        for t in stopping {
+                            await t.value
+                        }
+                        stopping = []
+                        open()
+                    }
             }
         }
         .overlay(alignment: .top) {
@@ -39,23 +47,17 @@ struct ContentView: View {
                     .padding(.top, 8)
             }
         }
-        .task {
-            open()
-        }
     }
 
     private func reload() {
-        for t in (scene?.tasks ?? []) + (network?.tasks ?? []) {
+        stopping = (scene?.tasks ?? []) + (network?.tasks ?? [])
+        for t in stopping {
             t.cancel()
         }
         scene = nil
         network = nil
         tried = false
         loads += 1
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(300))
-            open()
-        }
     }
 
     private func open() {
