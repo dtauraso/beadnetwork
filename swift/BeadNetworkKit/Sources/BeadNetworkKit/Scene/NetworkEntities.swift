@@ -31,7 +31,7 @@ final class NetworkEntities {
         self.edgeEnds = edgeEnds
         self.sphere = sphere
         let group = ModelSortGroup(depthPass: nil)
-        nodes.body.entity.components.set(ModelSortGroupComponent(group: group, order: 0))
+        nodes.bodySort = ModelSortGroupComponent(group: group, order: 0)
         for e in interior.bodies.values.map(\.entity) + [interior.ring.entity] {
             e.components.set(ModelSortGroupComponent(group: group, order: 1))
         }
@@ -56,7 +56,7 @@ final class NetworkEntities {
             guides.show(sphere, nodeRadius: ids.first.flatMap { latest.nodes[$0]?.radius }, flags: flags,
                         nodes: ids.compactMap { id in latest.nodes[id].map { PoleEntities.Node(id: id, center: $0.center, radius: $0.radius, selected: id == selected) } })
             guides.place(viewpoint)
-            nodes.show(ids.compactMap { latest.nodes[$0]?.center }, radii: ids.compactMap { latest.nodes[$0]?.radius })
+            nodes.show(ids.compactMap { latest.nodes[$0].map { (center: $0.center, radius: $0.radius, kind: $0.kind) } })
             lines.show(latest.edges.keys.sorted().flatMap { latest.edges[$0] ?? [] })
             interior.show(latest.interior.keys.sorted().flatMap { id in
                 (latest.interior[id] ?? []).compactMap { s in

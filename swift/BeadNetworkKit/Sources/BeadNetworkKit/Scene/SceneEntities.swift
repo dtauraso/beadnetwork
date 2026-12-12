@@ -70,7 +70,7 @@ final class SceneEntities {
         guides.place(viewpoint)
         nodes.showBody = flags["nodeBody"]
         nodes.showRing = flags["nodeRing"]
-        nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius))
+        nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius), kind: "PhiTheta")
     }
 }
 

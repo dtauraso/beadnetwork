@@ -65,27 +65,41 @@ public enum NodeShape {
     @MainActor
     final class Nodes {
         let root = Entity()
-        let body: Instanced
-        let ring: Instanced
+        var kinds: [String: (body: Instanced, ring: Instanced)] = [:]
         var showBody = true
         var showRing = true
+        var bodySort: ModelSortGroupComponent?
+        let sphere = MeshResource.generateSphere(radius: 1)
+        let ringShape = (try? ringMesh()) ?? .generateSphere(radius: 0)
 
-        init() {
-            body = Instanced(mesh: .generateSphere(radius: 1), material: bodyMaterial())
-            ring = Instanced(mesh: (try? ringMesh()) ?? .generateSphere(radius: 0), material: ringMaterial())
-            root.addChild(body.entity)
-            root.addChild(ring.entity)
+        func shapes(_ kind: String) -> (body: Instanced, ring: Instanced) {
+            if let k = kinds[kind] {
+                return k
+            }
+            let c = colors(kind)
+            let k = (body: Instanced(mesh: sphere, material: bodyMaterial(c.fill)), ring: Instanced(mesh: ringShape, material: ringMaterial(c.stroke)))
+            if let bodySort {
+                k.body.entity.components.set(bodySort)
+            }
+            root.addChild(k.body.entity)
+            root.addChild(k.ring.entity)
+            kinds[kind] = k
+            return k
         }
 
-        func show(_ centers: [Vectors.Vec3], radius: Double) {
-            show(centers, radii: centers.map { _ in radius })
+        func show(_ centers: [Vectors.Vec3], radius: Double, kind: String) {
+            show(centers.map { (center: $0, radius: radius, kind: kind) })
         }
 
-        func show(_ centers: [Vectors.Vec3], radii: [Double]) {
+        func show(_ nodes: [(center: Vectors.Vec3, radius: Double, kind: String)]) {
             let (phi, theta) = Ring.torusDefaultAxisAngles()
-            let box = bounds(centers, pad: (radii.max() ?? 0) * (1 + ringTubeRatio))
-            body.show(showBody ? zip(centers, radii).map { Ring.bodyInstanceMatrix($0, $1) } : [], bounds: box)
-            ring.show(showRing ? zip(centers, radii).map { Ring.ringInstanceMatrix($0, $1, phi, theta) } : [], bounds: box)
+            let box = bounds(nodes.map(\.center), pad: (nodes.map(\.radius).max() ?? 0) * (1 + ringTubeRatio))
+            for kind in Set(nodes.map(\.kind)).union(kinds.keys) {
+                let k = shapes(kind)
+                let mine = nodes.filter { $0.kind == kind }
+                k.body.show(showBody ? mine.map { Ring.bodyInstanceMatrix($0.center, $0.radius) } : [], bounds: box)
+                k.ring.show(showRing ? mine.map { Ring.ringInstanceMatrix($0.center, $0.radius, phi, theta) } : [], bounds: box)
+            }
         }
     }
 

@@ -9,6 +9,7 @@ extension NodeShape {
     public static let clearcoat: Float = 0
     public static let clearcoatRoughness: Float = 0.1
     public static let opacity: Float = 0.92
+    public static let glassGlow: Float = 0.6
     public static let fill: UInt32 = 0xffffff
     public static let stroke: UInt32 = 0x888888
 
@@ -31,6 +32,8 @@ extension NodeShape {
         m.clearcoatRoughness = .init(floatLiteral: clearcoatRoughness)
         m.specular = .init(floatLiteral: (ior - 1) * (ior - 1) / ((ior + 1) * (ior + 1)) / 0.08)
         m.blending = .transparent(opacity: .init(floatLiteral: opacity * (1 - 0.5 * transmission)))
+        m.emissiveColor = .init(color: color(hex))
+        m.emissiveIntensity = glassGlow
         m.writesDepth = false
         return m
     }

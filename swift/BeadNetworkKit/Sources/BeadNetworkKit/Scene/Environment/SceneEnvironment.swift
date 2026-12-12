@@ -17,6 +17,17 @@ public enum SceneEnvironment {
         return skyTop + (skyBottom - skyTop) * (1 - t)
     }
 
+    public static let background: UInt32 = 0xfafafa
+    static let backdropRadius: Float = 15000
+
+    @MainActor
+    public static func backdrop() -> ModelEntity {
+        var m = UnlitMaterial(applyPostProcessToneMap: false)
+        m.color = .init(tint: NodeShape.color(background))
+        m.faceCulling = .front
+        return ModelEntity(mesh: .generateSphere(radius: backdropRadius), materials: [m])
+    }
+
     static func skyImage() -> CGImage? {
         var px = [UInt8](repeating: 255, count: width * height * 4)
         for row in 0..<height {
