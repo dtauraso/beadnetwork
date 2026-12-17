@@ -32,7 +32,7 @@ function renderTabs() {
   const { file, here } = herePage();
   const parent = Object.keys(SUBTABS).find(k => SUBTABS[k].some(([h]) => h.split("#")[0] === file)) || file;
   const subs = SUBTABS[parent];
-  const subbar = subs ? `<div class="subbar"><span class="tlabel">${parent[0].toUpperCase()} · where the steps show:</span>${
+  const subbar = subs ? `<div class="subbar"><span class="tlabel" style="flex-basis:100%">${parent[0].toUpperCase()} · where the steps show</span>${
     subs.map(([h, n]) => `<a href="${h}" class="tab ${h === here ? "on" : ""}">${n}</a>`).join("")}</div>` : "";
   const groups = TAB_GROUPS.map(g => {
     const tabs = g.tabs.map(([href, name]) =>
