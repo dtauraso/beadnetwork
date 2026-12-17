@@ -1,13 +1,9 @@
 const TAB_GROUPS = [
   { label: "Now", tabs: [["index.html", "Today"]] },
   {
-    label: "Plans — pick one of four",
-    alt: true,
+    label: "The plan",
     tabs: [
-      ["a-split.html", "A · Sidebar + inspector", "1st"],
-      ["b-float.html", "B · Floating panels", "2nd"],
-      ["c-sheet.html", "C · Bottom sheet", "3rd"],
-      ["d-popover.html", "D · Popovers on the diagram", "4th"],
+      ["a-split.html", "A · Sidebar + inspector"],
     ],
   },
 ];
@@ -39,11 +35,9 @@ function renderTabs() {
   const subbar = subs ? `<div class="subbar"><span class="tlabel">${parent[0].toUpperCase()} · where the steps show:</span>${
     subs.map(([h, n]) => `<a href="${h}" class="tab ${h === here ? "on" : ""}">${n}</a>`).join("")}</div>` : "";
   const groups = TAB_GROUPS.map(g => {
-    const tabs = g.tabs.map(([href, name, rank]) =>
-      `<a href="${href}" class="tab ${href === parent ? "on" : ""}">${name}${
-        rank ? `<span class="trank">${rank}</span>` : ""}</a>`).join(
-      g.alt ? `<span class="or">or</span>` : "");
-    return `<div class="tgroup ${g.alt ? "alt" : ""}">
+    const tabs = g.tabs.map(([href, name]) =>
+      `<a href="${href}" class="tab ${href === parent ? "on" : ""}">${name}</a>`).join("");
+    return `<div class="tgroup">
       <div class="tlabel">${g.label}</div><div class="trow">${tabs}</div></div>`;
   }).join("");
   document.getElementById("tabs").innerHTML =

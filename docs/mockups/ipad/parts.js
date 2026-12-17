@@ -41,17 +41,6 @@ function inspectorStep(opt = {}) {
   return `<div class="insp-pad">${panelHead("Open step", opt.top)}${tabsSeg()}${openStep(opt)}</div>`;
 }
 
-function stepsPanel(opt = {}) {
-  return `<div class="insp-pad">${panelHead(opt.title || "Steps", opt.top)}${tabsSeg()}${stepTree(opt)}</div>`;
-}
-
-function overlaysPopover() {
-  const row = (n, on) => `<div class="cell">${n}<span class="toggle ${on ? "on" : ""}"></span></div>`;
-  return `<div class="grp" style="margin:0">
-    ${row("Bead lines", true)}${row("Port arrows", true)}
-    ${row("Node labels", true)}${row("Interior wiring", false)}${row("Lattice", false)}</div>`;
-}
-
 function nodeMenu() {
   return `<div class="menu mat float">
     <div class="cell">Inspect<span class="chev">ⓘ</span></div>
@@ -66,25 +55,4 @@ function finger(x, y, n, text, side = "right") {
   return `<div class="abs" style="left:${x - 18}px;top:${y - 18}px;z-index:70">
     <div class="touch">${n}</div>
     <div class="abs tnote" style="${tx};top:4px">${text}</div></div>`;
-}
-
-function arrowTip(x, y, dir = "up") {
-  const b = { up: "border-bottom-color", down: "border-top-color", left: "border-right-color" }[dir];
-  return `<div class="abs" style="left:${x}px;top:${y}px;width:0;height:0;
-    border:11px solid transparent;${b}:#fff;z-index:66"></div>`;
-}
-
-function nodePopover(opt = {}) {
-  return `<div class="float" style="width:${opt.w || 340}px;border-radius:16px;overflow:hidden;
-    background:var(--grouped)"><div class="insp-pad">
-    <div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px">
-      <span class="pill-label">2</span><b style="font-size:17px">Node 2 in ${OPEN.split(" · ")[0]}</b></div>
-    ${stepLinks({ node: true })}</div></div>`;
-}
-
-function stepsPopover(opt = {}) {
-  return `<div class="float" style="width:${opt.w || 380}px;height:${opt.h || 640}px;position:relative;
-    border-radius:16px;overflow:hidden;background:var(--grouped)">
-    <div class="insp-pad">${tabsSeg()}${stepTree({ inline: true })}</div>
-    ${scrollHint("steps 5 – 11 below — scroll ↓")}</div>`;
 }

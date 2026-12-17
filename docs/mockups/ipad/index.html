@@ -12,28 +12,15 @@
   <h1>BeadNetwork on iPad — UI mockups</h1>
   <p>The editor today carries the Go+TS web layout over unchanged: small dark buttons, a dock that
     takes the bottom third, two rows of tabs. These mockups keep the diagram exactly as drawn and
-    move the chrome to iPad idioms. Every plan assumes landscape: each frame is a 1180 × 820 pt iPad Air held sideways.</p>
+    move the chrome to iPad idioms. Every frame is landscape: a 1180 × 820 pt iPad Air held sideways.</p>
   <div class="grp" style="max-width:760px;margin-top:16px;padding:14px 18px;font-size:14px">
     <b>How the tabs fit together</b>
     <ul style="margin:6px 0 0;padding-left:20px">
-      <li><b>A, B, C and D are four alternative plans.</b> Pick <b>one</b>. Each puts the same
-        controls (scenes, overlays, Links / Network / New) in a different place.</li>
-      <li><b>Each plan is complete on its own page:</b> the landscape layout and touch on the
-        diagram, both worked out for that plan. None of them designs for portrait.</li>
+      <li><b>A · Sidebar + inspector</b> is the plan: the step tree in a sidebar, the open step in an
+        inspector, the diagram between them. Two fingers move the diagram at any time.</li>
+      <li><b>The tabs under A</b> are its variations: other places on the screen the step tree and
+        the open step can go, along the top, the bottom, or in a corner card.</li>
     </ul>
-    <b style="display:block;margin-top:12px">Recommended order, and why</b>
-    <p style="margin:4px 0 6px;color:var(--label2)">Every plan is built around the step tree, as
-      today's dock is: tapping a node lights its links in the open step and never retitles the panel.
-      In every plan two fingers move the diagram at any time, with any panel open, so whatever a panel
-      covers can be moved into view.
-      Ranked by whether you can see the step tree and the open step while you watch the diagram, and by
-      how much SwiftUI gives for free.</p>
-    <ol style="margin:0;padding-left:20px">
-      <li><b>A · Sidebar + inspector</b> — tree in the sidebar, open step in the inspector, both beside the diagram, and it is standard SwiftUI; but the diagram is 500 pt wide.</li>
-      <li><b>B · Floating panels</b> — today's step list on one card, tree and open step together; it covers a 380 pt strip while open, and the card is custom.</li>
-      <li><b>C · Bottom sheet</b> — covers the least, but medium shows the open step or the tree, not both, and docking it on iPad is custom.</li>
-      <li><b>D · Popovers</b> — cleanest diagram, but popovers that stay open while you move the diagram are the most custom work, and open they cover the most.</li>
-    </ol>
   </div>
 </header>
 
