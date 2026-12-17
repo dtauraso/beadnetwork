@@ -1,62 +1,71 @@
-const CHIP = "display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;" +
-  "border:1px solid var(--sep);font-size:13px;white-space:nowrap;flex-shrink:0;";
-
-function chip(text, on, extra = "") {
-  const bg = on ? "background:rgba(0,122,255,0.14);color:var(--blue);font-weight:600;" : "background:#fff;";
-  return `<span style="${CHIP}${bg}${extra}">${text}</span>`;
+function treeRows() {
+  const inner = [1, 2, 3].map(i => treeRow(`step ${i}`, 0, 1, false, { shown: i === 1, here: i === 1 }));
+  return STEPS.flatMap(([n, name, k]) =>
+    [treeRow(stepLabel(n, name), k, 0, n === 1, { here: n === 1 }), ...(n === 1 ? inner : [])]);
 }
 
-function timeline() {
-  const tops = STEPS.map(([n, name]) => chip(name ? `${n} · ${name}` : `${n}`, n === 1,
-    "max-width:190px;overflow:hidden;text-overflow:ellipsis")).join("");
-  const inner = [1, 2, 3].map(i => chip(`step ${i}`, i === 1)).join("");
-  const row = "display:flex;gap:6px;align-items:center;overflow:hidden";
-  return `<div style="padding:10px 16px;display:flex;flex-direction:column;gap:8px">
-    <div style="${row}"><span class="icon">⌕</span>${tops}</div>
-    <div style="${row}"><span class="sub" style="font-size:13px;white-space:nowrap;width:44px;text-align:center">1 ›</span>${inner}
-      ${chip("＋ step", false, "color:var(--blue)")}<span class="spacer"></span>
-      <span class="sub" style="font-size:13px">×50</span><span class="btn">▶ play</span></div></div>`;
+function treeHead() {
+  return `<div style="display:flex;gap:14px;align-items:center">
+    <div class="cell search" style="flex:0 0 280px">⌕&nbsp; find a step…</div>
+    <div class="crumb" style="flex:1;margin:0"><span>showing ${OPEN}</span><span class="spacer"></span>
+      <span class="btn">▶ play</span></div></div>`;
 }
 
-function wideStep() {
-  return `<div class="insp-pad" style="padding-top:12px">
+function treeCols(n) {
+  const rows = treeRows(), size = Math.ceil(rows.length / n);
+  const cols = Array.from({ length: n }, (_, i) => rows.slice(i * size, (i + 1) * size));
+  return `<div class="insp-pad">${treeHead()}
+    <div style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:10px;margin-top:10px;align-items:start">
+    ${cols.map(c => `<div class="grp" style="margin:0">${c.join("")}</div>`).join("")}</div></div>`;
+}
+
+function stepWide() {
+  return `<div class="insp-pad">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-      <b style="font-size:17px;white-space:nowrap">${OPEN}</b><span class="spacer"></span>
-      <div style="width:300px">${tabsSeg().replace("margin-bottom:14px", "margin:0")}</div>
+      <b style="font-size:17px;white-space:nowrap">${OPEN}</b>
+      <span style="font-size:13px;color:var(--label2);white-space:nowrap">press all 2 links</span>
+      <span class="spacer"></span><div style="width:280px">${tabsSeg().replace("margin-bottom:14px", "margin:0")}</div>
       <span class="btn">Frame</span></div>
     <div class="botstep">${openStep({ bare: true })}</div></div>`;
 }
 
-const TL = 102, WS = 292;
-const toolbarRow = `<div class="toolbar"><span class="tb-title">φ, θ</span><span class="spacer"></span>
-  <span class="icon">⌂</span><span class="icon">◎</span><span class="icon">⤢</span><span class="icon on">▤</span></div>`;
+function dock() {
+  return `<div style="display:flex;height:100%">
+    <div style="width:360px;flex-shrink:0;border-right:1px solid var(--sep);position:relative;overflow:hidden">
+      <div class="insp-pad">${stepTree()}</div>${scrollHint("more steps — scroll ↓")}</div>
+    <div style="flex:1;min-width:0">${stepWide()}</div></div>`;
+}
+
+const toolbarRow = `<div class="toolbar"><span class="icon on">◧</span><span class="tb-title">φ, θ ⌄</span>
+  <span class="spacer"></span><span class="icon">⌂</span><span class="icon">◎</span><span class="icon">⤢</span>
+  <span class="icon on">▤</span></div>`;
 
 function place(p) {
-  const t = p.top || [], b = p.bottom || [], H = { tl: TL, ws: WS };
-  const topH = t.length ? 26 + 50 + t.reduce((s, k) => s + H[k], 0) : 0;
-  const botH = b.reduce((s, k) => s + H[k], 0);
-  const lw = p.left ? 300 : 0, rw = p.right ? 380 : 0;
-  const body = { tl: timeline, ws: wideStep };
-  const stack = ks => ks.map((k, i) => `<div style="${i ? "border-top:1px solid var(--sep)" : ""}">${body[k]()}</div>`).join("");
-  const w = 1180 - lw - rw, h = 820 - topH - botH;
-  const canvasBar = t.length ? "" : `<div class="abs mat" style="left:0;right:0;top:26px">${toolbarRow}</div>`;
+  const t = p.top || [], b = p.bottom || [];
+  const topH = t.length ? 76 + t.reduce((s, [h]) => s + h, 0) : 0;
+  const botH = b.reduce((s, [h]) => s + h, 0), rw = p.right ? 380 : 0;
+  const stack = bands => bands.map(([h, html], i) =>
+    `<div style="height:${h}px;overflow:hidden;${i ? "border-top:1px solid var(--sep)" : ""}">${html}</div>`).join("");
+  const w = 1180 - rw, h = 820 - topH - botH, y = 330 - h / 2 - (t.length ? 0 : 38);
   return `${status()}
     ${t.length ? `<div class="abs insp bottom" style="left:0;right:0;top:0;height:${topH}px;border-top:0;border-bottom:1px solid var(--sep)">
       <div style="height:26px"></div>${toolbarRow}<div style="border-top:1px solid var(--sep)">${stack(t)}</div></div>` : ""}
-    ${p.left ? `<div class="abs sidebar" style="left:0;top:${topH}px;bottom:${botH}px;width:300px;overflow:hidden">${sidebar()}</div>` : ""}
-    ${p.right ? `<div class="abs insp" style="right:0;top:${topH}px;bottom:${botH}px;width:380px">${inspectorStep({})}</div>` : ""}
-    <div class="abs" style="left:${lw}px;right:${rw}px;top:${topH}px;bottom:${botH}px;overflow:hidden">
-      ${canvasSVG({ sel: true, viewBox: `${590 - w / 2} ${Math.max(0, 330 - h / 2)} ${w} ${h}` })}${canvasBar}</div>
-    ${b.length ? `<div class="abs insp bottom" style="left:0;right:0;bottom:0;height:${botH}px">${stack(b)}</div>` : ""}
+    ${p.right ? `<div class="abs insp" style="right:0;top:${topH}px;bottom:0;width:380px">${inspectorStep({})}</div>` : ""}
+    <div class="abs" style="left:0;right:${rw}px;top:${topH}px;bottom:${botH}px;overflow:hidden">
+      ${canvasSVG({ sel: true, viewBox: `${590 - w / 2} ${y} ${w} ${h}` })}
+      ${t.length ? "" : `<div class="abs mat" style="left:0;right:0;top:26px">${toolbarRow}</div>`}</div>
+    ${b.length ? `<div class="abs insp bottom" style="left:0;right:${rw}px;bottom:0;height:${botH}px">${stack(b)}</div>` : ""}
     ${p.extra || ""}`;
 }
 
-const cornerCard = `<div class="abs mat float" style="right:20px;bottom:20px;width:400px;height:330px;overflow:hidden;
-  background:rgba(242,242,247,0.95)"><div class="insp-pad">${panelHead("Open step", 6)}${openStep({})}</div>
-  ${scrollHint("links below — scroll ↓")}</div>`;
+const treeCard = `<div class="abs mat float" style="left:16px;top:92px;width:340px;height:470px;overflow:hidden;
+  background:rgba(242,242,247,0.96)"><div class="insp-pad"><b style="font-size:20px;display:block;margin:4px 0 8px">Steps</b>
+  ${stepTree()}</div>${scrollHint("more steps — scroll ↓")}</div>`;
+const stepCard = `<div class="abs mat float" style="right:16px;bottom:16px;width:400px;height:520px;overflow:hidden;
+  background:rgba(242,242,247,0.96)">${inspectorStep({ top: 6 })}</div>`;
 
-FRAMES.pTopBottom = () => place({ top: ["tl"], bottom: ["ws"] });
-FRAMES.pBottom = () => place({ bottom: ["tl", "ws"] });
-FRAMES.pTop = () => place({ top: ["tl", "ws"] });
-FRAMES.pBottomRight = () => place({ bottom: ["tl"], right: true });
-FRAMES.pCorner = () => place({ top: ["tl"], extra: cornerCard });
+FRAMES.pBottom = () => place({ bottom: [[380, dock()]] });
+FRAMES.pTop = () => place({ top: [[380, dock()]] });
+FRAMES.pTopBottom = () => place({ top: [[228, treeCols(4)]], bottom: [[292, stepWide()]] });
+FRAMES.pBottomRight = () => place({ bottom: [[276, treeCols(3)]], right: true });
+FRAMES.pCorner = () => place({ extra: treeCard + stepCard });

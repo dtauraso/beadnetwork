@@ -11,11 +11,11 @@ const TAB_GROUPS = [
 const SUBTABS = {
   "a-split.html": [
     ["a-split.html", "Sides (the plan)"],
-    ["a-places.html#top-bottom", "Timeline top, step bottom"],
     ["a-places.html#bottom", "Both bottom"],
     ["a-places.html#top", "Both top"],
-    ["a-places.html#bottom-right", "Timeline bottom, step right"],
-    ["a-places.html#corner", "Timeline top, step in a corner"],
+    ["a-places.html#top-bottom", "Tree top, step bottom"],
+    ["a-places.html#bottom-right", "Tree bottom, step right"],
+    ["a-places.html#corner", "Corner cards"],
   ],
 };
 
