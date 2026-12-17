@@ -37,7 +37,6 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
   border: 14px solid #111; background: #fafafa; overflow: hidden;
   box-shadow: 0 18px 50px rgba(0,0,0,0.18);
 }
-.ipad.portrait { width: 820px; height: 1180px; }
 .status {
   position: absolute; top: 0; left: 0; right: 0; height: 26px; z-index: 50;
   display: flex; justify-content: space-between; padding: 5px 22px 0;

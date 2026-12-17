@@ -20,7 +20,3 @@ FRAMES.dTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [300, 140]
     ${finger(293, 137, 3, "Drag from port")}
     ${finger(847, 70, 4, "Steps → step list", "left")}
     ${finger(1000, 700, 5, "Two fingers → pan, pinch", "left")}`;
-
-FRAMES.dPort = () => `${status()}${canvasSVG({ sel: true, viewBox: "160 0 800 1180" })}${popBar()}
-    ${arrowTip(385, 438, "up")}
-    <div class="abs" style="left:200px;top:460px;z-index:65">${nodePopover({ w: 380 })}</div>`;

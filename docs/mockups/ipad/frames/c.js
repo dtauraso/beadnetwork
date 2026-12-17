@@ -26,6 +26,3 @@ FRAMES.cTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [820, 140]
     ${finger(560, 440, 2, "Hold → menu", "left")}
     ${finger(895, 172, 3, "Drag from port", "left")}
     ${finger(944, 718, 4, "Drag grabber up → medium", "left")}`;
-
-FRAMES.cPort = () => `${status()}${canvasSVG({ sel: true, viewBox: "160 0 800 1180" })}${sheetBar}
-    ${sheet("left:0;right:0;bottom:0;height:540px", inspectorLinks({ top: 0 }))}`;

@@ -1,12 +1,10 @@
-function floatBars(portrait) {
+function floatBars() {
   const seg = `<span class="seg"><span>ring</span><span>waves</span><span class="on">φ, θ</span><span>alpha</span></span>`;
-  const pos = portrait ? "left:24px;right:24px;justify-content:space-between" : "left:50%;transform:translateX(-50%)";
-  const home = `<div class="abs mat float toolbar" style="left:24px;top:40px;border-radius:16px">
-      <span class="icon">⌂</span><span class="icon">◧</span></div>`;
-  return `${portrait ? "" : home}
-    <div class="abs mat float" style="${pos};top:${portrait ? 40 : 40}px;padding:8px;border-radius:16px;
+  return `<div class="abs mat float toolbar" style="left:24px;top:40px;border-radius:16px">
+      <span class="icon">⌂</span><span class="icon">◧</span></div>
+    <div class="abs mat float" style="left:50%;transform:translateX(-50%);top:40px;padding:8px;border-radius:16px;
       display:flex;gap:8px;align-items:center">
-      ${portrait ? `<span class="icon">⌂</span>` : ""}${seg}
+      ${seg}
       <span class="icon">◎</span><span class="icon">⤢</span><span class="icon on">▤</span></div>`;
 }
 
@@ -29,6 +27,3 @@ FRAMES.bTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [700, 120]
     ${finger(683, 117, 3, "Drag from port", "left")}
     ${finger(980, 462, 4, "Swipe row", "left")}
     ${finger(140, 220, 5, "Tap empty → card closes")}`;
-
-FRAMES.bPort = () => `${status()}${canvasSVG({ sel: true, viewBox: "160 0 800 1180" })}${floatBars(true)}
-    ${floatCard({}, "left:20px;right:20px;bottom:20px;height:500px")}`;

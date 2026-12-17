@@ -12,21 +12,21 @@
   <h1>BeadNetwork on iPad — UI mockups</h1>
   <p>The editor today carries the Go+TS web layout over unchanged: small dark buttons, a dock that
     takes the bottom third, two rows of tabs. These mockups keep the diagram exactly as drawn and
-    move the chrome to iPad idioms. Every frame is a 1180 × 820 pt iPad Air in landscape unless marked.</p>
+    move the chrome to iPad idioms. Every plan assumes landscape: each frame is a 1180 × 820 pt iPad Air held sideways.</p>
   <div class="grp" style="max-width:760px;margin-top:16px;padding:14px 18px;font-size:14px">
     <b>How the tabs fit together</b>
     <ul style="margin:6px 0 0;padding-left:20px">
       <li><b>A, B, C and D are four alternative plans.</b> Pick <b>one</b>. Each puts the same
         controls (scenes, overlays, Links / Network / New) in a different place.</li>
-      <li><b>Each plan is complete on its own page:</b> landscape, touch on the diagram, and
-        portrait, all worked out for that plan.</li>
+      <li><b>Each plan is complete on its own page:</b> the landscape layout and touch on the
+        diagram, both worked out for that plan. None of them designs for portrait.</li>
     </ul>
     <b style="display:block;margin-top:12px">Recommended order, and why</b>
     <p style="margin:4px 0 6px;color:var(--label2)">Ranked by how much of the diagram you can see and
       touch while you change a step, and by how much SwiftUI gives for free. No plan wins both ways:
       A hides nothing but shrinks and moves the diagram; B and C keep it large and still but cover part of it.</p>
     <ol style="margin:0;padding-left:20px">
-      <li><b>A · Sidebar + inspector</b> — in landscape the controls sit beside the diagram, not over it, and it is standard SwiftUI; but the diagram is 520 pt wide and moves when a column opens or closes.</li>
+      <li><b>A · Sidebar + inspector</b> — the controls sit beside the diagram, not over it, and it is standard SwiftUI; but the diagram is 520 pt wide and moves when a column opens or closes.</li>
       <li><b>C · Bottom sheet</b> — today's dock, made native: the diagram stays full size and still, but the sheet covers a corner while you edit, and docking it on iPad is custom.</li>
       <li><b>B · Floating panels</b> — keeps today's top controls; its card covers a 360 pt strip while open and shows nothing about a node when closed.</li>
       <li><b>D · Popovers</b> — cleanest diagram, but a popover closes when you touch the diagram, so you cannot move the camera while editing.</li>
