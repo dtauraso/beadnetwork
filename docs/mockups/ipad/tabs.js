@@ -13,7 +13,7 @@ const TAB_GROUPS = [
 ];
 
 const SUBTABS = {
-  "a-split.html": [["a-split.html", "The plan"], ["a-sides.html", "Sides: where the columns go"]],
+  "a-split.html": [["a-split.html", "The plan"], ["a-places.html", "Places: where the steps show"]],
 };
 
 function subOf(here) {

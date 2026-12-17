@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeadNetwork — iPad UI mockups · A places</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="tabs"></nav>
+<section class="mock">
+  <h2>A · Places: where the steps show<span class="badge any">variations of plan A</span></h2>
+  <p class="why">Plan A shows two things beside the diagram: the step tree and the open step. These
+    variations move them to other places on the screen. Steps run in order, so along the top or bottom
+    the tree becomes a timeline: a row of top steps, and under it the open top step's inner steps. Laid
+    wide, the open step puts its steppers and its links side by side, so all of it shows without
+    scrolling. A band along the top or bottom is a standard SwiftUI safe-area inset, which
+    keeps the diagram clear of it; hiding and resizing a band are ours to write, where a split view
+    gives them for free.</p>
+  <div class="shots">
+    <div class="shot">
+      <h3>1 · Sides — the plan as drawn</h3>
+      <p class="why">For comparison: tree left, open step right. Diagram 500 × 820 pt.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pSides"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>2 · Timeline along the top, open step along the bottom</h3>
+      <p class="why">Steps where the eye starts, controls where the hands rest. The diagram keeps the full
+      width: 1180 × 350 pt between the bands.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pTopBottom"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>3 · Both along the bottom</h3>
+      <p class="why">One band, as today's dock: the timeline over the open step. The top of the screen is
+      all diagram: 1180 × 426 pt.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pBottom"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>4 · Both along the top</h3>
+      <p class="why">One band under the toolbar: toolbar, timeline, open step, then the diagram below,
+      1180 × 350 pt. Everything you read sits together at the top.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pTop"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>5 · Timeline along the bottom, open step on the right</h3>
+      <p class="why">The open step keeps its tall inspector column; the tree becomes a strip under the
+      diagram. Diagram 800 × 718 pt, the largest here with both in view.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pBottomRight"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>6 · Timeline along the top, open step as a corner card</h3>
+      <p class="why">The diagram fills everything under the timeline, 1180 × 642 pt, and the open step
+      floats in a corner over it, 400 × 330 pt, with its links a scroll away. A card over the diagram is
+      custom, like plan B's.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="pCorner"></div></div></div>
+    </div>
+  </div>
+</section>
+<script src="tabs.js"></script>
+<script src="canvas.js"></script>
+<script src="steps.js"></script>
+<script src="parts.js"></script>
+<script src="frames/today.js"></script>
+<script src="frames/a-places.js"></script>
+<script src="frames/render.js"></script>
+</body>
+</html>
