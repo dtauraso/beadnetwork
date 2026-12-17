@@ -9,29 +9,31 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>B · Floating panels<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 3rd</span></h2>
+  <h2>B · Floating panels<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 2nd</span></h2>
   <div class="rank">
-    <h4>Why it ranks 3rd</h4>
+    <h4>Why it ranks 2nd</h4>
     <div class="cols">
       <div><span class="pro">For</span><ul>
+        <li>The card is today's step list: the tree with the open step's repeat, φ θ r and links inline
+          under its row, so the tree and the open step are in view together.</li>
         <li>Keeps today's top controls where they are: home top-left, scenes top-centre.</li>
         <li>The diagram gets the full screen and never moves; with the card closed only the top bars lie over it.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
-        <li>When the card is open it covers a 360 × 690 pt strip of the diagram — the same kind of problem
+        <li>When the card is open it covers a 380 × 690 pt strip of the diagram — the same kind of problem
           today's dock has, moved to the side.</li>
-        <li>The card shows nothing about a node unless it is fully open.</li>
+        <li>The open step's links push the later steps down, so steps 3 – 11 are a scroll away.</li>
         <li>The floating cards are custom, so resizing and pointer support are ours to write.</li>
       </ul></div>
     </div>
-    <p class="vs">Behind A because A gives the same card as a standard column beside the diagram instead
-      of a custom card over it. Behind C because C's small sheet shows the selected node in 96 pt, where
-      B's card must open fully. Ahead of D because the card stays in one place and stays open while you
+    <p class="vs">Behind A because A shows the same tree and open step in standard columns beside the
+      diagram instead of a custom card over it. Ahead of C because the tree and the open step share one
+      card, where C's sheet shows one or the other. Ahead of D because the card stays open while you
       pan and select.</p>
   </div>
   <p class="why"><b>The plan:</b> the diagram fills the whole screen and every control floats over
-    it on translucent cards. Scenes sit top-centre, overlays open as a popover, and Links / Network /
-    New are one floating card that opens and closes. The diagram never reflows.</p>
+    it on translucent cards. Scenes sit top-centre, overlays open as a popover, and the step tree,
+    with the open step inline, is one floating card that opens and closes. The diagram never reflows.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
@@ -40,15 +42,15 @@
     </div>
     <div class="shot">
       <h3>Touch</h3>
-      <p class="why">The card comes and goes with the selection, so the diagram is clear when nothing is selected.</p>
+      <p class="why">The card opens and closes from ▤ only; touching the diagram never moves it.</p>
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="bTouch"></div></div>
         <div class="notes"><ol>
-          <li><b>Tap</b> a node: the card opens on that node.</li>
+          <li><b>Tap</b> a node: dashed ring, and its links in the open step are lit in the card.</li>
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Swipe</b> a link row in the card: Reset / Delete.</li>
-          <li><b>Tap empty</b> diagram: the card closes. Two fingers pan and pinch.</li>
+          <li><b>▤</b> opens and closes the card; tapping a step in it opens that step. Two fingers pan and pinch.</li>
         </ol></div>
       </div>
     </div>
@@ -56,6 +58,7 @@
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
+<script src="steps.js"></script>
 <script src="parts.js"></script>
 <script src="frames/today.js"></script>
 <script src="frames/b.js"></script>

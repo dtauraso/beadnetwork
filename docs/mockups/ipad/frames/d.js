@@ -4,19 +4,19 @@ function popBar(stepsOn) {
     <span class="icon">⌂</span>
     <span class="seg"><span>ring</span><span>waves</span><span class="on">φ, θ</span><span>alpha</span></span>
     <span class="icon">◎</span><span class="icon">⤢</span>
-    <span class="btn ${stepsOn ? "fill" : ""}">Steps</span></div>`;
+    <span class="btn ${stepsOn ? "fill" : ""}" style="white-space:nowrap">${OPEN} ⌄</span></div>`;
 }
 
-FRAMES.dLand = () => `${status()}${canvasSVG({ sel: true })}${popBar()}
-    ${arrowTip(638, 290, "left")}
-    <div class="abs" style="left:660px;top:120px;z-index:65">${nodePopover({ w: 360 })}</div>`;
+FRAMES.dLand = () => `${status()}${canvasSVG({ sel: true, viewBox: "200 0 1180 820" })}${popBar(true)}
+    ${arrowTip(880, 96, "up")}
+    <div class="abs" style="left:700px;top:118px;z-index:65">${stepsPopover({ w: 400, h: 670 })}</div>`;
 
-FRAMES.dTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [300, 140] })}${popBar(true)}
-    ${arrowTip(836, 96, "up")}
-    <div class="abs" style="left:690px;top:118px;z-index:65">${stepsPopover()}</div>
+FRAMES.dTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [300, 140] })}${popBar()}
+    ${arrowTip(638, 290, "left")}
+    <div class="abs" style="left:660px;top:220px;z-index:65">${nodePopover({ w: 360 })}</div>
     <div class="abs" style="left:250px;top:450px">${nodeMenu()}</div>
-    ${finger(547, 300, 1, "Tap → node popover", "left")}
+    ${finger(547, 300, 1, "Tap → node 2's links in the open step", "left")}
     ${finger(470, 400, 2, "Hold → menu", "left")}
     ${finger(293, 137, 3, "Drag from port")}
-    ${finger(847, 70, 4, "Steps → step list", "left")}
+    ${finger(900, 112, 4, "Open step ⌄ → step tree", "left")}
     ${finger(1000, 700, 5, "Two fingers → pan, pinch", "left")}`;

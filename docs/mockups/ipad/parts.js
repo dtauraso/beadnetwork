@@ -4,20 +4,13 @@ function status(dark) {
     <span>◉ ≋ 100%</span></div>`;
 }
 
-const SCENES = [
-  ["◯", "ring", 4], ["∿", "waves", 6], ["φ", "φ, θ", 3], ["α", "alpha", 5],
-];
 
 function sidebar(active = "φ, θ") {
-  const rows = SCENES.map(([g, n, c]) =>
-    `<div class="sb-row ${n === active ? "on" : ""}"><span class="g">${g}</span>${n}
-      <span class="n">${c}</span></div>`).join("");
   return `<div style="height:34px"></div>
-    <div class="sb-h">Scenes</div>${rows}
-    <div class="sb-sec">Overlays</div>
-    <div class="sb-row"><span class="g">◎</span>Bead lines<span class="toggle on" style="transform:scale(.8)"></span></div>
-    <div class="sb-row"><span class="g">↗</span>Port arrows<span class="toggle on" style="transform:scale(.8)"></span></div>
-    <div class="sb-row"><span class="g">#</span>Node labels<span class="toggle" style="transform:scale(.8)"></span></div>`;
+    <div class="sb-row" style="margin-top:6px"><span class="g">φ</span><b>${active}</b>
+      <span class="n">scene ⌄</span></div>
+    <div class="sb-h" style="font-size:22px;padding-top:10px">Steps</div>
+    <div class="insp-pad" style="padding-top:0">${stepTree()}</div>`;
 }
 
 function linkRow(pair, turn, frac, vals, sel) {
@@ -34,47 +27,22 @@ function swipedRow() {
     <div class="act" style="background:#ff3b30">Delete</div></div>`;
 }
 
-function stepCard(opt = {}) {
-  const s = "";
-  const first = opt.swipe ? swipedRow() : linkRow("1 → 2", "−2φ −2θ +1r", 0.2, "2.50 0 3", true);
-  return `<div class="grp">
-    <div class="cell" style="justify-content:space-between">
-      <b>Step 1</b><span class="sub">press all 2 links</span></div>
-    <div class="cell"><span>Repeat</span><span class="spacer"></span>
-      <span class="stepper" style="${s}"><i>−</i><b>×50</b><i>+</i></span></div>
-    <div class="cell"><span>φ</span><span class="spacer"></span>
-      <span class="stepper"><i>−</i><b>φ·</b><i>+</i></span></div>
-    <div class="cell"><span>θ</span><span class="spacer"></span>
-      <span class="stepper"><i>−</i><b>θ·</b><i>+</i></span></div>
-    <div class="cell"><span>r</span><span class="spacer"></span>
-      <span class="stepper"><i>−</i><b>r·</b><i>+</i></span></div>
-  </div>
-  <div class="grp-h" style="display:flex">Links<span class="spacer"></span>φ&nbsp;&nbsp;θ&nbsp;&nbsp;r</div>
-  <div class="grp">
-    ${first}
-    ${linkRow("2 → 3", "not turned", 0.45, "5 0 3")}
-  </div>`;
+function tabsSeg(tab = "Links") {
+  return `<div class="seg wide" style="margin-bottom:14px">${["Links", "Network", "New"].map(t =>
+    `<span class="${t === tab ? "on" : ""}">${t}</span>`).join("")}</div>`;
 }
 
-function inspectorLinks(opt = {}) {
-  const tab = opt.tab || "Links";
-  const tabs = ["Links", "Network", "New"].map(t =>
-    `<span class="${t === tab ? "on" : ""}">${t}</span>`).join("");
-  return `<div class="insp-pad">
-    <div style="display:flex;align-items:center;gap:8px;margin:${opt.top ?? 34}px 0 12px">
-      <b style="font-size:20px">${opt.title || "Inspector"}</b><span class="spacer"></span>
-      <span class="btn">Frame</span></div>
-    <div class="seg wide" style="margin-bottom:14px">${tabs}</div>
-    <div class="grp">
-      <div class="cell"><span style="color:var(--label2)">▾</span><b>rotate 1, rotate2</b>
-        <span class="sub">3 steps</span><span class="chev">•••</span></div>
-    </div>
-    ${stepCard(opt)}
-    <div class="grp">
-      <div class="cell">Step 2<span class="chev">›</span></div>
-      <div class="cell">Step 3<span class="chev">›</span></div>
-      <div class="cell" style="color:var(--blue)">＋ Add step</div>
-    </div></div>`;
+function panelHead(title, top) {
+  return `<div style="display:flex;align-items:center;gap:8px;margin:${top ?? 34}px 0 12px">
+      <b style="font-size:20px">${title}</b><span class="spacer"></span><span class="btn">Frame</span></div>`;
+}
+
+function inspectorStep(opt = {}) {
+  return `<div class="insp-pad">${panelHead("Open step", opt.top)}${tabsSeg()}${openStep(opt)}</div>`;
+}
+
+function stepsPanel(opt = {}) {
+  return `<div class="insp-pad">${panelHead(opt.title || "Steps", opt.top)}${tabsSeg()}${stepTree(opt)}</div>`;
 }
 
 function overlaysPopover() {
@@ -110,19 +78,13 @@ function nodePopover(opt = {}) {
   return `<div class="float" style="width:${opt.w || 340}px;border-radius:16px;overflow:hidden;
     background:var(--grouped)"><div class="insp-pad">
     <div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px">
-      <span class="pill-label">2</span><b style="font-size:17px">Node 2 · φθ</b>
-      <span class="spacer"></span><span class="btn">Frame</span></div>
-    ${stepCard(opt)}</div></div>`;
+      <span class="pill-label">2</span><b style="font-size:17px">Node 2 in ${OPEN.split(" · ")[0]}</b></div>
+    ${stepLinks({ node: true })}</div></div>`;
 }
 
-function stepsPopover() {
-  return `<div class="float" style="width:330px;border-radius:16px;overflow:hidden;background:var(--grouped)">
-    <div class="insp-pad"><div class="seg wide" style="margin:2px 0 12px">
-      <span class="on">Links</span><span>Network</span><span>New</span></div>
-    <div class="grp">
-      <div class="cell"><b>rotate 1, rotate2</b><span class="sub">3 steps</span><span class="chev">›</span></div>
-      <div class="cell sel">Step 1<span class="sub">2 links · ×50</span><span class="chev">›</span></div>
-      <div class="cell">Step 2<span class="chev">›</span></div>
-      <div class="cell">Step 3<span class="chev">›</span></div>
-      <div class="cell" style="color:var(--blue)">＋ Add step</div></div></div></div>`;
+function stepsPopover(opt = {}) {
+  return `<div class="float" style="width:${opt.w || 380}px;height:${opt.h || 640}px;position:relative;
+    border-radius:16px;overflow:hidden;background:var(--grouped)">
+    <div class="insp-pad">${tabsSeg()}${stepTree({ inline: true })}</div>
+    ${scrollHint("steps 5 – 11 below — scroll ↓")}</div>`;
 }

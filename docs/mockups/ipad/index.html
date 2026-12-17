@@ -22,14 +22,15 @@
         diagram, both worked out for that plan. None of them designs for portrait.</li>
     </ul>
     <b style="display:block;margin-top:12px">Recommended order, and why</b>
-    <p style="margin:4px 0 6px;color:var(--label2)">Ranked by how much of the diagram you can see and
-      touch while you change a step, and by how much SwiftUI gives for free. No plan wins both ways:
-      A hides nothing but shrinks and moves the diagram; B and C keep it large and still but cover part of it.</p>
+    <p style="margin:4px 0 6px;color:var(--label2)">Every plan is built around the step tree, as
+      today's dock is: tapping a node lights its links in the open step and never retitles the panel.
+      Ranked by whether you can see the step tree and the open step while you watch the diagram, and by
+      how much SwiftUI gives for free.</p>
     <ol style="margin:0;padding-left:20px">
-      <li><b>A · Sidebar + inspector</b> — the controls sit beside the diagram, not over it, and it is standard SwiftUI; but the diagram is 520 pt wide and moves when a column opens or closes.</li>
-      <li><b>C · Bottom sheet</b> — today's dock, made native: the diagram stays full size and still, but the sheet covers a corner while you edit, and docking it on iPad is custom.</li>
-      <li><b>B · Floating panels</b> — keeps today's top controls; its card covers a 360 pt strip while open and shows nothing about a node when closed.</li>
-      <li><b>D · Popovers</b> — cleanest diagram, but a popover closes when you touch the diagram, so you cannot move the camera while editing.</li>
+      <li><b>A · Sidebar + inspector</b> — tree in the sidebar, open step in the inspector, both beside the diagram, and it is standard SwiftUI; but the diagram is 500 pt wide and moves when a column opens or closes.</li>
+      <li><b>B · Floating panels</b> — today's step list on one card, tree and open step together; it covers a 380 pt strip while open, and the card is custom.</li>
+      <li><b>C · Bottom sheet</b> — covers the least, but medium shows the open step or the tree, not both, and docking it on iPad is custom.</li>
+      <li><b>D · Popovers</b> — cleanest diagram, but the step popover closes when you touch the diagram, and open it covers the most.</li>
     </ol>
   </div>
 </header>

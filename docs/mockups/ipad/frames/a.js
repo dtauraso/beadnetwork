@@ -6,19 +6,20 @@ const tbSplit = `
 
 function splitShell(canvasOpt, inspOpt, extra = "") {
   return `${status()}
-    <div class="abs sidebar" style="left:0;top:0;bottom:0;width:280px">${sidebar()}</div>
-    <div class="abs" style="left:280px;right:380px;top:0;bottom:0;overflow:hidden">
+    <div class="abs sidebar" style="left:0;top:0;bottom:0;width:300px;overflow:hidden">${sidebar()}</div>
+    <div class="abs" style="left:300px;right:380px;top:0;bottom:0;overflow:hidden">
       ${canvasSVG({ sel: true, viewBox: "60 0 1060 820", ...canvasOpt })}
       <div class="abs mat" style="left:0;right:0;top:26px">${tbSplit}</div></div>
-    <div class="abs insp" style="right:0;top:0;bottom:0;width:380px">${inspectorLinks(inspOpt)}</div>
+    <div class="abs insp" style="right:0;top:0;bottom:0;width:380px">${inspectorStep(inspOpt)}</div>
     ${extra}`;
 }
 
 FRAMES.aLand = () => splitShell({}, {});
 
-FRAMES.aTouch = () => splitShell({ ghostEdge: [800, 120] }, { title: "Node 2", swipe: true }, `
-    <div class="abs" style="left:300px;top:450px">${nodeMenu()}</div>
-    ${finger(511, 300, 1, "Tap → inspector shows Node 2")}
-    ${finger(445, 400, 2, "Hold → menu", "left")}
-    ${finger(743, 116, 3, "Drag from port", "left")}
-    ${finger(1000, 462, 4, "Swipe row", "left")}`);
+FRAMES.aTouch = () => splitShell({ ghostEdge: [800, 120] }, { node: true, swipe: true }, `
+    <div class="abs" style="left:320px;top:450px">${nodeMenu()}</div>
+    ${finger(531, 300, 1, "Tap → node 2's links lit")}
+    ${finger(465, 400, 2, "Hold → menu", "left")}
+    ${finger(763, 116, 3, "Drag from port", "left")}
+    ${finger(930, 425, 4, "Swipe row", "left")}
+    ${finger(150, 376, 5, "Tap a step → it opens")}`);

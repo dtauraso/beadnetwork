@@ -9,36 +9,41 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>C · Bottom sheet<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 2nd</span></h2>
+  <h2>C · Bottom sheet<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 3rd</span></h2>
   <div class="rank">
-    <h4>Why it ranks 2nd</h4>
+    <h4>Why it ranks 3rd</h4>
     <div class="cols">
       <div><span class="pro">For</span><ul>
         <li>Keeps today's dock where it is, at the bottom, and keeps the diagram still: the sheet lies over it, as the dock now does.</li>
-        <li>The diagram gets the full screen. At small the sheet covers a 96 pt strip yet still shows the selected node's line.</li>
+        <li>Covers the least: at small the sheet is a 96 pt line that names the open step, its repeat and ▶ play.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
+        <li>Medium shows the open step or the step tree, not both: going to another step is ‹ Steps,
+          then a tap, and the open step is gone while you look at the tree.</li>
         <li>To change φ θ r or links you raise it to medium, and then it covers 420 × 440 pt of the lower
-          right of the diagram.</li>
-        <li>One more gesture (drag up) between selecting a node and changing it.</li>
-        <li>Medium holds one step's controls; the other steps and Add step are below it, a scroll away,
-          or in view only at large, which covers the full height.</li>
+          right of the diagram; the second link is already a scroll away.</li>
         <li>Custom on iPad: a standard SwiftUI sheet opens there as a centred modal card, not docked at the
           bottom, so a docked sheet you can touch past is ours to write, like B's cards.</li>
       </ul></div>
     </div>
-    <p class="vs">Behind A because editing covers part of the diagram and the sheet is custom, where A
-      is standard. Ahead of B because at small it still shows the selected node, where B's card has to
-      be fully open (360 pt) to show anything.</p>
+    <p class="vs">Behind A and B because they show the step tree and the open step together, where C's
+      sheet shows one or the other. Ahead of D because the sheet stays open while you pan and select,
+      and at small it still names the open step.</p>
   </div>
-  <p class="why"><b>The plan:</b> today's dock, made native. Links / Network / New live in one
-    Maps-style sheet that snaps between three heights — small (one line), medium and large. Scenes
-    and overlays sit in a floating bar at the top.</p>
+  <p class="why"><b>The plan:</b> today's dock, made native. The steps live in one Maps-style sheet
+    that snaps between three heights — small (the open step's line), medium and large. At medium it
+    shows the open step; ‹ Steps goes back to the tree. Scenes and overlays sit in a floating bar at
+    the top.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
-      <p class="why">The sheet at medium. Small shows only the selected node's line, so the diagram is nearly clear.</p>
+      <p class="why">The sheet at medium, on the open step. Small shows only the open step's line, so the diagram is nearly clear.</p>
       <div class="row"><div class="fit"><div class="ipad" data-frame="cLand"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>Step tree</h3>
+      <p class="why">‹ Steps at medium: the tree replaces the open step; tapping a step opens it and goes back.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="cTree"></div></div></div>
     </div>
     <div class="shot">
       <h3>Touch</h3>
@@ -46,11 +51,11 @@
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="cTouch"></div></div>
         <div class="notes"><ol>
-          <li><b>Tap</b> a node: the small sheet shows its line (step, links, repeat).</li>
+          <li><b>Tap</b> a node: dashed ring; its links in the open step are lit once the sheet is at medium.</li>
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Drag the grabber</b> up for medium or large; swipe link rows there for Reset / Delete.</li>
-          <li><b>Two fingers</b> pan and pinch.</li>
+          <li><b>‹ Steps</b> at medium: the step tree; tap a step to open it. Two fingers pan and pinch.</li>
         </ol></div>
       </div>
     </div>
@@ -58,6 +63,7 @@
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
+<script src="steps.js"></script>
 <script src="parts.js"></script>
 <script src="frames/today.js"></script>
 <script src="frames/c.js"></script>

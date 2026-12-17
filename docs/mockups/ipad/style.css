@@ -102,6 +102,15 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .cell .sub { color: var(--label2); font-size: 14px; }
 .cell .chev { margin-left: auto; color: #c4c4c7; }
 .cell.sel { background: rgba(0,122,255,0.10); }
+.cell.tree { gap: 6px; min-height: 40px; font-size: 15px; }
+.tree .tw { width: 14px; color: var(--label2); }
+.tree .tl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cell.search { color: var(--label2); background: rgba(118,118,128,0.12); border-radius: 10px; min-height: 36px; }
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label2); margin: 8px 2px; }
+.crumb > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb .btn, .cell .sub { white-space: nowrap; flex-shrink: 0; }
+.cell.head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inline-step { padding: 8px 8px 0 32px; background: rgba(0,122,255,0.05); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); flex: none; }
 .mono { font-variant-numeric: tabular-nums; }
 

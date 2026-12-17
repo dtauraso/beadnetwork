@@ -14,48 +14,52 @@
     <h4>Why it ranks 1st</h4>
     <div class="cols">
       <div><span class="pro">For</span><ul>
+        <li>The step tree and the open step are both on screen all the time: the tree in the sidebar,
+          the open step's repeat, φ θ r and links in the inspector. Picking another step is one tap.</li>
         <li>No panel lies over the diagram, so while you turn φ θ r every node and bead stays in view, uncovered.</li>
-        <li>Selecting a node changes what the inspector shows, never where it is.</li>
+        <li>Tapping a node lights its links in the open step; the inspector stays on the step.</li>
         <li>The least custom code of the four: a split view with an inspector is standard SwiftUI, and the
           system gives it column folding, a resizable inspector, pointer and keyboard support, and a
           sheet in place of the inspector when the app runs narrow (Split View, Slide Over).</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
-        <li>The diagram is smaller: 520 pt of 1180 wide with both columns open, against the full width in B and C.</li>
+        <li>The diagram is smaller: 500 pt of 1180 wide with both columns open, against the full width in B and C.</li>
         <li>Opening or closing a column resizes the diagram and moves it on screen — the movement the
           dock was changed to avoid when it was made to lie over the diagram.</li>
         <li>Every control moves from where it is today: scenes to the left, the dock to the right.</li>
       </ul></div>
     </div>
-    <p class="vs">Ahead of C, B and D because it is the least custom work and the only plan
-      where editing a step hides none of the diagram. The price is a smaller diagram that moves when a
-      column opens or closes; if a large, still diagram matters more, C ranks first.</p>
+    <p class="vs">Ahead of B, C and D because it is the only plan that shows the whole step tree and
+      the open step at once without covering the diagram, and it is the least custom work. The price is
+      a smaller diagram that moves when a column opens or closes; if a large, still diagram matters
+      more, B ranks first.</p>
   </div>
-  <p class="why"><b>The plan:</b> controls live in two columns that sit beside the diagram, not
-    over it. Scenes and overlays go in a left sidebar; Links / Network / New go in a right inspector.
-    The diagram is the middle column, full height.</p>
+  <p class="why"><b>The plan:</b> the steps are the navigation. The left sidebar holds the scene
+    picker and the step tree; the right inspector holds the open step with Links / Network / New.
+    The diagram is the middle column, full height, and shows the open step's nodes.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
       <p class="why">A three-column SwiftUI split view with an inspector column. Both side columns fold away from the toolbar for a full-bleed diagram.</p>
       <div class="row"><div class="fit"><div class="ipad" data-frame="aLand"></div></div></div>
       <div class="row" style="margin-top:14px"><div class="notes"><ul>
-        <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
+        <li><b>Sidebar:</b> scene picker, then the step tree as today's list has it: find a step, the
+          "showing" line with ▶ play, top steps with their inner steps, ••• menus on each row.</li>
         <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
-        <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 44 pt.</li>
+        <li><b>Inspector:</b> the open step: Links / Network / New, repeat and φ θ r steppers at 44 × 44 pt, and every link row.</li>
       </ul></div></div>
     </div>
     <div class="shot">
       <h3>Touch</h3>
-      <p class="why">While the inspector is open, touch only has to change what it shows.</p>
+      <p class="why">Touch never moves a panel: tapping the diagram lights rows, tapping the tree opens a step.</p>
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="aTouch"></div></div>
         <div class="notes"><ol>
-          <li><b>Tap</b> a node: dashed ring, inspector title becomes the node, its links listed.</li>
+          <li><b>Tap</b> a node: dashed ring, and its links in the open step are lit in the inspector.</li>
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Swipe</b> a link row in the inspector: Reset / Delete.</li>
-          <li><b>Two fingers</b> pan and pinch, as today.</li>
+          <li><b>Tap</b> a step in the tree: it opens; another top step loads its nodes into the diagram. Two fingers pan and pinch, as today.</li>
         </ol></div>
       </div>
     </div>
@@ -63,6 +67,7 @@
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
+<script src="steps.js"></script>
 <script src="parts.js"></script>
 <script src="frames/today.js"></script>
 <script src="frames/a.js"></script>

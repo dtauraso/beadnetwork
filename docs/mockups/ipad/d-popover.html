@@ -14,29 +14,30 @@
     <h4>Why it ranks 4th</h4>
     <div class="cols">
       <div><span class="pro">For</span><ul>
-        <li>The cleanest diagram: nothing on screen but the top bar until you touch a node.</li>
-        <li>Controls appear next to the node you are editing.</li>
+        <li>The cleanest diagram: nothing on screen but the top bar, which names the open step.</li>
+        <li>The popover holds today's whole step list, with the open step inline.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
         <li>A standard popover closes on any touch outside it, so you cannot pan, orbit or select another
           node while one is open.</li>
         <li>A popover that stays open while you pan would be custom, following its node by the node's
           position on screen every frame.</li>
-        <li>The step list and the node's controls are in two different popovers, so you cannot see the whole step while editing a link.</li>
-        <li>A popover covers the diagram next to the node, which is where you are looking.</li>
+        <li>You watch the diagram with the step tree closed: turning φ θ r and watching the beads
+          move cannot happen at the same time.</li>
+        <li>Open, the step popover covers 400 × 670 pt, more than any other plan's panel.</li>
       </ul></div>
     </div>
-    <p class="vs">Last because you cannot move the camera while editing a node, and the popover covers the
-      diagram around the node you are editing. Built with standard popovers it is less custom work than
+    <p class="vs">Last because the steps are only on screen while you are not touching the diagram,
+      and open they cover the most of it. Built with standard popovers it is less custom work than
       B or C; only a popover that stays open while you pan makes it the most custom of the four.</p>
   </div>
-  <p class="why"><b>The plan:</b> no panel at all. Touching the diagram is how you edit it: tap a
-    node and its links and step controls open in a popover pointing at it. The whole step list
-    opens from a Steps button in the one top bar. Close a popover and nothing covers the diagram.</p>
+  <p class="why"><b>The plan:</b> no panel at all. The top bar names the open step; tapping it opens
+    the step tree, with the open step inline, as a popover. Tapping a node opens a small popover with
+    that node's links in the open step. Close a popover and nothing covers the diagram.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
-      <p class="why">Node 2 tapped: its popover holds the step's repeat, φ θ r and its links.</p>
+      <p class="why">The open step's name tapped: the step tree, with step 1's repeat, φ θ r and links inline.</p>
       <div class="row"><div class="fit"><div class="ipad" data-frame="dLand"></div></div></div>
     </div>
     <div class="shot">
@@ -45,10 +46,10 @@
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="dTouch"></div></div>
         <div class="notes"><ol>
-          <li><b>Tap</b> a node: its popover opens, pointing at it.</li>
+          <li><b>Tap</b> a node: a popover with its links in the open step, pointing at it.</li>
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
-          <li><b>Steps</b> in the top bar: Links / Network / New and the step list, as a popover.</li>
+          <li><b>The open step's name</b> in the top bar: Links / Network / New and the step tree, as a popover.</li>
           <li><b>Two fingers</b> pan and pinch; touching the diagram first closes an open popover.</li>
         </ol></div>
       </div>
@@ -57,6 +58,7 @@
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
+<script src="steps.js"></script>
 <script src="parts.js"></script>
 <script src="frames/today.js"></script>
 <script src="frames/d.js"></script>
