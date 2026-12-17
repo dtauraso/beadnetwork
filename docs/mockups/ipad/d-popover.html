@@ -9,7 +9,22 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>D · Popovers on the diagram<span class="badge alt">plan 4 of 4 — pick one</span></h2>
+  <h2>D · Popovers on the diagram<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 4th</span></h2>
+  <div class="rank">
+    <h4>Why it ranks 4th</h4>
+    <div class="cols">
+      <div><span class="pro">For</span><ul>
+        <li>The cleanest diagram: nothing on screen but the top bar until you touch a node.</li>
+        <li>Controls appear next to the node you are editing.</li>
+      </ul></div>
+      <div><span class="con">Against</span><ul>
+        <li>A popover closes when you touch outside it, so you cannot pan or select while it is open.</li>
+        <li>The popover has to follow its node as the camera moves, which needs the node's position on screen every frame.</li>
+        <li>The step list and the node's controls are in two different popovers, so you cannot see the whole step while editing a link.</li>
+      </ul></div>
+    </div>
+    <p class="vs">Last because editing and looking at the diagram get in each other's way, and it is the most custom work of the four.</p>
+  </div>
   <p class="why"><b>The plan:</b> no panel at all. Touching the diagram is how you edit it: tap a
     node and its links and step controls open in a popover pointing at it. The whole step list
     opens from a Steps button in the one top bar. Close a popover and nothing covers the diagram.</p>

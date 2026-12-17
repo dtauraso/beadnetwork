@@ -4,10 +4,10 @@ const TAB_GROUPS = [
     label: "Plans — pick one of four",
     alt: true,
     tabs: [
-      ["a-split.html", "A · Sidebar + inspector"],
-      ["b-float.html", "B · Floating panels"],
-      ["c-sheet.html", "C · Bottom sheet"],
-      ["d-popover.html", "D · Popovers on the diagram"],
+      ["a-split.html", "A · Sidebar + inspector", "1st"],
+      ["b-float.html", "B · Floating panels", "3rd"],
+      ["c-sheet.html", "C · Bottom sheet", "2nd"],
+      ["d-popover.html", "D · Popovers on the diagram", "4th"],
     ],
   },
 ];
@@ -15,8 +15,9 @@ const TAB_GROUPS = [
 function renderTabs() {
   const here = location.pathname.split("/").pop() || "index.html";
   const groups = TAB_GROUPS.map(g => {
-    const tabs = g.tabs.map(([href, name]) =>
-      `<a href="${href}" class="tab ${href === here ? "on" : ""}">${name}</a>`).join(
+    const tabs = g.tabs.map(([href, name, rank]) =>
+      `<a href="${href}" class="tab ${href === here ? "on" : ""}">${name}${
+        rank ? `<span class="trank">${rank}</span>` : ""}</a>`).join(
       g.alt ? `<span class="or">or</span>` : "");
     return `<div class="tgroup ${g.alt ? "alt" : ""}">
       <div class="tlabel">${g.label}</div><div class="trow">${tabs}</div></div>`;

@@ -9,7 +9,22 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>B · Floating panels<span class="badge alt">plan 2 of 4 — pick one</span></h2>
+  <h2>B · Floating panels<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 3rd</span></h2>
+  <div class="rank">
+    <h4>Why it ranks 3rd</h4>
+    <div class="cols">
+      <div><span class="pro">For</span><ul>
+        <li>The smallest move from today: home top-left and scenes top-centre stay where they are.</li>
+        <li>With the card closed the diagram has the whole screen.</li>
+      </ul></div>
+      <div><span class="con">Against</span><ul>
+        <li>When the card is open it covers a 360 pt strip of the diagram — the same problem today's dock has, moved to the side.</li>
+        <li>The floating cards are custom, so resizing, portrait and pointer support are ours to write.</li>
+      </ul></div>
+    </div>
+    <p class="vs">Behind A because A gives the same card as a column beside the diagram instead of over
+      it. Behind C because C's sheet can shrink to one line. Ahead of D because every control stays in one known place.</p>
+  </div>
   <p class="why"><b>The plan:</b> the diagram fills the whole screen and every control floats over
     it on translucent cards. Scenes sit top-centre, overlays open as a popover, and Links / Network /
     New are one floating card that opens and closes. The diagram never reflows.</p>

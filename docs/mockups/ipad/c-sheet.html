@@ -9,7 +9,23 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>C · Bottom sheet<span class="badge alt">plan 3 of 4 — pick one</span></h2>
+  <h2>C · Bottom sheet<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 2nd</span></h2>
+  <div class="rank">
+    <h4>Why it ranks 2nd</h4>
+    <div class="cols">
+      <div><span class="pro">For</span><ul>
+        <li>Closest to today's dock, so the least to relearn.</li>
+        <li>At small the diagram is almost clear; you choose how much the sheet covers.</li>
+        <li>Sheet heights are a standard SwiftUI feature, and portrait works well (the sheet is full width).</li>
+      </ul></div>
+      <div><span class="con">Against</span><ul>
+        <li>To edit a step you raise it to medium, and then it covers the lower right of the diagram.</li>
+        <li>One more gesture (drag up) between selecting a node and changing it.</li>
+      </ul></div>
+    </div>
+    <p class="vs">Behind A because editing means covering part of the diagram. Ahead of B because it can
+      shrink to one line, and B's card cannot.</p>
+  </div>
   <p class="why"><b>The plan:</b> today's dock, made native. Links / Network / New live in one
     Maps-style sheet that snaps between three heights — small (one line), medium and large. Scenes
     and overlays sit in a floating bar at the top.</p>

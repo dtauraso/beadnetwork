@@ -9,7 +9,23 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>A · Sidebar + inspector<span class="badge alt">plan 1 of 4 — pick one</span><span class="badge rec">recommended</span></h2>
+  <h2>A · Sidebar + inspector<span class="badge alt">one of four plans — pick one</span><span class="badge rec">ranked 1st · recommended</span></h2>
+  <div class="rank" style="border-left-color:#34c759">
+    <h4>Why it ranks 1st</h4>
+    <div class="cols">
+      <div><span class="pro">For</span><ul>
+        <li>Nothing ever covers the diagram, so you can turn φ θ r and watch the beads at the same time.</li>
+        <li>Every control is always in the same place; nothing opens, closes or moves when you select.</li>
+        <li>It is the standard SwiftUI iPad layout (split view + inspector), so the system gives it
+          resizing, collapsing, keyboard and pointer support, and portrait, for little code.</li>
+      </ul></div>
+      <div><span class="con">Against</span><ul>
+        <li>The diagram is narrower — about 520 pt of 1180 with both columns open (folding them gives it all back).</li>
+        <li>The biggest change from today's layout to get used to.</li>
+      </ul></div>
+    </div>
+    <p class="vs">Ahead of C, B and D because it is the only plan where editing a step never hides part of the diagram.</p>
+  </div>
   <p class="why"><b>The plan:</b> controls live in two columns that sit beside the diagram, never
     over it. Scenes and overlays go in a left sidebar; Links / Network / New go in a right inspector.
     The diagram is the middle column and always gets the full height.</p>
