@@ -5,8 +5,8 @@ const TAB_GROUPS = [
     alt: true,
     tabs: [
       ["a-split.html", "A · Sidebar + inspector", "1st"],
-      ["b-float.html", "B · Floating panels", "3rd"],
       ["c-sheet.html", "C · Bottom sheet", "2nd"],
+      ["b-float.html", "B · Floating panels", "3rd"],
       ["d-popover.html", "D · Popovers on the diagram", "4th"],
     ],
   },
