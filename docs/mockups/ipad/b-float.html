@@ -17,23 +17,24 @@
         <li>The card is today's step list: the tree with the open step's repeat, φ θ r and links inline
           under its row, so the tree and the open step are in view together.</li>
         <li>Keeps today's top controls where they are: home top-left, scenes top-centre.</li>
-        <li>The diagram gets the full screen and never moves; with the card closed only the top bars lie over it.</li>
+        <li>The diagram gets the full screen; with the card closed only the top bars lie over it.</li>
+        <li>What the card covers is never lost: two fingers move the diagram out from under it while the card stays open.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
         <li>When the card is open it covers a 380 × 690 pt strip of the diagram — the same kind of problem
-          today's dock has, moved to the side.</li>
+          today's dock has, moved to the side; you move the diagram to see under it.</li>
         <li>The open step's links push the later steps down, so steps 3 – 11 are a scroll away.</li>
         <li>The floating cards are custom, so resizing and pointer support are ours to write.</li>
       </ul></div>
     </div>
     <p class="vs">Behind A because A shows the same tree and open step in standard columns beside the
       diagram instead of a custom card over it. Ahead of C because the tree and the open step share one
-      card, where C's sheet shows one or the other. Ahead of D because the card stays open while you
-      pan and select.</p>
+      card, where C's sheet shows one or the other. Ahead of D because it is one card in one
+      place, where D needs popovers built to stay open and follow their nodes.</p>
   </div>
   <p class="why"><b>The plan:</b> the diagram fills the whole screen and every control floats over
     it on translucent cards. Scenes sit top-centre, overlays open as a popover, and the step tree,
-    with the open step inline, is one floating card that opens and closes. The diagram never reflows.</p>
+    with the open step inline, is one floating card that opens and closes. Two fingers move the diagram under it.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
@@ -42,7 +43,7 @@
     </div>
     <div class="shot">
       <h3>Touch</h3>
-      <p class="why">The card opens and closes from ▤ only; touching the diagram never moves it.</p>
+      <p class="why">The card opens and closes from ▤ only; touching the diagram never closes it.</p>
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="bTouch"></div></div>
         <div class="notes"><ol>
@@ -50,7 +51,7 @@
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Swipe</b> a link row in the card: Reset / Delete.</li>
-          <li><b>▤</b> opens and closes the card; tapping a step in it opens that step. Two fingers pan and pinch.</li>
+          <li><b>▤</b> opens and closes the card; tapping a step in it opens that step. Two fingers move and pinch the diagram, card open or closed.</li>
         </ol></div>
       </div>
     </div>

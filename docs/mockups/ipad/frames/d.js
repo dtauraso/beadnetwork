@@ -19,4 +19,4 @@ FRAMES.dTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [300, 140]
     ${finger(470, 400, 2, "Hold → menu", "left")}
     ${finger(293, 137, 3, "Drag from port")}
     ${finger(900, 112, 4, "Open step ⌄ → step tree", "left")}
-    ${finger(1000, 700, 5, "Two fingers → pan, pinch", "left")}`;
+    ${finger(1000, 700, 5, "Two fingers → move diagram", "left")}`;

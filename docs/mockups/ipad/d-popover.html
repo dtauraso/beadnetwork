@@ -18,22 +18,20 @@
         <li>The popover holds today's whole step list, with the open step inline.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
-        <li>A standard popover closes on any touch outside it, so you cannot pan, orbit or select another
-          node while one is open.</li>
-        <li>A popover that stays open while you pan would be custom, following its node by the node's
-          position on screen every frame.</li>
-        <li>You watch the diagram with the step tree closed: turning φ θ r and watching the beads
-          move cannot happen at the same time.</li>
+        <li>A standard popover closes on any touch outside it, so moving the diagram would close it.
+          Popovers that stay open while you move the diagram are custom, and the node popover has to
+          follow its node by the node's position on screen every frame: the most custom of the four.</li>
         <li>Open, the step popover covers 400 × 670 pt, more than any other plan's panel.</li>
+        <li>The node popover covers the diagram right beside the node, which is where you are looking.</li>
       </ul></div>
     </div>
-    <p class="vs">Last because the steps are only on screen while you are not touching the diagram,
-      and open they cover the most of it. Built with standard popovers it is less custom work than
-      B or C; only a popover that stays open while you pan makes it the most custom of the four.</p>
+    <p class="vs">Last because moving the diagram with a popover open takes the most custom work of the
+      four, and open the popovers cover the most of it, right where you are looking.</p>
   </div>
   <p class="why"><b>The plan:</b> no panel at all. The top bar names the open step; tapping it opens
     the step tree, with the open step inline, as a popover. Tapping a node opens a small popover with
-    that node's links in the open step. Close a popover and nothing covers the diagram.</p>
+    that node's links in the open step. Both stay open while two fingers move the diagram; close a
+    popover and nothing covers the diagram.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
@@ -50,7 +48,7 @@
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>The open step's name</b> in the top bar: Links / Network / New and the step tree, as a popover.</li>
-          <li><b>Two fingers</b> pan and pinch; touching the diagram first closes an open popover.</li>
+          <li><b>Two fingers</b> move and pinch the diagram; an open popover stays open, the node popover following its node.</li>
         </ol></div>
       </div>
     </div>
