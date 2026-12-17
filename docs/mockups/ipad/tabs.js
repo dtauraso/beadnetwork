@@ -1,19 +1,13 @@
 const TAB_GROUPS = [
   { label: "Now", tabs: [["index.html", "Today"]] },
   {
-    label: "Layout — pick one of three",
+    label: "Plans — pick one of four",
     alt: true,
     tabs: [
       ["a-split.html", "A · Sidebar + inspector"],
       ["b-float.html", "B · Floating panels"],
       ["c-sheet.html", "C · Bottom sheet"],
-    ],
-  },
-  {
-    label: "Works with any layout",
-    tabs: [
-      ["d-touch.html", "D · Touch"],
-      ["e-portrait.html", "E · Portrait"],
+      ["d-popover.html", "D · Popovers on the diagram"],
     ],
   },
 ];

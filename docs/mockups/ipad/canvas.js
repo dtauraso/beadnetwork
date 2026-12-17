@@ -32,10 +32,11 @@ function canvasSVG(opt = {}) {
     ? `<circle cx="${n2[0]}" cy="${n2[1]}" r="${r + 22}" fill="none" stroke="#007aff"
          stroke-width="4" stroke-dasharray="10 8"/>`
     : "";
+  const [gx, gy] = Array.isArray(opt.ghostEdge) ? opt.ghostEdge : [1010, 470];
   const ghost = opt.ghostEdge
-    ? `<path d="M ${n2[0] + 70} ${n2[1] + 60} Q 900 300 1010 470" fill="none" stroke="#007aff"
-         stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>
-       <circle cx="1010" cy="470" r="10" fill="#007aff"/>`
+    ? `<path d="M ${n2[0] + 78} ${n2[1] + 43} Q ${(n2[0] + gx) / 2 + 60} ${Math.min(n2[1], gy) - 20} ${gx} ${gy}"
+         fill="none" stroke="#007aff" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>
+       <circle cx="${gx}" cy="${gy}" r="10" fill="#007aff"/>`
     : "";
   return `<svg class="cv" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">
     <rect x="-2000" y="-2000" width="5000" height="5000" fill="#fafafa"/>

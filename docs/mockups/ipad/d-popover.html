@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeadNetwork — iPad UI mockups · D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="tabs"></nav>
+<section class="mock">
+  <h2>D · Popovers on the diagram<span class="badge alt">plan 4 of 4 — pick one</span></h2>
+  <p class="why"><b>The plan:</b> no panel at all. Touching the diagram is how you edit it: tap a
+    node and its links and step controls open in a popover pointing at it. The whole step list
+    opens from a Steps button in the one top bar. Close a popover and nothing covers the diagram.</p>
+  <div class="shots">
+    <div class="shot">
+      <h3>Landscape</h3>
+      <p class="why">Node 2 tapped: its popover holds the step's repeat, φ θ r and its links.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="dLand"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>Touch</h3>
+      <p class="why">Grew out of the touch ideas: when gestures carry the editing, the panel is not needed.</p>
+      <div class="row">
+        <div class="fit" data-side="1"><div class="ipad" data-frame="dTouch"></div></div>
+        <div class="notes"><ol>
+          <li><b>Tap</b> a node: its popover opens, pointing at it.</li>
+          <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
+          <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
+          <li><b>Steps</b> in the top bar: Links / Network / New and the step list, as a popover.</li>
+          <li><b>Two fingers</b> pan and pinch; an open popover follows its node.</li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="shot">
+      <h3>Portrait</h3>
+      <p class="why">Same as landscape; the popover opens below the node when there is more room there.</p>
+      <div class="row"><div class="fit" data-max=".55"><div class="ipad portrait" data-frame="dPort"></div></div></div>
+    </div>
+  </div>
+</section>
+<script src="tabs.js"></script>
+<script src="canvas.js"></script>
+<script src="parts.js"></script>
+<script src="frames/today.js"></script>
+<script src="frames/d.js"></script>
+<script src="frames/render.js"></script>
+</body>
+</html>

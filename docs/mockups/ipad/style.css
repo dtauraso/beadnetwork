@@ -71,7 +71,7 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 
 .seg {
   display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(118,118,128,0.14);
-  font-size: 13px; font-weight: 500;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
 }
 .seg span { padding: 6px 14px; border-radius: 7px; }
 .seg span.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
@@ -162,3 +162,11 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .badge.alt { background: #fff1de; color: #c46a00; }
 .badge.any { background: #e3f0ff; color: #0060d0; }
 .badge.rec { background: #e2f7e7; color: #1e8e3e; }
+.touch { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,149,0,0.85);
+  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); color: #fff; font-weight: 700;
+  display: grid; place-items: center; font-size: 15px; }
+.tnote { white-space: nowrap; background: #1c1c1e; color: #fff; font-size: 13px; padding: 4px 9px;
+  border-radius: 8px; }
+.shots { display: flex; flex-direction: column; gap: 34px; }
+.shot h3 { margin: 0 0 4px; font-size: 17px; }
+.shot .why { margin-bottom: 12px; }

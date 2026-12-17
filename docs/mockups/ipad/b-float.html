@@ -9,19 +9,42 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>B · Floating panels<span class="badge alt">layout · alternative 2 of 3</span></h2>
-  <p class="why">Canvas full-bleed under everything, Freeform-style. Controls float on material
-    cards; the inspector is a floating card that can be dismissed. Overlays open as a popover.
-    Instead of A and C.</p>
-  <div class="row"><div class="fit"><div class="ipad" data-frame="float"></div></div></div>
-  <div class="row" style="margin-top:14px"><div class="notes"><ul>
-    <li>Keeps today's spatial layout (home top-left, scenes top-centre) so it is the smallest move.</li>
-    <li>The panel covers part of the diagram; the diagram does not reflow under it (same rule as the dock now).</li>
-  </ul></div></div>
+  <h2>B · Floating panels<span class="badge alt">plan 2 of 4 — pick one</span></h2>
+  <p class="why"><b>The plan:</b> the diagram fills the whole screen and every control floats over
+    it on translucent cards. Scenes sit top-centre, overlays open as a popover, and Links / Network /
+    New are one floating card that opens and closes. The diagram never reflows.</p>
+  <div class="shots">
+    <div class="shot">
+      <h3>Landscape</h3>
+      <p class="why">Keeps today's spatial layout (home top-left, scenes top-centre), so it is the smallest move from today.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="bLand"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>Touch</h3>
+      <p class="why">The card comes and goes with the selection, so the diagram is clear when nothing is selected.</p>
+      <div class="row">
+        <div class="fit" data-side="1"><div class="ipad" data-frame="bTouch"></div></div>
+        <div class="notes"><ol>
+          <li><b>Tap</b> a node: the card opens on that node.</li>
+          <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
+          <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
+          <li><b>Swipe</b> a link row in the card: Reset / Delete.</li>
+          <li><b>Tap empty</b> diagram: the card closes. Two fingers pan and pinch.</li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="shot">
+      <h3>Portrait</h3>
+      <p class="why">The bars merge into one top bar, and the card moves to the bottom at full width, still floating.</p>
+      <div class="row"><div class="fit" data-max=".55"><div class="ipad portrait" data-frame="bPort"></div></div></div>
+    </div>
+  </div>
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
 <script src="parts.js"></script>
-<script src="frames.js"></script>
+<script src="frames/today.js"></script>
+<script src="frames/b.js"></script>
+<script src="frames/render.js"></script>
 </body>
 </html>

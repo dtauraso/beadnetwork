@@ -9,15 +9,42 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>C · Bottom sheet with detents<span class="badge alt">layout · alternative 3 of 3</span></h2>
-  <p class="why">The closest to today's dock, made native: a Maps-style card that snaps between
-    small, medium and large. Small shows only the step group title, so the diagram is nearly
-    unobstructed. Instead of A and B.</p>
-  <div class="row"><div class="fit"><div class="ipad" data-frame="sheet"></div></div></div>
+  <h2>C · Bottom sheet<span class="badge alt">plan 3 of 4 — pick one</span></h2>
+  <p class="why"><b>The plan:</b> today's dock, made native. Links / Network / New live in one
+    Maps-style sheet that snaps between three heights — small (one line), medium and large. Scenes
+    and overlays sit in a floating bar at the top.</p>
+  <div class="shots">
+    <div class="shot">
+      <h3>Landscape</h3>
+      <p class="why">The sheet at medium. Small shows only the selected node's line, so the diagram is nearly clear.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="cLand"></div></div></div>
+    </div>
+    <div class="shot">
+      <h3>Touch</h3>
+      <p class="why">Selecting never covers the diagram: the sheet stays at small until it is dragged up.</p>
+      <div class="row">
+        <div class="fit" data-side="1"><div class="ipad" data-frame="cTouch"></div></div>
+        <div class="notes"><ol>
+          <li><b>Tap</b> a node: the small sheet shows its line (step, links, repeat).</li>
+          <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
+          <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
+          <li><b>Drag the grabber</b> up for medium or large; swipe link rows there for Reset / Delete.</li>
+          <li><b>Two fingers</b> pan and pinch.</li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="shot">
+      <h3>Portrait</h3>
+      <p class="why">The sheet spans the full width — this is where the plan is most like today's dock.</p>
+      <div class="row"><div class="fit" data-max=".55"><div class="ipad portrait" data-frame="cPort"></div></div></div>
+    </div>
+  </div>
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
 <script src="parts.js"></script>
-<script src="frames.js"></script>
+<script src="frames/today.js"></script>
+<script src="frames/c.js"></script>
+<script src="frames/render.js"></script>
 </body>
 </html>

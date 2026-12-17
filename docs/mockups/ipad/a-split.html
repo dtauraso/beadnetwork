@@ -9,22 +9,51 @@
 <body>
 <nav id="tabs"></nav>
 <section class="mock">
-  <h2>A · Sidebar + inspector<span class="badge alt">layout · alternative 1 of 3</span><span class="badge rec">recommended</span></h2>
-  <p class="why">A three-column SwiftUI split view with an inspector column.
-    Scenes and overlays live in the sidebar; the dock's Links/Network/New become the inspector.
-    The diagram gets the full height. Both side columns fold away for a full-bleed canvas.
-    Instead of B and C.</p>
-  <div class="row"><div class="fit"><div class="ipad" data-frame="split"></div></div></div>
-  <div class="row" style="margin-top:14px"><div class="notes"><ul>
-    <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
-    <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
-    <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 36 pt.</li>
-    <li><b>Selection follows the canvas:</b> the selected node gets a dashed ring and its links are highlighted in the list.</li>
-  </ul></div></div>
+  <h2>A · Sidebar + inspector<span class="badge alt">plan 1 of 4 — pick one</span><span class="badge rec">recommended</span></h2>
+  <p class="why"><b>The plan:</b> controls live in two columns that sit beside the diagram, never
+    over it. Scenes and overlays go in a left sidebar; Links / Network / New go in a right inspector.
+    The diagram is the middle column and always gets the full height.</p>
+  <div class="shots">
+    <div class="shot">
+      <h3>Landscape</h3>
+      <p class="why">A three-column SwiftUI split view with an inspector column. Both side columns fold away from the toolbar for a full-bleed diagram.</p>
+      <div class="row"><div class="fit"><div class="ipad" data-frame="aLand"></div></div></div>
+      <div class="row" style="margin-top:14px"><div class="notes"><ul>
+        <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
+        <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
+        <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 36 pt.</li>
+      </ul></div></div>
+    </div>
+    <div class="shot">
+      <h3>Touch</h3>
+      <p class="why">The inspector is always there, so touch only has to change what it shows.</p>
+      <div class="row">
+        <div class="fit" data-side="1"><div class="ipad" data-frame="aTouch"></div></div>
+        <div class="notes"><ol>
+          <li><b>Tap</b> a node: dashed ring, inspector title becomes the node, its links listed.</li>
+          <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
+          <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
+          <li><b>Swipe</b> a link row in the inspector: Reset / Delete.</li>
+          <li><b>Two fingers</b> pan and pinch; one finger never moves the camera.</li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="shot">
+      <h3>Portrait</h3>
+      <p class="why">Too narrow for three columns: the inspector drops under the diagram as a
+        resizable sheet, and the sidebar slides over from the left when its button is tapped.</p>
+      <div class="row" style="gap:24px">
+        <div class="fit" data-max=".55"><div class="ipad portrait" data-frame="aPort"></div></div>
+        <div class="fit" data-max=".55"><div class="ipad portrait" data-frame="aPortSide"></div></div>
+      </div>
+    </div>
+  </div>
 </section>
 <script src="tabs.js"></script>
 <script src="canvas.js"></script>
 <script src="parts.js"></script>
-<script src="frames.js"></script>
+<script src="frames/today.js"></script>
+<script src="frames/a.js"></script>
+<script src="frames/render.js"></script>
 </body>
 </html>
