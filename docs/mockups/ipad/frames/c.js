@@ -12,11 +12,17 @@ const smallSheet = `<div class="insp-pad"><div class="grp" style="margin:0">
   <div class="cell"><span class="pill-label">2</span><b>Node 2</b>
     <span class="sub">step 1 · 2 links · ×50</span><span class="chev">⌃</span></div></div></div>`;
 
-FRAMES.cLand = () => `${status()}${canvasSVG({ sel: true, viewBox: "-100 -40 1180 820" })}${sheetBar}
-    ${sheet("right:24px;bottom:0;width:420px;height:440px", inspectorLinks({ top: 0 }))}
+const scrollHint = `
+  <div class="abs" style="right:3px;top:44px;width:3px;height:150px;border-radius:2px;background:rgba(60,60,67,0.35)"></div>
+  <div class="abs" style="left:0;right:0;bottom:0;height:64px;display:flex;align-items:flex-end;justify-content:center;
+    padding-bottom:10px;font-size:13px;font-weight:600;color:var(--label2);
+    background:linear-gradient(rgba(242,242,247,0),rgba(242,242,247,1) 60%)">Step 2 · Step 3 · Add step — scroll ↓</div>`;
+
+FRAMES.cLand =() => `${status()}${canvasSVG({ sel: true, viewBox: "-100 -40 1180 820" })}${sheetBar}
+    ${sheet("right:24px;bottom:0;width:420px;height:440px", inspectorLinks({ top: 0 }) + scrollHint)}
     <div class="abs mat float" style="right:460px;bottom:30px;display:flex;flex-direction:column;gap:6px;
       font-size:12px;color:var(--label2);text-align:right;padding:10px 12px;border-radius:10px">
-      <span>small · 90 pt — node line only</span><b style="color:var(--blue)">medium · 440 pt ◀</b>
+      <span>small · 96 pt — node line only</span><b style="color:var(--blue)">medium · 440 pt ◀</b>
       <span>large · full height</span></div>`;
 
 FRAMES.cTouch = () => `${status()}${canvasSVG({ sel: true, ghostEdge: [820, 140], viewBox: "-100 -40 1180 820" })}
