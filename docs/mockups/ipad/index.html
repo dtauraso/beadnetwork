@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeadNetwork — iPad UI mockups</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="page">
+  <h1>BeadNetwork on iPad — UI mockups</h1>
+  <p>The editor today carries the Go+TS web layout over unchanged: small dark buttons, a dock that
+    takes the bottom third, two rows of tabs. These mockups keep the diagram exactly as drawn and
+    move the chrome to iPad idioms — sidebar, inspector, popovers, sheets, 44 pt targets, touch
+    gestures. Every frame is a 1180 × 820 pt iPad Air in landscape unless marked.</p>
+  <nav class="toc">
+    <a href="#today">0 · Today</a><a href="#split">A · Sidebar + inspector</a>
+    <a href="#float">B · Floating panels</a><a href="#sheet">C · Bottom sheet</a>
+    <a href="#touch">D · Touch on the diagram</a><a href="#portrait">E · Portrait</a>
+  </nav>
+</header>
+
+<section class="mock" id="today">
+  <h2>0 · Today</h2>
+  <p class="why">The current screen, redrawn, with what an iPad-native pass would change.</p>
+  <div class="row">
+    <div class="fit" data-side="1"><div class="ipad" data-frame="today"></div></div>
+    <div class="notes"><ol>
+      <li><b>36 pt dark squares</b> for home and dock — below the 44 pt touch target, and dark chrome on a light canvas.</li>
+      <li><b>Scene picker</b> is a custom dark segmented bar; on iPad it is navigation (sidebar or a system segmented control).</li>
+      <li><b>The dock</b> takes ~37 % of the height and the diagram shifts behind it.</li>
+      <li><b>Two tab rows</b> (Overlays/Links, then Links/Network/New), tiny steppers, <code>•••</code> menus.</li>
+      <li><b>Edge tab ‹</b> for a right panel — a hidden affordance; an inspector button says it plainly.</li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="mock" id="split">
+  <h2>A · Sidebar + inspector <small style="color:#34c759">recommended</small></h2>
+  <p class="why">A three-column SwiftUI split view with an inspector column.
+    Scenes and overlays live in the sidebar; the dock's Links/Network/New become the inspector.
+    The diagram gets the full height. Both side columns fold away for a full-bleed canvas.</p>
+  <div class="row"><div class="fit"><div class="ipad" data-frame="split"></div></div></div>
+  <div class="row" style="margin-top:14px"><div class="notes"><ul>
+    <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
+    <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
+    <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 36 pt.</li>
+    <li><b>Selection follows the canvas:</b> the selected node gets a dashed ring and its links are highlighted in the list.</li>
+  </ul></div></div>
+</section>
+
+<section class="mock" id="float">
+  <h2>B · Floating panels</h2>
+  <p class="why">Canvas full-bleed under everything, Freeform-style. Controls float on material
+    cards; the inspector is a floating card that can be dismissed. Overlays open as a popover.</p>
+  <div class="row"><div class="fit"><div class="ipad" data-frame="float"></div></div></div>
+  <div class="row" style="margin-top:14px"><div class="notes"><ul>
+    <li>Keeps today's spatial layout (home top-left, scenes top-centre) so it is the smallest move.</li>
+    <li>The panel covers part of the diagram; the diagram does not reflow under it (same rule as the dock now).</li>
+  </ul></div></div>
+</section>
+
+<section class="mock" id="sheet">
+  <h2>C · Bottom sheet with detents</h2>
+  <p class="why">The closest to today's dock, made native: a Maps-style card that snaps between
+    small, medium and large. Small shows only the step group title, so the diagram is nearly unobstructed.</p>
+  <div class="row"><div class="fit"><div class="ipad" data-frame="sheet"></div></div></div>
+</section>
+
+<section class="mock" id="touch">
+  <h2>D · Touch on the diagram</h2>
+  <p class="why">Applies to any of A–C. Gestures that replace buttons and <code>•••</code> menus.</p>
+  <div class="row">
+    <div class="fit" data-side="1"><div class="ipad" data-frame="touch"></div></div>
+    <div class="notes"><ul>
+      <li><b>Tap</b> a node — select it; the inspector shows it.</li>
+      <li><b>Long-press</b> a node — context menu: Inspect, Connect, Change kind, Duplicate, Delete.</li>
+      <li><b>Drag from a port</b> — a dotted edge follows the finger; drop on a node to link.</li>
+      <li><b>Swipe</b> a link row — Reset / Delete, instead of <code>•••</code>.</li>
+      <li><b>Two fingers</b> pan and pinch the camera; one finger never moves the camera.</li>
+      <li><b>Pencil</b> (later) — draw an edge between nodes.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="mock" id="portrait">
+  <h2>E · Portrait</h2>
+  <p class="why">Layout A in portrait: the sidebar collapses to an overlay, the inspector becomes
+    a resizable sheet under the diagram.</p>
+  <div class="row"><div class="fit"><div class="ipad portrait" data-frame="portrait"></div></div></div>
+</section>
+
+<script src="canvas.js"></script>
+<script src="parts.js"></script>
+<script src="frames.js"></script>
+</body>
+</html>
