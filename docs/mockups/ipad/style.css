@@ -142,3 +142,23 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .menu .danger { color: #ff3b30; }
 .swipe { display: flex; }
 .swipe .act { width: 78px; display: grid; place-items: center; color: #fff; font-size: 14px; }
+
+#tabs { position: sticky; top: 0; z-index: 100; background: rgba(233,233,238,0.92);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--sep); }
+.tbar { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 22px;
+  align-items: flex-end; flex-wrap: wrap; }
+.tbrand { font-size: 15px; margin-right: 6px; padding-bottom: 7px; }
+.tgroup { display: flex; flex-direction: column; gap: 4px; }
+.tlabel { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--label2); }
+.tgroup.alt { padding: 4px 8px 6px; border: 1.5px dashed #ff9500; border-radius: 12px; }
+.tgroup.alt .tlabel { color: #c46a00; font-weight: 600; }
+.trow { display: flex; gap: 6px; align-items: center; }
+.tab { padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--label);
+  text-decoration: none; font-size: 13px; border: 1px solid var(--sep); }
+.tab.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.or { font-size: 12px; color: #c46a00; font-style: italic; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; vertical-align: middle; margin-left: 8px; }
+.badge.alt { background: #fff1de; color: #c46a00; }
+.badge.any { background: #e3f0ff; color: #0060d0; }
+.badge.rec { background: #e2f7e7; color: #1e8e3e; }

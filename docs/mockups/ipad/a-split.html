@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeadNetwork — iPad UI mockups · A</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="tabs"></nav>
+<section class="mock">
+  <h2>A · Sidebar + inspector<span class="badge alt">layout · alternative 1 of 3</span><span class="badge rec">recommended</span></h2>
+  <p class="why">A three-column SwiftUI split view with an inspector column.
+    Scenes and overlays live in the sidebar; the dock's Links/Network/New become the inspector.
+    The diagram gets the full height. Both side columns fold away for a full-bleed canvas.
+    Instead of B and C.</p>
+  <div class="row"><div class="fit"><div class="ipad" data-frame="split"></div></div></div>
+  <div class="row" style="margin-top:14px"><div class="notes"><ul>
+    <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
+    <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
+    <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 36 pt.</li>
+    <li><b>Selection follows the canvas:</b> the selected node gets a dashed ring and its links are highlighted in the list.</li>
+  </ul></div></div>
+</section>
+<script src="tabs.js"></script>
+<script src="canvas.js"></script>
+<script src="parts.js"></script>
+<script src="frames.js"></script>
+</body>
+</html>
