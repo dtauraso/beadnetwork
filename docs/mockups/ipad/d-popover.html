@@ -18,12 +18,17 @@
         <li>Controls appear next to the node you are editing.</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
-        <li>A popover closes when you touch outside it, so you cannot pan or select while it is open.</li>
-        <li>The popover has to follow its node as the camera moves, which needs the node's position on screen every frame.</li>
+        <li>A standard popover closes on any touch outside it, so you cannot pan, orbit or select another
+          node while one is open.</li>
+        <li>A popover that stays open while you pan would be custom, following its node by the node's
+          position on screen every frame.</li>
         <li>The step list and the node's controls are in two different popovers, so you cannot see the whole step while editing a link.</li>
+        <li>A popover covers the diagram next to the node, which is where you are looking.</li>
       </ul></div>
     </div>
-    <p class="vs">Last because editing and looking at the diagram get in each other's way, and it is the most custom work of the four.</p>
+    <p class="vs">Last because you cannot move the camera while editing a node, and the popover covers the
+      diagram around the node you are editing. Built with standard popovers it is less custom work than
+      B or C; only a popover that stays open while you pan makes it the most custom of the four.</p>
   </div>
   <p class="why"><b>The plan:</b> no panel at all. Touching the diagram is how you edit it: tap a
     node and its links and step controls open in a popover pointing at it. The whole step list
@@ -44,7 +49,7 @@
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Steps</b> in the top bar: Links / Network / New and the step list, as a popover.</li>
-          <li><b>Two fingers</b> pan and pinch; an open popover follows its node.</li>
+          <li><b>Two fingers</b> pan and pinch; touching the diagram first closes an open popover.</li>
         </ol></div>
       </div>
     </div>

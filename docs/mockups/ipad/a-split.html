@@ -14,21 +14,28 @@
     <h4>Why it ranks 1st</h4>
     <div class="cols">
       <div><span class="pro">For</span><ul>
-        <li>Nothing ever covers the diagram, so you can turn φ θ r and watch the beads at the same time.</li>
-        <li>Every control is always in the same place; nothing opens, closes or moves when you select.</li>
-        <li>It is the standard SwiftUI iPad layout (split view + inspector), so the system gives it
-          resizing, collapsing, keyboard and pointer support, and portrait, for little code.</li>
+        <li>In landscape no panel lies over the diagram, so while you turn φ θ r every node and bead stays in view, uncovered.</li>
+        <li>Selecting a node changes what the inspector shows, never where it is.</li>
+        <li>The least custom code of the four: a split view with an inspector is standard SwiftUI, and the
+          system gives it column folding, a resizable inspector, pointer and keyboard support, and a
+          sheet in place of the inspector when the app runs narrow (Split View, Slide Over).</li>
       </ul></div>
       <div><span class="con">Against</span><ul>
-        <li>The diagram is narrower — about 520 pt of 1180 with both columns open (folding them gives it all back).</li>
-        <li>The biggest change from today's layout to get used to.</li>
+        <li>The diagram is smaller: 520 pt of 1180 wide with both columns open, against the full width in B and C.</li>
+        <li>Opening or closing a column resizes the diagram and moves it on screen — the movement the
+          dock was changed to avoid when it was made to lie over the diagram.</li>
+        <li>In portrait the system keeps the inspector as a column; the inspector under the diagram shown
+          below is custom. The sidebar does slide over the diagram there, as standard.</li>
+        <li>Every control moves from where it is today: scenes to the left, the dock to the right.</li>
       </ul></div>
     </div>
-    <p class="vs">Ahead of C, B and D because it is the only plan where editing a step never hides part of the diagram.</p>
+    <p class="vs">Ahead of C, B and D because it is the least custom work and, in landscape, the only plan
+      where editing a step hides none of the diagram. The price is a smaller diagram that moves when a
+      column opens or closes; if a large, still diagram matters more, C ranks first.</p>
   </div>
-  <p class="why"><b>The plan:</b> controls live in two columns that sit beside the diagram, never
+  <p class="why"><b>The plan:</b> controls live in two columns that sit beside the diagram, not
     over it. Scenes and overlays go in a left sidebar; Links / Network / New go in a right inspector.
-    The diagram is the middle column and always gets the full height.</p>
+    In landscape the diagram is the middle column, full height.</p>
   <div class="shots">
     <div class="shot">
       <h3>Landscape</h3>
@@ -37,12 +44,12 @@
       <div class="row" style="margin-top:14px"><div class="notes"><ul>
         <li><b>Sidebar:</b> scenes as rows with node counts; overlays as toggles (replaces the Overlays tab).</li>
         <li><b>Toolbar:</b> sidebar toggle · scene title · home, overlays, Frame (⤢), inspector toggle (▤).</li>
-        <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 36 pt.</li>
+        <li><b>Inspector:</b> one segmented control for Links / Network / New; steps as inset-grouped lists; steppers at 44 × 44 pt.</li>
       </ul></div></div>
     </div>
     <div class="shot">
       <h3>Touch</h3>
-      <p class="why">The inspector is always there, so touch only has to change what it shows.</p>
+      <p class="why">While the inspector is open, touch only has to change what it shows.</p>
       <div class="row">
         <div class="fit" data-side="1"><div class="ipad" data-frame="aTouch"></div></div>
         <div class="notes"><ol>
@@ -50,7 +57,7 @@
           <li><b>Hold</b> a node: menu — Inspect, Connect, Change kind, Duplicate, Delete.</li>
           <li><b>Drag</b> from a port: a dotted edge follows; drop on a node to link.</li>
           <li><b>Swipe</b> a link row in the inspector: Reset / Delete.</li>
-          <li><b>Two fingers</b> pan and pinch; one finger never moves the camera.</li>
+          <li><b>Two fingers</b> pan and pinch, as today.</li>
         </ol></div>
       </div>
     </div>

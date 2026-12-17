@@ -2,8 +2,8 @@ const FRAMES = {};
 
 FRAMES.today = () => `${status()}${canvasSVG()}
     <div class="abs" style="left:18px;top:44px;display:flex;gap:10px">
-      <span class="icon dark" style="width:36px;height:36px">⌂</span>
-      <span class="icon dark" style="width:36px;height:36px">▭</span></div>
+      <span class="icon dark" style="width:30px;height:30px">⌂</span>
+      <span class="icon dark" style="width:30px;height:30px">▭</span></div>
     <div class="abs" style="left:480px;top:40px;background:#2c2c2e;border-radius:8px;padding:4px;
       display:flex;gap:2px;color:#ddd;font-size:13px">
       <span style="padding:5px 10px">ring</span><span style="padding:5px 10px">waves</span>
