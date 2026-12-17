@@ -55,7 +55,6 @@ const cornerCard = `<div class="abs mat float" style="right:20px;bottom:20px;wid
   background:rgba(242,242,247,0.95)"><div class="insp-pad">${panelHead("Open step", 6)}${openStep({})}</div>
   ${scrollHint("links below — scroll ↓")}</div>`;
 
-FRAMES.pSides = () => place({ left: true, right: true });
 FRAMES.pTopBottom = () => place({ top: ["tl"], bottom: ["ws"] });
 FRAMES.pBottom = () => place({ bottom: ["tl", "ws"] });
 FRAMES.pTop = () => place({ top: ["tl", "ws"] });

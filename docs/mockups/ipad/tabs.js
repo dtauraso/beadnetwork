@@ -13,18 +13,30 @@ const TAB_GROUPS = [
 ];
 
 const SUBTABS = {
-  "a-split.html": [["a-split.html", "The plan"], ["a-places.html", "Places: where the steps show"]],
+  "a-split.html": [
+    ["a-split.html", "Sides (the plan)"],
+    ["a-places.html#top-bottom", "Timeline top, step bottom"],
+    ["a-places.html#bottom", "Both bottom"],
+    ["a-places.html#top", "Both top"],
+    ["a-places.html#bottom-right", "Timeline bottom, step right"],
+    ["a-places.html#corner", "Timeline top, step in a corner"],
+  ],
 };
 
-function subOf(here) {
-  return Object.keys(SUBTABS).find(k => SUBTABS[k].some(([h]) => h === here));
+function herePage() {
+  const file = location.pathname.split("/").pop() || "index.html";
+  const subs = Object.values(SUBTABS).find(s => s.some(([h]) => h.split("#")[0] === file));
+  if (!subs) return { file, here: file };
+  const exact = file + location.hash;
+  const here = subs.some(([h]) => h === exact) ? exact : subs.find(([h]) => h.startsWith(file))[0];
+  return { file, here };
 }
 
 function renderTabs() {
-  const here = location.pathname.split("/").pop() || "index.html";
-  const parent = subOf(here) || here;
+  const { file, here } = herePage();
+  const parent = Object.keys(SUBTABS).find(k => SUBTABS[k].some(([h]) => h.split("#")[0] === file)) || file;
   const subs = SUBTABS[parent];
-  const subbar = subs ? `<div class="subbar"><span class="tlabel">${parent[0].toUpperCase()} ·</span>${
+  const subbar = subs ? `<div class="subbar"><span class="tlabel">${parent[0].toUpperCase()} · where the steps show:</span>${
     subs.map(([h, n]) => `<a href="${h}" class="tab ${h === here ? "on" : ""}">${n}</a>`).join("")}</div>` : "";
   const groups = TAB_GROUPS.map(g => {
     const tabs = g.tabs.map(([href, name, rank]) =>
@@ -36,6 +48,12 @@ function renderTabs() {
   }).join("");
   document.getElementById("tabs").innerHTML =
     `<div class="tbar"><b class="tbrand">BeadNetwork on iPad</b>${groups}</div>${subbar}`;
+  const variant = here.split("#")[1];
+  document.querySelectorAll(".shot[data-variant]").forEach(s => {
+    s.style.display = s.dataset.variant === variant ? "" : "none";
+  });
+  window.dispatchEvent(new Event("resize"));
 }
 
 renderTabs();
+window.addEventListener("hashchange", renderTabs);
