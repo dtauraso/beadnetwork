@@ -59,18 +59,23 @@ draws it, with the node's place from the last read of the pairs.</p>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 550, {
+diagram("d", 940, 600, {
+  groups: [
+    [300, 90, 170, 190, "Pairs.Handle"],
+    [490, 90, 160, 100, "Builder.Model.parts"],
+    [460, 420, 170, 86, "Package.Edit"],
+  ],
   boxes: {
     bm: [290, 20, 360, 56, "Builder.Model", "main actor · keeps each pair's part", "view"],
-    sv: [390, 150, 160, 56, "SceneView", "draws the parts", "view"],
-    p: [290, 280, 360, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
-    live: [290, 470, 360, 56, "Package.Live", "edits · unbounded", "view"],
+    sv: [490, 200, 160, 56, "SceneView", "draws the parts", "view"],
+    p: [290, 300, 360, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    live: [290, 520, 360, 56, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[470, 76], [470, 150]], t: "parts", anchor: "start", lx: 8 },
-    { p: [[320, 76], [320, 280]], t: ".amount · .setRef · .setS · .read", anchor: "end", lx: -8 },
-    { p: [[620, 280], [620, 76]], t: "Pairs.Part, own stream", anchor: "start", lx: 8 },
-    { p: [[470, 388], [470, 470]], t: "saves", anchor: "start", lx: 8 },
+    { p: [[350, 76], [350, 300]], t: "↓ inbox: .amount · .setRef · .setS · .read", anchor: "end", lx: -60, ly: -10 },
+    { p: [[420, 300], [420, 76]], t: "↑ out: Pairs.Part", anchor: "end", lx: -130, ly: 14 },
+    { p: [[570, 76], [570, 200]] },
+    { p: [[480, 408], [480, 520]], t: "saves", anchor: "start", lx: 8, ly: 20 },
   ],
 });
 legend("lg");
