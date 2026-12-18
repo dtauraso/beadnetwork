@@ -9,59 +9,42 @@
 <div id="tabs"></div>
 <main>
 <h1>Proposal: a, b, a→b in pairs</h1>
-<p class="lead">This tab is not how the scene works today. Today the nodes sit in one row, every pair is kept in one hub
-(<code>Pairs.Runner</code>), and one stream carries the whole drawing. Here <b>each pair is its own task</b> and holds all of a→b:
-<b>a</b>, the <b>a→b</b> data and <b>b</b>. There is no hub and no node task. A pair that moves b tells the pairs that start at b,
-so the messages travel along the pairs themselves.</p>
+<p class="lead">This tab is not how the scene works today. Today node a and node b are separate tasks, and the a→b data is kept in node b
+with a copy in one hub (<code>Pairs.Runner</code>). Here <b>the pair is its own task</b> and holds all three: <b>a</b>, the <b>a→b</b>
+data and <b>b</b>.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
-<h2>What one pair holds</h2>
+<h2>What the pair holds</h2>
 <table>
-<tr><th>Part</th><th>Data</th><th>Where it comes from</th></tr>
-<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td><td>the pair into a that a follows, or the file when nothing comes into a</td></tr>
-<tr><td><b>a→b</b></td><td>Δφ, Δθ, r, s</td><td>this pair: it is the only copy</td></tr>
-<tr><td><b>b</b></td><td>b's place, and whether b follows this pair</td><td>this pair works out b's place when b follows it</td></tr>
+<tr><th>Part</th><th>Data</th></tr>
+<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td></tr>
+<tr><td><b>a→b</b></td><td>Δφ, Δθ, r, s</td></tr>
+<tr><td><b>b</b></td><td>b's place</td></tr>
 </table>
-<h2>How a press moves things</h2>
+<h2>How a press moves b</h2>
 <ol>
-<li>The Links card sends <code>.amount</code> to the pair a→b, and to nothing else.</li>
-<li>The pair adds to a→b and refuses r &lt; 0. If b follows it, it works out b's place: a's place plus the a→b vector, turned by a's
-reference, on the grid.</li>
-<li>It sends b's new place to every pair that starts at b (b→c, b→d), which update their a end and redraw. As today, c and d do not move
-when b moves. They move only when b's reference turns.</li>
-<li>Each pair publishes its own segment for the view, and saves its own file, <code>nodes/b/in/a.json</code>.</li>
+<li>The Links card sends <code>.amount</code> to the pair a→b.</li>
+<li>The pair adds to a→b and refuses r &lt; 0. It works out b's place: a's place plus the a→b vector, turned by a's reference, on the grid.</li>
+<li>It publishes its arrow, from a's place to b's place, for the view to draw.</li>
+<li>It saves its own file, <code>nodes/b/in/a.json</code>, and b's new place, through <code>Package.Live</code>.</li>
 </ol>
-<h2>What it leaves open</h2>
-<ul>
-<li><b>A node is no longer one thing.</b> b's place is held by the pair that places it and copied into each pair that starts at b. b's
-reference is copied into each pair that starts at b. The copies stay right because only one pair sends each.</li>
-<li><b>Choosing which pair b follows</b> is an edit sent to every pair into b, and only the chosen one sends b's place on.</li>
-<li><b>The view still collects.</b> The screen is one place, so it reads one segment per pair. Saving still goes through one
-<code>Package.Live</code>. Those are the only two places many senders meet.</li>
-<li><b>This changes what a pair is</b>, so under MODEL.md it is a model decision to agree before any code.</li>
-</ul>
+<p class="lead">Everything the press needs is inside the one pair, so nothing else is asked or told. This changes what a pair is, so under
+MODEL.md it is a model decision to agree before any code.</p>
 </main>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 1040, 610, {
-  groups: [[90, 112, 860, 340, "Pairs · each one a task · no hub"]],
+diagram("d", 940, 440, {
   boxes: {
-    bm: [320, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
-    p1: [320, 148, 400, 96, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place · followed by b?", "task"],
-    p2: [120, 332, 360, 96, "pair b→c", "b: place · ref\nb→c: Δφ Δθ r s\nc: place · followed by c?", "task"],
-    p3: [560, 332, 360, 96, "pair b→d", "b: place · ref\nb→d: Δφ Δθ r s\nd: place · followed by d?", "task"],
-    sv: [320, 530, 400, 56, "SceneView", "draws one arrow per pair · keeps the newest", "view"],
+    bm: [270, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
+    p: [270, 150, 400, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    sv: [270, 350, 400, 56, "SceneView", "draws the pair's arrow", "view"],
+    live: [740, 176, 180, 56, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[520, 76], [520, 148]], t: "an edit, sent to one pair", anchor: "start", lx: 8, ly: -14 },
-    { p: [[320, 48], [40, 48], [40, 380], [120, 380]] },
-    { p: [[720, 48], [1000, 48], [1000, 380], [920, 380]] },
-    { p: [[430, 244], [430, 290], [300, 290], [300, 332]], t: "b's new place", at: 1, ly: -6 },
-    { p: [[610, 244], [610, 290], [740, 290], [740, 332]], t: "b's new place", at: 1, ly: -6 },
-    { p: [[520, 244], [520, 530]], t: "a→b's arrow,\nto draw", anchor: "start", lx: 8, ly: -96 },
-    { p: [[300, 428], [300, 490], [420, 490], [420, 530]] },
-    { p: [[740, 428], [740, 490], [620, 490], [620, 530]] },
+    { p: [[470, 76], [470, 150]], t: ".amount · .setRef · .setS", anchor: "start", lx: 8 },
+    { p: [[670, 204], [740, 204]], t: "in/a.json", ly: -4 },
+    { p: [[470, 258], [470, 350]], t: "its arrow, a → b", anchor: "start", lx: 8 },
   ],
 });
 legend("lg");
