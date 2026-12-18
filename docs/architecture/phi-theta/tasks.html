@@ -60,11 +60,6 @@ draws it, with the node's place from the last read of the pairs.</p>
 <script src="diagram.js"></script>
 <script>
 diagram("d", 940, 600, {
-  groups: [
-    [300, 90, 170, 190, "Pairs.Handle"],
-    [490, 90, 160, 100, "Builder.Model.parts"],
-    [460, 420, 170, 86, "Package.Edit"],
-  ],
   boxes: {
     bm: [290, 20, 360, 56, "Builder.Model", "main actor · keeps each pair's part", "view"],
     sv: [490, 200, 160, 56, "SceneView", "draws the parts", "view"],
@@ -74,8 +69,8 @@ diagram("d", 940, 600, {
   arrows: [
     { p: [[350, 76], [350, 300]], t: "↓ inbox: .amount · .setRef · .setS · .read", anchor: "end", lx: -60, ly: -10 },
     { p: [[420, 300], [420, 76]], t: "↑ out: Pairs.Part", anchor: "end", lx: -130, ly: 14 },
-    { p: [[570, 76], [570, 200]] },
-    { p: [[480, 408], [480, 520]], t: "saves", anchor: "start", lx: 8, ly: 20 },
+    { p: [[570, 76], [570, 200]], t: "parts", anchor: "start", lx: 8 },
+    { p: [[480, 408], [480, 520]], t: "saves", anchor: "start", lx: 8 },
   ],
 });
 legend("lg");
