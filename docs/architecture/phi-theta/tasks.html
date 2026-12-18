@@ -67,10 +67,10 @@ diagram("d", 940, 600, {
     live: [290, 520, 360, 56, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[350, 76], [350, 300]], t: "↓ inbox: .amount · .setRef · .setS · .read", anchor: "end", lx: -60, ly: -10 },
-    { p: [[420, 300], [420, 76]], t: "↑ out: Pairs.Part", anchor: "end", lx: -130, ly: 14 },
-    { p: [[570, 76], [570, 200]], t: "parts", anchor: "start", lx: 8 },
-    { p: [[480, 408], [480, 520]], t: "saves", anchor: "start", lx: 8 },
+    { p: [[350, 76], [350, 300]], t: "inbox\n• .amount\n• .setRef\n• .setS\n• .read", anchor: "end", lx: -10, ly: -28 },
+    { p: [[420, 300], [420, 76]], t: "out\n• Pairs.Part", anchor: "start", lx: 10, ly: -40 },
+    { p: [[570, 76], [570, 200]], t: "parts\n• Pairs.Part per pair", anchor: "start", lx: 10, ly: -14 },
+    { p: [[480, 408], [480, 520]], t: "saves\n• .pair\n• .at\n• .ref", anchor: "start", lx: 10, ly: -20 },
   ],
 });
 legend("lg");
