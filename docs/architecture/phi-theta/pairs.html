@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · Proposal: a, b, a→b in pairs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>Proposal: a, b, a→b in pairs</h1>
+<p class="lead">This tab is not how the scene works today. Today node a and node b are separate tasks, and the a→b data is kept in node b
+with a copy in one hub (<code>Pairs.Runner</code>). Here <b>the pair is its own task</b> and holds all three: <b>a</b>, the <b>a→b</b>
+data and <b>b</b>.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>What the pair holds</h2>
+<table>
+<tr><th>Part</th><th>Data</th></tr>
+<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td></tr>
+<tr><td><b>a→b</b></td><td>Δφ, Δθ, r, s</td></tr>
+<tr><td><b>b</b></td><td>b's place</td></tr>
+</table>
+<h2>How a press moves b</h2>
+<ol>
+<li>The Links card sends <code>.amount</code> to the pair a→b.</li>
+<li>The pair adds to a→b and refuses r &lt; 0. It works out b's place: a's place plus the a→b vector, turned by a's reference, on the grid.</li>
+<li>It publishes its arrow, from a's place to b's place, for the view to draw.</li>
+<li>It saves its own file, <code>nodes/b/in/a.json</code>, and b's new place, through <code>Package.Live</code>.</li>
+</ol>
+<p class="lead">Everything the press needs is inside the one pair, so nothing else is asked or told. This changes what a pair is, so under
+MODEL.md it is a model decision to agree before any code.</p>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+diagram("d", 940, 440, {
+  boxes: {
+    bm: [270, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
+    p: [270, 150, 400, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    sv: [270, 350, 400, 56, "SceneView", "draws the pair's arrow", "view"],
+    live: [740, 176, 180, 56, "Package.Live", "edits · unbounded", "view"],
+  },
+  arrows: [
+    { p: [[470, 76], [470, 150]], t: ".amount · .setRef · .setS", anchor: "start", lx: 8 },
+    { p: [[670, 204], [740, 204]], t: "in/a.json", ly: -4 },
+    { p: [[470, 258], [470, 350]], t: "its arrow, a → b", anchor: "start", lx: 8 },
+  ],
+});
+legend("lg");
+</script>
+</body>
+</html>
