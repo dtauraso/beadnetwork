@@ -25,7 +25,7 @@ reloads it the same way: its in-memory state (beads in flight) starts over, beca
 scene cannot take on or drop a node.
 
 A scene is either a network (the bead kinds, `Startup.loadNetwork`) or a φ, θ card scene
-(`Startup.load`, `PhiTheta.Node` and the `Pairs.Runner`).
+(`Startup.load`, and one `Pairs.Runner` task per pair).
 
 **There is no drag-mode fork.** Every scene drags CONTINUOUSLY: a node is one point, an edge
 is the distance between two of them, and a drag says where the point went. Do not add a

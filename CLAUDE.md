@@ -43,7 +43,7 @@ the node input, and the pulse.
 1. A case in `NodeKind` (`swift/BeadNetworkKit/Sources/BeadNetworkKit/NodeKinds/NodeKind.swift`) and its arms in `ports` and `build`.
 2. A directory `NodeKinds/<Kind>/` with the kind's `<Kind>Node.swift` (a `Kind`, with its
    `ports`). Directory casing is mixed and both are live: PascalCase (`Time`,
-   `TimeEnd`, `TimeStart`, `PulseLeft`, `PulseRight`, `PhiTheta`) and lowercase (`input`, `pulse`,
+   `TimeEnd`, `TimeStart`, `PulseLeft`, `PulseRight`) and lowercase (`input`, `pulse`,
    `selectleft`, `selectright`) — don't infer one from the other.
 3. The kind added to the `kinds` of every scene in `Scenes.all` that offers it.
 

@@ -74,15 +74,15 @@ extension Builder.Model {
         }
         var d = Axis.Ints()
         d[k] = n
-        send(Links.Envelope(to: l.to, msg: .amount(Links.Amount(pair: l.name, d: d))))
+        sendAmount(l, d)
     }
 
     public func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
         _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
     }
 
-    public func send(_ e: Links.Envelope) {
-        scene.mesh.send(from: "", e)
+    public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
+        scene.net.amount(l.name, d)
         Task { await refresh() }
     }
 }

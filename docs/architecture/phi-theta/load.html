@@ -34,13 +34,12 @@ const rows = [
   ["Package.Live.open(url)", "reads the whole .scene folder into one Doc", "view"],
   ["Startup.isNetwork(doc)?", "no: a φ, θ scene", "plain"],
   ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
-  ["Topology.spec(doc, top)", "nodes, links, selected · refuses any kind but PhiTheta", "view"],
+  ["Topology.spec(doc, top)", "nodes, links · refuses any kind but PhiTheta", "view"],
   ["Topology.linkSeed", "Links.Seed: frame, places, refs, links, s, Δt", "state"],
+  ["one pair into each node, a place for each", "else a LoadError", "plain"],
   ["live.begin(top) → Package.Edits", "edits tagged with this run", "state"],
-  ["Links.Mesh.claim(id) × n", "one bounded inbox per node", "state"],
-  ["Pairs.Runner.make", "runner, its inbox handle, and the drawn stream", "state"],
-  ["PhiTheta.Node(id, seed, …) × n", "refuses a node with no `at` place", "task"],
-  ["Task { runner.run() } + Task { node.run() } × n", "→ Startup.Scene", "task"],
+  ["Pairs.Net(seed, ids, edits, …)", "main actor · one Pairs.Pair per a→b", "view"],
+  ["Task { Pairs.Runner.run() } × pairs", "→ Startup.Scene", "task"],
   ["SceneView(scene)", "camera + overlays from UserDefaults · Builder.Model(scene)", "view"],
 ];
 const boxes = {}, arrows = [];

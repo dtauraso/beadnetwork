@@ -153,8 +153,9 @@ public struct SceneView: View {
             }
         }
         .task {
-            for await d in scene.drawn {
-                entities.drawn = d
+            var shown = Pairs.Shown(sceneCenter: scene.net.sceneCenter)
+            for await p in scene.net.parts {
+                entities.drawn = shown.take(p)
                 entities.version += 1
                 await links.refresh()
             }

@@ -16,6 +16,7 @@ extension Pairs {
         public var id: String
         public var center: Link.Vec3
         public var ticks: Int
+        public var refs: [Arrow] = []
     }
 
     public struct Drawn: Sendable, Hashable {
@@ -26,6 +27,53 @@ extension Pairs {
         public var centers: [String: Link.Vec3] {
             Dictionary(uniqueKeysWithValues: nodes.map { ($0.id, $0.center) })
         }
+    }
+
+    public struct Part: Sendable, Hashable {
+        public var key: String
+        public var nodes: [DrawnNode]
+        public var arrows: [Arrow]
+    }
+
+    public struct Shown: Sendable {
+        public let sceneCenter: Link.Vec3
+        var parts: [String: Part] = [:]
+
+        public init(sceneCenter: Link.Vec3) {
+            self.sceneCenter = sceneCenter
+        }
+
+        public mutating func take(_ p: Part) -> Drawn {
+            parts[p.key] = p.nodes.isEmpty ? nil : p
+            var nodes: [String: DrawnNode] = [:]
+            var arrows: [Arrow] = []
+            let keys = parts.keys.sorted(by: byBytes)
+            for k in keys {
+                arrows += parts[k]!.arrows
+            }
+            for pass in 0..<2 {
+                for k in keys where parts[k]!.nodes.count > pass {
+                    let n = parts[k]!.nodes[pass]
+                    nodes[n.id] = n
+                }
+            }
+            let ids = nodes.keys.sorted(by: byBytes)
+            for id in ids {
+                arrows += nodes[id]!.refs
+            }
+            return Drawn(sceneCenter: sceneCenter, nodes: ids.map { nodes[$0]! }, arrows: arrows)
+        }
+    }
+
+    static func arrow(_ from: Link.Vec3, _ to: Link.Vec3, _ kind: ArrowKind) -> Arrow? {
+        to.sub(from).length() < 1e-9 ? nil : Arrow(from: from, to: to, kind: kind)
+    }
+
+    static func drawn(_ e: End, _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> DrawnNode {
+        let c = sceneCenter.add(frame.at(e.place))
+        let (phi, theta) = frame.refVecs(e.ref.s, Links.refTurn(e.ref))
+        let refs = [phi, theta].compactMap { arrow(c, c.add($0), .ref) }
+        return DrawnNode(id: e.id, center: c, ticks: Link.turnTicks * e.ref.s, refs: refs)
     }
 
     static func byBytes(_ a: String, _ b: String) -> Bool {
@@ -41,35 +89,11 @@ extension Pairs {
     }
 }
 
-extension Pairs.State {
-    func center(_ id: String, _ sceneCenter: Link.Vec3) -> Link.Vec3? {
-        places[id].map { sceneCenter.add(frame.at($0)) }
-    }
-
-    public func drawn(_ sceneCenter: Link.Vec3) -> Pairs.Drawn {
-        func arrow(_ from: Link.Vec3, _ to: Link.Vec3, _ kind: Pairs.ArrowKind) -> Pairs.Arrow? {
-            to.sub(from).length() < 1e-9 ? nil : Pairs.Arrow(from: from, to: to, kind: kind)
-        }
-        var arrows: [Pairs.Arrow] = []
-        for l in pairs {
-            if let b = center(l.to, sceneCenter), let a = arrow(b.sub(vec(l)), b, .start) {
-                arrows.append(a)
-            }
-        }
-        for id in refs.keys.sorted(by: Pairs.byBytes) {
-            guard let c = center(id, sceneCenter), let ref = refs[id] else {
-                continue
-            }
-            let (phi, theta) = frame.refVecs(ref.s, Links.refTurn(ref))
-            for v in [phi, theta] {
-                if let a = arrow(c, c.add(v), .ref) {
-                    arrows.append(a)
-                }
-            }
-        }
-        let nodes = places.keys.sorted(by: Pairs.byBytes).map { id in
-            Pairs.DrawnNode(id: id, center: center(id, sceneCenter)!, ticks: Link.turnTicks * (refs[id]?.s ?? 0))
-        }
-        return Pairs.Drawn(sceneCenter: sceneCenter, nodes: nodes, arrows: arrows)
+extension Pairs.Pair {
+    func part(_ sceneCenter: Link.Vec3) -> Pairs.Part {
+        let a = Pairs.drawn(self.a, frame, sceneCenter)
+        let b = Pairs.drawn(self.b, frame, sceneCenter)
+        let arrows = [Pairs.arrow(b.center.sub(vec()), b.center, .start)].compactMap { $0 }
+        return Pairs.Part(key: name, nodes: [a, b], arrows: arrows)
     }
 }

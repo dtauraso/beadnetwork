@@ -103,7 +103,7 @@ extension Builder.Model {
                 any = true
             }
             if any {
-                send(Links.Envelope(to: l.to, msg: .amount(Links.Amount(pair: l.name, d: d))))
+                sendAmount(l, d)
             }
         }
     }

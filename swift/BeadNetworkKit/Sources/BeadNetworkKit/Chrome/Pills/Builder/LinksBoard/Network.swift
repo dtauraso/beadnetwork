@@ -2,8 +2,10 @@ import SwiftUI
 
 extension Builder.Model {
     public func connect(_ from: String, _ to: String) {
-        scene.pairs.connect(from: from, to: to)
-        Task { await refresh() }
+        Task {
+            await scene.net.connect(from: from, to: to)
+            await refresh()
+        }
     }
 
     public func unlink(_ from: String, _ to: String) {
@@ -11,12 +13,14 @@ extension Builder.Model {
             removeEdges { $0.from == from && $0.to == to }
             open.remove(l.name)
         }
-        scene.pairs.disconnect(from: from, to: to)
-        Task { await refresh() }
+        Task {
+            await scene.net.disconnect(from: from, to: to)
+            await refresh()
+        }
     }
 
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
-        let ref = node(id).ref
+        let ref = ref(id)
         let now = k == Axis.theta ? ref.theta : ref.phi
         var v = now + sign
         if let typed {
@@ -26,7 +30,8 @@ extension Builder.Model {
             }
             v = Int(exactly: typed) ?? now
         }
-        send(Links.Envelope(to: id, msg: .setRef(Links.SetRef(k: k, v: v))))
+        scene.net.setRef(id, Links.SetRef(k: k, v: v))
+        Task { await refresh() }
     }
 }
 
@@ -41,8 +46,8 @@ struct NetworkCard: View {
                 }
                 Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
                     ForEach(model.nodes, id: \.self) { id in
-                        ref(id, "φ", Axis.phi, model.node(id).ref.phi)
-                        ref(id, "θ", Axis.theta, model.node(id).ref.theta)
+                        ref(id, "φ", Axis.phi, model.ref(id).phi)
+                        ref(id, "θ", Axis.theta, model.ref(id).theta)
                     }
                 }
             }

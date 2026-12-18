@@ -11,10 +11,6 @@ extension Builder {
 }
 
 extension Builder.Model {
-    public func select(_ l: Link.Link) {
-        send(Links.Envelope(to: l.to, msg: .select(name: l.name)))
-    }
-
     public func setTickMs(_ sign: Int, typed: Double? = nil) {
         var v = tickMs + sign
         if let typed {
@@ -29,7 +25,6 @@ extension Builder.Model {
         }
         tickMs = v
         scene.live.edit { $0.scene.tickMs = v }
-        send(Links.Envelope(to: Links.all, msg: .setTickMs(v)))
     }
 
     public func setSceneS(_ v: Double) {
@@ -39,9 +34,7 @@ extension Builder.Model {
         }
         s = Int(v)
         saveS()
-        for id in nodes {
-            scene.mesh.send(from: "", Links.Envelope(to: id, msg: .setS(s)))
-        }
+        scene.net.setS(s)
         Task { await refresh() }
     }
 

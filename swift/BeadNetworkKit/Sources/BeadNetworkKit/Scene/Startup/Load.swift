@@ -11,10 +11,10 @@ public enum Startup {
         public let top: Int
         public let seed: Links.Seed
         public let ids: [String]
-        public let mesh: Links.Mesh
-        public let pairs: Pairs.Handle
-        public let drawn: AsyncStream<Pairs.Drawn>
-        public let tasks: [Task<Void, Never>]
+        public let net: Pairs.Net
+
+        @MainActor
+        public var tasks: [Task<Void, Never>] { net.tasks }
     }
 
     @MainActor
@@ -26,19 +26,18 @@ public enum Startup {
         }
         let s = max(1, doc.step([top])?.file.s ?? 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs(doc.scene))
-        let edits = live.begin(top: top)
-        var mesh = Links.Mesh()
-        let inboxes = spec.nodes.map { mesh.claim($0.id) }
-        let made = Pairs.Runner.make(seed: seed, edits: edits, sceneCenter: sphere(doc.scene)?.center ?? .zero, mesh: mesh)
-        var nodes: [PhiTheta.Node] = []
-        for (n, inbox) in zip(spec.nodes, inboxes) {
-            do {
-                nodes.append(try PhiTheta.Node(id: n.id, seed: seed, inbox: inbox, mesh: mesh, toPairs: made.toPairs, edits: edits))
-            } catch {
-                throw LoadError(description: "wiring: build node \"\(n.id)\": \(error)")
+        var into: [String: String] = [:]
+        for l in seed.links {
+            if let was = into[l.to] {
+                throw LoadError(description: "scene step \(top) has both \(was)→\(l.to) and \(l.name): a node takes one pair in, so the step lists one pair too many into \(l.to)")
             }
+            into[l.to] = l.from
         }
-        let tasks = [Task { await made.runner.run() }] + nodes.map { nd in Task { await nd.run() } }
-        return Scene(path: live.url, live: live, top: top, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: made.handle, drawn: made.drawn, tasks: tasks)
+        for n in spec.nodes where seed.places[n.id] == nil {
+            throw LoadError(description: "node \"\(n.id)\" has no `at` place in its node.json — a φ, θ node is placed on the scene sphere by its own place, and has nowhere to stand without one")
+        }
+        let ids = spec.nodes.map(\.id)
+        let net = Pairs.Net(seed: seed, ids: ids, edits: live.begin(top: top), sceneCenter: sphere(doc.scene)?.center ?? .zero)
+        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, net: net)
     }
 }

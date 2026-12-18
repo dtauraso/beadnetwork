@@ -3,7 +3,6 @@ import SwiftUI
 extension Builder {
     public struct Row: Sendable, Hashable, Identifiable {
         public var link: Link.Link
-        public var selected: Bool
         public var dir: Link.Angles
         public var sum: String
 
@@ -25,8 +24,7 @@ extension Builder.Model {
             if ls.isEmpty {
                 return nil
             }
-            let sel = node(id).selected
-            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, selected: $0.name == sel, dir: $0.dir(), sum: Builder.sum(amount($0).d)) })
+            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, dir: $0.dir(), sum: Builder.sum(amount($0).d)) })
         }
     }
 }
@@ -66,7 +64,7 @@ struct LinkRows: View {
     func row(_ r: Builder.Row) -> some View {
         HStack(spacing: 10) {
             Circle()
-                .fill(r.selected ? Card.blue : Card.faint)
+                .fill(Card.blue)
                 .frame(width: Self.dotPx, height: Self.dotPx)
             Text(r.label).font(.system(size: 16, weight: .semibold))
             Text(r.sum)
@@ -82,11 +80,9 @@ struct LinkRows: View {
         }
         .monospacedDigit()
         .cardCell()
-        .background(r.selected ? Card.lit : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture {
             toggle(r.id)
-            model.select(r.link)
         }
     }
 }

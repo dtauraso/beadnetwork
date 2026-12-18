@@ -18,7 +18,7 @@ extension Builder.Model {
 
     public func newPlace() -> Links.Place {
         let id = newCenter
-        let v = Links.refTurn(node(id).ref).rotate(frame.vec(1, newNode.at))
+        let v = Links.refTurn(ref(id)).rotate(frame.vec(1, newNode.at))
         return frame.gridAt(frame.at(places[id] ?? Links.Place()).add(v))
     }
 

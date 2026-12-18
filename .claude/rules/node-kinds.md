@@ -26,5 +26,5 @@ out, or into one it does not list as an in, is a `LoadError`.
 port, and a helper struct that merely held one grew a phantom port on every kind it served. The
 `ports` list is the one declaration.
 
-The φ, θ kind (`PhiTheta`) is not a `Kind`: it has no beads and does not take the pulse. Its
-nodes are `PhiTheta.Node` tasks, loaded by `Startup.load`.
+The φ, θ node type (`PhiTheta` in a scene file) is not a `Kind`: it has no beads, no pulse and
+no task of its own. Its tasks are its pairs (`Pairs.Runner`), loaded by `Startup.load`.

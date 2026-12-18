@@ -6,7 +6,7 @@ extension Builder.Model {
         var out = ["node  place φ θ r  ref φ θ"]
         for id in nodes {
             let p = places[id] ?? Links.Place()
-            let r = node(id).ref
+            let r = ref(id)
             out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(r.phi) \(r.theta)")
         }
         out.append("pair  φ θ r")
