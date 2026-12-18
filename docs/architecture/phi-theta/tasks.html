@@ -34,7 +34,19 @@ tag.</p>
 <ul class="notes">
 <li>When a pair moves b, no other pair hears of it. A pair that starts at b keeps the place of b it was made with.</li>
 <li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
+<li>Two pairs into the same node each hold their own place for it. The node is drawn where the pair whose name sorts last puts it.</li>
 </ul>
+<h2>Who starts and stops a pair</h2>
+<table>
+<tr><th>When</th><th>Who</th><th>What</th></tr>
+<tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a pair for each a→b in the step; the scene keeps their inboxes and tasks</td></tr>
+<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair from the two nodes' last places, adds its task to the scene's, saves <code>.pair</code></td></tr>
+<tr><td>unlink on the Network card</td><td><code>Builder.Model</code></td><td>ends the pair's inbox, so its task stops; saves <code>.unpair</code></td></tr>
+<tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>cancels every pair task the scene holds</td></tr>
+</table>
+<h2>A node no pair holds as a</h2>
+<p>Its reference is in no task. <code>Builder.Model</code> keeps it, saves it with <code>.ref</code> when the Network card changes it, and
+draws it, with the node's place from the last read of the pairs.</p>
 </main>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>

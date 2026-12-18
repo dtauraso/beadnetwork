@@ -22,7 +22,9 @@ reference and put on the nearest grid point (<code>frame.gridNear</code>). Nothi
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its
-own arrow, on that pair's own stream. <code>Builder.Model</code> keeps the newest part from each pair. <code>SceneEntities</code> computes no place itself.</li>
+own arrow, on that pair's own stream. <code>Builder.Model</code> keeps the newest part from each pair. b comes without reference arrows,
+since the pair holds no ref for b: they come from the pair that holds the node as a, or from <code>Builder.Model</code>, moved to b's
+place. <code>SceneEntities</code> computes no place itself.</li>
 </ul>
 </main>
 <script src="tabs.js"></script>
