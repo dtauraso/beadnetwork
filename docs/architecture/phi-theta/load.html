@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · Loading</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>Loading</h1>
+<p class="lead">This is what happens from the moment the φ, θ tab is chosen to the moment the stage draws. It all runs in
+<code>ContentView.open()</code> and <code>Startup.load</code>, on the main actor. The last step starts the tasks.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>What sends it back to the top</h2>
+<p class="lead"><code>reload()</code> cancels every task in <code>Startup.Scene.tasks</code>, drops the scene, and bumps <code>loads</code>.
+<code>Boot</code>'s <code>.task(id: loads)</code> then runs <code>open()</code> again. The scene's beliefs in memory start over, and only
+what was saved survives. These call it in φ, θ:</p>
+<ul class="notes">
+<li>Switching tabs (<code>SceneTabs.select</code>).</li>
+<li>Opening another top-level step in the step tree (<code>Builder.Model.openTop</code>). It writes the open step, then reloads.</li>
+<li>Adding or deleting a node from the New tab (<code>Builder.Model.addNode</code>, <code>dropNode</code> through <code>Dispatch</code>). A
+running scene cannot take on or drop a node.</li>
+</ul>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+const X = 230, W = 380, C = X + W / 2;
+const rows = [
+  ["Scenes.list()", "the .scene folders in Documents, in Scenes.all order", "view"],
+  ["Scenes.selectedIndex", "the persisted selection → tab", "view"],
+  ["Package.Live.open(url)", "reads the whole .scene folder into one Doc", "view"],
+  ["Startup.isNetwork(doc)?", "no: a φ, θ scene", "plain"],
+  ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
+  ["Topology.spec(doc, top)", "nodes, links, selected · refuses any kind but PhiTheta", "view"],
+  ["Topology.linkSeed", "Links.Seed: frame, places, refs, links, s, Δt", "state"],
+  ["live.begin(top) → Package.Edits", "edits tagged with this run", "state"],
+  ["Links.Mesh.claim(id) × n", "one bounded inbox per node", "state"],
+  ["Pairs.Runner.make", "runner, its inbox handle, and the drawn stream", "state"],
+  ["PhiTheta.Node(id, seed, …) × n", "refuses a node with no `at` place", "task"],
+  ["Task { runner.run() } + Task { node.run() } × n", "→ Startup.Scene", "task"],
+  ["SceneView(scene)", "camera + overlays from UserDefaults · Builder.Model(scene)", "view"],
+];
+const boxes = {}, arrows = [];
+rows.forEach(([t, s, k], i) => {
+  const y = 20 + i * 86;
+  boxes["r" + i] = [X, y, W, 52, t, s, k];
+  if (i > 0) arrows.push({ p: [[C, y - 34], [C, y]] });
+});
+boxes.net = [700, 20 + 3 * 86, 210, 52, "Startup.loadNetwork", "the ring scene instead", "plain"];
+arrows.push({ p: [[X + W, 20 + 3 * 86 + 26], [700, 20 + 3 * 86 + 26]], t: "yes" });
+diagram("d", 940, 20 + rows.length * 86, { boxes, arrows });
+legend("lg");
+</script>
+</body>
+</html>

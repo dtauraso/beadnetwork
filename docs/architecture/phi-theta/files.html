@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · Files</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>Files</h1>
+<p class="lead">The scene is the folder <code>Documents/topology-phi-theta.scene/</code>. <code>Package.Live.open</code> reads it once into
+one <code>Doc</code>. After that nothing reads it back while the scene runs: every change edits the <code>Doc</code>, and the
+<code>Saver</code> writes the files that differ from what it last wrote. A top-level step is what runs: only its <code>nodes/</code>
+become tasks.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>The folder</h2>
+<pre>topology-phi-theta.scene/
+├── scene.json                    sphere, rho, constantR, maxIndexPhi/Theta, tickMs (Δt)
+└── steps/
+    └── 7/                        a top-level step: its nodes are the ones that run
+        ├── step.json             name, s, playScale, locks, lockOn, both
+        ├── nodes/
+        │   └── 2/
+        │       ├── node.json     kind "PhiTheta", at {φ, θ, r}, ref {φ, θ, s}, selected
+        │       └── in/
+        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s (kept by the receiver)
+        └── steps/
+            └── 1/                an inner step
+                ├── step.json
+                └── amounts/
+                    └── 2To3.json from, to, d {φ, θ, r}, inc {φ, θ, r}</pre>
+<h2>Who writes what</h2>
+<table>
+<tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>
+<tr><td><code>node.json</code></td><td><code>ref</code>, <code>selected</code></td><td>the node's task</td><td><code>.placeNode</code></td></tr>
+<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>the node's task</td><td><code>.placeNode</code></td></tr>
+<tr><td><code>node.json</code></td><td><code>at</code></td><td><code>Pairs.Runner</code></td><td><code>.places</code></td></tr>
+<tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Model</code>)</td><td><code>live.edit</code></td></tr>
+<tr><td><code>scene.json</code></td><td><code>tickMs</code></td><td>the Frame popover</td><td><code>live.edit</code></td></tr>
+<tr><td>steps and nodes added or removed</td><td></td><td>the step tree, the New tab</td><td><code>live.edit</code> or <code>Dispatch</code>, then <code>reload()</code></td></tr>
+</table>
+<h2>Not in the folder</h2>
+<p class="lead">The camera viewpoint, the overlay switches, the open step path and the selected tab are view state. They live in
+<code>UserDefaults</code>, keyed by the scene's folder (<code>ViewState</code>), so they never pass through <code>Package.Live</code>.</p>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+diagram("d", 990, 600, {
+  boxes: {
+    disk: [270, 20, 400, 56, "topology-phi-theta.scene/", "on disk", "file"],
+    doc: [270, 140, 400, 56, "Package.Live · doc", "the one Doc, on the main actor", "view"],
+    edit: [270, 260, 400, 56, "live.edit { change }", "skips a change that changes nothing", "view"],
+    saver: [270, 380, 400, 56, "Saver", "detached · keeps only the newest Doc", "task"],
+    write: [270, 500, 400, 56, "Package.save(files(doc), was:)", "writes the changed files · removes the gone ones", "task"],
+    tasks: [730, 260, 200, 56, "Package.Edits", "from the node and Pairs tasks", "state"],
+    cards: [20, 260, 200, 56, "the cards", "Builder.Model", "view"],
+  },
+  arrows: [
+    { p: [[470, 76], [470, 140]], t: "Live.open · read once", anchor: "start", lx: 8, ly: 8 },
+    { p: [[470, 196], [470, 260]] },
+    { p: [[220, 288], [270, 288]] },
+    { p: [[730, 288], [670, 288]], t: "take", ly: -4 },
+    { p: [[470, 316], [470, 380]], t: "saver.send(doc)", anchor: "start", lx: 8, ly: 8 },
+    { p: [[470, 436], [470, 500]] },
+    { p: [[670, 528], [960, 528], [960, 48], [670, 48]], t: "the diff", at: 0, ly: -2 },
+  ],
+});
+legend("lg");
+</script>
+</body>
+</html>

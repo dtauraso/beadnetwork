@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · Screen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>Screen</h1>
+<p class="lead">This is the SwiftUI view tree of the φ, θ tab, from the app down to each card, and what each piece reads and writes. Every
+card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages or <code>live.edit</code>s. It never sets a node's
+state or computes a place.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>Notes</h2>
+<ul class="notes">
+<li>Whether the step tree card and the open step card are open is view state (<code>tree-card</code>, <code>step-card</code>) kept
+in <code>UserDefaults</code>.</li>
+<li>The Pole explainer takes the open step card's place while ⓘ is on. It is self-contained: its own <code>PoleState</code> and
+drawing, with nothing read from or sent to the network.</li>
+<li>Gestures on the stage move only the camera (orbit, pinch, two-finger pan, saved on release) and the selected node (a tap,
+which is not saved). No gesture in this scene sends a node a drag.</li>
+</ul>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+const rows = [
+  [0, "ContentView", "TabView · Tab(\"φ, θ\") · NavigationStack", "view"],
+  [1, "SceneView", "owns SceneEntities, Builder.Model, clock.Source, overlay flags", "view"],
+  [2, "RealityView stage", "SceneEntities: nodes, pair arrows, ref arrows, ticks, labels, guides", "view"],
+  [2, "gestures", "orbit · zoom · pan · tap to select → camera only", "view"],
+  [2, ".overlay { CornerCards }", "the cards, the corner buttons and the toolbar", "view"],
+  [3, "toolbar · .primaryAction", "Home · Overlays (popover) · Frame (popover) · ⓘ Pole explainer", "view"],
+  [3, "bottom left: step tree card", "StepList · rename, add, move, open a top step → reload()", "view"],
+  [4, "Steps button", "glass · opens and closes the card above it", "plain"],
+  [3, "bottom right: Open step card", "LinksPanel · Frame · Links | Network | New", "view"],
+  [4, "Links", "OpenStep: each pair's Δφ Δθ r, the ref, the step's amounts", "view"],
+  [4, "Network", "NetworkCard + ReadoutCard · connect / disconnect pairs", "view"],
+  [4, "New", "NewNodeCard · add or drop a node → reload()", "view"],
+  [4, "Open step button", "glass · opens and closes the card above it", "plain"],
+  [3, "or, with ⓘ on: PoleExplainer", "self-contained · PoleState", "view"],
+];
+const boxes = {}, arrows = [];
+rows.forEach(([d, t, s, k], i) => {
+  const x = 30 + d * 60, y = 20 + i * 70;
+  boxes["r" + i] = [x, y, 560, 50, t, s, k];
+  const parent = rows.slice(0, i).map((r, j) => [r[0], j]).filter(([pd]) => pd === d - 1).pop();
+  if (parent) {
+    const px = 30 + parent[0] * 60 + 24, py = 20 + parent[1] * 70 + 50;
+    arrows.push({ p: [[px, py], [px, y + 25], [x, y + 25]] });
+  }
+});
+diagram("d", 840, 20 + rows.length * 70, { boxes, arrows });
+legend("lg");
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · An edit, end to end</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>An edit, end to end</h1>
+<p class="lead">This follows one press of ▲ on <b>r</b> for the pair 1→2 in the Links card, top to bottom. Time runs down the page. Solid
+arrows are sends that do not wait. Dashed arrows are the answers to a <code>read</code>. Only <code>Builder.Model</code> and
+<code>SceneView</code> await anything, and they await answers, never a node's work.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>Who owns which part of the result</h2>
+<ul class="notes">
+<li><b>The pair's numbers</b> (Δφ, Δθ, r, s): node 2, the receiver. It keeps one pair per sender.</li>
+<li><b>Where node 2 stands</b>: Pairs. A node's place is its followed sender's place plus that pair's vector, turned by the sender's
+reference and put on the nearest grid point (<code>frame.gridNear</code>).</li>
+<li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
+Play replays it (see Play and time).</li>
+<li><b>What is drawn</b>: <code>Pairs.Drawn</code>, which holds node centres, start arrows, reference arrows and tick counts.
+<code>SceneEntities</code> computes no place itself.</li>
+</ul>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+const L = { bm: 105, n2: 295, pr: 485, lv: 675, sv: 865 };
+const names = [
+  ["bm", "Builder.Model", "Links card", "view"], ["n2", "node 2", "PhiTheta.Node", "task"],
+  ["pr", "Pairs.Runner", "", "task"], ["lv", "Package.Live", "→ Saver → files", "view"], ["sv", "SceneView", "SceneEntities", "view"],
+];
+const boxes = {}, lines = [], arrows = [], notes = [];
+names.forEach(([k, t, s, kind]) => {
+  boxes[k] = [L[k] - 85, 20, 170, 52, t, s, kind];
+});
+let y = 110;
+const send = (a, b, t, dash) => {
+  const d = L[b] > L[a] ? -6 : 6;
+  arrows.push({ p: [[L[a], y], [L[b] + d, y]], t, dash });
+  y += 50;
+};
+const self = (a, text) => {
+  notes.push([L[a] + 10, y, text]);
+  y += 20 + 15 * text.split("\n").length;
+};
+self("bm", "press ▲ r on 1→2:\namount += inc");
+send("bm", "lv", "live.edit · the step's amounts/1To2.json");
+send("bm", "n2", ".amount(pair 1→2, d) via Links.Mesh");
+self("n2", "Peer.amount: delta += d\n(refused if r < 0) · follow 1→2 · moved");
+send("n2", "pr", ".change(moved, ins, follows)");
+send("n2", "lv", ".placeNode(node 2) · in/1.json, node.json");
+self("pr", "take → move(2): place of 1 + pair vector,\non the grid · anyone following 2 moves too");
+send("pr", "sv", "drawn.yield(Pairs.Drawn)");
+send("pr", "lv", ".places · node.json at");
+self("lv", "apply to Doc → Saver\nwrites only changed files");
+self("sv", "entities.drawn = d\nversion += 1");
+send("sv", "n2", "refresh: mesh.read(id) for each node");
+send("n2", "sv", "Links.State (node + refusal)", true);
+send("sv", "pr", "pairs.read() · pairs.places()");
+send("pr", "sv", "pairs, places", true);
+self("sv", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes");
+names.forEach(([k]) => lines.push([L[k], 72, L[k], y]));
+diagram("d", 1040, y + 10, { boxes, lines, arrows, notes });
+legend("lg");
+</script>
+</body>
+</html>
