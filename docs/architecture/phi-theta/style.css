@@ -41,8 +41,8 @@ table { border-collapse: collapse; background: #fff; border-radius: 12px; overfl
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--sep); vertical-align: top; }
 th { background: #f7f7fa; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--label2); }
 svg text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
-.btitle { font-size: 13.5px; font-weight: 600; text-anchor: middle; fill: #1c1c1e; }
-.bsub { font-size: 11.5px; text-anchor: middle; fill: #48484a; }
+.btitle { font-size: 17px; font-weight: 600; text-anchor: middle; fill: #1c1c1e; }
+.bsub { font-size: 14px; text-anchor: middle; fill: #48484a; }
 .grp { fill: #fafafc; stroke: #c7c7cc; stroke-dasharray: 5 4; }
 .glabel { font-size: 12px; font-weight: 600; fill: #8e8e93; letter-spacing: 0.04em; text-transform: uppercase; }
 .arr { fill: none; stroke: #3a3a3c; stroke-width: 1.5; }

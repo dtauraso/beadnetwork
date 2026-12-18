@@ -19,9 +19,9 @@ function group([x, y, w, h, label]) {
 function box([x, y, w, h, title, sub, kind]) {
   const [fill, stroke] = KINDS[kind || "plain"];
   const lines = (sub || "").split("\n").filter(Boolean);
-  const top = y + h / 2 - (lines.length * 15) / 2 + (lines.length ? 0 : 5);
+  const top = y + h / 2 - (lines.length * 18) / 2 + (lines.length ? 1 : 6);
   const subs = lines.map((l, i) =>
-    `<text x="${x + w / 2}" y="${top + 16 + i * 15}" class="bsub">${esc(l)}</text>`).join("");
+    `<text x="${x + w / 2}" y="${top + 19 + i * 18}" class="bsub">${esc(l)}</text>`).join("");
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
     <text x="${x + w / 2}" y="${top}" class="btitle">${esc(title)}</text>${subs}`;
 }
