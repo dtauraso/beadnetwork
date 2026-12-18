@@ -19,38 +19,30 @@ public struct SceneTabs: View {
         return true
     }
 
-    var title: String {
-        entries.indices.contains(selected) ? entries[selected].scene.name : "scene"
-    }
-
     public var body: some View {
-        Menu {
+        HStack(spacing: 2) {
             ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
+                let on = i == selected
                 Button {
                     if Self.select(entries, i, loaded: selected) {
                         open()
                     }
                 } label: {
-                    if i == selected {
-                        Label(e.scene.name, systemImage: "checkmark")
-                    } else {
-                        Text(e.scene.name)
-                    }
+                    Text(e.scene.name)
+                        .font(.system(size: 15, weight: on ? .semibold : .medium))
+                        .lineLimit(1)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 36)
+                        .foregroundStyle(on ? Color.black : Color(rgb: 0x3c3c43))
+                        .background(on ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                        .shadow(color: .black.opacity(on ? 0.12 : 0), radius: 1.5, y: 1)
+                        .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
+                .buttonStyle(.plain)
             }
-        } label: {
-            HStack(spacing: 5) {
-                Text(title).font(.system(size: 17, weight: .semibold))
-                Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold))
-            }
-            .padding(.horizontal, 16)
-            .frame(minHeight: ToolButton.side)
-            .foregroundStyle(Theme.text)
-            .background(Theme.chip, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.border))
-            .contentShape(RoundedRectangle(cornerRadius: 10))
         }
-        .menuOrder(.fixed)
-        .buttonStyle(.plain)
+        .padding(3)
+        .background(Color(rgb: 0x767680).opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .environment(\.colorScheme, .light)
     }
 }

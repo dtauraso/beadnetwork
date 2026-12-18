@@ -22,7 +22,7 @@ struct ContentView: View {
                 NetworkView(network: network, reload: reload)
                     .id(loads)
             } else if let scene {
-                SceneView(scene: scene, reload: reload)
+                SceneView(scene: scene, reload: reload, tabs: entries.count > 1 ? AnyView(SceneTabs(entries: entries, selected: loaded, open: reload)) : nil)
                     .id(loads)
             } else if tried {
                 ZStack(alignment: .top) {
@@ -47,7 +47,7 @@ struct ContentView: View {
             }
         }
         .overlay(alignment: .top) {
-            if entries.count > 1 {
+            if entries.count > 1 && scene == nil {
                 SceneTabs(entries: entries, selected: loaded, open: reload)
                     .padding(.top, 8)
             }

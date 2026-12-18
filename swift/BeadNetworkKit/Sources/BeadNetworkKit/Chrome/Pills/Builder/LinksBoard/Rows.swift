@@ -42,48 +42,52 @@ struct LinkRows: View {
         }
     }
 
-    static let dialPx: CGFloat = 20
-    static let dotPx: CGFloat = 8
+    static let dialPx: CGFloat = 26
+    static let dotPx: CGFloat = 9
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
-            GridRow {
-                Text("")
-                Text("pair")
-                Text("turn")
-                Text("")
-                Text("φ").gridColumnAlignment(.trailing)
-                Text("θ").gridColumnAlignment(.trailing)
-                Text("r").gridColumnAlignment(.trailing)
-            }
-            .font(.system(size: 10.5, weight: .semibold))
-            .foregroundStyle(Board.mute)
-            ForEach(model.nodeRows()) { n in
-                Rectangle().fill(Board.hair).frame(height: 1).gridCellUnsizedAxes(.horizontal)
-                ForEach(n.rows) { r in
-                    GridRow {
-                        Circle()
-                            .fill(r.selected ? DialView.accent : .clear)
-                            .frame(width: Self.dotPx, height: Self.dotPx)
-                        Text(r.label)
-                        Text(r.sum).foregroundStyle(r.sum == Builder.notTurned ? Board.mute : Board.ink)
-                        DialView(dial: r.dial)
-                            .frame(width: Self.dialPx, height: Self.dialPx)
-                        Text(Builder.num(r.dir.phi))
-                        Text(Builder.num(r.dir.theta))
-                        Text(Builder.num(r.dir.r))
-                    }
-                    .font(.system(size: Board.px).monospacedDigit())
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        toggle(r.id)
-                        model.select(r.link)
-                    }
-                    if model.open.contains(r.id) {
-                        TurnCard(model: model, link: r.link)
+        VStack(alignment: .leading, spacing: 6) {
+            CardHeader(title: Builder.linksLabel, trailing: "φ  θ  r")
+            CardGroup {
+                ForEach(model.nodeRows().flatMap(\.rows)) { r in
+                    VStack(spacing: 0) {
+                        row(r)
+                        if model.open.contains(r.id) {
+                            TurnCard(model: model, link: r.link)
+                                .padding(.horizontal, 10)
+                                .padding(.bottom, 10)
+                                .boardPanel()
+                        }
                     }
                 }
             }
+        }
+    }
+
+    func row(_ r: Builder.Row) -> some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(r.selected ? Card.blue : Card.faint)
+                .frame(width: Self.dotPx, height: Self.dotPx)
+            Text(r.label).font(.system(size: 16, weight: .semibold))
+            Text(r.sum)
+                .font(.system(size: 14))
+                .foregroundStyle(Card.label2)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            DialView(dial: r.dial)
+                .frame(width: Self.dialPx, height: Self.dialPx)
+            Text([r.dir.phi, r.dir.theta, r.dir.r].map(Builder.num).joined(separator: " "))
+                .font(.system(size: 16))
+                .frame(width: 86, alignment: .trailing)
+        }
+        .monospacedDigit()
+        .cardCell()
+        .background(r.selected ? Card.lit : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            toggle(r.id)
+            model.select(r.link)
         }
     }
 }

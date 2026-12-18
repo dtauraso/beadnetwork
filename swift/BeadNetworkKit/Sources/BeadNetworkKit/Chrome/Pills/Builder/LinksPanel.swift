@@ -2,53 +2,52 @@ import SwiftUI
 
 public struct LinksPanel: View {
     @Bindable var model: Builder.Model
-    var tree = true
-
-    public init(model: Builder.Model, tree: Bool = true) {
+    public init(model: Builder.Model) {
         self.model = model
-        self.tree = tree
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                BoardTabs(tabs: [(Builder.linksLabel, Builder.tabLinks), ("Network", Builder.tabNetwork), ("New", Builder.tabNew)], selected: $model.tab)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text("Open step").font(.system(size: Card.title, weight: .bold))
                 Spacer()
                 Button("Frame") { model.openFrame(!model.framePop) }
-                    .buttonStyle(BoardChip(lit: model.framePop))
-                    .padding(.trailing, 8)
+                    .buttonStyle(CardPill(lit: model.framePop))
                     .popover(isPresented: Binding(get: { model.framePop }, set: { if !$0 { model.openFrame(false) } })) {
                         FramePopover(model: model)
                     }
             }
-            .background(Board.card)
-            Rectangle().fill(Board.guide).frame(height: 1)
+            Picker("", selection: $model.tab) {
+                Text(Builder.linksLabel).tag(Builder.tabLinks)
+                Text("Network").tag(Builder.tabNetwork)
+                Text("New").tag(Builder.tabNew)
+            }
+            .pickerStyle(.segmented)
+            .controlSize(.large)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if model.tab == Builder.tabNew {
-                        NewNodeCard(model: model)
+                        NewNodeCard(model: model).boardPanel()
                     } else if model.tab == Builder.tabNetwork {
-                        NetworkCard(model: model)
-                        ReadoutCard(model: model)
+                        NetworkCard(model: model).boardPanel()
+                        ReadoutCard(model: model).boardPanel()
                     } else if let e = empty {
-                        Text(e.title).font(.system(size: 15, weight: .semibold))
-                        Text(e.sub).font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
+                        Text(e.title).font(.system(size: 17, weight: .semibold))
+                        Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)
                         Button("Open Network…") { model.tab = Builder.tabNetwork }
-                            .buttonStyle(BoardChip(pri: true))
-                    } else if tree {
-                        StepList(model: model)
+                            .buttonStyle(CardPill())
                     } else {
                         OpenStep(model: model)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
             }
             if !model.refused.isEmpty {
                 toast
             }
         }
-        .boardPanel()
+        .padding(16)
+        .cardSurface()
     }
 
     var empty: (title: String, sub: String)? {
@@ -63,13 +62,12 @@ public struct LinksPanel: View {
 
     var toast: some View {
         HStack(alignment: .top) {
-            Text(model.refused).font(.system(size: Board.chipPx)).foregroundStyle(Board.warn)
+            Text(model.refused).font(.system(size: 14)).foregroundStyle(Board.warn)
             Spacer()
             Button("✕") { model.refused = "" }.foregroundStyle(Board.warn)
         }
         .padding(10)
         .background(Board.warnFill, in: RoundedRectangle(cornerRadius: Board.radius))
         .overlay(RoundedRectangle(cornerRadius: Board.radius).strokeBorder(Board.warn.opacity(0.4)))
-        .padding(12)
     }
 }

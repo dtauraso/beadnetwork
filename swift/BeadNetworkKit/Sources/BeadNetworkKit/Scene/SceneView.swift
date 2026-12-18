@@ -13,7 +13,10 @@ public struct SceneView: View {
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
-    public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
+    let tabs: AnyView?
+
+    public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil, tabs: AnyView? = nil) {
+        self.tabs = tabs
         self.scene = scene
         sphere = Startup.sphere(scene.live.doc.scene)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
@@ -134,7 +137,7 @@ public struct SceneView: View {
         }
         .ignoresSafeArea()
         .overlay {
-            CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), live: scene.live, model: links, flags: $flags, home: home)
+            CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), live: scene.live, model: links, flags: $flags, tabs: tabs, home: home)
         }
     }
 
