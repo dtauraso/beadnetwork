@@ -2,9 +2,11 @@ import SwiftUI
 
 public struct LinksPanel: View {
     @Bindable var model: Builder.Model
+    var tree = true
 
-    public init(model: Builder.Model) {
+    public init(model: Builder.Model, tree: Bool = true) {
         self.model = model
+        self.tree = tree
     }
 
     public var body: some View {
@@ -33,8 +35,10 @@ public struct LinksPanel: View {
                         Text(e.sub).font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
                         Button("Open Network…") { model.tab = Builder.tabNetwork }
                             .buttonStyle(BoardChip(pri: true))
-                    } else {
+                    } else if tree {
                         StepList(model: model)
+                    } else {
+                        OpenStep(model: model)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

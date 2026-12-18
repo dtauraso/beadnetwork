@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StepList: View {
     @Bindable var model: Builder.Model
+    var inline = true
     @State var renaming: [Int]?
     @State var draft = ""
 
@@ -38,13 +39,15 @@ struct StepList: View {
                 .autocorrectionDisabled()
                 .onChange(of: model.treeFind) { model.readTree() }
             HStack {
-                Text("showing " + crumbs).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
+                Text("showing " + model.crumbs).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute)
                 Spacer()
                 Button(model.folderLabel) { model.folderPlay() }
                     .buttonStyle(BoardChip(lit: model.folder != nil))
             }
-            if model.tree.isEmpty && model.treeFind.isEmpty {
+            if model.tree.isEmpty && model.treeFind.isEmpty && inline {
                 LinkRows(model: model)
+            } else if model.tree.isEmpty && model.treeFind.isEmpty {
+                Text("one step — its links are in the open step").font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
             } else if model.tree.isEmpty {
                 Text("no step name contains \"\(model.treeFind)\"").font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
             }
@@ -52,7 +55,7 @@ struct StepList: View {
                 switch item {
                 case .row(let r):
                     row(r)
-                    if r.shown && !model.steps.closed {
+                    if inline && r.shown && !model.steps.closed {
                         VStack(alignment: .leading, spacing: 8) {
                             StepHead(model: model, step: model.stepShown)
                             LinkRows(model: model)
@@ -79,12 +82,6 @@ struct StepList: View {
         }
     }
 
-    var crumbs: String {
-        let p = model.openPath
-        return p.indices.map { i in
-            StepStore.label(model.doc.step(Array(p.prefix(i + 1))), p[i])
-        }.joined(separator: " / ")
-    }
 
     func row(_ r: StepStore.StepRow) -> some View {
         HStack(spacing: 6) {

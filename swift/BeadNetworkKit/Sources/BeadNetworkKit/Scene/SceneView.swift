@@ -12,7 +12,6 @@ public struct SceneView: View {
     @State private var links: Builder.Model
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
-    @State private var dockFolded = false
 
     public init(scene: Startup.Scene, reload: (@MainActor () -> Void)? = nil) {
         self.scene = scene
@@ -32,15 +31,6 @@ public struct SceneView: View {
         Camera.persistViewpoint(scene.path, v)
     }
 
-    var dockTabs: [Dock.Tab] {
-        let s = Scenes.scene(for: scene.path)
-        var tabs = [Dock.Tab(label: OverlayFlags.dockLabel, content: AnyView(OverlaysDock(path: scene.path, scene: s, flags: $flags)))]
-        if s.anglesPill {
-            tabs.append(Dock.Tab(label: TiltRing.label, content: AnyView(TiltRingSection(live: scene.live))))
-        }
-        tabs.append(Dock.Tab(label: Builder.linksLabel, content: AnyView(LinksPanel(model: links))))
-        return tabs
-    }
 
     var centers: [Vectors.Vec3] {
         entities.drawn?.nodes.map(\.center) ?? []
@@ -143,12 +133,8 @@ public struct SceneView: View {
             #endif
         }
         .ignoresSafeArea()
-        .overlay(alignment: .topLeading) {
-            HStack(spacing: 8) {
-                FitButton.Chip(action: home)
-                DockToggle(path: scene.path, folded: $dockFolded)
-            }
-            .padding(16)
+        .overlay {
+            CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), live: scene.live, model: links, flags: $flags, home: home)
         }
     }
 
@@ -156,9 +142,6 @@ public struct SceneView: View {
         stage
             .onChange(of: flags, initial: true) { _, f in
                 entities.flags = f
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Dock(path: scene.path, tabs: dockTabs, folded: $dockFolded)
             }
         .task {
             let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)

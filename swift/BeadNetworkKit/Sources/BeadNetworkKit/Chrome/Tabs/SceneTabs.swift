@@ -19,27 +19,38 @@ public struct SceneTabs: View {
         return true
     }
 
+    var title: String {
+        entries.indices.contains(selected) ? entries[selected].scene.name : "scene"
+    }
+
     public var body: some View {
-        HStack(spacing: 2) {
+        Menu {
             ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
                 Button {
                     if Self.select(entries, i, loaded: selected) {
                         open()
                     }
                 } label: {
-                    Text(e.scene.name)
-                        .font(.system(size: Theme.fontSize))
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 26)
-                        .foregroundStyle(i == selected ? Theme.accentInk : Theme.text)
-                        .background(i == selected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 4))
-                        .contentShape(RoundedRectangle(cornerRadius: 4))
+                    if i == selected {
+                        Label(e.scene.name, systemImage: "checkmark")
+                    } else {
+                        Text(e.scene.name)
+                    }
                 }
-                .buttonStyle(.plain)
             }
+        } label: {
+            HStack(spacing: 5) {
+                Text(title).font(.system(size: 13, weight: .semibold))
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 30)
+            .foregroundStyle(Theme.text)
+            .background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.radiusChip))
+            .overlay(RoundedRectangle(cornerRadius: Theme.radiusChip).strokeBorder(Theme.border))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.radiusChip))
         }
-        .padding(3)
-        .background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.radiusChip))
-        .overlay(RoundedRectangle(cornerRadius: Theme.radiusChip).strokeBorder(Theme.border))
+        .menuOrder(.fixed)
+        .buttonStyle(.plain)
     }
 }
