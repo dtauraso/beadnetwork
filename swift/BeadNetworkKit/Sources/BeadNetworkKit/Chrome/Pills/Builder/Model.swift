@@ -40,6 +40,7 @@ public enum Builder {
         public var now: Int64 = 0
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var parts: [String: Pairs.Part] = [:]
+        var listening = false
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -56,6 +57,13 @@ public enum Builder {
             }
             links = Pairs.sortLinks(scene.seed.links)
             rereadSteps()
+        }
+
+        public func listenToPairs() {
+            if listening {
+                return
+            }
+            listening = true
             for h in scene.pairs {
                 listen(h)
             }

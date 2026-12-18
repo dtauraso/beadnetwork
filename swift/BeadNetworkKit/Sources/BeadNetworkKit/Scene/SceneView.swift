@@ -152,6 +152,9 @@ public struct SceneView: View {
                 links.pulse(p)
             }
         }
+        .onAppear {
+            links.listenToPairs()
+        }
         .onChange(of: links.parts, initial: true) {
             entities.drawn = links.drawn
             entities.version += 1
