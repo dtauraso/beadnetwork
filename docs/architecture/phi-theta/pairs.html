@@ -18,7 +18,7 @@ so the messages travel along the pairs themselves.</p>
 <h2>What one pair holds</h2>
 <table>
 <tr><th>Part</th><th>Data</th><th>Where it comes from</th></tr>
-<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td><td>the pair that b follows into a, or the file when nothing comes into a</td></tr>
+<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td><td>the pair into a that a follows, or the file when nothing comes into a</td></tr>
 <tr><td><b>a→b</b></td><td>Δφ, Δθ, r, s</td><td>this pair: it is the only copy</td></tr>
 <tr><td><b>b</b></td><td>b's place, and whether b follows this pair</td><td>this pair works out b's place when b follows it</td></tr>
 </table>
@@ -51,7 +51,7 @@ diagram("d", 1040, 610, {
     p1: [320, 148, 400, 96, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place · followed by b?", "task"],
     p2: [120, 332, 360, 96, "pair b→c", "b: place · ref\nb→c: Δφ Δθ r s\nc: place · followed by c?", "task"],
     p3: [560, 332, 360, 96, "pair b→d", "b: place · ref\nb→d: Δφ Δθ r s\nd: place · followed by d?", "task"],
-    sv: [320, 530, 400, 56, "SceneView", "one segment per pair · newest only", "view"],
+    sv: [320, 530, 400, 56, "SceneView", "draws one arrow per pair · keeps the newest", "view"],
   },
   arrows: [
     { p: [[520, 76], [520, 148]], t: "an edit, sent to one pair", anchor: "start", lx: 8, ly: -14 },
@@ -59,7 +59,7 @@ diagram("d", 1040, 610, {
     { p: [[720, 48], [1000, 48], [1000, 380], [920, 380]] },
     { p: [[430, 244], [430, 290], [300, 290], [300, 332]], t: "b's new place", at: 1, ly: -6 },
     { p: [[610, 244], [610, 290], [740, 290], [740, 332]], t: "b's new place", at: 1, ly: -6 },
-    { p: [[520, 244], [520, 530]], t: "its segment", anchor: "start", lx: 8 },
+    { p: [[520, 244], [520, 530]], t: "a→b's arrow,\nto draw", anchor: "start", lx: 8, ly: -96 },
     { p: [[300, 428], [300, 490], [420, 490], [420, 530]] },
     { p: [[740, 428], [740, 490], [620, 490], [620, 530]] },
   ],
