@@ -21,14 +21,14 @@ struct PoleGridCards: View {
                     Text("θ \(Text(Pole.degrees(state.node.th)).bold().foregroundColor(PoleColors.ink))")
                     Text("Δφ \(Text(Pole.degrees(k.dphi)).bold().foregroundColor(PoleColors.ink))")
                 }
-                .font(.system(size: 12, design: .monospaced))
+                .font(.system(size: 15, design: .monospaced))
                 .foregroundStyle(PoleColors.muted)
             }
             PoleCard(title: "fixed world nudge δ", note: String(format: "%.2f", state.nudge)) {
                 Slider(value: $state.nudge, in: 0.01...0.20, step: 0.01)
                 Toggle("show input jitter", isOn: $state.jitter)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(PoleColors.muted)
+                    .font(.system(size: 15))
+                    .foregroundStyle(PoleColors.ink)
             }
             if k.dqp == 0 {
                 PoleStatus(ok: true, text: "absorbed — the grid hides the nudge")
@@ -62,8 +62,8 @@ struct PoleBearingCards: View {
                 PoleRow(key: "separation from ref", hint: "", value: Pole.degrees(f.deg),
                         color: safe ? PoleColors.ok : PoleColors.danger)
                 Toggle("show snapping cells (ref frame)", isOn: $state.showCells)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(PoleColors.muted)
+                    .font(.system(size: 15))
+                    .foregroundStyle(PoleColors.ink)
             }
             PoleCard {
                 VStack(alignment: .leading, spacing: 6) {

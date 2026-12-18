@@ -12,6 +12,7 @@ struct CornerCards: View {
     @State private var step = true
     @State private var overlays = false
     @State private var more = false
+    @State private var pole = false
 
     static let treeSize = CGSize(width: 340, height: 470)
     static let stepSize = CGSize(width: 400, height: 520)
@@ -24,7 +25,11 @@ struct CornerCards: View {
                     treeCard
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-                if step {
+                if pole && scene.explainer {
+                    PoleExplainer { pole = false }
+                        .cornerCard(CGSize(width: 440, height: CGFloat.infinity))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                } else if step {
                     LinksPanel(model: model)
                         .cornerCard(Self.stepSize)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -71,12 +76,25 @@ struct CornerCards: View {
             tool("circle.circle", on: overlays, "Overlays") { overlays.toggle() }
                 .popover(isPresented: $overlays) { overlaySheet }
             tool("arrow.up.left.and.arrow.down.right", on: model.framePop, "Frame") {
+                pole = false
                 if !step {
                     flip(&step, "step-card")
                 }
                 model.openFrame(!model.framePop)
             }
-            tool("rectangle.bottomhalf.inset.filled", on: step, step ? "Hide the open step" : "Show the open step") { flip(&step, "step-card") }
+            if scene.explainer {
+                tool("info.circle", on: pole, pole ? "Close the pole explainer" : "Open the pole explainer") { pole.toggle() }
+            }
+            tool("rectangle.bottomhalf.inset.filled", on: step && !pole, step && !pole ? "Hide the open step" : "Show the open step") {
+                if pole {
+                    pole = false
+                    if !step {
+                        flip(&step, "step-card")
+                    }
+                } else {
+                    flip(&step, "step-card")
+                }
+            }
         }
         .padding(.horizontal, 12)
         .frame(height: 50)

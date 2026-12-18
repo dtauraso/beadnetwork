@@ -52,11 +52,6 @@ struct ContentView: View {
                     .padding(.top, 8)
             }
         }
-        .overlay(alignment: .trailing) {
-            if entries.indices.contains(loaded) && entries[loaded].scene.explainer {
-                PoleDrawer()
-            }
-        }
         .preferredColorScheme(field ? .dark : .light)
     }
 

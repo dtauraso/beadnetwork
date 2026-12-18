@@ -6,23 +6,18 @@ struct PoleCard<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             if !title.isEmpty {
-                HStack {
-                    Text(title)
-                    Spacer()
-                    Text(note)
-                }
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .textCase(.uppercase)
-                .foregroundStyle(PoleColors.muted)
+                CardHeader(title: title, trailing: note)
             }
-            content
+            VStack(alignment: .leading, spacing: 10) {
+                content
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(PoleColors.panel, in: RoundedRectangle(cornerRadius: 12))
         }
-        .padding(13)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PoleColors.panel, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(PoleColors.line))
     }
 }
 
@@ -88,27 +83,5 @@ struct PoleSwatch: View {
             }
             Text(text).font(.system(size: 12)).foregroundStyle(PoleColors.muted)
         }
-    }
-}
-
-struct PoleTabButton: View {
-    var title: String
-    var color: Color
-    var selected: Bool
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                Circle().fill(color).frame(width: 8, height: 8)
-                Text(title).font(.system(size: 13, weight: .semibold))
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .foregroundStyle(selected ? PoleColors.ink : PoleColors.muted)
-            .background(selected ? PoleColors.panel : .clear, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(selected ? color : PoleColors.line))
-        }
-        .buttonStyle(.plain)
     }
 }

@@ -3,14 +3,14 @@ import SwiftUI
 extension PoleRig {
     func ball(_ g: inout GraphicsContext) {
         var shadow = g
-        shadow.opacity = 0.35
+        shadow.opacity = 0.10
         shadow.fill(Path(ellipseIn: CGRect(x: cx - s * 0.82, y: cy + s * 0.82, width: s * 1.64, height: s * 0.32)),
                     with: .color(.black))
         let disc = Path(ellipseIn: CGRect(x: cx - s, y: cy - s, width: 2 * s, height: 2 * s))
         let shade = Gradient(stops: [
-            .init(color: Color(rgb: 0x2b313d), location: 0),
-            .init(color: Color(rgb: 0x1a1e27), location: 0.55),
-            .init(color: Color(rgb: 0x0c0e13), location: 1),
+            .init(color: Color(rgb: 0xffffff), location: 0),
+            .init(color: Color(rgb: 0xefeff3), location: 0.55),
+            .init(color: Color(rgb: 0xd4d4da), location: 1),
         ])
         g.fill(disc, with: .radialGradient(shade, center: CGPoint(x: cx - s * 0.4, y: cy - s * 0.45),
                                            startRadius: s * 0.1, endRadius: s * 1.5))

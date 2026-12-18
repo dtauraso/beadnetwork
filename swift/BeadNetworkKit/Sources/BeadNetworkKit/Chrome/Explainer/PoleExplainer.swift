@@ -26,10 +26,10 @@ struct PoleStage: View {
                 .onEnded { _ in mode = nil })
         }
         .aspectRatio(1 / 0.875, contentMode: .fit)
-        .background(PoleColors.ground, in: RoundedRectangle(cornerRadius: 10))
+        .background(PoleColors.panel, in: RoundedRectangle(cornerRadius: 12))
         .overlay(alignment: .bottomLeading) {
             Text(bearing ? "drag the target anywhere · ref keeps its distance" : "drag the node · orbit the empty space")
-                .font(.system(size: 11, design: .monospaced))
+                .font(.system(size: 13))
                 .foregroundStyle(PoleColors.muted)
                 .padding(10)
         }
@@ -61,23 +61,28 @@ struct PoleStage: View {
 struct PoleExplainer: View {
     @State private var state = PoleState()
     @State private var bearing = false
+    let done: () -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("LAYOUT GEOMETRY · POLE SINGULARITY")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(PoleColors.muted)
-                Text("One coordinate dies at the pole. The other never does.")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(PoleColors.ink)
-                HStack(spacing: 8) {
-                    PoleTabButton(title: "φ about fixed +y", color: PoleColors.amber, selected: !bearing) { bearing = false }
-                    PoleTabButton(title: "great-circle bearing", color: PoleColors.teal, selected: bearing) { bearing = true }
+                HStack {
+                    Text("Pole explainer").font(.system(size: Card.title, weight: .bold))
+                    Spacer()
+                    Button("Done", action: done).buttonStyle(CardPill())
                 }
+                Text("One coordinate dies at the pole. The other never does.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Card.label2)
+                Picker("", selection: $bearing) {
+                    Text("φ about fixed +y").tag(false)
+                    Text("great-circle bearing").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .controlSize(.large)
                 TimelineView(.animation(paused: bearing || !state.jitter)) { tl in
                     let phase = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000) * 8.4
-                    VStack(spacing: 10) {
+                    VStack(spacing: 14) {
                         PoleStage(state: $state, bearing: bearing, phase: phase)
                         if bearing {
                             PoleBearingCards(state: $state)
@@ -91,43 +96,15 @@ struct PoleExplainer: View {
             .padding(16)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(PoleColors.ground)
-        .tint(PoleColors.teal)
+        .cardSurface()
     }
 
     private var footer: some View {
         let cause = Text("Root cause").bold().foregroundColor(PoleColors.ink)
         let status = Text("Status").bold().foregroundColor(PoleColors.ink)
         return Text("\(cause) — position is stored as φ about the fixed +y pole, then quantized, locked, and persisted; φ is degenerate there so a nudge crosses many grid cells and the lock freezes a wrong one. \(status) — the conversion no longer degrades here: Polar.cart2polar takes θ from atan2(hypot(x, z), y), which reads both legs instead of dividing, so it stays accurate along the pole axis where acos(y/r) returned exactly 0. The grid degeneracy above is a separate thing and is untouched: it is a property of quantizing φ about a fixed pole, where every φ names the same point, not of how the angle is computed.")
-            .font(.system(size: 12.5))
+            .font(.system(size: 13))
             .foregroundStyle(PoleColors.muted)
     }
 }
 
-public struct PoleDrawer: View {
-    @State private var open = false
-
-    public init() {}
-
-    public var body: some View {
-        HStack(spacing: 0) {
-            Button {
-                withAnimation(.snappy) { open.toggle() }
-            } label: {
-                Image(systemName: open ? "chevron.right" : "chevron.left")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 30, height: 72)
-                    .foregroundStyle(Theme.text)
-                    .background(Theme.surface, in: UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(open ? "close the pole explainer" : "open the pole explainer")
-            if open {
-                PoleExplainer()
-                    .frame(width: 440)
-                    .frame(maxHeight: .infinity)
-                    .transition(.move(edge: .trailing))
-            }
-        }
-    }
-}
