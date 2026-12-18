@@ -27,8 +27,10 @@ extension Package {
         out[path] = try encode(v)
     }
 
-    static func nodeFiles(_ out: inout FileMap, _ dir: String, _ n: Node) throws {
-        try add(&out, dir + fileNode, n.file)
+    static func nodeFiles(_ out: inout FileMap, _ dir: String, _ n: Node, holder: Bool) throws {
+        if !holder || n.file != NodeFile() {
+            try add(&out, dir + fileNode, n.file)
+        }
         for (i, v) in n.sends.enumerated() {
             try add(&out, dir + dirSends + "/" + json(String(i)), SendFile(value: v))
         }
@@ -40,15 +42,15 @@ extension Package {
         }
     }
 
-    static func nodesFiles(_ out: inout FileMap, _ dir: String, _ nodes: [String: Node]) throws {
+    static func nodesFiles(_ out: inout FileMap, _ dir: String, _ nodes: [String: Node], holder: Bool = false) throws {
         for (id, n) in nodes {
-            try nodeFiles(&out, dir + dirNodes + "/" + id + "/", n)
+            try nodeFiles(&out, dir + dirNodes + "/" + id + "/", n, holder: holder)
         }
     }
 
     static func stepFiles(_ out: inout FileMap, _ dir: String, _ s: Step) throws {
         try add(&out, dir + fileStep, s.file)
-        try nodesFiles(&out, dir, s.nodes)
+        try nodesFiles(&out, dir, s.nodes, holder: true)
         for a in s.amounts.values {
             try add(&out, dir + dirAmounts + "/" + json(amountName(a)), a)
         }

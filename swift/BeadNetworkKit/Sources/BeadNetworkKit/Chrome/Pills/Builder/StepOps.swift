@@ -73,6 +73,7 @@ extension Builder.Model {
     public func rereadSteps() {
         readAmounts()
         readTree()
+        syncPairs()
     }
 
     var innerPath: [Int] {

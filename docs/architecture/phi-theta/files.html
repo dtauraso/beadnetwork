@@ -29,8 +29,16 @@ become tasks.</p>
         └── steps/
             └── 1/                an inner step
                 ├── step.json
+                ├── nodes/
+                │   └── 3/
+                │       └── in/
+                │           └── 1.json    a pair 1→3 held here: it runs while this step, or one inside it, is open
                 └── amounts/
                     └── 2To3.json from, to, d {φ, θ, r}, inc {φ, θ, r}</pre>
+<p>An inner step holds only links, never a node: its <code>nodes/&lt;b&gt;/</code> has no <code>node.json</code>. The pairs that run
+are the top-level step's links plus those of each step on the path to the open one. A pair saves <code>.pair</code> and
+<code>.unpair</code> to the step that holds it, and <code>.at</code> and <code>.ref</code> to the top-level step's nodes. The
+Network card's "move a link" dropdown lists every step.</p>
 <h2>Who writes what</h2>
 <table>
 <tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>

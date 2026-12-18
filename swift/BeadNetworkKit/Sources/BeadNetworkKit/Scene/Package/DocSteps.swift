@@ -43,6 +43,16 @@ extension Package.Doc {
         }
     }
 
+    public func nodes(at p: [Int]) -> [String: Package.Node] { p.isEmpty ? nodes : step(p)?.nodes ?? [:] }
+
+    public mutating func editNodes(at p: [Int], _ change: (inout [String: Package.Node]) -> Void) {
+        if p.isEmpty {
+            change(&nodes)
+        } else if step(p) != nil {
+            edit(p) { change(&$0.nodes) }
+        }
+    }
+
     public func nodes(_ top: Int) -> [String: Package.Node] { top == 0 ? nodes : steps[top]?.nodes ?? [:] }
 
     public mutating func editNodes(_ top: Int, _ change: (inout [String: Package.Node]) -> Void) {

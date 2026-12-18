@@ -58,19 +58,20 @@ extension Builder.Model {
         let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, place: ap, ref: r), b: Pairs.B(id: to, place: bp))
         let (h, t) = Pairs.start(p, edits: scene.edits, sceneCenter: scene.sceneCenter)
         scene.running.tasks.append(t)
+        holders[l.name] = steps.base
+        pairEdits[l.name] = scene.edits
         listen(h)
         scene.edits.send(.pair(l))
     }
 
     func stopPair(_ from: String, _ to: String) {
         let name = from + "→" + to
-        guard let h = pairs[name] else {
+        guard pairs[name] != nil else {
             return
         }
-        pairs[name] = nil
-        parts[name] = nil
-        h.stop()
-        scene.edits.send(.unpair(from: from, to: to))
+        let edits = pairEdits[name] ?? scene.edits
+        quietStop(name)
+        edits.send(.unpair(from: from, to: to))
     }
 
     public func refresh() async {

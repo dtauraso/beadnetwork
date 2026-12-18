@@ -29,8 +29,10 @@ extension Package {
         }
     }
 
-    public static func readNode(_ dir: URL) throws -> Node {
-        var n = Node(file: try get(dir.appending(path: fileNode), as: NodeFile.self))
+    public static func readNode(_ dir: URL, holder: Bool = false) throws -> Node {
+        let file = dir.appending(path: fileNode)
+        let only = holder && !FileManager.default.fileExists(atPath: file.path)
+        var n = Node(file: only ? NodeFile() : try get(file, as: NodeFile.self))
         let sends = try jsonNames(dir.appending(path: dirSends)).map { name -> (Int, Int) in
             guard let i = Int(name), i >= 0 else {
                 throw PackageError(description: "Package.readNode: \(dir.path)/\(dirSends)/\(name).json is not named by its place in the list")
@@ -50,10 +52,10 @@ extension Package {
         return n
     }
 
-    static func readNodes(_ base: URL) throws -> [String: Node] {
+    static func readNodes(_ base: URL, holder: Bool = false) throws -> [String: Node] {
         var out: [String: Node] = [:]
         for id in try names(base.appending(path: dirNodes)) {
-            out[id] = try readNode(nodeDir(base, id))
+            out[id] = try readNode(nodeDir(base, id), holder: holder)
         }
         return out
     }
@@ -68,7 +70,7 @@ extension Package {
     }
 
     public static func readStep(_ dir: URL) throws -> Step {
-        var s = Step(file: try get(dir.appending(path: fileStep), as: StepFile.self), nodes: try readNodes(dir))
+        var s = Step(file: try get(dir.appending(path: fileStep), as: StepFile.self), nodes: try readNodes(dir, holder: true))
         for name in try jsonNames(dir.appending(path: dirAmounts)) {
             let a = try get(dir.appending(path: dirAmounts).appending(path: json(name)), as: AmountFile.self)
             guard amountName(a) == name else {
