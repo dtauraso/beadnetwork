@@ -11,9 +11,12 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 }
 
-function group([x, y, w, h, label]) {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" class="grp"/>
-    <text x="${x + 12}" y="${y + 20}" class="glabel">${esc(label)}</text>`;
+function group([x, y, w, h]) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" class="grp"/>`;
+}
+
+function glabel([x, y, , , label]) {
+  return `<text x="${x + 12}" y="${y + 20}" class="glabel">${esc(label)}</text>`;
 }
 
 function box([x, y, w, h, title, sub, kind]) {
@@ -46,6 +49,7 @@ function diagram(id, w, h, spec) {
     ${(spec.lines || []).map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="life"/>`).join("")}
     ${Object.values(spec.boxes || {}).map(box).join("")}
     ${(spec.arrows || []).map(arrow).join("")}
+    ${(spec.groups || []).map(glabel).join("")}
     ${(spec.notes || []).map(note).join("")}
   </svg>`;
   document.getElementById(id).innerHTML = svg;
