@@ -6,7 +6,7 @@ const TABS = [
   ["play.html", "Play and time"],
   ["files.html", "Files"],
   ["chrome.html", "Screen"],
-  ["merge.html", "Proposal: Pairs in Builder"],
+  ["pairs.html", "Proposal: a, b, a→b in Pairs"],
 ];
 
 function renderTabs() {
