@@ -17,19 +17,36 @@ struct CornerCards: View {
     static let stepSize = CGSize(width: 400, height: 520)
 
     var body: some View {
-        ZStack {
-            if tree {
-                treeCard
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 12) {
+                Spacer(minLength: 0)
+                if tree {
+                    treeCard
+                }
+                corner("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
             }
-            if pole && scene.explainer {
-                PoleExplainer { pole = false }
-                    .cornerCard(CGSize(width: 440, height: CGFloat.infinity))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            } else if step {
-                LinksPanel(model: model)
-                    .cornerCard(Self.stepSize)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 12) {
+                if pole && scene.explainer {
+                    PoleExplainer { pole = false }
+                        .cornerCard(CGSize(width: 440, height: CGFloat.infinity))
+                } else {
+                    Spacer(minLength: 0)
+                    if step {
+                        LinksPanel(model: model)
+                            .cornerCard(Self.stepSize)
+                    }
+                }
+                corner("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
+                    if pole {
+                        pole = false
+                        if !step {
+                            flip(&step, "step-card")
+                        }
+                    } else {
+                        flip(&step, "step-card")
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,24 +99,21 @@ struct CornerCards: View {
                 item("Pole explainer", "info.circle", on: pole) { pole.toggle() }
             }
         }
-        #if os(iOS)
-        ToolbarItem(placement: .bottomBar) {
-            item("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
+    }
+
+    @ViewBuilder func corner(_ label: String, _ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        let icon = Image(systemName: name)
+            .font(.system(size: 20))
+            .frame(width: Card.touch, height: Card.touch)
+        if on {
+            Button(action: action) { icon }
+                .buttonStyle(.glassProminent)
+                .accessibilityLabel(label)
+        } else {
+            Button(action: action) { icon }
+                .buttonStyle(.glass)
+                .accessibilityLabel(label)
         }
-        ToolbarSpacer(.flexible, placement: .bottomBar)
-        ToolbarItem(placement: .bottomBar) {
-            item("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
-                if pole {
-                    pole = false
-                    if !step {
-                        flip(&step, "step-card")
-                    }
-                } else {
-                    flip(&step, "step-card")
-                }
-            }
-        }
-        #endif
     }
 
     func item(_ label: String, _ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
