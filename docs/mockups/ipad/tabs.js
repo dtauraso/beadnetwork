@@ -12,6 +12,7 @@ const SUBTABS = {
   "a-places.html#corner": [
     ["a-places.html#corner", "Corner cards", "Corner cards · where the two cards go", [
       ["a-places.html#corner", "Tree top left, step bottom right"],
+      ["a-places.html#pole", "Pole explainer open (φ, θ)"],
     ]],
   ],
 };
