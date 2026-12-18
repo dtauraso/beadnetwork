@@ -66,9 +66,6 @@ struct CornerCards: View {
     var toolbar: some View {
         HStack(spacing: 6) {
             tool("sidebar.left", on: tree, tree ? "Hide steps" : "Show steps") { flip(&tree, "tree-card") }
-            if let tabs {
-                tabs.padding(.leading, 6)
-            }
             Spacer(minLength: 0)
             tool("house", on: false, "Home", home)
             tool("circle.circle", on: overlays, "Overlays") { overlays.toggle() }
@@ -83,6 +80,11 @@ struct CornerCards: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 50)
+        .overlay {
+            if let tabs {
+                tabs
+            }
+        }
         .background(.regularMaterial)
         .overlay(alignment: .bottom) { Rectangle().fill(Card.sep).frame(height: 1) }
         .environment(\.colorScheme, .light)
