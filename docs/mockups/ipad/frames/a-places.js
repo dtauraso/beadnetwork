@@ -58,14 +58,28 @@ function place(p) {
     ${p.extra || ""}`;
 }
 
-const treeCard = `<div class="abs mat float" style="left:16px;top:92px;width:340px;height:470px;overflow:hidden;
-  background:rgba(242,242,247,0.96)"><div class="insp-pad"><b style="font-size:20px;display:block;margin:4px 0 8px">Steps</b>
-  ${stepTree()}</div>${scrollHint("more steps — scroll ↓")}</div>`;
-const stepCard = `<div class="abs mat float" style="right:16px;bottom:16px;width:400px;height:520px;overflow:hidden;
-  background:rgba(242,242,247,0.96)">${inspectorStep({ top: 6 })}</div>`;
+const treeBody = `<div class="insp-pad"><b style="font-size:20px;display:block;margin:4px 0 8px">Steps</b>
+  ${stepTree()}</div>${scrollHint("more steps — scroll ↓")}`;
+const stepBody = h => inspectorStep({ top: 6 }) + (h < 520 ? scrollHint("links below — scroll ↓") : "");
+
+function card(pos, w, h, body) {
+  return `<div class="abs mat float" style="${pos};width:${w}px;height:${h}px;overflow:hidden;
+    background:rgba(242,242,247,0.96)">${body}</div>`;
+}
+
+const TOP = "top:92px", BOT = "bottom:16px", L = "left:16px", R = "right:16px";
+const CORNERS = {
+  pCorner: card(`${L};${TOP}`, 340, 470, treeBody) + card(`${R};${BOT}`, 400, 520, stepBody(520)),
+  pCornerBL: card(`${L};${BOT}`, 340, 470, treeBody) + card(`${R};${TOP}`, 400, 520, stepBody(520)),
+  pCornerRight: card(`${R};${TOP}`, 400, 400, stepBody(400)) + card(`${R};${BOT}`, 400, 300, treeBody),
+  pCornerLeft: card(`${L};${TOP}`, 400, 400, stepBody(400)) + card(`${L};${BOT}`, 400, 300, treeBody),
+  pCornerOne: card(`${R};${BOT}`, 760, 520, `<div style="display:flex;height:100%">
+    <div style="width:340px;flex-shrink:0;position:relative;border-right:1px solid var(--sep)">${treeBody}</div>
+    <div style="flex:1;min-width:0">${stepBody(520)}</div></div>`),
+};
 
 FRAMES.pBottom = () => place({ bottom: [[380, dock()]] });
 FRAMES.pTop = () => place({ top: [[380, dock()]] });
 FRAMES.pTopBottom = () => place({ top: [[228, treeCols(4)]], bottom: [[292, stepWide()]] });
 FRAMES.pBottomRight = () => place({ bottom: [[276, treeCols(3)]], right: true });
-FRAMES.pCorner = () => place({ extra: treeCard + stepCard });
+Object.entries(CORNERS).forEach(([k, extra]) => { FRAMES[k] = () => place({ extra }); });
