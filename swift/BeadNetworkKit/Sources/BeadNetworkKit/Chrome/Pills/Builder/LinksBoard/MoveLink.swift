@@ -1,26 +1,16 @@
 import SwiftUI
 
 extension Builder.Model {
-    public var moveTargets: [[Int]] {
-        var out: [[Int]] = scene.top == 0 ? [[]] : []
-        func walk(_ p: [Int]) {
-            for k in doc.numbers(p) {
-                out.append(p + [k])
-                walk(p + [k])
-            }
+    public func stepLabel(_ p: [Int]) -> String {
+        guard let k = p.last else {
+            return "the scene"
         }
-        walk([])
-        return out
+        let name = doc.step(p)?.file.name ?? ""
+        return name.isEmpty ? "step \(k)" : "step \(k) · \(name)"
     }
 
     public func pathLabel(_ p: [Int]) -> String {
-        if p.isEmpty {
-            return "the scene"
-        }
-        return "step " + p.indices.map { i in
-            let name = doc.step(Array(p.prefix(i + 1)))?.file.name ?? ""
-            return name.isEmpty ? "\(p[i])" : "\(p[i]) (\(name))"
-        }.joined(separator: " / ")
+        p.isEmpty ? "the scene" : "step " + p.map(String.init).joined(separator: "/")
     }
 
     func topOf(_ p: [Int]) -> Int { scene.top == 0 || p.isEmpty ? 0 : p[0] }
@@ -67,18 +57,50 @@ struct MoveLinks: View {
                     Text(l.name).font(.system(size: 16, weight: .semibold))
                     Spacer()
                     Menu {
-                        ForEach(model.moveTargets, id: \.self) { p in
-                            let why = model.cannotMove(l, to: p)
-                            Button(why.map { model.pathLabel(p) + " — " + $0 } ?? model.pathLabel(p)) {
-                                model.moveLink(l, to: p)
-                            }
-                            .disabled(why != nil)
+                        if model.scene.top == 0 {
+                            MoveTarget(model: model, link: l, to: [], label: model.stepLabel([]))
                         }
+                        StepTargets(model: model, link: l, under: [])
                     } label: {
                         Text("move to…").font(.system(size: 16)).frame(minHeight: Card.touch)
                     }
                 }
                 .cardCell()
+            }
+        }
+    }
+}
+
+struct MoveTarget: View {
+    let model: Builder.Model
+    let link: Link.Link
+    let to: [Int]
+    let label: String
+
+    var body: some View {
+        let why = model.cannotMove(link, to: to)
+        Button(why.map { label + " — " + $0 } ?? label) {
+            model.moveLink(link, to: to)
+        }
+        .disabled(why != nil)
+    }
+}
+
+struct StepTargets: View {
+    let model: Builder.Model
+    let link: Link.Link
+    let under: [Int]
+
+    var body: some View {
+        ForEach(model.doc.numbers(under), id: \.self) { k in
+            let p = under + [k]
+            if model.doc.numbers(p).isEmpty {
+                MoveTarget(model: model, link: link, to: p, label: model.stepLabel(p))
+            } else {
+                Menu(model.stepLabel(p)) {
+                    MoveTarget(model: model, link: link, to: p, label: "this step · " + model.pathLabel(p))
+                    StepTargets(model: model, link: link, under: p)
+                }
             }
         }
     }
