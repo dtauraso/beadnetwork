@@ -106,6 +106,11 @@ extension Builder.Model {
         scene.live.edit { d in
             d.edit(up) { s in
                 s.amounts = s.steps[only]?.amounts ?? [:]
+                for (to, n) in s.steps[only]?.nodes ?? [:] {
+                    for (from, f) in n.links {
+                        s.nodes[to, default: Package.Node()].links[from] = f
+                    }
+                }
                 s.steps = [:]
             }
         }

@@ -10,6 +10,11 @@ extension Package {
         case kindNode(id: String, index: polarindex.Index, offsets: [String: polarindex.Offset])
     }
 
+    struct Run {
+        var top: Int
+        var at: [Int]
+    }
+
     public struct Edits: Sendable {
         let run: Int
         let inbox: AsyncStream<(Int, Edit)>.Continuation
@@ -26,7 +31,7 @@ extension Package {
         public private(set) var doc: Doc
         @ObservationIgnored let saver: Saver
         @ObservationIgnored let inbox: AsyncStream<(Int, Edit)>.Continuation
-        @ObservationIgnored var runs: [Int: Int] = [:]
+        @ObservationIgnored var runs: [Int: Run] = [:]
         @ObservationIgnored var lastRun = 0
 
         public init(url: URL, doc: Doc) {
@@ -59,22 +64,31 @@ extension Package {
             }
         }
 
-        public func begin(top: Int) -> Edits {
+        public func begin(top: Int, at: [Int]? = nil) -> Edits {
             lastRun += 1
-            runs[lastRun] = top
+            runs[lastRun] = Run(top: top, at: at ?? (top == 0 ? [] : [top]))
             return Edits(run: lastRun, inbox: inbox)
         }
 
         public func renumberTops(_ map: (Int) -> Int?) {
-            runs = runs.compactMapValues { $0 == 0 ? 0 : map($0) }
+            runs = runs.compactMapValues { r in
+                guard r.top != 0 else { return r }
+                guard let t = map(r.top) else { return nil }
+                return Run(top: t, at: [t] + r.at.dropFirst())
+            }
         }
 
         func take(_ run: Int, _ e: Edit) {
-            guard let top = runs[run] else {
+            guard let r = runs[run] else {
                 return
             }
             edit { d in
-                d.editNodes(top) { nodes in Package.apply(&nodes, e) }
+                switch e {
+                case .pair, .unpair:
+                    d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
+                default:
+                    d.editNodes(r.top) { nodes in Package.apply(&nodes, e) }
+                }
             }
         }
     }

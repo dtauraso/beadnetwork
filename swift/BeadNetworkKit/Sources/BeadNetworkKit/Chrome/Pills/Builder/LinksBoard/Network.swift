@@ -59,7 +59,7 @@ struct NetworkCard: View {
                     }
                 }
             }
-            if !model.links.isEmpty && !model.otherTops.isEmpty {
+            if !model.links.isEmpty {
                 MoveLinks(model: model)
             }
         }

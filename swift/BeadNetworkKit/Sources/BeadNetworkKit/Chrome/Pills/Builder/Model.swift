@@ -41,6 +41,8 @@ public enum Builder {
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var parts: [String: Pairs.Part] = [:]
         var listening = false
+        var holders: [String: [Int]] = [:]
+        var pairEdits: [String: Package.Edits] = [:]
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -65,8 +67,11 @@ public enum Builder {
             }
             listening = true
             for h in scene.pairs {
+                holders[h.name] = steps.base
+                pairEdits[h.name] = scene.edits
                 listen(h)
             }
+            syncPairs()
         }
 
         public var on: Bool { !nodes.isEmpty }
