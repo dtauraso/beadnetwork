@@ -23,7 +23,7 @@ struct CornerCards: View {
                 if tree {
                     treeCard
                 }
-                corner("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
+                CornerButton("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 12) {
@@ -37,7 +37,7 @@ struct CornerCards: View {
                             .cornerCard(Self.stepSize)
                     }
                 }
-                corner("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
+                CornerButton("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
                     if pole {
                         pole = false
                         if !step {
@@ -98,21 +98,6 @@ struct CornerCards: View {
             if scene.explainer {
                 item("Pole explainer", "info.circle", on: pole) { pole.toggle() }
             }
-        }
-    }
-
-    @ViewBuilder func corner(_ label: String, _ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        let icon = Image(systemName: name)
-            .font(.system(size: 20))
-            .frame(width: Card.touch, height: Card.touch)
-        if on {
-            Button(action: action) { icon }
-                .buttonStyle(.glassProminent)
-                .accessibilityLabel(label)
-        } else {
-            Button(action: action) { icon }
-                .buttonStyle(.glass)
-                .accessibilityLabel(label)
         }
     }
 

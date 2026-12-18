@@ -28,21 +28,3 @@ public enum Speed {
         settings.indices.min { abs(settings[$0].speed - user) < abs(settings[$1].speed - user) } ?? 0
     }
 }
-
-struct SpeedSection: View {
-    @Binding var speed: Double
-
-    var body: some View {
-        SheetGroup(title: "speed — how fast the network runs") {
-            HStack(spacing: 6) {
-                Text("speed")
-                    .font(.system(size: Board.px, weight: .medium))
-                    .foregroundStyle(Board.ink)
-                ForEach(Speed.settings, id: \.self) { s in
-                    Button(s.shown) { speed = s.speed }
-                        .buttonStyle(SheetCell(on: s.speed == speed))
-                }
-            }
-        }
-    }
-}

@@ -13,7 +13,6 @@ public struct NetworkView: View {
     @State var resume = false
     @State var source = clock.Source()
     @State var flags: OverlayFlags.State
-    @State var dockFolded = false
     @State var selected = ""
     @State var refused: String?
     @State var placing: String?
@@ -28,18 +27,6 @@ public struct NetworkView: View {
         _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path), edgeEnds: network.edgeEnds, sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(network.path), Scenes.scene(for: network.path)))
         _speed = State(initialValue: Scenes.loadSpeed(network.path))
-    }
-
-    var dockTabs: [Dock.Tab] {
-        let s = Scenes.scene(for: network.path)
-        var tabs = [Dock.Tab(label: OverlayFlags.dockLabel, content: AnyView(OverlaysDock(path: network.path, scene: s, flags: $flags)))]
-        if s.speedSlider {
-            tabs.append(Dock.Tab(label: Speed.label, content: AnyView(SpeedSection(speed: $speed))))
-        }
-        if s.anglesPill {
-            tabs.append(Dock.Tab(label: TiltRing.label, content: AnyView(TiltRingSection(live: network.live))))
-        }
-        return tabs
     }
 
     public var body: some View {
@@ -76,48 +63,8 @@ public struct NetworkView: View {
             #endif
         }
         .ignoresSafeArea()
-        .overlay(alignment: .topLeading) {
-            HStack(spacing: 8) {
-                FitButton.Chip(action: home)
-                DockToggle(path: network.path, folded: $dockFolded)
-                if !palette.isEmpty {
-                    Menu {
-                        ForEach(palette, id: \.self) { k in
-                            Button(k) { placing = k }
-                        }
-                    } label: {
-                        Text("＋ Nodes").chip()
-                    }
-                    .menuOrder(.fixed)
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(16)
-        }
-        .overlay(alignment: .bottomLeading) {
-            VStack(alignment: .leading, spacing: 8) {
-                if let placing {
-                    HStack {
-                        Text("Tap to place a \(placing) node")
-                        Button("Cancel") { self.placing = nil }
-                            .buttonStyle(ChipStyle())
-                    }
-                    .popoverBox()
-                }
-                if let refused {
-                    Text(refused)
-                        .popoverBox()
-                }
-                if !selected.isEmpty && Scenes.scene(for: network.path).editable && reload != nil {
-                    Button("Delete \(selected)", role: .destructive, action: deleteSelected)
-                        .buttonStyle(ChipStyle(active: true))
-                        .keyboardShortcut(.delete, modifiers: [])
-                }
-            }
-            .padding(16)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            Dock(path: network.path, tabs: dockTabs, folded: $dockFolded)
+        .overlay {
+            RingCards(path: network.path, scene: Scenes.scene(for: network.path), live: network.live, flags: $flags, speed: $speed, placing: $placing, palette: palette, refused: refused, selected: selected, canDelete: Scenes.scene(for: network.path).editable && reload != nil, delete: deleteSelected, home: home)
         }
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f
