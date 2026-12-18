@@ -12,8 +12,39 @@ struct ContentView: View {
     @State private var entries: [Scenes.Entry] = []
     @State private var loaded = 0
     @State private var stopping: [Task<Void, Never>] = []
+    @State private var tab = 0
 
     var body: some View {
+        Group {
+            if entries.isEmpty {
+                current
+            } else {
+                TabView(selection: $tab) {
+                    ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
+                        Tab(value: i) {
+                            NavigationStack {
+                                if i == tab {
+                                    current
+                                } else {
+                                    Color.clear
+                                }
+                            }
+                        } label: {
+                            Text(e.scene.name)
+                        }
+                    }
+                }
+                .onChange(of: tab) { _, i in
+                    if SceneTabs.select(entries, i, loaded: loaded) {
+                        reload()
+                    }
+                }
+            }
+        }
+        .preferredColorScheme(field ? .dark : .light)
+    }
+
+    @ViewBuilder private var current: some View {
         Group {
             if field {
                 InterferenceView()
@@ -22,7 +53,7 @@ struct ContentView: View {
                 NetworkView(network: network, reload: reload)
                     .id(loads)
             } else if let scene {
-                SceneView(scene: scene, reload: reload, tabs: entries.count > 1 ? AnyView(SceneTabs(entries: entries, selected: loaded, open: reload)) : nil)
+                SceneView(scene: scene, reload: reload)
                     .id(loads)
             } else if tried {
                 ZStack(alignment: .top) {
@@ -46,13 +77,6 @@ struct ContentView: View {
                     }
             }
         }
-        .overlay(alignment: .top) {
-            if entries.count > 1 && scene == nil {
-                SceneTabs(entries: entries, selected: loaded, open: reload)
-                    .padding(.top, 8)
-            }
-        }
-        .preferredColorScheme(field ? .dark : .light)
     }
 
     private func reload() {
@@ -76,6 +100,7 @@ struct ContentView: View {
             return
         }
         loaded = Scenes.selectedIndex(entries)
+        tab = loaded
         let entry = entries[loaded]
         if entry.scene.field {
             field = true

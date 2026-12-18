@@ -6,7 +6,6 @@ struct CornerCards: View {
     let live: Package.Live
     let model: Builder.Model
     @Binding var flags: OverlayFlags.State
-    let tabs: AnyView?
     let home: () -> Void
     @State private var tree = true
     @State private var step = true
@@ -18,26 +17,24 @@ struct CornerCards: View {
     static let stepSize = CGSize(width: 400, height: 520)
 
     var body: some View {
-        VStack(spacing: 0) {
-            toolbar
-            ZStack {
-                if tree {
-                    treeCard
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-                if pole && scene.explainer {
-                    PoleExplainer { pole = false }
-                        .cornerCard(CGSize(width: 440, height: CGFloat.infinity))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                } else if step {
-                    LinksPanel(model: model)
-                        .cornerCard(Self.stepSize)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                }
+        ZStack {
+            if tree {
+                treeCard
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(16)
+            if pole && scene.explainer {
+                PoleExplainer { pole = false }
+                    .cornerCard(CGSize(width: 440, height: CGFloat.infinity))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            } else if step {
+                LinksPanel(model: model)
+                    .cornerCard(Self.stepSize)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(16)
+        .toolbar { items }
         .onAppear {
             tree = ViewState.bool(path, "tree-card") ?? true
             step = ViewState.bool(path, "step-card") ?? true
@@ -69,14 +66,15 @@ struct CornerCards: View {
         .cornerCard(Self.treeSize)
     }
 
-    var toolbar: some View {
-        HStack(spacing: 6) {
-            tool("sidebar.left", on: tree, tree ? "Hide steps" : "Show steps") { flip(&tree, "tree-card") }
-            Spacer(minLength: 0)
-            tool("house", on: false, "Home", home)
-            tool("circle.circle", on: overlays, "Overlays") { overlays.toggle() }
+    @ToolbarContentBuilder var items: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            item("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button("Home", systemImage: "house", action: home)
+            Button("Overlays", systemImage: "circle.circle") { overlays.toggle() }
                 .popover(isPresented: $overlays) { overlaySheet }
-            tool("arrow.up.left.and.arrow.down.right", on: model.framePop, "Frame") {
+            item("Frame", "arrow.up.left.and.arrow.down.right", on: model.framePop) {
                 pole = false
                 if !step {
                     flip(&step, "step-card")
@@ -84,9 +82,9 @@ struct CornerCards: View {
                 model.openFrame(!model.framePop)
             }
             if scene.explainer {
-                tool("info.circle", on: pole, pole ? "Close the pole explainer" : "Open the pole explainer") { pole.toggle() }
+                item("Pole explainer", "info.circle", on: pole) { pole.toggle() }
             }
-            tool("rectangle.bottomhalf.inset.filled", on: step && !pole, step && !pole ? "Hide the open step" : "Show the open step") {
+            item("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
                 if pole {
                     pole = false
                     if !step {
@@ -97,16 +95,13 @@ struct CornerCards: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .frame(height: 50)
-        .overlay {
-            if let tabs {
-                tabs
-            }
+    }
+
+    func item(_ label: String, _ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Toggle(isOn: Binding(get: { on }, set: { _ in action() })) {
+            Label(label, systemImage: name)
         }
-        .background(.regularMaterial)
-        .overlay(alignment: .bottom) { Rectangle().fill(Card.sep).frame(height: 1) }
-        .environment(\.colorScheme, .light)
+        .toggleStyle(.button)
     }
 
     var overlaySheet: some View {
@@ -125,18 +120,6 @@ struct CornerCards: View {
         ViewState.set(path, key, on)
     }
 
-    func tool(_ name: String, on: Bool, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: name)
-                .font(.system(size: 20))
-                .foregroundStyle(Card.blue)
-                .frame(width: Card.touch, height: Card.touch)
-                .background(on ? Card.blue.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-                .contentShape(RoundedRectangle(cornerRadius: 10))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
 }
 
 extension View {
