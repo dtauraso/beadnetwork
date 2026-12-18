@@ -5,7 +5,6 @@ struct ContentView: View {
     @State private var scene: Startup.Scene?
     @State private var network: Startup.Network?
     @State private var live: Package.Live?
-    @State private var field = false
     @State private var problem: String?
     @State private var tried = false
     @State private var loads = 0
@@ -41,15 +40,12 @@ struct ContentView: View {
                 }
             }
         }
-        .preferredColorScheme(field ? .dark : .light)
+        .preferredColorScheme(.light)
     }
 
     @ViewBuilder private var current: some View {
         Group {
-            if field {
-                InterferenceView()
-                    .id(loads)
-            } else if let network {
+            if let network {
                 NetworkView(network: network, reload: reload)
                     .id(loads)
             } else if let scene {
@@ -86,7 +82,6 @@ struct ContentView: View {
         }
         scene = nil
         network = nil
-        field = false
         tried = false
         loads += 1
     }
@@ -102,10 +97,6 @@ struct ContentView: View {
         loaded = Scenes.selectedIndex(entries)
         tab = loaded
         let entry = entries[loaded]
-        if entry.scene.field {
-            field = true
-            return
-        }
         do {
             if live?.url != entry.url {
                 live = try Package.Live.open(entry.url)

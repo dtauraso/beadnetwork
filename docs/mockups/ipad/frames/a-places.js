@@ -1,7 +1,7 @@
 function toolbarRow(pole) {
   const on = (lit) => `icon${lit ? " on" : ""}`;
   return `<div class="toolbar" style="position:relative"><span class="icon on">◧</span>
-  <span class="seg" style="position:absolute;left:50%;transform:translateX(-50%)">${["ring", "waves", "φ, θ"].map(t =>
+  <span class="seg" style="position:absolute;left:50%;transform:translateX(-50%)">${["ring", "φ, θ"].map(t =>
     `<span class="${t === "φ, θ" ? "on" : ""}">${t}</span>`).join("")}</span>
   <span class="spacer"></span><span class="icon">⌂</span><span class="icon">◎</span><span class="icon">⤢</span>
   <span class="${on(pole)}">ⓘ</span><span class="${on(!pole)}">▤</span></div>`;
