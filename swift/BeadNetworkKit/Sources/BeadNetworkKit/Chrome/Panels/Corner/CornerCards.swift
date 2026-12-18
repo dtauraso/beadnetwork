@@ -35,6 +35,7 @@ struct CornerCards: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(16)
         }
         .onAppear {
