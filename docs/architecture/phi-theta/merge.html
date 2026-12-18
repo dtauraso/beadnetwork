@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · Proposal: Pairs in Builder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>Proposal: Pairs in Builder</h1>
+<p class="lead">This tab is not how the scene works today. It shows what changes if the <code>Pairs.Runner</code> task is folded into
+<code>Builder.Model</code>. The model would hold the <code>Pairs.State</code> value itself, and the nodes' changes would reach it through
+one stream that a <code>SceneView</code> task reads, the same way the drawn stream is read today. Compare it with Tasks and inboxes.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+<h2>What goes away</h2>
+<ul>
+<li><b>The Pairs task</b>: <code>Pairs.Runner</code>, its inbox <code>Pairs.Msg</code> and <code>Pairs.Handle</code>.</li>
+<li><b>The drawn stream</b>: <code>AsyncStream&lt;Pairs.Drawn&gt;</code>. The model computes the drawn value after each change, and the
+view task hands it to <code>SceneEntities</code>.</li>
+<li><b>Two awaits in every refresh</b>: <code>pairs.read()</code> and <code>pairs.places()</code>. The cards read the model's places and
+pairs directly. Only the nodes still answer a <code>.read</code>.</li>
+<li><b>The pass-through for the Network tab</b>: the model checks that the sender has a place, then sends <code>.connect</code> or
+<code>.disconnect</code> through <code>Links.Mesh</code> itself.</li>
+</ul>
+<h2>What stays the same</h2>
+<ul>
+<li>The nodes are still tasks, each with its own inbox, and they still never wait on a send.</li>
+<li>A node still tells the scene about a change with a <code>Pairs.Change</code> and still sends <code>.placeNode</code> to
+<code>Package.Live</code> (left out of the diagram).</li>
+<li><code>Pairs.State</code> is a plain value. Its move and grid logic do not change; only who holds it does.</li>
+<li>Saving is still a <code>.places</code> edit, now made with <code>live.edit</code> on the main actor.</li>
+</ul>
+<h2>What it costs</h2>
+<ul>
+<li><b>It breaks a rule in CLAUDE.md.</b> "The view computes no positions." <code>Builder.Model</code> is the view's model on the main
+actor. Holding <code>Pairs.State</code> makes it the one that moves nodes, so the rule, or this proposal, has to give.</li>
+<li><b>The main actor does the moving.</b> While a step plays, every <code>.amount</code> leads to a change, and each change now runs
+between frames on the main actor instead of on its own task. Today the drawn stream keeps only the newest value, so a burst costs the
+view one rebuild. The merged version needs its own way to rebuild once per frame, such as bumping the version only.</li>
+<li><b>Fewer places to look.</b> In return, where a node stands lives in one object the cards already read, with no answers to await.</li>
+</ul>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+diagram("d", 940, 680, {
+  groups: [[150, 170, 640, 130, "Network · no shared memory"]],
+  boxes: {
+    bm: [270, 20, 400, 104, "Builder.Model", "main actor · the cards' state\n+ Pairs.State: places · pairs · refs · follows\ntake(c) moves the nodes and saves", "view"],
+    live: [740, 44, 180, 56, "Package.Live", "edits · unbounded", "view"],
+    n1: [180, 200, 170, 70, "node 1", "PhiTheta.Node\nLinks.Peer", "task"],
+    n2: [385, 200, 170, 70, "node 2", "PhiTheta.Node\nLinks.Peer", "task"],
+    n3: [590, 200, 170, 70, "node 3", "PhiTheta.Node\nLinks.Peer", "task"],
+    ch: [270, 360, 400, 56, "AsyncStream<Pairs.Change>", "bufferingOldest(1024) · in place of Pairs.Inbox", "state"],
+    tk: [270, 476, 400, 56, "SceneView .task", "for await c → take(c)", "view"],
+    se: [270, 592, 400, 56, "SceneEntities", "drawn = the model's newest drawn", "view"],
+  },
+  arrows: [
+    { p: [[670, 72], [740, 72]], t: ".places", ly: -4 },
+    { p: [[300, 124], [300, 200]], t: "Links.Inbox (1024)", anchor: "end", lx: -8, ly: -10 },
+    { p: [[470, 124], [470, 200]], t: "connect · amount · …", anchor: "start", lx: 8 },
+    { p: [[640, 124], [640, 200]] },
+    { p: [[265, 270], [265, 330], [350, 330], [350, 360]] },
+    { p: [[470, 270], [470, 360]], t: ".change", anchor: "start", lx: 8 },
+    { p: [[675, 270], [675, 330], [590, 330], [590, 360]] },
+    { p: [[470, 416], [470, 476]], t: "for await", anchor: "start", lx: 8 },
+    { p: [[670, 504], [830, 504], [830, 110], [670, 110]], t: "take(c),\nmain actor", at: 1, anchor: "start", lx: 8 },
+    { p: [[470, 532], [470, 592]], t: "after take", anchor: "start", lx: 8 },
+  ],
+});
+legend("lg");
+</script>
+</body>
+</html>
