@@ -3,7 +3,7 @@ const TAB_GROUPS = [
   {
     label: "The plan",
     tabs: [
-      ["a-places.html#corner", "A · Sidebar + inspector"],
+      ["a-places.html#corner", "A · Corner cards"],
     ],
   },
 ];
