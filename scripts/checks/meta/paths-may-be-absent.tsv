@@ -1,2 +1,4 @@
 scripts/checks/hooks/check-stray-screenshots.sh	docs/planning/visual-editor/screenshots	the destination this hook names in its message; it need not exist until there are screenshots to put there
 scripts/checks/prose/check-comment-vocab.sh	topology/edges	listed as retired vocabulary; naming it is the point, it must not come back
+scripts/checks/prose/check-doc-symbols.sh	docs/planning/*	plan docs go here per change (CLAUDE.md); the folder is empty, and so absent, between plans
+scripts/lib/docs/collect-citing-files.sh	docs/planning/*	plan docs go here per change (CLAUDE.md); the folder is empty, and so absent, between plans
