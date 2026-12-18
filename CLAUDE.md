@@ -43,7 +43,7 @@ the node input, and the pulse.
 1. A case in `NodeKind` (`swift/BeadNetworkKit/Sources/BeadNetworkKit/NodeKinds/NodeKind.swift`) and its arms in `ports` and `build`.
 2. A directory `NodeKinds/<Kind>/` with the kind's `<Kind>Node.swift` (a `Kind`, with its
    `ports`). Directory casing is mixed and both are live: PascalCase (`Time`,
-   `TimeEnd`, `TimeStart`, `PulseLeft`, `PulseRight`, `PhiTheta`) and lowercase (`input`, `pulse`,
+   `TimeEnd`, `TimeStart`, `PulseLeft`, `PulseRight`) and lowercase (`input`, `pulse`,
    `selectleft`, `selectright`) — don't infer one from the other.
 3. The kind added to the `kinds` of every scene in `Scenes.all` that offers it.
 
@@ -123,8 +123,9 @@ test.
   - **An approved merge is pushed at once:** `git push origin main` right after the merge, in the
     same step, before reporting it. Approval to merge covers the push.
   - After merging, say so: the app has to be built and run again to show it.
-- Build and run before reporting a change as ready. Test on the iOS Simulator; the user checks on
-  the iPad.
+- Build and run before reporting a change as ready. Test it on the iPad simulator first. When it
+  is ready there, install it on the user's iPad yourself (it is connected to this Mac; find it with
+  `xcrun devicectl list devices`), then report. Do not stop to ask before installing it.
   - **Verify recipe:** the single source of truth is `bash scripts/stop-checks.sh` run from the
     repo root. **Read its STDOUT, not `$?` — it ALWAYS exits 0**, by design: it speaks the
     Stop-hook JSON protocol, so a failure is a `{"decision":"block","reason":...}` object printed

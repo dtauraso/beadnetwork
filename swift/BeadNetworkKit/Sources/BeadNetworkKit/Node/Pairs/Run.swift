@@ -1,117 +1,111 @@
 import Foundation
+import os
 
 extension Pairs {
+    static let inboxDepth = 1024
+    static let log = Trace.log("Pairs")
+
     public enum Msg: Sendable {
-        case change(Change)
-        case ui(Links.Envelope)
-        case read(CheckedContinuation<[Link.Link]?, Never>)
-        case places(CheckedContinuation<[String: Links.Place]?, Never>)
+        case amount(Axis.Ints)
+        case setRef(Links.SetRef)
+        case setS(Int)
+        case read(CheckedContinuation<Read?, Never>)
     }
 
-    public typealias Inbox = AsyncStream<Msg>
+    public struct Read: Sendable {
+        public var pair: Pair
+        public var refused: String
+    }
 
     public struct Handle: Sendable {
-        let inbox: Inbox.Continuation
+        public let from: String
+        public let to: String
+        let inbox: AsyncStream<Msg>.Continuation
+        public let out: AsyncStream<Part>
 
-        public func connect(from: String, to: String) {
-            send(.ui(Links.Envelope(to: to, msg: .connect(from: from))), "connect")
-        }
-
-        public func disconnect(from: String, to: String) {
-            send(.ui(Links.Envelope(to: to, msg: .disconnect(from: from))), "disconnect")
-        }
-
-        public func read() async -> [Link.Link]? {
-            await withCheckedContinuation { c in
-                if !send(.read(c), "read") {
-                    c.resume(returning: nil)
-                }
-            }
-        }
-
-        public func places() async -> [String: Links.Place]? {
-            await withCheckedContinuation { c in
-                if !send(.places(c), "places") {
-                    c.resume(returning: nil)
-                }
-            }
-        }
+        public var name: String { from + "→" + to }
 
         @discardableResult
-        func send(_ m: Msg, _ what: String) -> Bool {
+        public func send(_ m: Msg) -> Bool {
             switch inbox.yield(m) {
             case .enqueued:
                 return true
             case .terminated:
                 return false
             case .dropped:
-                preconditionFailure("Pairs.Handle.\(what): the Pairs inbox is full (\(Links.inboxDepth)) and dropped a message — a send that waited would block there, so Pairs has stopped taking its inbox")
+                preconditionFailure("Pairs.Handle.send: pair \(name)'s inbox is full (\(Pairs.inboxDepth)) and dropped \(m) — a send that waited would block there, so that pair's task has stopped taking its inbox")
             @unknown default:
-                preconditionFailure("Pairs.Handle.\(what): an AsyncStream yield returned a result this code does not know")
+                preconditionFailure("Pairs.Handle.send: an AsyncStream yield returned a result this code does not know")
             }
         }
-    }
 
-    public struct Runner: Sendable {
-        var state: State
-        let inbox: Inbox
-        let mesh: Links.Mesh
-        let edits: Package.Edits?
-        let sceneCenter: Link.Vec3
-        let out: AsyncStream<Drawn>.Continuation
-
-        public struct Made: Sendable {
-            public let runner: Runner
-            public let handle: Handle
-            public let toPairs: Inbox.Continuation
-            public let drawn: AsyncStream<Drawn>
-        }
-
-        public static func make(seed: Links.Seed, edits: Package.Edits?, sceneCenter: Link.Vec3, mesh: Links.Mesh) -> Made {
-            let (stream, cont) = Inbox.makeStream(bufferingPolicy: .bufferingOldest(Links.inboxDepth))
-            let (drawn, out) = AsyncStream<Drawn>.makeStream(bufferingPolicy: .bufferingNewest(1))
-            let r = Runner(state: State(seed: seed), inbox: stream, mesh: mesh, edits: edits, sceneCenter: sceneCenter, out: out)
-            return Made(runner: r, handle: Handle(inbox: cont), toPairs: cont, drawn: drawn)
-        }
-
-        public func run() async {
-            var r = self
-            r.state.check()
-            r.publish()
-            r.save()
-            for await m in inbox {
-                switch m {
-                case .change(let c):
-                    r.state.take(c)
-                    r.publish()
-                    r.save()
-                case .ui(let e):
-                    r.pass(e)
-                case .read(let c):
-                    c.resume(returning: r.state.pairs)
-                case .places(let c):
-                    c.resume(returning: r.state.places)
+        public func read() async -> Read? {
+            await withCheckedContinuation { c in
+                if !send(.read(c)) {
+                    c.resume(returning: nil)
                 }
             }
         }
 
-        mutating func pass(_ e: Links.Envelope) {
-            if case .connect(let from) = e.msg, state.places[from] == nil {
-                state.breadcrumb("pairs-no-place", "\(from)→\(e.to): \(from) has no place, so the pair is not made")
+        public func stop() { inbox.finish() }
+    }
+
+    public static func start(_ pair: Pair, edits: Package.Edits?, sceneCenter: Link.Vec3) -> (Handle, Task<Void, Never>) {
+        let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
+        let (parts, out) = AsyncStream<Part>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let r = Runner(pair: pair, inbox: inbox, edits: edits, sceneCenter: sceneCenter, out: out)
+        return (Handle(from: pair.a.id, to: pair.b.id, inbox: cont, out: parts), Task { await r.run() })
+    }
+
+    struct Runner: Sendable {
+        var pair: Pair
+        let inbox: AsyncStream<Msg>
+        let edits: Package.Edits?
+        let sceneCenter: Link.Vec3
+        let out: AsyncStream<Part>.Continuation
+        var refused = ""
+
+        func run() async {
+            var r = self
+            r.publish()
+            for await m in inbox {
+                r.take(m)
+            }
+            out.finish()
+        }
+
+        mutating func take(_ m: Msg) {
+            switch m {
+            case .amount(let d):
+                refused = pair.amount(d)
+                if refused.isEmpty {
+                    save(.pair(pair.link))
+                    save(.at(pair.b.id, pair.b.place))
+                }
+            case .setRef(let m):
+                pair.setRef(m)
+                save(.ref(pair.a.id, pair.a.ref))
+                save(.at(pair.b.id, pair.b.place))
+            case .setS(let v):
+                pair.setS(v)
+                save(.pair(pair.link))
+                save(.ref(pair.a.id, pair.a.ref))
+            case .read(let c):
+                c.resume(returning: Read(pair: pair, refused: refused))
+                refused = ""
                 return
             }
-            mesh.send(from: "", e)
+            let name = pair.name, b = pair.b.place, what = String(describing: m)
+            Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
+            publish()
+        }
+
+        func save(_ e: Package.Edit) {
+            edits?.send(e)
         }
 
         func publish() {
-            out.yield(state.drawn(sceneCenter))
-        }
-
-        func save() {
-            guard let edits, !state.places.isEmpty else {
-                return
-            }
-            edits.send(.places(state.places))
+            out.yield(pair.part(sceneCenter))
         }
     }
 }

@@ -11,10 +11,18 @@ public enum Startup {
         public let top: Int
         public let seed: Links.Seed
         public let ids: [String]
-        public let mesh: Links.Mesh
-        public let pairs: Pairs.Handle
-        public let drawn: AsyncStream<Pairs.Drawn>
-        public let tasks: [Task<Void, Never>]
+        public let edits: Package.Edits
+        public let sceneCenter: Link.Vec3
+        public let pairs: [Pairs.Handle]
+        public let running: Running
+
+        @MainActor
+        public var tasks: [Task<Void, Never>] { running.tasks }
+    }
+
+    @MainActor
+    public final class Running {
+        public var tasks: [Task<Void, Never>] = []
     }
 
     @MainActor
@@ -26,19 +34,26 @@ public enum Startup {
         }
         let s = max(1, doc.step([top])?.file.s ?? 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs(doc.scene))
-        let edits = live.begin(top: top)
-        var mesh = Links.Mesh()
-        let inboxes = spec.nodes.map { mesh.claim($0.id) }
-        let made = Pairs.Runner.make(seed: seed, edits: edits, sceneCenter: sphere(doc.scene)?.center ?? .zero, mesh: mesh)
-        var nodes: [PhiTheta.Node] = []
-        for (n, inbox) in zip(spec.nodes, inboxes) {
-            do {
-                nodes.append(try PhiTheta.Node(id: n.id, seed: seed, inbox: inbox, mesh: mesh, toPairs: made.toPairs, edits: edits))
-            } catch {
-                throw LoadError(description: "wiring: build node \"\(n.id)\": \(error)")
-            }
+        for n in spec.nodes where seed.places[n.id] == nil {
+            throw LoadError(description: "node \"\(n.id)\" has no `at` place in its node.json — a φ, θ node is placed on the scene sphere by its own place, and has nowhere to stand without one")
         }
-        let tasks = [Task { await made.runner.run() }] + nodes.map { nd in Task { await nd.run() } }
-        return Scene(path: live.url, live: live, top: top, seed: seed, ids: spec.nodes.map(\.id), mesh: mesh, pairs: made.handle, drawn: made.drawn, tasks: tasks)
+        let ids = spec.nodes.map(\.id)
+        let edits = live.begin(top: top)
+        let center = sphere(doc.scene)?.center ?? .zero
+        let shownS = Link.shownS(seed.s)
+        let running = Running()
+        var pairs: [Pairs.Handle] = []
+        for l in seed.links {
+            guard let ap = seed.places[l.from], let bp = seed.places[l.to] else {
+                continue
+            }
+            var ref = seed.refs[l.from] ?? Links.Ref()
+            ref.s = shownS
+            let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, place: ap, ref: ref), b: Pairs.B(id: l.to, place: bp))
+            let (h, t) = Pairs.start(p, edits: edits, sceneCenter: center)
+            pairs.append(h)
+            running.tasks.append(t)
+        }
+        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, edits: edits, sceneCenter: center, pairs: pairs, running: running)
     }
 }

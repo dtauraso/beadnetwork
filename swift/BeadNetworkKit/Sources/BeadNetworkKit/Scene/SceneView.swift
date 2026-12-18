@@ -152,12 +152,13 @@ public struct SceneView: View {
                 links.pulse(p)
             }
         }
-        .task {
-            for await d in scene.drawn {
-                entities.drawn = d
-                entities.version += 1
-                await links.refresh()
-            }
+        .onAppear {
+            links.listenToPairs()
+        }
+        .onChange(of: links.parts, initial: true) {
+            entities.drawn = links.drawn
+            entities.version += 1
+            Task { await links.refresh() }
         }
     }
 }

@@ -94,9 +94,13 @@ See [docs/model/editor-surface.md](docs/model/editor-surface.md).
 See [docs/model/scenes.md](docs/model/scenes.md) for what a scene is and how a tab switch works. The scene list and each scene's
 fields are in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneList/Scenes.swift`.
 
-**Exception:** the φ, θ card nodes (`PhiTheta.Node`) have no beads, so the bead sections do
-not apply. They block on their own inbox and do not run on the pulse; the speed slider never
-reaches them ([docs/model/entities.md](docs/model/entities.md)).
+**Exception: the φ, θ scene.** It has no beads and no node tasks, so the bead and node-task
+sections do not apply. Its task is the **pair** (`Pairs.Pair`, run by `Pairs.Runner`): one task
+per a→b, holding a's place and ref, the a→b counts, and b's place. A card sends its edit
+straight to the pair it names. Everything a press needs is inside that one pair, so nothing else
+is asked or told: when a pair moves b, no other pair hears of it. Each pair publishes its own
+drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
+reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
 ## Drift rule
 

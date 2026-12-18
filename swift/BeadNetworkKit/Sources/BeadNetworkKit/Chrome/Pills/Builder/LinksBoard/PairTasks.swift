@@ -1,0 +1,101 @@
+import Foundation
+
+extension Builder.Model {
+    func listen(_ h: Pairs.Handle) {
+        pairs[h.name] = h
+        Task {
+            for await p in h.out where pairs[h.name] != nil {
+                parts[h.name] = p
+            }
+        }
+    }
+
+    public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
+        pairs[l.name]?.send(.amount(d))
+        Task { await refresh() }
+    }
+
+    func sendRef(_ id: String, _ m: Links.SetRef) {
+        let out = pairs.values.filter { $0.from == id }
+        for h in out {
+            h.send(.setRef(m))
+        }
+        if out.isEmpty {
+            var r = ref(id)
+            r.set(m)
+            refs[id] = r
+            scene.edits.send(.ref(id, r))
+        }
+        Task { await refresh() }
+    }
+
+    func sendS(_ v: Int) {
+        for h in pairs.values {
+            h.send(.setS(v))
+        }
+        for id in nodes where !pairs.values.contains(where: { $0.from == id }) {
+            var r = ref(id)
+            r.s = v
+            refs[id] = r
+            scene.edits.send(.ref(id, r))
+        }
+        Task { await refresh() }
+    }
+
+    func startPair(_ from: String, _ to: String) {
+        if from == to || pairs[from + "→" + to] != nil {
+            return
+        }
+        guard let ap = places[from], let bp = places[to] else {
+            refused = "\(from)→\(to): one of the two has no place, so the pair is not made"
+            return
+        }
+        let s = Link.shownS(self.s)
+        var r = ref(from)
+        r.s = s
+        var l = Link.Link(from: from, to: to)
+        l.setS(s)
+        let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, place: ap, ref: r), b: Pairs.B(id: to, place: bp))
+        let (h, t) = Pairs.start(p, edits: scene.edits, sceneCenter: scene.sceneCenter)
+        scene.running.tasks.append(t)
+        listen(h)
+        scene.edits.send(.pair(l))
+    }
+
+    func stopPair(_ from: String, _ to: String) {
+        let name = from + "→" + to
+        guard let h = pairs[name] else {
+            return
+        }
+        pairs[name] = nil
+        parts[name] = nil
+        h.stop()
+        scene.edits.send(.unpair(from: from, to: to))
+    }
+
+    public func refresh() async {
+        var ls: [Link.Link] = []
+        var asB: [String: Links.Place] = [:]
+        for h in pairs.values {
+            guard let r = await h.read() else {
+                continue
+            }
+            ls.append(r.pair.link)
+            places[r.pair.a.id] = r.pair.a.place
+            refs[r.pair.a.id] = r.pair.a.ref
+            asB[r.pair.b.id] = r.pair.b.place
+            if !r.refused.isEmpty {
+                refused = r.refused
+            }
+        }
+        places.merge(asB) { $1 }
+        links = Pairs.sortLinks(ls)
+    }
+
+    public var drawn: Pairs.Drawn {
+        let lone = nodes.compactMap { id in
+            places[id].map { Pairs.drawn(Pairs.A(id: id, place: $0, ref: ref(id)), scene.seed.frame, scene.sceneCenter) }
+        }
+        return Pairs.drawn(Array(parts.values), lone: lone, sceneCenter: scene.sceneCenter)
+    }
+}

@@ -9,60 +9,47 @@
 <div id="tabs"></div>
 <main>
 <h1>Tasks and inboxes</h1>
-<p class="lead">This page covers who runs, what each one owns, and every inbox between them. A send never waits. A full bounded inbox is a
-<code>preconditionFailure</code> with a site tag, not a drop and not a wait. <code>Links.Mesh</code> is not a task: it is a plain
-value holding each node's inbox continuation, so anyone holding it can send to a node by id, or to <code>"*"</code> for all of them.</p>
+<p class="lead">The task is the pair. Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: a's place and
+ref, the a→b counts, and b's place. A node has no task of its own. The Links card sends straight to the pair's inbox, which
+<code>Builder.Model</code> keeps. A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site
+tag.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
-<h2>Links.Msg, a node's inbox</h2>
+<h2>What a pair holds</h2>
 <table>
-<tr><th>Message</th><th>Sent by</th><th>What the node does</th></tr>
-<tr><td><code>.amount(pair, d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to that pair's Δφ, Δθ, r (refuses r &lt; 0), follows it, and marks it moved</td></tr>
-<tr><td><code>.select(name)</code></td><td>Links card</td><td>selects one of its incoming pairs, or refuses if it has none by that name</td></tr>
-<tr><td><code>.setS(v)</code></td><td>Frame popover</td><td>sets s on its reference and on every incoming pair</td></tr>
-<tr><td><code>.setRef(k, v)</code></td><td>Links card</td><td>sets its reference Δφ or Δθ</td></tr>
-<tr><td><code>.connect(from)</code> / <code>.disconnect(from)</code></td><td>Pairs, passing on the Network tab</td><td>adds or removes the incoming pair from that sender</td></tr>
-<tr><td><code>.setTickMs(v)</code></td><td>Frame popover, to <code>"*"</code></td><td>keeps Δt</td></tr>
-<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers its <code>Links.State</code> (node + last refusal)</td></tr>
-<tr><td><code>.pulse</code></td><td>nobody in this scene</td><td>ignores it</td></tr>
+<tr><th>Part</th><th>Fields</th><th>Changed by</th></tr>
+<tr><td>a</td><td>place · ref</td><td><code>.setRef</code></td></tr>
+<tr><td>a→b</td><td>Δφ · Δθ · r · s</td><td><code>.amount</code> · <code>.setS</code></td></tr>
+<tr><td>b</td><td>place</td><td>the pair itself, when a→b or a's ref changes</td></tr>
 </table>
-<p class="lead">After any change it runs <code>apply()</code>: it tells Pairs (<code>.change</code>) when its ref, pairs or place moved, then
-publishes. Publishing snaps the peer into a <code>Links.Node</code> and sends <code>.placeNode</code> to <code>Package.Live</code>.</p>
-<h2>Pairs.Msg, the runner's inbox</h2>
+<h2>Pairs.Msg, a pair's inbox</h2>
 <table>
-<tr><th>Message</th><th>Sent by</th><th>What Pairs does</th></tr>
-<tr><td><code>.change(Change)</code></td><td>a node</td><td>takes its ref and pairs, and moves the node if it moved. If the ref turned, it also moves each node whose selected pair comes from it. Then it publishes and saves.</td></tr>
-<tr><td><code>.ui(envelope)</code></td><td><code>Pairs.Handle.connect/disconnect</code></td><td>passes it to the node through the mesh. It refuses a connect from a node with no place.</td></tr>
-<tr><td><code>.read</code> / <code>.places</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair list and the places</td></tr>
+<tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector on the grid, saves, publishes</td></tr>
+<tr><td><code>.setRef(k, v)</code></td><td>the Network tab, to every pair that starts at that node</td><td>sets a's ref. The vector turns, so b moves as for an amount.</td></tr>
+<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on a's ref, saves</td></tr>
+<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair and its last refusal</td></tr>
 </table>
+<h2>What is not told</h2>
+<ul class="notes">
+<li>When a pair moves b, no other pair hears of it. A pair that starts at b keeps the place of b it was made with.</li>
+<li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
+</ul>
 </main>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 760, {
-  groups: [[150, 120, 640, 200, "PhiTheta nodes · no shared memory · no sends between them"]],
+diagram("d", 940, 440, {
   boxes: {
     bm: [270, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
-    n1: [180, 170, 170, 70, "node 1", "PhiTheta.Node\nLinks.Peer", "task"],
-    n2: [385, 170, 170, 70, "node 2", "PhiTheta.Node\nLinks.Peer", "task"],
-    n3: [590, 170, 170, 70, "node 3", "PhiTheta.Node\nLinks.Peer", "task"],
-    pairs: [270, 380, 400, 70, "Pairs.Runner", "places · pairs · refs · follows", "task"],
-    drawn: [270, 520, 400, 50, "AsyncStream<Pairs.Drawn>", "bufferingNewest(1)", "state"],
-    sv: [270, 640, 400, 56, "SceneView", "for await → SceneEntities", "view"],
-    live: [740, 520, 180, 56, "Package.Live", "edits · unbounded", "view"],
+    p: [270, 150, 400, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    sv: [270, 350, 400, 56, "SceneView", "draws the pair's arrow", "view"],
+    live: [740, 176, 180, 56, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[300, 76], [300, 170]], t: "Links.Inbox (1024)", anchor: "end", lx: -8, ly: -20 },
-    { p: [[470, 76], [470, 170]] },
-    { p: [[640, 76], [640, 170]] },
-    { p: [[265, 240], [265, 350], [350, 350], [350, 380]] },
-    { p: [[470, 240], [470, 380]], t: "Pairs.Inbox (1024) · .change", anchor: "start", lx: 8 },
-    { p: [[675, 240], [675, 350], [590, 350], [590, 380]] },
-    { p: [[670, 395], [820, 395], [820, 300], [760, 300], [760, 230]], t: "connect,\npassed on", at: 1, anchor: "start", lx: 8 },
-    { p: [[470, 450], [470, 520]], t: "publish", anchor: "start", lx: 8 },
-    { p: [[470, 570], [470, 640]], t: "for await", anchor: "start", lx: 8 },
-    { p: [[670, 430], [830, 430], [830, 520]], t: ".places", at: 0 },
-    { p: [[180, 205], [100, 205], [100, 610], [810, 610], [810, 576]], dash: true, t: ".placeNode, from every node", at: 2, lx: -120 },
+    { p: [[470, 76], [470, 150]], t: ".amount · .setRef · .setS", anchor: "start", lx: 8 },
+    { p: [[670, 204], [740, 204]], t: "in/a.json", ly: -4 },
+    { p: [[470, 258], [470, 350]], t: "its arrow, a → b", anchor: "start", lx: 8 },
   ],
 });
 legend("lg");

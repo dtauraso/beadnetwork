@@ -17,9 +17,9 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         public private(set) var nodes: [String]
-        public private(set) var read: [String: Links.Node] = [:]
-        public private(set) var links: [Link.Link] = []
-        public private(set) var places: [String: Links.Place] = [:]
+        public internal(set) var refs: [String: Links.Ref] = [:]
+        public internal(set) var links: [Link.Link] = []
+        public internal(set) var places: [String: Links.Place] = [:]
         public var frame: Link.Frame
         public var s: Int
         public var tickMs: Int
@@ -38,6 +38,9 @@ public enum Builder {
         public var folder: Builder.FolderRun?
         public var play: Builder.Play?
         public var now: Int64 = 0
+        public internal(set) var pairs: [String: Pairs.Handle] = [:]
+        public internal(set) var parts: [String: Pairs.Part] = [:]
+        var listening = false
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -46,37 +49,36 @@ public enum Builder {
             s = scene.seed.s
             tickMs = scene.seed.tickMs
             steps = Self.loadSteps(scene)
+            places = scene.seed.places
+            for id in scene.ids {
+                var r = scene.seed.refs[id] ?? Links.Ref()
+                r.s = Link.shownS(scene.seed.s)
+                refs[id] = r
+            }
+            links = Pairs.sortLinks(scene.seed.links)
             rereadSteps()
+        }
+
+        public func listenToPairs() {
+            if listening {
+                return
+            }
+            listening = true
+            for h in scene.pairs {
+                listen(h)
+            }
         }
 
         public var on: Bool { !nodes.isEmpty }
 
         public var sceneS: Int { max(1, s) }
 
-        public func node(_ id: String) -> Links.Node { read[id] ?? Links.Node() }
+        public func ref(_ id: String) -> Links.Ref { refs[id] ?? Links.Ref() }
 
         public func link(_ from: String, _ to: String) -> Link.Link? {
             links.first { $0.from == from && $0.to == to }
         }
 
         public func linksTo(_ id: String) -> [Link.Link] { links.filter { $0.to == id } }
-
-        public func refOf(_ id: String) -> Link.Turn { Links.refTurn(node(id).ref) }
-
-        public func refresh() async {
-            var got: [String: Links.Node] = [:]
-            for id in nodes {
-                guard let st = await scene.mesh.read(id) else {
-                    continue
-                }
-                got[id] = st.node
-                if !st.refused.isEmpty {
-                    refused = st.refused
-                }
-            }
-            read = got
-            links = Pairs.sortLinks(await scene.pairs.read() ?? [])
-            places = await scene.pairs.places() ?? [:]
-        }
     }
 }

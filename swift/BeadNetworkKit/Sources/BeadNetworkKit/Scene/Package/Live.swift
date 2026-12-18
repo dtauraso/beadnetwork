@@ -3,8 +3,10 @@ import Observation
 
 extension Package {
     public enum Edit: Sendable {
-        case placeNode(Links.Node)
-        case places([String: Links.Place])
+        case pair(Link.Link)
+        case unpair(from: String, to: String)
+        case at(String, Links.Place)
+        case ref(String, Links.Ref)
         case kindNode(id: String, index: polarindex.Index, offsets: [String: polarindex.Offset])
     }
 
@@ -79,23 +81,17 @@ extension Package {
 
     static func apply(_ nodes: inout [String: Node], _ e: Edit) {
         switch e {
-        case .placeNode(let n):
-            guard var node = nodes[n.id] else { return }
-            node.file.ref = Ref(phi: n.ref.phi, theta: n.ref.theta, s: n.ref.s)
-            node.links = [:]
-            node.file.selected = nil
-            for c in n.in {
-                let l = c.link
-                node.links[l.from] = InFile(phi: l.delta.phi, theta: l.delta.theta, r: l.delta.r, s: l.delta.s)
-                if l.name == n.selected {
-                    node.file.selected = l.from
-                }
+        case .pair(let l):
+            nodes[l.to]?.links[l.from] = InFile(phi: l.delta.phi, theta: l.delta.theta, r: l.delta.r, s: l.delta.s)
+        case .unpair(let from, let to):
+            nodes[to]?.links[from] = nil
+            if nodes[to]?.file.selected == from {
+                nodes[to]?.file.selected = nil
             }
-            nodes[n.id] = node
-        case .places(let places):
-            for (id, p) in places where nodes[id] != nil {
-                nodes[id]?.file.at = At(phi: p.phi, theta: p.theta, r: p.r)
-            }
+        case .at(let id, let p):
+            nodes[id]?.file.at = At(phi: p.phi, theta: p.theta, r: p.r)
+        case .ref(let id, let r):
+            nodes[id]?.file.ref = Ref(phi: r.phi, theta: r.theta, s: r.s)
         case .kindNode(let id, let index, let offsets):
             guard nodes[id] != nil else { return }
             nodes[id]?.file.index = Index(phi: index.phi, theta: index.theta, r: index.r)
