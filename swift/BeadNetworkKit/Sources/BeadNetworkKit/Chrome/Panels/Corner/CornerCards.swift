@@ -20,7 +20,7 @@ struct CornerCards: View {
         ZStack {
             if tree {
                 treeCard
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
             if pole && scene.explainer {
                 PoleExplainer { pole = false }
@@ -67,9 +67,6 @@ struct CornerCards: View {
     }
 
     @ToolbarContentBuilder var items: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            item("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
-        }
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Home", systemImage: "house", action: home)
             Button("Overlays", systemImage: "circle.circle") { overlays.toggle() }
@@ -84,6 +81,13 @@ struct CornerCards: View {
             if scene.explainer {
                 item("Pole explainer", "info.circle", on: pole) { pole.toggle() }
             }
+        }
+        #if os(iOS)
+        ToolbarItem(placement: .bottomBar) {
+            item("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
+        }
+        ToolbarSpacer(.flexible, placement: .bottomBar)
+        ToolbarItem(placement: .bottomBar) {
             item("Open step", "rectangle.bottomhalf.inset.filled", on: step && !pole) {
                 if pole {
                     pole = false
@@ -95,6 +99,7 @@ struct CornerCards: View {
                 }
             }
         }
+        #endif
     }
 
     func item(_ label: String, _ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
