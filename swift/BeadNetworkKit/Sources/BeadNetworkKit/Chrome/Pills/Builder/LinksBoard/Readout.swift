@@ -24,8 +24,10 @@ struct ReadoutCard: View {
     var body: some View {
         NetworkCard.box("numbers", "each node's place and ref, and each pair") {
             Text(model.readoutLines.joined(separator: "\n"))
-                .font(.system(size: 12).monospacedDigit())
+                .font(.system(size: 14).monospacedDigit())
                 .textSelection(.enabled)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

@@ -54,9 +54,8 @@ struct LinkRows: View {
                         row(r)
                         if model.open.contains(r.id) {
                             TurnCard(model: model, link: r.link)
-                                .padding(.horizontal, 10)
+                                .padding(.horizontal, 4)
                                 .padding(.bottom, 10)
-                                .boardPanel()
                         }
                     }
                 }

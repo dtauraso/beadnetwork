@@ -81,35 +81,43 @@ struct NewNodeCard: View {
     let model: Builder.Model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             NetworkCard.box("new node", "placed from a center node, as a link from it would be") {
-                HStack(alignment: .top, spacing: 6) {
-                    Text("center").foregroundStyle(Board.mute).frame(width: 56, alignment: .leading)
+                HStack(alignment: .top, spacing: 8) {
+                    Text("center")
+                        .font(.system(size: 16))
+                        .frame(width: 64, alignment: .leading).frame(minHeight: Card.touch)
                     FlowChips(chips: model.nodes.map { id in
                         Chip(label: id, lit: id == model.newCenter) { model.newNode.center = id }
                     })
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    at("φ", "ticks from the center node's reference", Axis.phi, model.newNode.at.phi)
-                    at("θ", "ticks from the center node's reference", Axis.theta, model.newNode.at.theta)
-                    at("r", "units of ρ out from the center node", Axis.r, model.newNode.at.r)
-                }
-                FlowChips(chips: [Chip(label: "＋ add node", lit: true) { model.addNode() }])
+                .cardCell()
+                at("φ", "ticks from the center's reference", Axis.phi, model.newNode.at.phi)
+                at("θ", "ticks from the center's reference", Axis.theta, model.newNode.at.theta)
+                at("r", "units of ρ out from the center", Axis.r, model.newNode.at.r)
+                Button("＋ add node") { model.addNode() }
+                    .buttonStyle(CardPill(lit: true))
+                    .cardCell()
             }
             NetworkCard.box("remove node", "removes the node and every link to or from it") {
                 FlowChips(chips: model.nodes.map { id in
                     Chip(label: "✕ " + id, lit: false) { model.dropNode(id) }
                 })
+                .cardCell()
             }
         }
     }
 
     func at(_ label: String, _ note: String, _ k: String, _ v: Double) -> some View {
-        HStack(spacing: 4) {
-            Text(label).font(.system(size: Board.px, weight: .bold)).frame(width: 24, alignment: .leading)
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).font(.system(size: 16, weight: .semibold))
+                Text(note).font(.system(size: 13)).foregroundStyle(Card.label2)
+            }
+            Spacer()
             StepperCell(value: Builder.num(v), down: { model.newEdit(k, -1) }, up: { model.newEdit(k, 1) },
                         typed: { model.newEdit(k, 0, typed: $0) })
-            Text(note).font(.system(size: Board.smallPx)).foregroundStyle(Board.mute).padding(.leading, 6)
         }
+        .cardCell(min: 56)
     }
 }

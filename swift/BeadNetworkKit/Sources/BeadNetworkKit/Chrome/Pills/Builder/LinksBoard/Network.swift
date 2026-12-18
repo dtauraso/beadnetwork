@@ -34,28 +34,28 @@ struct NetworkCard: View {
     let model: Builder.Model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             if !model.nodes.isEmpty {
                 Self.box("network", "seen along z · one link into each node") {
-                    NetGraph(model: model).frame(height: 150)
+                    NetGraph(model: model).frame(height: 190).padding(8)
                 }
                 Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
                     ForEach(model.nodes, id: \.self) { id in
-                        HStack(spacing: 10) {
-                            Text(id).font(.body.weight(.semibold)).frame(width: 40, alignment: .leading)
-                            ref(id, "φ", Axis.phi, model.node(id).ref.phi)
-                            ref(id, "θ", Axis.theta, model.node(id).ref.theta)
-                        }
+                        ref(id, "φ", Axis.phi, model.node(id).ref.phi)
+                        ref(id, "θ", Axis.theta, model.node(id).ref.theta)
                     }
                 }
             }
             if model.nodes.count > 1 {
                 Self.box("links", "each node, then the nodes it feeds · tap one to unlink") {
                     ForEach(model.nodes, id: \.self) { from in
-                        HStack(alignment: .top, spacing: 6) {
-                            Text("\(from)  →").font(.body.weight(.semibold)).frame(width: 56, alignment: .leading)
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("\(from)  →")
+                                .font(.system(size: 16, weight: .semibold))
+                                .frame(width: 56, alignment: .leading).frame(minHeight: Card.touch)
                             FlowChips(chips: chips(from))
                         }
+                        .cardCell()
                     }
                 }
             }
@@ -71,52 +71,34 @@ struct NetworkCard: View {
     }
 
     func ref(_ id: String, _ label: String, _ k: String, _ v: Int) -> some View {
-        HStack(spacing: 4) {
-            Text(label).foregroundStyle(Board.mute)
+        HStack {
+            Text("node \(id)  ref \(label)").font(.system(size: 16))
+            Spacer()
             StepperCell(value: String(v), down: { model.setRef(id, k, -1) }, up: { model.setRef(id, k, 1) },
                         typed: { model.setRef(id, k, 0, typed: $0) })
         }
+        .cardCell()
     }
 
     static func box<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: Board.px, weight: .bold))
-            Text(sub).font(.system(size: Board.chipPx)).foregroundStyle(Board.mute)
-            body()
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Board.white, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Board.guide))
-    }
-}
-
-struct Chip: Identifiable {
-    let label: String
-    let lit: Bool
-    let act: () -> Void
-    var id: String { label }
-}
-
-struct FlowChips: View {
-    let chips: [Chip]
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(chips) { c in
-                    Button(c.label, action: c.act)
-                        .buttonStyle(BoardChip(lit: c.lit))
-                }
+        VStack(alignment: .leading, spacing: 6) {
+            CardHeader(title: title)
+            Text(sub)
+                .font(.system(size: 13))
+                .foregroundStyle(Card.label2)
+                .padding(.horizontal, 4)
+            CardGroup {
+                body()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct NetGraph: View {
     let model: Builder.Model
 
-    static let rad: CGFloat = 9
+    static let rad: CGFloat = 13
     static let head: CGFloat = 6
     static let turn = 0.45
     static let twin: CGFloat = 3
@@ -139,7 +121,7 @@ struct NetGraph: View {
                 let box = CGRect(x: p.x - Self.rad, y: p.y - Self.rad, width: 2 * Self.rad, height: 2 * Self.rad)
                 ctx.fill(Path(ellipseIn: box), with: .color(.white))
                 ctx.stroke(Path(ellipseIn: box), with: .color(.primary))
-                ctx.draw(Text(id).font(.system(size: 10)).foregroundStyle(.black), at: p)
+                ctx.draw(Text(id).font(.system(size: 13, weight: .semibold)).foregroundStyle(.black), at: p)
             }
         }
     }

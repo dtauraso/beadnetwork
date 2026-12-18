@@ -27,10 +27,10 @@ public struct LinksPanel: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if model.tab == Builder.tabNew {
-                        NewNodeCard(model: model).boardPanel()
+                        NewNodeCard(model: model)
                     } else if model.tab == Builder.tabNetwork {
-                        NetworkCard(model: model).boardPanel()
-                        ReadoutCard(model: model).boardPanel()
+                        NetworkCard(model: model)
+                        ReadoutCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.system(size: 17, weight: .semibold))
                         Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)

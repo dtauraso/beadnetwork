@@ -34,22 +34,33 @@ struct StepperCell: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Button("−", action: down).frame(width: 28)
+            key("minus", down)
+            Rectangle().fill(Card.sep).frame(width: 1, height: 22)
             Group {
                 if let typed {
                     TypedField(value: value, typed: typed)
                 } else {
-                    Text(value).foregroundStyle(faded ? Board.dimInk : Board.ink)
+                    Text(value).foregroundStyle(faded ? Board.dimInk : Color.primary)
                 }
             }
-            .frame(width: 44)
-            Button("＋", action: up).frame(width: 28)
+            .font(.system(size: 16, weight: .semibold).monospacedDigit())
+            .frame(width: Card.touch, height: Card.touch)
+            Rectangle().fill(Card.sep).frame(width: 1, height: 22)
+            key("plus", up)
         }
-        .buttonStyle(.borderless)
-        .font(.system(size: Board.chipPx).monospacedDigit())
-        .foregroundStyle(Board.accent)
-        .frame(minHeight: Board.rowH)
-        .boardBox()
+        .background(Card.fill, in: RoundedRectangle(cornerRadius: 9))
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+    }
+
+    func key(_ name: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: name)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Card.blue)
+                .frame(width: Card.touch, height: Card.touch)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -59,18 +70,18 @@ struct TurnCard: View {
 
     var body: some View {
         let a = model.amount(link)
-        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+        Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
                 Text("")
                 Text("this step turns")
                 Text("")
                 Text("one press")
             }
-            .font(.system(size: 10.5, weight: .semibold))
-            .foregroundStyle(Board.mute)
+            .font(.system(size: 13))
+            .foregroundStyle(Card.label2)
             ForEach(Builder.axes, id: \.k) { ax in
                 GridRow {
-                    Text(ax.label).font(.system(size: Board.px, weight: .bold))
+                    Text(ax.label).font(.system(size: 16, weight: .semibold))
                     StepperCell(value: Builder.signed(a.d[ax.k]), faded: a.d[ax.k] == 0,
                                 down: { model.press(link, ax.k, -1) },
                                 up: { model.press(link, ax.k, 1) })
