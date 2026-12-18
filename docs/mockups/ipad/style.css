@@ -145,9 +145,6 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .toggle.on { background: #34c759; }
 .toggle.on::after { left: 22px; }
 .grabber { width: 40px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: 7px auto 4px; }
-.menu { width: 250px; border-radius: 14px; overflow: hidden; }
-.menu .cell { min-height: 44px; }
-.menu .danger { color: #ff3b30; }
 .swipe { display: flex; }
 .swipe .act { width: 78px; display: grid; place-items: center; color: #fff; font-size: 14px; }
 
@@ -165,19 +162,6 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px;
   border-radius: 999px; vertical-align: middle; margin-left: 8px; }
 .badge.any { background: #e3f0ff; color: #0060d0; }
-.touch { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,149,0,0.85);
-  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); color: #fff; font-weight: 700;
-  display: grid; place-items: center; font-size: 15px; }
-.tnote { white-space: nowrap; background: #1c1c1e; color: #fff; font-size: 13px; padding: 4px 9px;
-  border-radius: 8px; }
-.rank { background: #fff; border-radius: 14px; padding: 14px 18px; margin: 6px 0 22px;
-  max-width: 900px; font-size: 14px; border-left: 5px solid #ff9500; }
-.rank h4 { margin: 0 0 8px; font-size: 15px; }
-.rank .cols { display: flex; gap: 24px; flex-wrap: wrap; }
-.rank .cols > div { flex: 1 1 260px; }
-.rank ul { margin: 4px 0 0; padding-left: 18px; }
-.rank li { margin-bottom: 4px; }
-.rank .vs { margin: 10px 0 0; color: var(--label2); }
 .pro { color: #1e8e3e; font-weight: 600; }
 .con { color: #c4302b; font-weight: 600; }
 .shots { display: flex; flex-direction: column; gap: 34px; }
@@ -185,6 +169,3 @@ section.mock .why { color: var(--label2); margin: 0 0 16px; max-width: 820px; }
 .shot .why { margin-bottom: 12px; }
 .subbar { max-width: 1240px; margin: 0 auto; padding: 0 24px 10px; display: flex; gap: 6px 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .subbar .tab { padding: 4px 12px; font-size: 12px; }
-.insp.bottom { border-left: 0; border-top: 1px solid var(--sep); }
-.botstep { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-items: start; }
-.botstep > :first-child { grid-row: 1 / 3; }

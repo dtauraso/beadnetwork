@@ -3,24 +3,15 @@ const TAB_GROUPS = [
   {
     label: "The plan",
     tabs: [
-      ["a-split.html", "A · Sidebar + inspector"],
+      ["a-places.html#corner", "A · Sidebar + inspector"],
     ],
   },
 ];
 
 const SUBTABS = {
-  "a-split.html": [
-    ["a-split.html", "Sides (the plan)"],
-    ["a-places.html#bottom", "Both bottom"],
-    ["a-places.html#top", "Both top"],
-    ["a-places.html#top-bottom", "Tree top, step bottom"],
-    ["a-places.html#bottom-right", "Tree bottom, step right"],
+  "a-places.html#corner": [
     ["a-places.html#corner", "Corner cards", "Corner cards · where the two cards go", [
       ["a-places.html#corner", "Tree top left, step bottom right"],
-      ["a-places.html#corner-bl", "Tree bottom left, step top right"],
-      ["a-places.html#corner-right", "Both on the right"],
-      ["a-places.html#corner-left", "Both on the left"],
-      ["a-places.html#corner-one", "One card, both inside"],
     ]],
   ],
 };

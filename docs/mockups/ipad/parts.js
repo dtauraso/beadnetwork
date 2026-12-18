@@ -40,19 +40,3 @@ function panelHead(title, top) {
 function inspectorStep(opt = {}) {
   return `<div class="insp-pad">${panelHead("Open step", opt.top)}${tabsSeg()}${openStep(opt)}</div>`;
 }
-
-function nodeMenu() {
-  return `<div class="menu mat float">
-    <div class="cell">Inspect<span class="chev">ⓘ</span></div>
-    <div class="cell">Connect from here<span class="chev">↗</span></div>
-    <div class="cell">Change kind<span class="chev">›</span></div>
-    <div class="cell">Duplicate<span class="chev">⧉</span></div>
-    <div class="cell danger">Delete<span class="chev" style="color:#ff3b30">⌫</span></div></div>`;
-}
-
-function finger(x, y, n, text, side = "right") {
-  const tx = side === "right" ? "left:30px" : "right:30px;text-align:right";
-  return `<div class="abs" style="left:${x - 18}px;top:${y - 18}px;z-index:70">
-    <div class="touch">${n}</div>
-    <div class="abs tnote" style="${tx};top:4px">${text}</div></div>`;
-}
