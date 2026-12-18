@@ -45,14 +45,16 @@ struct CornerCards: View {
     }
 
     var toolbar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             Button { flip(&tree, "tree-card") } label: { glyph("sidebar.left") }
-                .buttonStyle(ChipStyle(active: tree))
+                .buttonStyle(ToolButton(active: tree))
                 .accessibilityLabel(tree ? "Hide steps" : "Show steps")
             Spacer(minLength: 0)
-            FitButton.Chip(action: home)
+            Button(action: home) { Text(FitButton.label).font(.system(size: 20, weight: .semibold)) }
+                .buttonStyle(ToolButton())
+                .accessibilityLabel("Home")
             Button { overlays.toggle() } label: { glyph("circle.dashed") }
-                .buttonStyle(ChipStyle(active: overlays))
+                .buttonStyle(ToolButton(active: overlays))
                 .accessibilityLabel("Overlays")
                 .popover(isPresented: $overlays) { overlaySheet }
             Button {
@@ -61,10 +63,10 @@ struct CornerCards: View {
                 }
                 model.openFrame(!model.framePop)
             } label: { glyph("arrow.up.left.and.arrow.down.right") }
-                .buttonStyle(ChipStyle(active: model.framePop))
+                .buttonStyle(ToolButton(active: model.framePop))
                 .accessibilityLabel("Frame")
             Button { flip(&step, "step-card") } label: { glyph("rectangle.bottomhalf.inset.filled") }
-                .buttonStyle(ChipStyle(active: step))
+                .buttonStyle(ToolButton(active: step))
                 .accessibilityLabel(step ? "Hide the open step" : "Show the open step")
         }
     }
@@ -87,8 +89,7 @@ struct CornerCards: View {
 
     func glyph(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 13, weight: .semibold))
-            .frame(minWidth: 18, minHeight: 22)
+            .font(.system(size: 19, weight: .semibold))
     }
 }
 
@@ -99,5 +100,21 @@ extension View {
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Board.guide))
             .shadow(color: .black.opacity(0.25), radius: 14, y: 4)
+    }
+}
+
+struct ToolButton: ButtonStyle {
+    var active = false
+
+    static let side: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: Self.side, height: Self.side)
+            .foregroundStyle(active ? Theme.accentInk : Theme.text)
+            .background(active ? Theme.accent : Theme.chip, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? Theme.accent : Theme.border))
+            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

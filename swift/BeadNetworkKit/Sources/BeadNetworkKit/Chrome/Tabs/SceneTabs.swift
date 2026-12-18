@@ -40,15 +40,15 @@ public struct SceneTabs: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Text(title).font(.system(size: 13, weight: .semibold))
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
+                Text(title).font(.system(size: 17, weight: .semibold))
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold))
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 30)
+            .padding(.horizontal, 16)
+            .frame(minHeight: ToolButton.side)
             .foregroundStyle(Theme.text)
-            .background(Theme.chip, in: RoundedRectangle(cornerRadius: Theme.radiusChip))
-            .overlay(RoundedRectangle(cornerRadius: Theme.radiusChip).strokeBorder(Theme.border))
-            .contentShape(RoundedRectangle(cornerRadius: Theme.radiusChip))
+            .background(Theme.chip, in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.border))
+            .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .menuOrder(.fixed)
         .buttonStyle(.plain)
