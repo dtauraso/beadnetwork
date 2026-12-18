@@ -24,8 +24,9 @@ and write <code>Builder.Model</code>.</li>
 inbox and sends a card's edit straight to the pair it names. The pairs share no memory, and when a pair moves b no other pair
 hears of it.</li>
 <li><b>Drawing.</b> Each pair publishes a <code>Pairs.Part</code> on its own stream: its two nodes and its arrow.
-<code>Builder.Model</code> keeps the newest part from each, and <code>SceneView</code> hands them to <code>SceneEntities</code>,
-which rebuilds the RealityKit entities on its next frame.</li>
+<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest part from each.
+SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
+<code>SceneView</code> hands the parts to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
 <li><b>Saving</b> (the right column). Pairs send <code>Package.Edit</code>s to <code>Package.Live</code>, which applies them to its one
 <code>Doc</code>. The <code>Saver</code> then writes the changed files into the <code>.scene</code> folder in the background.</li>
 </ol>

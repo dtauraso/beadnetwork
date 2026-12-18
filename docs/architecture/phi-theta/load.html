@@ -40,7 +40,7 @@ const rows = [
   ["live.begin(top) → Package.Edits", "edits tagged with this run", "state"],
   ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b · its inbox and its own stream", "state"],
   ["Task { Pairs.Runner.run() } × pairs", "→ Startup.Scene: the pairs' handles and tasks", "task"],
-  ["SceneView(scene)", "camera + overlays from UserDefaults · Builder.Model(scene)", "view"],
+  ["SceneView(scene)", "Builder.Model(scene) · on appear, reads each pair's stream", "view"],
 ];
 const boxes = {}, arrows = [];
 rows.forEach(([t, s, k], i) => {
