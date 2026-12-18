@@ -2,77 +2,66 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>φ, θ · Proposal: a, b, a→b in Pairs</title>
+<title>φ, θ · Proposal: a, b, a→b in pairs</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="tabs"></div>
 <main>
-<h1>Proposal: a, b, a→b in Pairs</h1>
-<p class="lead">This tab is not how the scene works today. Today a pair's data is kept twice: node b holds its incoming pairs in its
-<code>Links.Peer</code>, and Pairs holds a copy that b refreshes with a <code>.change</code>. Here each pair is kept once, in Pairs, as
-one record: <b>a</b>, <b>b</b> and the <b>a→b</b> data (Δφ, Δθ, r, s). A node keeps only what is its own. Compare it with Tasks and inboxes.</p>
+<h1>Proposal: a, b, a→b in pairs</h1>
+<p class="lead">This tab is not how the scene works today. Today the nodes sit in one row, every pair is kept in one hub
+(<code>Pairs.Runner</code>), and one stream carries the whole drawing. Here <b>each pair is its own task</b> and holds all of a→b:
+<b>a</b>, the <b>a→b</b> data and <b>b</b>. There is no hub and no node task. A pair that moves b tells the pairs that start at b,
+so the messages travel along the pairs themselves.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
-<h2>Who holds what</h2>
+<h2>What one pair holds</h2>
 <table>
-<tr><th>Data</th><th>Today</th><th>In this proposal</th></tr>
-<tr><td>The pair a→b: Δφ, Δθ, r, s</td><td>node b, and a copy in Pairs</td><td>Pairs only</td></tr>
-<tr><td>Which incoming pair b follows, and which is selected</td><td>node b, and a copy in Pairs</td><td>Pairs only</td></tr>
-<tr><td>A node's reference: Δφ, Δθ, s</td><td>the node, and a copy in Pairs</td><td>the node, and a copy in Pairs</td></tr>
-<tr><td>Where each node stands</td><td>Pairs</td><td>Pairs</td></tr>
+<tr><th>Part</th><th>Data</th><th>Where it comes from</th></tr>
+<tr><td><b>a</b></td><td>a's place and a's reference (Δφ, Δθ, s)</td><td>the pair that b follows into a, or the file when nothing comes into a</td></tr>
+<tr><td><b>a→b</b></td><td>Δφ, Δθ, r, s</td><td>this pair: it is the only copy</td></tr>
+<tr><td><b>b</b></td><td>b's place, and whether b follows this pair</td><td>this pair works out b's place when b follows it</td></tr>
 </table>
-<h2>Who each edit goes to</h2>
-<table>
-<tr><th>Edit</th><th>Today</th><th>In this proposal</th></tr>
-<tr><td><code>.amount</code>: a press, or play</td><td>node b</td><td>Pairs. It adds to the pair, refuses r &lt; 0, makes b follow the pair and moves b.</td></tr>
-<tr><td><code>.connect</code> / <code>.disconnect</code></td><td>Pairs, which passes it on to node b</td><td>Pairs, which makes or removes the record itself</td></tr>
-<tr><td><code>.select</code></td><td>node b</td><td>Pairs</td></tr>
-<tr><td><code>.setRef</code></td><td>the node</td><td>the node, which tells Pairs the new reference</td></tr>
-<tr><td><code>.setS</code></td><td>each node, for its reference and its incoming pairs</td><td>each node for its reference, and Pairs for every pair</td></tr>
-</table>
-<h2>What goes away</h2>
-<ul>
-<li><b>The second copy</b>: the incoming pairs in <code>Links.Peer</code> (<code>ins</code>, <code>follow</code>, <code>selected</code>), and the
-<code>.change</code> that carries them to Pairs.</li>
-<li><b>The pass-through</b>: Pairs no longer forwards connect and disconnect to a node.</li>
-<li><b>One hop for every press</b>: an <code>.amount</code> today goes to node b, which tells Pairs; here it goes to Pairs, which moves b.</li>
-</ul>
+<h2>How a press moves things</h2>
+<ol>
+<li>The Links card sends <code>.amount</code> to the pair a→b, and to nothing else.</li>
+<li>The pair adds to a→b and refuses r &lt; 0. If b follows it, it works out b's place: a's place plus the a→b vector, turned by a's
+reference, on the grid.</li>
+<li>It sends b's new place to every pair that starts at b (b→c, b→d), which update their a end and redraw. As today, c and d do not move
+when b moves. They move only when b's reference turns.</li>
+<li>Each pair publishes its own segment for the view, and saves its own file, <code>nodes/b/in/a.json</code>.</li>
+</ol>
 <h2>What it leaves open</h2>
 <ul>
-<li><b>A node becomes very small.</b> All it keeps is its reference. Pairs would hold every pair, every place and every choice of which pair
-to follow. That is the star again, with the hub holding nearly everything, so it is fair to ask whether the node tasks still earn their place.</li>
-<li><b>Refusals move.</b> A refused press (r below 0) is reported by Pairs, not by node b, so the cards read it from Pairs.</li>
-<li><b>Saving moves.</b> Pairs writes <code>nodes/b/in/a.json</code>, and a node writes only its own <code>node.json</code>. The files on disk need not change.</li>
+<li><b>A node is no longer one thing.</b> b's place is held by the pair that places it and copied into each pair that starts at b. b's
+reference is copied into each pair that starts at b. The copies stay right because only one pair sends each.</li>
+<li><b>Choosing which pair b follows</b> is an edit sent to every pair into b, and only the chosen one sends b's place on.</li>
+<li><b>The view still collects.</b> The screen is one place, so it reads one segment per pair. Saving still goes through one
+<code>Package.Live</code>. Those are the only two places many senders meet.</li>
+<li><b>This changes what a pair is</b>, so under MODEL.md it is a model decision to agree before any code.</li>
 </ul>
 </main>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 1040, 690, {
-  groups: [[150, 116, 640, 124, "PhiTheta nodes · each keeps only its reference"]],
+diagram("d", 1040, 610, {
+  groups: [[90, 112, 860, 340, "Pairs · each one a task · no hub"]],
   boxes: {
-    bm: [270, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
-    n1: [180, 156, 170, 64, "node a", "ref Δφ Δθ · s", "task"],
-    n2: [385, 156, 170, 64, "node b", "ref Δφ Δθ · s", "task"],
-    n3: [590, 156, 170, 64, "node c", "ref Δφ Δθ · s", "task"],
-    pr: [270, 310, 400, 108, "Pairs.Runner", "each pair: a · b · a→b (Δφ Δθ r s)\nwhich pair each node follows\nwhere each node stands", "task"],
-    dr: [270, 488, 400, 50, "AsyncStream<Pairs.Drawn>", "bufferingNewest(1)", "state"],
-    sv: [270, 610, 400, 56, "SceneView", "for await → SceneEntities", "view"],
-    live: [740, 488, 180, 56, "Package.Live", "edits · unbounded", "view"],
+    bm: [320, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
+    p1: [320, 148, 400, 96, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place · followed by b?", "task"],
+    p2: [120, 332, 360, 96, "pair b→c", "b: place · ref\nb→c: Δφ Δθ r s\nc: place · followed by c?", "task"],
+    p3: [560, 332, 360, 96, "pair b→d", "b: place · ref\nb→d: Δφ Δθ r s\nd: place · followed by d?", "task"],
+    sv: [320, 530, 400, 56, "SceneView", "one segment per pair · newest only", "view"],
   },
   arrows: [
-    { p: [[300, 76], [300, 156]] },
-    { p: [[470, 76], [470, 156]], t: "setRef · setS", anchor: "start", lx: 8, ly: -10 },
-    { p: [[640, 76], [640, 156]] },
-    { p: [[265, 220], [265, 280], [350, 280], [350, 310]] },
-    { p: [[470, 220], [470, 310]], t: ".ref(id, ref)", anchor: "start", lx: 8, ly: 6 },
-    { p: [[675, 220], [675, 280], [590, 280], [590, 310]] },
-    { p: [[670, 40], [860, 40], [860, 364], [670, 364]], t: "amount · connect ·\ndisconnect · select · s", at: 1, anchor: "start", lx: 8 },
-    { p: [[470, 418], [470, 488]], t: "publish", anchor: "start", lx: 8 },
-    { p: [[470, 538], [470, 610]], t: "for await", anchor: "start", lx: 8 },
-    { p: [[670, 400], [830, 400], [830, 488]], t: ".places · in/a.json", at: 0 },
-    { p: [[180, 188], [110, 188], [110, 576], [800, 576], [800, 544]], dash: true, t: "node.json: ref, from every node", at: 2, lx: -110 },
+    { p: [[520, 76], [520, 148]], t: "an edit, sent to one pair", anchor: "start", lx: 8, ly: -14 },
+    { p: [[320, 48], [40, 48], [40, 380], [120, 380]] },
+    { p: [[720, 48], [1000, 48], [1000, 380], [920, 380]] },
+    { p: [[430, 244], [430, 290], [300, 290], [300, 332]], t: "b's new place", at: 1, ly: -6 },
+    { p: [[610, 244], [610, 290], [740, 290], [740, 332]], t: "b's new place", at: 1, ly: -6 },
+    { p: [[520, 244], [520, 530]], t: "its segment", anchor: "start", lx: 8 },
+    { p: [[300, 428], [300, 490], [420, 490], [420, 530]] },
+    { p: [[740, 428], [740, 490], [620, 490], [620, 530]] },
   ],
 });
 legend("lg");
