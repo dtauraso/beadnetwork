@@ -32,10 +32,6 @@ public enum Scenes {
               kinds: ["PhiTheta"], overlaysDock: true, explainer: true, hiddenOverlays: ["edgeVectors"],
               removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
               fixedOverlays: ["nodeBody", "nodeRing"]),
-        Scene(name: "alpha", dir: "topology-alpha", clockDivisor: 8, editable: true,
-              kinds: ["PhiTheta"], overlaysDock: true, hiddenOverlays: ["edgeVectors"],
-              removedOverlays: ["nodePoles", "scenePoles", "allPoleSpheres"],
-              fixedOverlays: ["nodeBody", "nodeRing"]),
     ]
 
     public static let unlisted = Scene(clockDivisor: 1, speedSlider: true, anglesPill: true, nodePalette: true)
