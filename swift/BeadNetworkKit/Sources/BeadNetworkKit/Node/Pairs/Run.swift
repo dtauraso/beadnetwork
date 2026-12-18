@@ -7,10 +7,8 @@ extension Pairs {
 
     public enum Msg: Sendable {
         case amount(Axis.Ints)
-        case setRef(id: String, Links.SetRef)
+        case setRef(Links.SetRef)
         case setS(Int)
-        case aMoved(Links.Place)
-        case feeds([Handle])
         case read(CheckedContinuation<Read?, Never>)
     }
 
@@ -23,11 +21,12 @@ extension Pairs {
         public let from: String
         public let to: String
         let inbox: AsyncStream<Msg>.Continuation
+        public let out: AsyncStream<Part>
 
         public var name: String { from + "→" + to }
 
         @discardableResult
-        func send(_ m: Msg) -> Bool {
+        public func send(_ m: Msg) -> Bool {
             switch inbox.yield(m) {
             case .enqueued:
                 return true
@@ -40,7 +39,7 @@ extension Pairs {
             }
         }
 
-        func read() async -> Read? {
+        public func read() async -> Read? {
             await withCheckedContinuation { c in
                 if !send(.read(c)) {
                     c.resume(returning: nil)
@@ -48,7 +47,14 @@ extension Pairs {
             }
         }
 
-        func stop() { inbox.finish() }
+        public func stop() { inbox.finish() }
+    }
+
+    public static func start(_ pair: Pair, edits: Package.Edits?, sceneCenter: Link.Vec3) -> (Handle, Task<Void, Never>) {
+        let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
+        let (parts, out) = AsyncStream<Part>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let r = Runner(pair: pair, inbox: inbox, edits: edits, sceneCenter: sceneCenter, out: out)
+        return (Handle(from: pair.a.id, to: pair.b.id, inbox: cont, out: parts), Task { await r.run() })
     }
 
     struct Runner: Sendable {
@@ -57,14 +63,7 @@ extension Pairs {
         let edits: Package.Edits?
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Part>.Continuation
-        var feeds: [Handle] = []
         var refused = ""
-
-        static func make(_ pair: Pair, edits: Package.Edits?, sceneCenter: Link.Vec3, out: AsyncStream<Part>.Continuation) -> (Runner, Handle) {
-            let (stream, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
-            let r = Runner(pair: pair, inbox: stream, edits: edits, sceneCenter: sceneCenter, out: out)
-            return (r, Handle(from: pair.a.id, to: pair.b.id, inbox: cont))
-        }
 
         func run() async {
             var r = self
@@ -72,7 +71,7 @@ extension Pairs {
             for await m in inbox {
                 r.take(m)
             }
-            out.yield(Part(key: pair.name, nodes: [], arrows: []))
+            out.finish()
         }
 
         mutating func take(_ m: Msg) {
@@ -81,24 +80,16 @@ extension Pairs {
                 refused = pair.amount(d)
                 if refused.isEmpty {
                     save(.pair(pair.link))
-                    movedB()
+                    save(.at(pair.b.id, pair.b.place))
                 }
-            case .setRef(let id, let m):
-                let moved = pair.setRef(id, m)
-                save(.ref(id, id == pair.a.id ? pair.a.ref : pair.b.ref))
-                if moved {
-                    movedB()
-                }
+            case .setRef(let m):
+                pair.setRef(m)
+                save(.ref(pair.a.id, pair.a.ref))
+                save(.at(pair.b.id, pair.b.place))
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
                 save(.ref(pair.a.id, pair.a.ref))
-                save(.ref(pair.b.id, pair.b.ref))
-            case .aMoved(let place):
-                pair.aMoved(place)
-            case .feeds(let hs):
-                feeds = hs
-                return
             case .read(let c):
                 c.resume(returning: Read(pair: pair, refused: refused))
                 refused = ""
@@ -107,13 +98,6 @@ extension Pairs {
             let name = pair.name, b = pair.b.place, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
-        }
-
-        func movedB() {
-            save(.at(pair.b.id, pair.b.place))
-            for h in feeds {
-                h.send(.aMoved(pair.b.place))
-            }
         }
 
         func save(_ e: Package.Edit) {

@@ -80,9 +80,4 @@ extension Builder.Model {
     public func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
         _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
     }
-
-    public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
-        scene.net.amount(l.name, d)
-        Task { await refresh() }
-    }
 }

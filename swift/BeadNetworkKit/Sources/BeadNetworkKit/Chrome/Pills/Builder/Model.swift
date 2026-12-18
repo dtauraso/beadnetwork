@@ -17,9 +17,9 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         public private(set) var nodes: [String]
-        public private(set) var refs: [String: Links.Ref] = [:]
-        public private(set) var links: [Link.Link] = []
-        public private(set) var places: [String: Links.Place] = [:]
+        public internal(set) var refs: [String: Links.Ref] = [:]
+        public internal(set) var links: [Link.Link] = []
+        public internal(set) var places: [String: Links.Place] = [:]
         public var frame: Link.Frame
         public var s: Int
         public var tickMs: Int
@@ -38,6 +38,8 @@ public enum Builder {
         public var folder: Builder.FolderRun?
         public var play: Builder.Play?
         public var now: Int64 = 0
+        public internal(set) var pairs: [String: Pairs.Handle] = [:]
+        public internal(set) var parts: [String: Pairs.Part] = [:]
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -46,7 +48,17 @@ public enum Builder {
             s = scene.seed.s
             tickMs = scene.seed.tickMs
             steps = Self.loadSteps(scene)
+            places = scene.seed.places
+            for id in scene.ids {
+                var r = scene.seed.refs[id] ?? Links.Ref()
+                r.s = Link.shownS(scene.seed.s)
+                refs[id] = r
+            }
+            links = Pairs.sortLinks(scene.seed.links)
             rereadSteps()
+            for h in scene.pairs {
+                listen(h)
+            }
         }
 
         public var on: Bool { !nodes.isEmpty }
@@ -60,15 +72,5 @@ public enum Builder {
         }
 
         public func linksTo(_ id: String) -> [Link.Link] { links.filter { $0.to == id } }
-
-        public func refresh() async {
-            let seen = await scene.net.read()
-            if !seen.refused.isEmpty {
-                refused = seen.refused
-            }
-            refs = seen.refs
-            links = Pairs.sortLinks(seen.links)
-            places = seen.places
-        }
     }
 }

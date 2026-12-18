@@ -2,10 +2,8 @@ import SwiftUI
 
 extension Builder.Model {
     public func connect(_ from: String, _ to: String) {
-        Task {
-            await scene.net.connect(from: from, to: to)
-            await refresh()
-        }
+        startPair(from, to)
+        Task { await refresh() }
     }
 
     public func unlink(_ from: String, _ to: String) {
@@ -13,10 +11,8 @@ extension Builder.Model {
             removeEdges { $0.from == from && $0.to == to }
             open.remove(l.name)
         }
-        Task {
-            await scene.net.disconnect(from: from, to: to)
-            await refresh()
-        }
+        stopPair(from, to)
+        Task { await refresh() }
     }
 
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
@@ -30,8 +26,7 @@ extension Builder.Model {
             }
             v = Int(exactly: typed) ?? now
         }
-        scene.net.setRef(id, Links.SetRef(k: k, v: v))
-        Task { await refresh() }
+        sendRef(id, Links.SetRef(k: k, v: v))
     }
 }
 
@@ -41,7 +36,7 @@ struct NetworkCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !model.nodes.isEmpty {
-                Self.box("network", "seen along z · one link into each node") {
+                Self.box("network", "seen along z") {
                     NetGraph(model: model).frame(height: 190).padding(8)
                 }
                 Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {

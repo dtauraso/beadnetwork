@@ -34,8 +34,7 @@ extension Builder.Model {
         }
         s = Int(v)
         saveS()
-        scene.net.setS(s)
-        Task { await refresh() }
+        sendS(s)
     }
 
     public func openFrame(_ on: Bool) {

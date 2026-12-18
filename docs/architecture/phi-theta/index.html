@@ -20,12 +20,12 @@ and draws it. Every change is saved through the scene's one <code>Package.Live</
 <code>reload()</code> cancels the scene's tasks and loads it again.</li>
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>.</li>
-<li><b>Network, as tasks.</b> There is one <code>Pairs.Runner</code> task per pair. <code>Pairs.Net</code> holds their inboxes and
-sends each edit to the pair it names. The pairs share no memory. A pair that moves b tells the pairs that start at b, and
-nothing else moves.</li>
-<li><b>Drawing.</b> Each pair publishes a <code>Pairs.Part</code>: its two nodes and its arrow. <code>SceneView</code> keeps the newest
-part per pair in <code>Pairs.Shown</code> and hands the result to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its
-next frame.</li>
+<li><b>Network, as tasks.</b> There is one <code>Pairs.Runner</code> task per pair. <code>Builder.Model</code> keeps each pair's
+inbox and sends a card's edit straight to the pair it names. The pairs share no memory, and when a pair moves b no other pair
+hears of it.</li>
+<li><b>Drawing.</b> Each pair publishes a <code>Pairs.Part</code> on its own stream: its two nodes and its arrow.
+<code>Builder.Model</code> keeps the newest part from each, and <code>SceneView</code> hands them to <code>SceneEntities</code>,
+which rebuilds the RealityKit entities on its next frame.</li>
 <li><b>Saving</b> (the right column). Pairs send <code>Package.Edit</code>s to <code>Package.Live</code>, which applies them to its one
 <code>Doc</code>. The <code>Saver</code> then writes the changed files into the <code>.scene</code> folder in the background.</li>
 </ol>
@@ -34,10 +34,10 @@ next frame.</li>
 <tr><th></th><th>Ring (network scene)</th><th>φ, θ (card scene)</th></tr>
 <tr><td>Loader</td><td><code>Startup.loadNetwork</code></td><td><code>Startup.load</code></td></tr>
 <tr><td>Tasks</td><td>three per node: kind, animation, geometry</td><td>one per pair: <code>Pairs.Runner</code></td></tr>
-<tr><td>Who places a node</td><td>its own geometry task</td><td>the one pair into it</td></tr>
+<tr><td>Who places a node</td><td>its own geometry task</td><td>a pair into it, which holds it as b</td></tr>
 <tr><td>Beads</td><td>yes, stepped by the source's animation task</td><td>none</td></tr>
 <tr><td>Pulse</td><td>paces the kind and animation tasks</td><td>reaches only <code>Builder.Model</code>, for play</td></tr>
-<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code></td><td><code>Pairs.Part</code>s into <code>Pairs.Shown</code></td></tr>
+<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code></td>each pair's newest <code>Pairs.Part</code>, kept in <code>Builder.Model</code></td></tr>
 <tr><td>Chrome</td><td><code>RingCards</code></td><td><code>CornerCards</code></td></tr>
 </table>
 </main>
@@ -50,9 +50,9 @@ diagram("d", 940, 850, {
     cc: [240, 120, 300, 56, "CornerCards", "toolbar · step tree · open step", "view"],
     src: [20, 210, 170, 56, "clock.Source", "CADisplayLink", "clock"],
     bm: [240, 210, 300, 56, "Builder.Model", "@Observable · main actor", "view"],
-    nodes: [240, 330, 300, 70, "Pairs.Net", "main actor · each pair's inbox", "view"],
-    pairs: [240, 460, 300, 70, "Pairs.Runner × pairs", "one task per a→b · holds a, a→b, b", "task"],
-    drawn: [240, 590, 300, 50, "AsyncStream<Pairs.Part>", "one part per pair", "state"],
+    nodes: [240, 330, 300, 70, "Pairs.Runner × pairs", "one task per a→b · holds a, a→b, b", "task"],
+    pairs: [240, 460, 300, 70, "AsyncStream<Pairs.Part> × pairs", "each pair's own stream", "state"],
+    drawn: [240, 590, 300, 50, "Builder.Model.parts", "the newest part from each pair", "state"],
     sv: [240, 700, 300, 56, "SceneView", "RealityView stage · main actor", "view"],
     ent: [240, 790, 300, 44, "SceneEntities", "rebuilt when the version moves", "view"],
     live: [640, 330, 260, 56, "Package.Live", "the one Doc · main actor", "view"],
@@ -63,13 +63,13 @@ diagram("d", 940, 850, {
     { p: [[390, 76], [390, 120]], t: "Startup.load, then SceneView", anchor: "start", lx: 10, ly: 8 },
     { p: [[390, 176], [390, 210]] },
     { p: [[190, 238], [240, 238]], t: "pulse", ly: -4 },
-    { p: [[390, 266], [390, 330]], t: "amount · setRef · setS · connect · read", anchor: "start", lx: 10, ly: 8 },
-    { p: [[350, 400], [350, 460]], t: "Pairs.Msg", anchor: "end", lx: -8, ly: 8 },
-    { p: [[390, 530], [390, 590]], t: "publish", anchor: "start", lx: 10, ly: 8 },
-    { p: [[390, 640], [390, 700]], t: "for await → Pairs.Shown", anchor: "start", lx: 10, ly: 8 },
+    { p: [[390, 266], [390, 330]], t: "Pairs.Msg: amount · setRef · setS · read", anchor: "start", lx: 10, ly: 8 },
+    { p: [[390, 400], [390, 460]], t: "publish", anchor: "start", lx: 10, ly: 8 },
+    { p: [[390, 530], [390, 590]], t: "for await, one loop per pair", anchor: "start", lx: 10, ly: 8 },
+    { p: [[390, 640], [390, 700]], t: "onChange → entities.drawn", anchor: "start", lx: 10, ly: 8 },
     { p: [[390, 756], [390, 790]] },
     { p: [[540, 238], [770, 238], [770, 330]], t: "live.edit: steps, amounts, Δt, s" },
-    { p: [[540, 495], [590, 495], [590, 372], [640, 372]], t: ".pair · .at · .ref", at: 0 },
+    { p: [[540, 365], [640, 365]], t: ".pair · .at · .ref" },
     { p: [[770, 386], [770, 460]], t: "doc", anchor: "start", lx: 8, ly: 8 },
     { p: [[770, 516], [770, 590]], t: "writes the changed files", anchor: "start", lx: 8, ly: 8 },
   ],

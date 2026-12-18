@@ -36,10 +36,10 @@ const rows = [
   ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
   ["Topology.spec(doc, top)", "nodes, links · refuses any kind but PhiTheta", "view"],
   ["Topology.linkSeed", "Links.Seed: frame, places, refs, links, s, Δt", "state"],
-  ["one pair into each node, a place for each", "else a LoadError", "plain"],
+  ["a place for each node", "else a LoadError", "plain"],
   ["live.begin(top) → Package.Edits", "edits tagged with this run", "state"],
-  ["Pairs.Net(seed, ids, edits, …)", "main actor · one Pairs.Pair per a→b", "view"],
-  ["Task { Pairs.Runner.run() } × pairs", "→ Startup.Scene", "task"],
+  ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b · its inbox and its own stream", "state"],
+  ["Task { Pairs.Runner.run() } × pairs", "→ Startup.Scene: the pairs' handles and tasks", "task"],
   ["SceneView(scene)", "camera + overlays from UserDefaults · Builder.Model(scene)", "view"],
 ];
 const boxes = {}, arrows = [];

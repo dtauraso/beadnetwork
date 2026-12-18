@@ -11,10 +11,18 @@ public enum Startup {
         public let top: Int
         public let seed: Links.Seed
         public let ids: [String]
-        public let net: Pairs.Net
+        public let edits: Package.Edits
+        public let sceneCenter: Link.Vec3
+        public let pairs: [Pairs.Handle]
+        public let running: Running
 
         @MainActor
-        public var tasks: [Task<Void, Never>] { net.tasks }
+        public var tasks: [Task<Void, Never>] { running.tasks }
+    }
+
+    @MainActor
+    public final class Running {
+        public var tasks: [Task<Void, Never>] = []
     }
 
     @MainActor
@@ -26,18 +34,26 @@ public enum Startup {
         }
         let s = max(1, doc.step([top])?.file.s ?? 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs(doc.scene))
-        var into: [String: String] = [:]
-        for l in seed.links {
-            if let was = into[l.to] {
-                throw LoadError(description: "scene step \(top) has both \(was)→\(l.to) and \(l.name): a node takes one pair in, so the step lists one pair too many into \(l.to)")
-            }
-            into[l.to] = l.from
-        }
         for n in spec.nodes where seed.places[n.id] == nil {
             throw LoadError(description: "node \"\(n.id)\" has no `at` place in its node.json — a φ, θ node is placed on the scene sphere by its own place, and has nowhere to stand without one")
         }
         let ids = spec.nodes.map(\.id)
-        let net = Pairs.Net(seed: seed, ids: ids, edits: live.begin(top: top), sceneCenter: sphere(doc.scene)?.center ?? .zero)
-        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, net: net)
+        let edits = live.begin(top: top)
+        let center = sphere(doc.scene)?.center ?? .zero
+        let shownS = Link.shownS(seed.s)
+        let running = Running()
+        var pairs: [Pairs.Handle] = []
+        for l in seed.links {
+            guard let ap = seed.places[l.from], let bp = seed.places[l.to] else {
+                continue
+            }
+            var ref = seed.refs[l.from] ?? Links.Ref()
+            ref.s = shownS
+            let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, place: ap, ref: ref), b: Pairs.B(id: l.to, place: bp))
+            let (h, t) = Pairs.start(p, edits: edits, sceneCenter: center)
+            pairs.append(h)
+            running.tasks.append(t)
+        }
+        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, edits: edits, sceneCenter: center, pairs: pairs, running: running)
     }
 }

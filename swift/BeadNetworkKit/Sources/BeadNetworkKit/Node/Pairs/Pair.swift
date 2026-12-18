@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Pairs {
-    public struct End: Sendable, Hashable {
+    public struct A: Sendable, Hashable {
         public var id: String
         public var place: Links.Place
         public var ref: Links.Ref
@@ -13,13 +13,23 @@ public enum Pairs {
         }
     }
 
+    public struct B: Sendable, Hashable {
+        public var id: String
+        public var place: Links.Place
+
+        public init(id: String, place: Links.Place) {
+            self.id = id
+            self.place = place
+        }
+    }
+
     public struct Pair: Sendable, Hashable {
         public let frame: Link.Frame
         public internal(set) var link: Link.Link
-        public internal(set) var a: End
-        public internal(set) var b: End
+        public internal(set) var a: A
+        public internal(set) var b: B
 
-        public init(frame: Link.Frame, link: Link.Link, a: End, b: End) {
+        public init(frame: Link.Frame, link: Link.Link, a: A, b: B) {
             if link.from != a.id || link.to != b.id {
                 preconditionFailure("Pairs.Pair.init: pair \(link.name) was made with ends \(a.id) and \(b.id) — the maker reads a from the link's from and b from its to, so the two disagree only when it reads the wrong node")
             }
@@ -51,26 +61,14 @@ public enum Pairs {
             return ""
         }
 
-        mutating func setRef(_ id: String, _ m: Links.SetRef) -> Bool {
-            if id == b.id {
-                b.ref.set(m)
-            }
-            guard id == a.id else {
-                return false
-            }
+        mutating func setRef(_ m: Links.SetRef) {
             a.ref.set(m)
             placeB()
-            return true
         }
 
         mutating func setS(_ v: Int) {
             a.ref.s = v
-            b.ref.s = v
             link.setS(v)
-        }
-
-        mutating func aMoved(_ place: Links.Place) {
-            a.place = place
         }
     }
 }

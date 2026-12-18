@@ -34,9 +34,9 @@ become tasks.</p>
 <h2>Who writes what</h2>
 <table>
 <tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>
-<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task</td><td><code>.pair</code>, <code>.unpair</code> from <code>Pairs.Net</code></td></tr>
-<tr><td><code>node.json</code></td><td><code>at</code></td><td>the pair into the node</td><td><code>.at</code></td></tr>
-<tr><td><code>node.json</code></td><td><code>ref</code></td><td>every pair with the node at either end, or <code>Pairs.Net</code> for a node in none</td><td><code>.ref</code></td></tr>
+<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task; <code>Builder.Model</code> when it makes or removes the pair</td><td><code>.pair</code>, <code>.unpair</code></td></tr>
+<tr><td><code>node.json</code></td><td><code>at</code></td><td>a pair into the node, when it moves it</td><td><code>.at</code></td></tr>
+<tr><td><code>node.json</code></td><td><code>ref</code></td><td>the pairs that start at the node, or <code>Builder.Model</code> for a node that starts none</td><td><code>.ref</code></td></tr>
 <tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Model</code>)</td><td><code>live.edit</code></td></tr>
 <tr><td><code>scene.json</code></td><td><code>tickMs</code></td><td>the Frame popover</td><td><code>live.edit</code></td></tr>
 <tr><td>steps and nodes added or removed</td><td></td><td>the step tree, the New tab</td><td><code>live.edit</code> or <code>Dispatch</code>, then <code>reload()</code></td></tr>
@@ -55,7 +55,7 @@ diagram("d", 990, 600, {
     edit: [270, 260, 400, 56, "live.edit { change }", "skips a change that changes nothing", "view"],
     saver: [270, 380, 400, 56, "Saver", "detached · keeps only the newest Doc", "task"],
     write: [270, 500, 400, 56, "Package.save(files(doc), was:)", "writes the changed files · removes the gone ones", "task"],
-    tasks: [730, 260, 200, 56, "Package.Edits", "from the pairs and Pairs.Net", "state"],
+    tasks: [730, 260, 200, 56, "Package.Edits", "from the pairs", "state"],
     cards: [20, 260, 200, 56, "the cards", "Builder.Model", "view"],
   },
   arrows: [

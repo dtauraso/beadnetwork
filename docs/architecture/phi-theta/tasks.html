@@ -10,58 +10,46 @@
 <main>
 <h1>Tasks and inboxes</h1>
 <p class="lead">The task is the pair. Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: a's place and
-ref, the a→b counts, and b's place and ref. A node has no task of its own. A send never waits, and a full bounded inbox is a
-<code>preconditionFailure</code> with a site tag. <code>Pairs.Net</code>, on the main actor, holds each pair's inbox and
-starts and stops pairs. It holds no place for a node that is in a pair.</p>
+ref, the a→b counts, and b's place. A node has no task of its own. The Links card sends straight to the pair's inbox, which
+<code>Builder.Model</code> keeps. A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site
+tag.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What a pair holds</h2>
 <table>
 <tr><th>Part</th><th>Fields</th><th>Changed by</th></tr>
-<tr><td>a</td><td>place · ref</td><td><code>.setRef</code> for a · <code>.aMoved</code> from the pair into a</td></tr>
+<tr><td>a</td><td>place · ref</td><td><code>.setRef</code></td></tr>
 <tr><td>a→b</td><td>Δφ · Δθ · r · s</td><td><code>.amount</code> · <code>.setS</code></td></tr>
-<tr><td>b</td><td>place · ref</td><td>the pair itself, when a→b or a's ref changes · <code>.setRef</code> for b</td></tr>
+<tr><td>b</td><td>place</td><td>the pair itself, when a→b or a's ref changes</td></tr>
 </table>
 <h2>Pairs.Msg, a pair's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector on the grid, tells the pairs that start at b, saves, publishes</td></tr>
-<tr><td><code>.setRef(id, k, v)</code></td><td>the Network tab, to every pair with that node at either end</td><td>sets that end's ref. If the end is a, the vector turns, so b moves as for an amount.</td></tr>
-<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on both refs, saves</td></tr>
-<tr><td><code>.aMoved(place)</code></td><td>the pair into a, after it moved a</td><td>keeps a's new place. b does not move.</td></tr>
-<tr><td><code>.feeds(handles)</code></td><td><code>Pairs.Net</code>, when pairs are made or removed</td><td>keeps the handles of the pairs that start at b</td></tr>
-<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code>, through <code>Pairs.Net.read</code></td><td>answers the pair and its last refusal</td></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector on the grid, saves, publishes</td></tr>
+<tr><td><code>.setRef(k, v)</code></td><td>the Network tab, to every pair that starts at that node</td><td>sets a's ref. The vector turns, so b moves as for an amount.</td></tr>
+<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on a's ref, saves</td></tr>
+<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair and its last refusal</td></tr>
 </table>
-<h2>What no task does</h2>
+<h2>What is not told</h2>
 <ul class="notes">
-<li>No chain is walked. A pair that moves b tells the pairs that start at b where b is now. They keep it and move nothing.</li>
-<li>A node takes one pair in. <code>Startup.load</code> refuses a step with two, and <code>Pairs.Net.connect</code> refuses a second.</li>
-<li>A node in no pair runs nothing. <code>Pairs.Net</code> keeps its place and ref and draws it.</li>
+<li>When a pair moves b, no other pair hears of it. A pair that starts at b keeps the place of b it was made with.</li>
+<li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
 </ul>
 </main>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 640, {
-  groups: [[150, 160, 640, 150, "Pairs.Runner tasks · no shared memory"]],
+diagram("d", 940, 440, {
   boxes: {
     bm: [270, 20, 400, 56, "Builder.Model", "main actor · the cards' state", "view"],
-    net: [270, 96, 400, 40, "Pairs.Net", "", "view"],
-    p1: [180, 200, 260, 90, "pair 3→1", "a: 3 place · ref\n3→1: Δφ Δθ r s\nb: 1 place · ref", "task"],
-    p2: [500, 200, 260, 90, "pair 1→2", "a: 1 place · ref\n1→2: Δφ Δθ r s\nb: 2 place · ref", "task"],
-    parts: [270, 400, 400, 50, "AsyncStream<Pairs.Part>", "one part per pair", "state"],
-    sv: [270, 520, 400, 56, "SceneView", "Pairs.Shown → SceneEntities", "view"],
-    live: [800, 400, 120, 56, "Package.Live", "edits", "view"],
+    p: [270, 150, 400, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    sv: [270, 350, 400, 56, "SceneView", "draws the pair's arrow", "view"],
+    live: [740, 176, 180, 56, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[470, 76], [470, 96]] },
-    { p: [[310, 136], [310, 200]], t: ".amount · .setRef · .setS", anchor: "end", lx: -8, ly: -6 },
-    { p: [[630, 136], [630, 200]] },
-    { p: [[440, 245], [500, 245]], t: ".aMoved", ly: -4 },
-    { p: [[310, 290], [310, 400]], t: "publish", anchor: "end", lx: -8 },
-    { p: [[630, 290], [630, 400]] },
-    { p: [[470, 450], [470, 520]], t: "for await", anchor: "start", lx: 8 },
-    { p: [[760, 270], [860, 270], [860, 400]], t: ".pair · .at · .ref", at: 1, anchor: "start", lx: 8 },
+    { p: [[470, 76], [470, 150]], t: ".amount · .setRef · .setS", anchor: "start", lx: 8 },
+    { p: [[670, 204], [740, 204]], t: "in/a.json", ly: -4 },
+    { p: [[470, 258], [470, 350]], t: "its arrow, a → b", anchor: "start", lx: 8 },
   ],
 });
 legend("lg");

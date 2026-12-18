@@ -152,13 +152,10 @@ public struct SceneView: View {
                 links.pulse(p)
             }
         }
-        .task {
-            var shown = Pairs.Shown(sceneCenter: scene.net.sceneCenter)
-            for await p in scene.net.parts {
-                entities.drawn = shown.take(p)
-                entities.version += 1
-                await links.refresh()
-            }
+        .onChange(of: links.parts, initial: true) {
+            entities.drawn = links.drawn
+            entities.version += 1
+            Task { await links.refresh() }
         }
     }
 }
