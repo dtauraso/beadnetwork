@@ -123,8 +123,9 @@ test.
   - **An approved merge is pushed at once:** `git push origin main` right after the merge, in the
     same step, before reporting it. Approval to merge covers the push.
   - After merging, say so: the app has to be built and run again to show it.
-- Build and run before reporting a change as ready. Test on the iOS Simulator; the user checks on
-  the iPad.
+- Build and run before reporting a change as ready. Test it on the iPad simulator first. When it
+  is ready there, install it on the user's iPad yourself (it is connected to this Mac; find it with
+  `xcrun devicectl list devices`), then report. Do not stop to ask before installing it.
   - **Verify recipe:** the single source of truth is `bash scripts/stop-checks.sh` run from the
     repo root. **Read its STDOUT, not `$?` — it ALWAYS exits 0**, by design: it speaks the
     Stop-hook JSON protocol, so a failure is a `{"decision":"block","reason":...}` object printed
