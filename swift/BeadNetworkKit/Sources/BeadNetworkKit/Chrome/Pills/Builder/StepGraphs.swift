@@ -12,10 +12,7 @@ struct StepGraphs: View {
                     entries(top, size: 18, weight: .semibold)
                 }
                 if graphs.count > 1 {
-                    Text("INNER STEPS")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Card.label2)
-                        .padding(.top, 4)
+                    Divider().padding(.vertical, 2)
                     ForEach(graphs.dropFirst(), id: \.path) { g in
                         HStack(spacing: 10) {
                             Rectangle().fill(Card.faint).frame(width: 3)
