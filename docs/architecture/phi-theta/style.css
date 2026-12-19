@@ -23,6 +23,8 @@ body {
   text-decoration: none; font-size: 15px; border: 1px solid var(--sep);
 }
 .tab.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.trow.sub { flex-basis: 100%; }
+.trow.sub .tab { font-size: 14px; padding: 4px 11px; }
 main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 60px; }
 h1 { font-size: 34px; margin: 0 0 6px; }
 h2 { font-size: 24px; margin: 32px 0 6px; }
