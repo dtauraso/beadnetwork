@@ -68,6 +68,38 @@ const PICS = {
   <text class="t" x="118" y="236">φ<tspan baseline-shift="sub" font-size="17">b</tspan></text>
   <text class="t" x="270" y="270" style="fill:#007aff">|B|</text>
   <circle class="node" cx="420" cy="120" r="16"/><text class="t" x="413" y="128">b</text>`],
+
+  draw: ["0 0 900 400", `
+  <path class="ax" d="M60,370 H860" marker-end="url(#h-ax)"/><path class="ax" d="M60,370 V30" marker-end="url(#h-ax)"/>
+  <text class="s" x="20" y="394">screen origin</text>
+  <circle cx="220" cy="300" r="6" fill="#1c1c1e"/><text class="t" x="196" y="334">C</text>
+  <text class="s" x="110" y="270">scene origin</text>
+  <path class="vA" d="M220,300 L462,318" marker-end="url(#h-gy)"/>
+  <path class="vB" d="M220,300 L638,122" marker-end="url(#h-bl)"/>
+  <path class="va" d="M490,306 L644,132" marker-end="url(#h-or)"/>
+  <circle class="node" cx="480" cy="320" r="16"/><text class="t" x="473" y="328">a</text>
+  <circle class="node" cx="656" cy="114" r="16"/><text class="t" x="649" y="122">b</text>
+  <text class="t" x="330" y="345" fill="#6e6e73">A</text>
+  <text class="t" x="390" y="190" style="fill:#007aff">B</text>
+  <text class="t" x="590" y="250" style="fill:#c77700">v</text>
+  <text class="t" x="506" y="345">D<tspan baseline-shift="sub" font-size="17">a</tspan> = C + A</text>
+  <text class="t" x="680" y="110">D<tspan baseline-shift="sub" font-size="17">b</tspan> = C + B</text>`],
+
+  next: ["0 0 900 400", `
+  <path class="ax" d="M100,360 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,360 V40" marker-end="url(#h-ax)"/>
+  <text class="s" x="60" y="388">scene origin</text>
+  <path class="vA" d="M100,360 L246,214" marker-end="url(#h-gy)"/>
+  <path class="vB" d="M100,360 L540,159" marker-end="url(#h-bl)"/>
+  <path class="pole" d="M560,150 L620,40"/><text class="s" x="630" y="50" style="fill:#2f9e44">b's pole</text>
+  <path class="va" d="M278,197 L538,154" marker-end="url(#h-or)"/>
+  <path class="va" d="M576,158 L760,250" marker-end="url(#h-or)"/>
+  <circle class="node" cx="260" cy="200" r="16"/><text class="t" x="253" y="208">a</text>
+  <circle class="node" cx="560" cy="150" r="16"/><text class="t" x="553" y="158">b</text>
+  <circle class="node" cx="780" cy="260" r="16"/><text class="t" x="773" y="268">c</text>
+  <text class="t" x="140" y="270" fill="#6e6e73">A</text>
+  <text class="t" x="340" y="310" style="fill:#007aff">B, the A of b→c</text>
+  <text class="t" x="380" y="162" style="fill:#c77700">a→b</text>
+  <text class="t" x="680" y="185" style="fill:#c77700">b→c</text>`],
 };
 
 function head([name, [fill, size]]) {
