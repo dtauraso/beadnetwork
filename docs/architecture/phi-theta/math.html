@@ -16,7 +16,25 @@ which direction, and how far. b's place is never typed in. It is computed from a
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 
-<h2>The scene's numbers</h2>
+<h2>Local and global</h2>
+<p><b>Global</b> means measured in the scene's own axes, from the scene's origin, the same for every node. <b>Local</b>
+means measured from a: from a's centre, with a's pole as the φ = 0 direction. The link is local to a. Everything it is
+turned into on the way to b's place is global again. Only two steps make the link local, and each is one formula:</p>
+<table>
+<tr><th>What</th><th>Global or local</th><th>Where</th></tr>
+<tr><td>ρ, c_r, t_φ, t_θ</td><td>global: one set for the whole scene</td><td><code>scene.json</code></td></tr>
+<tr><td>the link's Δφ, Δθ, r, s, and the φ, θ, L made from them</td><td><b>local</b>: φ is from a's pole, θ round it, L from a's centre</td><td>step 1</td></tr>
+<tr><td>v, before turning</td><td>global axes: built as if a's pole were the scene's +y</td><td>step 2</td></tr>
+<tr><td>a's ref</td><td>global: two counts from the scene's +y axis, set by hand, not from any other node or link</td><td>step 3</td></tr>
+<tr><td>v turned by a's ref</td><td><b>local direction</b>: the formula that makes φ, θ mean "from a's pole"</td><td>step 3</td></tr>
+<tr><td>A, a's centre</td><td>global: a's saved place, written in scene x, y, z</td><td>step 4</td></tr>
+<tr><td>p = A + v turned</td><td><b>local origin</b>: the formula that makes L mean "from a's centre"; p itself is global x, y, z</td><td>step 4</td></tr>
+<tr><td>b's place (φ, θ, r)</td><td>global: indices round the scene's origin and +y axis, the same kind as a's place</td><td>step 5</td></tr>
+</table>
+<p>So a chain 1→2→3 is local one link at a time and does not stack: 2→3 is measured from node 2's centre and node 2's
+own ref, and node 2's ref does not follow the link 1→2 that placed node 2.</p>
+
+<h2>The scene's numbers <span class="tag g">global</span></h2>
 <p>Four numbers from <code>scene.json</code>, the same for every link (<code>Link.Frame</code>).</p>
 <table>
 <tr><th>Name</th><th>Means</th></tr>
@@ -26,7 +44,7 @@ which direction, and how far. b's place is never typed in. It is computed from a
 <tr><td>t_θ (<code>maxIndexTheta</code>)</td><td>θ indices of a place in a full turn; one θ index is 360° / t_θ</td></tr>
 </table>
 
-<h2>1. The link's four whole numbers</h2>
+<h2>1. The link's four whole numbers <span class="tag l">local to a</span></h2>
 <p>The link is four whole numbers (<code>Link.Sum</code>), stored in b's <code>in/&lt;a&gt;.json</code>: Δφ, Δθ, r and s.
 s is how many ticks make one twelfth of a turn, so a full turn is 12·s ticks (<code>Link.turnTicks</code> = 12);
 s′ = max(1, s) stands in for s so it is never 0.</p>
@@ -38,14 +56,14 @@ L = (r / s′) · ρ                   the distance from a's centre to b's centr
 <p><code>wrap</code> brings Δφ and Δθ into 0 … 12·s′ − 1, so a count past a full turn names the same direction as its
 remainder.</p>
 
-<h2>2. The link's vector, in a's unturned frame</h2>
+<h2>2. The link's vector, in a's unturned frame <span class="tag g">global axes</span></h2>
 <p>The vector v is the arrow from a's centre to b's centre. It is first built as if a's pole pointed straight up the
 scene's +y axis: φ is the angle down from +y, θ is the angle round y, measured from +x towards +z (<code>Link.cart</code>).</p>
 <pre>v = ( L·sin φ·cos θ,   L·cos φ,   L·sin φ·sin θ )</pre>
 <p>One exception (<code>Frame.cart</code>): when Δφ is more than half a turn (above 6·s′) and Δφ = Δθ, the z of v is
 negated.</p>
 
-<h2>3. Turning the vector by a's reference</h2>
+<h2>3. Turning the vector by a's reference <span class="tag l">local direction</span></h2>
 <p>a's pole does not have to point up +y. a's reference, <code>ref</code> in a's <code>node.json</code>, says which way it
 points, as two whole numbers counted in twelfths of a turn (<code>Links.refTurn</code>). "Turning" is two rotations of v,
 in this order: first ref.θ spins v round the y axis, which adds to the link's θ; then ref.φ tilts v round the z axis, away
@@ -59,14 +77,14 @@ tilt round z by α:   x″ = x′·cos α + y·sin α       y″ = y·cos α −
 v_turned = ( x″, y″, z′ )</pre>
 <p>A ref of 0, 0 leaves v as it is.</p>
 
-<h2>4. Adding the vector to a's place</h2>
+<h2>4. Adding the vector to a's place <span class="tag l">local origin</span></h2>
 <p>a's place is three numbers, (φᵢ, θᵢ, rᵢ), saved as <code>at</code> in a's <code>node.json</code>. They are indices, not
 angles: φᵢ counts φ cells of 360° / t_φ, θᵢ counts θ cells of 360° / t_θ, rᵢ counts lengths of c_r. <code>Frame.at</code>
 turns them into scene x, y, z with the same <code>Link.cart</code>, and v_turned is added to that.</p>
 <pre>A = cart( rᵢ·c_r,  φᵢ·360°/t_φ,  θᵢ·360°/t_θ )      a's centre in scene x, y, z
 p = A + v_turned                                    b's centre in scene x, y, z</pre>
 
-<h2>5. Writing p back as b's indices</h2>
+<h2>5. Writing p back as b's indices <span class="tag g">global</span></h2>
 <p><code>Frame.indexOf</code> undoes <code>Link.cart</code>, giving b's place as indices again. <code>Frame.gridAt</code> adds
 t_θ to a negative θ so it lies in 0 … t_θ.</p>
 <pre>r = |p| / c_r
@@ -103,7 +121,19 @@ const [y3, h3] = ys[3], [y4, h4] = ys[4];
 boxes.a = [0, y3, 170, y4 + h4 - y3, "a", "place · ref", "state"];
 arrows.push({ p: [[170, y3 + h3 / 2], [X, y3 + h3 / 2]], t: "ref", ly: -10 });
 arrows.push({ p: [[170, y4 + h4 / 2], [X, y4 + h4 / 2]], t: "place", ly: -10 });
+const sides = [["l", "local to a"], ["l", "local to a"], ["g", "global axes"], ["l", "local direction"], ["l", "local origin"], ["g", "global"]];
 diagram("d", { boxes, arrows });
+const svgEl = document.querySelector("#d svg");
+sides.forEach(([k, t], i) => {
+  const [y, h] = ys[i];
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  el.setAttribute("x", X + W + 28); el.setAttribute("y", y + h / 2 + 8);
+  el.setAttribute("class", "side " + k); el.textContent = t;
+  svgEl.appendChild(el);
+});
+const bb = svgEl.getBBox();
+svgEl.setAttribute("viewBox", `${bb.x - 14} ${bb.y - 14} ${bb.width + 28} ${bb.height + 28}`);
+svgEl.style.maxWidth = (bb.width + 28) + "px";
 legend("lg");
 </script>
 </body>

@@ -51,3 +51,9 @@ svg text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-s
 .arr.dash { stroke-dasharray: 8 6; }
 .alabel { font-size: 22px; text-anchor: middle; fill: #1c1c1e; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
 svg text.over { fill: #e03131; }
+.tag { display: inline-block; font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; vertical-align: 4px; margin-left: 8px; }
+.tag.g { background: #ececf1; color: #48484a; }
+.tag.l { background: #fff3d6; color: #8a5a00; }
+.side { font-size: 24px; font-weight: 600; }
+.side.g { fill: #8e8e93; }
+.side.l { fill: #c77700; }
