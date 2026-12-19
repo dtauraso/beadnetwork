@@ -42,7 +42,7 @@ function note([x, y, text]) {
 }
 
 function diagram(id, w, h, spec) {
-  const svg = `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${w}px;height:auto;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+  const svg = `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${Math.round(w * 1.4)}px;height:auto;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3a3a3c"/></marker></defs>
     ${(spec.groups || []).map(group).join("")}
