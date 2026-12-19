@@ -100,13 +100,13 @@ const PICS = {
     aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), "B", "t", -30, -16, BLUE + BOLD)
-      .dot([-1.5, 0.2, -0.6])
-      .text([-1.5, 0.2, -0.6], "screen origin", "s", -50, -16)
-      .line([-1.5, 0.2, -0.6], O, "vA", "gy", [6, 6])
+      .dot([-0.2, -0.9, 1.0])
+      .text([-0.2, -0.9, 1.0], "screen origin", "s", 14, 22)
+      .line([-0.2, -0.9, 1.0], O, "vA", "gy", [6, 6])
       .dot(O)
-      .text(O, `<tspan font-weight="700">C</tspan>, where O is drawn`, "t", -150, 40)
-      .text(A, `D${sub_("a")} = C + A`, "t", -150, -14, BOLD)
-      .text(B, `D${sub_("b")} = C + B`, "t", 26, 6, BOLD)
+      .text(O, `<tspan font-weight="700">C</tspan>`, "t", -30, 8)
+      .text(A, `D${sub_("a")} = C + A`, "t", -34, -32, BOLD)
+      .text(B, `D${sub_("b")} = C + B`, "t", -64, -30, BOLD)
       .svg(540, 400),
 
   next: () => {
