@@ -33,9 +33,9 @@ function stem() {
 function stepTabs() {
   const main = document.querySelector("main[data-steps]");
   if (!main) return "";
-  const parts = [{ name: "Start", nodes: [] }];
+  const parts = [{ name: "The picture", nodes: [] }];
   for (const n of [...main.children].filter((n) => n.tagName !== "H1")) {
-    if (n.tagName === "H2") parts.push({ name: n.textContent.split(" · ")[0].trim(), nodes: [] });
+    if (n.tagName === "H2") parts.push({ name: n.dataset.tab || n.textContent.trim(), nodes: [] });
     parts[parts.length - 1].nodes.push(n);
   }
   parts.forEach((p, i) => { const s = document.createElement("section"); s.dataset.step = i; p.nodes.forEach((n) => s.append(n)); main.append(s); });
