@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>φ, θ · From a's place to b's: one link, step by step</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="math.css?v=18">
+<link rel="stylesheet" href="math.css?v=20">
 <style>
 .eq, .im { font-family: "STIX Two Text", "Times New Roman", Times, serif; font-style: normal; }
 .eq { font-size: 24px; line-height: 1.3; text-align: center; margin: 14px 0; }
@@ -129,9 +129,18 @@ scene's centre. The arrow is drawn back from b: it ends at <b>D</b><sub>b</sub> 
 <h2>The next link</h2>
 <div class="pic" data-pic="next"><div class="cap">b→c is the same seven steps started from b. <b>B</b>, where a→b
 ends, is where b→c starts, and b→c leans from y<sub>b</sub>, b's pole, which comes from b's ref.</div></div>
-<div class="pic" data-pic="copies"><div class="cap">Each link keeps its own copy of both its ends' places, taken from
-the saved places when its step opens. Each link moves only its own b: c moves only when b→c's counts change, or b's
-ref changes and turns y<sub>b</sub>. w is b→c's arrow.</div></div>
+<div class="pic">
+<table class="copies"><thead><tr><th>files</th><th>step opens</th><th>edit a→b</th><th>edit b→c</th><th>step reopens</th></tr></thead>
+<tbody><tr><th>b</th><td>b₀</td><td>b₁</td><td>b₁</td><td>b₁</td></tr>
+<tr><th>c</th><td>c₀</td><td>c₀</td><td>b₀ + w</td><td>b₀ + w</td></tr></tbody></table>
+<table class="copies"><thead><tr><th>a→b holds</th><th>step opens</th><th>edit a→b</th><th>edit b→c</th><th>step reopens</th></tr></thead>
+<tbody><tr><th>b</th><td>b₀</td><td>b₁</td><td>b₁</td><td>b₁</td></tr></tbody></table>
+<table class="copies"><thead><tr><th>b→c holds</th><th>step opens</th><th>edit a→b</th><th>edit b→c</th><th>step reopens</th></tr></thead>
+<tbody><tr><th>b</th><td>b₀</td><td class="old">b₀</td><td class="old">b₀</td><td>b₁</td></tr>
+<tr><th>c</th><td>c₀</td><td>c₀</td><td>b₀ + w</td><td>b₀ + w</td></tr></tbody></table>
+<div class="cap">Each link keeps its own copy of both its ends' places, taken from the saved places when its step opens.
+Each link moves only its own b: c moves only when b→c's counts change, or b's ref changes and turns y<sub>b</sub>.
+w is b→c's arrow.</div></div>
 <div class="pic" data-pic="stale"><div class="cap">After a→b moves b in the same open step, b→c still holds b's place
 from when the step opened (the dashed line is a→b as it was then). c is placed from there, and the b→c arrow starts where b was. Opening the step again gives
 b→c b's new place.</div></div>
@@ -139,6 +148,6 @@ b→c b's new place.</div></div>
 <script src="tabs.js?v=2"></script>
 <script src="pic3d.js?v=17"></script>
 <script src="math-pics.js?v=17"></script>
-<script src="math-pics2.js?v=18"></script>
+<script src="math-pics2.js?v=19"></script>
 </body>
 </html>

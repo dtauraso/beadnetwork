@@ -23,17 +23,6 @@ function ring(cx, cy, n, mark, label, count) {
     t2(cx, cy + r + 40, label, "s", MID)].join("");
 }
 
-function grid(cols, rows) {
-  const lw = 200, cw = 150, rh = 46, w = lw + cw * cols.length, h = rh * (rows.length + 1) + 8;
-  const out = cols.map((c, i) => t2(lw + cw * i + cw / 2, 30, c, "s", MID + BOLD));
-  rows.forEach(([name, cells], j) => {
-    const y = rh * (j + 1) + 30;
-    out.push(l2(0, y - 30, w, y - 30, "ax"), t2(4, y, name, "s"));
-    cells.forEach((c, i) => out.push(t2(lw + cw * i + cw / 2, y, c.replace(/^!/, ""), "t", MID + (c[0] === "!" ? ORANGE + BOLD : ""))));
-  });
-  return svg2(w, h, out.join(""));
-}
-
 Object.assign(PICS, {
   key: () => {
     const rows = [["vA", "gy", "<tspan font-weight=\"700\">A</tspan>  a's position, from O"],
@@ -174,11 +163,6 @@ Object.assign(PICS, {
       .text(O, "B = O: r, Φ, Θ = 0", "s", -200, 34)
       .svg(420, 360);
   },
-
-  copies: () =>
-    grid(["step opens", "a→b changes", "b→c changes", "opens again"],
-      [["b's saved place", ["b₀", "b₁", "b₁", "b₁"]], ["a→b's copy of b", ["b₀", "b₁", "b₁", "b₁"]],
-        ["b→c's copy of b", ["b₀", "!b₀", "!b₀", "b₁"]], ["c", ["c₀", "c₀", "!b₀ + w", "b₀ + w"]]]),
 
   stale: () => {
     const b1 = add(A, S(1.7, deg(115), deg(100))), c = add(B, S(1.3, deg(50), deg(20)));
