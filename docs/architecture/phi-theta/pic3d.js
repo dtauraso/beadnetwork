@@ -20,9 +20,7 @@ function arcPoints(c, u, w, r, n = 24) {
 }
 
 function camera(pts, az, el, k) {
-  const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])));
-  const hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
-  const centre = mid(lo, hi);
+  const centre = [1, 1, 1];
   const dir = [sin(deg(az)) * cos(deg(el)), sin(deg(el)), cos(deg(az)) * cos(deg(el))];
   const eye = add(centre, mul(dir, k));
   const f = unit(sub(centre, eye));

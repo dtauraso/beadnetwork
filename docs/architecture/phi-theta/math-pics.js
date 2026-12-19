@@ -4,6 +4,7 @@ const O = [0, 0, 0], X = [1, 0, 0], Y = [0, 1, 0];
 const PHI = deg(62), THETA = deg(34), ALPHA = deg(18), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
+const LINK = S(LEN, deg(40), deg(80));
 const POLE = tilt([0, 2.3, 0], ALPHA);
 const A = [0.35, 1.5, 0.6];
 const B = add(A, V);
@@ -38,8 +39,8 @@ const PICS = {
   },
 
   link: () => {
-    const w = S(LEN, deg(50), deg(58));
-    return scene({ el: 34, az: -70 })
+    const w = LINK;
+    return scene()
       .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.3, 0], "pole")
       .text([0, 2.3, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
@@ -48,7 +49,7 @@ const PICS = {
       .line(O, flat(w), "vA")
       .arc(O, Y, w, 1.1, "φ")
       .arc(O, X, flat(w), 0.5, "θ")
-      .text(mid(O, w), "L", "t", 18, 16, ORANGE)
+      .text(mid(O, w), "L", "t", -26, -4, ORANGE)
       .text(w, "v", "t", 8, -12, ORANGE + BOLD)
       .node(O, "a")
       .svg(420, 360);
@@ -59,8 +60,8 @@ const PICS = {
       .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.3, 0], "pole")
       .text([0, 2.3, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
-      .line(O, VA, "va", "or", [18, 0])
-      .text(VA, `v${sub_("a")}`, "t", 6, -14, ORANGE + BOLD)
+      .line(O, LINK, "va", "or", [18, 0])
+      .text(LINK, `v${sub_("a")}`, "t", 6, -14, ORANGE + BOLD)
       .node(O, "a")
       .svg(280, 380),
 
@@ -70,9 +71,9 @@ const PICS = {
       .line(O, POLE, "pole")
       .text(POLE, `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .arc(O, Y, POLE, 1.2, "α")
-      .line(O, V, "va", "or", [18, 0])
-      .arc(O, POLE, V, 0.8, "φ")
-      .text(V, "v", "t", 8, 20, ORANGE + BOLD)
+      .line(O, tilt(LINK, ALPHA), "va", "or", [18, 0])
+      .arc(O, POLE, tilt(LINK, ALPHA), 0.8, "φ")
+      .text(tilt(LINK, ALPHA), "v", "t", 8, -12, ORANGE + BOLD)
       .node(O, "a")
       .svg(280, 380),
 
