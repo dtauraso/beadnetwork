@@ -23,20 +23,16 @@ are global.</li>
 class="c-gr">a's pole</span>. The link measures <b>v</b> in a's local axes.</li>
 </ul>
 <p>An axis with no subscript is always global. Bold letters are arrows (vectors); italic letters are numbers.</p>
-<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once:
-<math><mi>S</mi><mrow><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo></mrow></math>
-is an arrow, and these are its x, y and z parts:</p>
+<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once. An arrow is
+written as its three parts in the order (x, y, z):</p>
 <math display="block">
-  <msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi>
+  <mi>S</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mo>(</mo>
+  <mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo separator="true">,</mo><mspace width="0.4em"/>
+  <mi>cos</mi><mspace width="0.17em"/><mi>φ</mi><mo separator="true">,</mo><mspace width="0.4em"/>
+  <mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>θ</mi><mo>)</mo>
 </math>
-<math display="block">
-  <msub><mi>S</mi><mi>y</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>φ</mi>
-</math>
-<math display="block">
-  <msub><mi>S</mi><mi>z</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>θ</mi>
-</math>
-<p>An arrow L long, leaning φ from a y axis and facing θ round it, from that x axis towards that z axis. S<sub>y</sub> is
-the height along y; S<sub>x</sub> and S<sub>z</sub> are how far out, split by θ. S is used with the global axes in step 1 and with
+<p>An arrow L long, leaning φ from a y axis and facing θ round it, from that x axis towards that z axis. The y part is
+the height along y; the x and z parts are how far out, split by θ. S is used with the global axes in step 1 and with
 a's local axes in step 3.</p>
 
 <h2>Step 1 · Make a's place into a point <span class="tag g">global</span></h2>
@@ -83,7 +79,7 @@ x<sub>a</sub> towards z<sub>a</sub>.</div></div>
 </math>
 <p>Its three numbers are along x<sub>a</sub>, y<sub>a</sub>, z<sub>a</sub>. Read them as global x, y, z, and <b>v</b><sub>a</sub>
 is <b>v</b> as it would be if a's pole pointed along global y.</p>
-<p>One special case: when Δφ is more than half a turn and Δφ = Δθ, S<sub>z</sub> changes sign, which is the same as
+<p>One special case: when Δφ is more than half a turn and Δφ = Δθ, the z part changes sign, which is the same as
 using −θ for θ.</p>
 
 <h2>Step 4 · Turn v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
@@ -102,13 +98,10 @@ using −θ for θ.</p>
 <p><b>Turn 2 · α from global y towards global x.</b> A turn in the x–y plane, the plane φ leans in. a's pole y<sub>a</sub>
 leans α from global y, and <b>u</b> turns with it. z stays; x and y turn by α:</p>
 <math display="block">
-  <msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>u</mi><mi>x</mi></msub><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>α</mi><mo>+</mo><msub><mi>u</mi><mi>y</mi></msub><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>α</mi>
-</math>
-<math display="block">
-  <msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>u</mi><mi>y</mi></msub><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>α</mi><mo>−</mo><msub><mi>u</mi><mi>x</mi></msub><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>α</mi>
-</math>
-<math display="block">
-  <msub><mi>v</mi><mi>z</mi></msub><mo>=</mo><msub><mi>u</mi><mi>z</mi></msub>
+  <mi>𝐯</mi><mo>=</mo><mo>(</mo>
+  <msub><mi>u</mi><mi>x</mi></msub><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>α</mi><mo>+</mo><msub><mi>u</mi><mi>y</mi></msub><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>α</mi><mo separator="true">,</mo><mspace width="0.4em"/>
+  <msub><mi>u</mi><mi>y</mi></msub><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>α</mi><mo>−</mo><msub><mi>u</mi><mi>x</mi></msub><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>α</mi><mo separator="true">,</mo><mspace width="0.4em"/>
+  <msub><mi>u</mi><mi>z</mi></msub><mo>)</mo>
 </math>
 <p>α turns in the same plane as φ, but the θ + β turn comes between them, so α adds to φ only when θ + β = 0, when
 <b>v</b> lies in the x–y plane: then <math><mi>𝐯</mi><mo>=</mo><mi>S</mi><mrow><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>+</mo><mi>α</mi><mo>,</mo><mn>0</mn><mo>)</mo></mrow></math>.
@@ -132,7 +125,7 @@ y.</div></div>
   <msub><mi>L</mi><mi>b</mi></msub><mo>=</mo><mrow><mo>|</mo><mi>𝐁</mi><mo>|</mo></mrow>
 </math>
 <math display="block">
-  <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mi>arccos</mi><mrow><mo>(</mo><mfrac><msub><mi>B</mi><mi>y</mi></msub><msub><mi>L</mi><mi>b</mi></msub></mfrac><mo>)</mo></mrow>
+  <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mi>arccos</mi><mo>(</mo><msub><mi>B</mi><mi>y</mi></msub><mo>/</mo><msub><mi>L</mi><mi>b</mi></msub><mo>)</mo>
 </math>
 <math display="block">
   <msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mi>atan2</mi><mrow><mo>(</mo><msub><mi>B</mi><mi>z</mi></msub><mo>,</mo><msub><mi>B</mi><mi>x</mi></msub><mo>)</mo></mrow>
