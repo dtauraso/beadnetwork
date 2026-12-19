@@ -37,20 +37,22 @@ const PICS = {
       .svg(540, 400);
   },
 
-  link: () =>
-    scene({ el: 26 })
+  link: () => {
+    const w = S(LEN, deg(50), deg(58));
+    return scene({ el: 34, az: -70 })
       .axes(O, 2.2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.6, 0], "pole")
       .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
-      .line(O, VA, "va", "or", [18, 0])
-      .line(VA, flat(VA), "vA")
-      .line(O, flat(VA), "vA")
-      .arc(O, Y, VA, 0.9, "φ")
-      .arc(O, X, flat(VA), 1.1, "θ")
-      .text(mid(O, VA), "L", "t", 14, 22, ORANGE)
-      .text(VA, "v", "t", 6, -14, ORANGE + BOLD)
+      .line(O, w, "va", "or", [18, 0])
+      .line(w, flat(w), "vA")
+      .line(O, flat(w), "vA")
+      .arc(O, Y, w, 1.1, "φ")
+      .arc(O, X, flat(w), 0.5, "θ")
+      .text(mid(O, w), "L", "t", 18, 16, ORANGE)
+      .text(w, "v", "t", 8, -12, ORANGE + BOLD)
       .node(O, "a")
-      .svg(420, 360),
+      .svg(420, 360);
+  },
 
   before: () =>
     scene()
