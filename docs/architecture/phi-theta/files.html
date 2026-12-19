@@ -56,26 +56,23 @@ Network card's "move a link" dropdown lists every step.</p>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 990, 600, {
-  boxes: {
-    disk: [270, 20, 400, 56, "topology-phi-theta.scene/", "on disk", "file"],
-    doc: [270, 140, 400, 56, "Package.Live · doc", "the one Doc, on the main actor", "view"],
-    edit: [270, 260, 400, 56, "live.edit { change }", "skips a change that changes nothing", "view"],
-    saver: [270, 380, 400, 56, "Saver", "detached · keeps only the newest Doc", "task"],
-    write: [270, 500, 400, 56, "Package.save(files(doc), was:)", "writes the changed files · removes the gone ones", "task"],
-    tasks: [730, 260, 200, 56, "Package.Edits", "from the pairs", "state"],
-    cards: [20, 260, 200, 56, "the cards", "Builder.Model", "view"],
-  },
-  arrows: [
-    { p: [[470, 76], [470, 140]], t: "Live.open · read once", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 196], [470, 260]] },
-    { p: [[220, 288], [270, 288]] },
-    { p: [[730, 288], [670, 288]], t: "take", ly: -4 },
-    { p: [[470, 316], [470, 380]], t: "saver.send(doc)", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 436], [470, 500]] },
-    { p: [[670, 528], [960, 528], [960, 48], [670, 48]], t: "the diff", at: 0, ly: -2 },
-  ],
-});
+const X = 100, W = 560;
+const { boxes, arrows, ys } = column(X, W, [
+  ["topology-phi-theta.scene/", "on disk", "file"],
+  ["Package.Live · doc", "the one Doc, on the main actor", "view"],
+  ["live.edit { change }", "skips a change that changes nothing", "view"],
+  ["Saver", "detached · keeps only the newest Doc", "task"],
+  ["Package.save(files(doc), was:)", "writes the changed files\nremoves the gone ones", "task"],
+], 0, 66);
+Object.assign(arrows[0], { t: "Live.open · read once", anchor: "start", lx: 14, ly: 8 });
+Object.assign(arrows[2], { t: "saver.send(doc)", anchor: "start", lx: 14, ly: 8 });
+const [[y0, h0], [y1, h1], [y2, h2], [y3], [y4, h4]] = ys;
+boxes.cards = [740, y1, 280, h1, "the cards", "Builder.Model", "view"];
+boxes.tasks = [740, y3, 280, h1, "Package.Edits", "from the pairs", "state"];
+arrows.push({ p: [[800, y1 + h1], [800, y2 + 30], [X + W, y2 + 30]] });
+arrows.push({ p: [[800, y3], [800, y2 + h2 - 28], [X + W, y2 + h2 - 28]], t: "take", at: 1, ly: -10 });
+arrows.push({ p: [[X, y4 + h4 / 2], [40, y4 + h4 / 2], [40, y0 + h0 / 2], [X, y0 + h0 / 2]], t: "the\ndiff", at: 1, anchor: "end", lx: -12 });
+diagram("d", { boxes, arrows });
 legend("lg");
 </script>
 </body>

@@ -7,8 +7,14 @@ const KINDS = {
   plain: ["#ffffff", "#8e8e93"],
 };
 
+const TITLE = 36, LINE = 32, LABEL = 26;
+
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+}
+
+function bh(sub) {
+  return 40 + TITLE + LINE * (sub || "").split("\n").filter(Boolean).length;
 }
 
 function group([x, y, w, h]) {
@@ -16,34 +22,34 @@ function group([x, y, w, h]) {
 }
 
 function glabel([x, y, , , label]) {
-  return `<text x="${x + 12}" y="${y + 20}" class="glabel">${esc(label)}</text>`;
+  return `<text x="${x + 16}" y="${y + 30}" class="glabel">${esc(label)}</text>`;
 }
 
 function box([x, y, w, h, title, sub, kind]) {
   const [fill, stroke] = KINDS[kind || "plain"];
   const lines = (sub || "").split("\n").filter(Boolean);
-  const top = y + h / 2 - (lines.length * 18) / 2 + (lines.length ? 1 : 6);
+  const top = y + (h - TITLE - LINE * lines.length) / 2;
   const subs = lines.map((l, i) =>
-    `<text x="${x + w / 2}" y="${top + 19 + i * 18}" class="bsub">${esc(l)}</text>`).join("");
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-    <text x="${x + w / 2}" y="${top}" class="btitle">${esc(title)}</text>${subs}`;
+    `<text x="${x + w / 2}" y="${top + TITLE + 25 + i * LINE}" class="bsub">${esc(l)}</text>`).join("");
+  return `<g data-w="${w}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+    <text x="${x + w / 2}" y="${top + 28}" class="btitle">${esc(title)}</text>${subs}</g>`;
 }
 
 function arrow(a) {
   const p = a.p, i = Math.min(a.at || 0, p.length - 2);
   const mx = (p[i][0] + p[i + 1][0]) / 2 + (a.lx || 0), my = (p[i][1] + p[i + 1][1]) / 2 + (a.ly || 0);
   const lab = (a.t || "").split("\n").filter(Boolean).map((l, j) =>
-    `<text x="${mx}" y="${my - 5 + j * 14}" class="alabel" style="text-anchor:${a.anchor || "middle"}">${esc(l)}</text>`).join("");
+    `<text x="${mx}" y="${my - 6 + j * LABEL}" class="alabel" style="text-anchor:${a.anchor || "middle"}">${esc(l)}</text>`).join("");
   return `<polyline points="${p.map(q => q.join(",")).join(" ")}" class="${a.dash ? "arr dash" : "arr"}" marker-end="url(#head)"/>${lab}`;
 }
 
 function note([x, y, text]) {
-  return text.split("\n").map((l, i) => `<text x="${x}" y="${y + i * 15}" class="note">${esc(l)}</text>`).join("");
+  return text.split("\n").map((l, i) => `<text x="${x}" y="${y + i * LABEL}" class="note">${esc(l)}</text>`).join("");
 }
 
-function diagram(id, w, h, spec) {
-  const svg = `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${Math.round(w * 1.4)}px;height:auto;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
-    <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+function diagram(id, spec) {
+  const svg = `<svg style="display:block;width:100%;height:auto;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3a3a3c"/></marker></defs>
     ${(spec.groups || []).map(group).join("")}
     ${(spec.lines || []).map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="life"/>`).join("")}
@@ -54,10 +60,28 @@ function diagram(id, w, h, spec) {
   </svg>`;
   const el = document.getElementById(id);
   el.innerHTML = svg;
-  const s = el.querySelector("svg"), b = s.getBBox(), pad = 12;
+  const s = el.querySelector("svg");
+  s.querySelectorAll("g[data-w]").forEach(g => g.querySelectorAll("text").forEach(t => {
+    if (t.getComputedTextLength() > g.dataset.w - 20) t.classList.add("over");
+  }));
+  const b = s.getBBox(), pad = 14;
   const vw = b.width + 2 * pad, vh = b.height + 2 * pad;
   s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${vw} ${vh}`);
-  s.style.maxWidth = `${Math.round(vw * 1.6)}px`;
+  s.style.maxWidth = `${Math.round(vw)}px`;
+  s.dataset.over = s.querySelectorAll(".over").length;
+}
+
+function column(x, w, rows, y0, gap) {
+  const boxes = {}, arrows = [], ys = [];
+  let y = y0;
+  rows.forEach(([t, s, k], i) => {
+    const h = bh(s);
+    boxes["r" + i] = [x, y, w, h, t, s, k];
+    ys.push([y, h]);
+    if (i > 0) arrows.push({ p: [[x + w / 2, y - gap], [x + w / 2, y]] });
+    y += h + gap;
+  });
+  return { boxes, arrows, ys };
 }
 
 function legend(id) {

@@ -32,29 +32,29 @@ place. <code>SceneEntities</code> computes no place itself.</li>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 610, {
+diagram("d", {
   boxes: {
-    press: [270, 20, 400, 56, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
-    pair: [270, 140, 400, 76, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = place of 1 + pair vector, not rounded", "task"],
-    parts: [270, 290, 400, 56, "Builder.Model.parts", "parts[1→2] = part", "state"],
-    sv: [270, 410, 400, 56, "SceneView", "entities.drawn = links.drawn · version += 1", "view"],
-    ent: [270, 520, 400, 70, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows, ticks, labels, nodes", "view"],
-    read: [20, 150, 190, 56, "Builder.Model", "refresh", "view"],
-    live: [730, 150, 190, 56, "Package.Live", "apply to Doc", "view"],
-    saver: [730, 290, 190, 56, "Saver", "writes only changed files", "task"],
-    disk: [730, 410, 190, 70, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
+    press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
+    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = place of 1 + pair vector,\nnot rounded", "task"],
+    parts: [0, 432, 560, 108, "Builder.Model.parts", "parts[1→2] = part", "state"],
+    sv: [0, 610, 560, 140, "SceneView", "entities.drawn = links.drawn\nversion += 1", "view"],
+    ent: [0, 820, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],
+    read: [680, 180, 310, 108, "Builder.Model", "refresh", "view"],
+    live: [680, 420, 310, 108, "Package.Live", "apply to Doc", "view"],
+    saver: [680, 598, 310, 140, "Saver", "writes only\nchanged files", "task"],
+    disk: [680, 808, 310, 140, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
   },
   arrows: [
-    { p: [[470, 76], [470, 140]], t: ".amount(d), to 1→2's inbox", anchor: "start", lx: 8, ly: 8 },
-    { p: [[670, 48], [825, 48], [825, 150]], t: "live.edit · amounts", at: 0, ly: -4 },
-    { p: [[670, 190], [730, 190]], t: "saves", ly: -4 },
-    { p: [[210, 168], [270, 168]], t: ".read", ly: -4 },
-    { p: [[270, 196], [210, 196]], t: "Pairs.Read", ly: 22, dash: true },
-    { p: [[470, 216], [470, 290]], t: "Pairs.Part on 1→2's own stream", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 346], [470, 410]], t: "parts changed", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 466], [470, 520]] },
-    { p: [[825, 206], [825, 290]], t: "doc", anchor: "start", lx: 8, ly: 8 },
-    { p: [[825, 346], [825, 410]] },
+    { p: [[280, 108], [280, 180]], t: ".amount(d),\nto 1→2's inbox", anchor: "start", lx: 14, ly: -6 },
+    { p: [[560, 54], [1030, 54], [1030, 474], [990, 474]], t: "live.edit · amounts", at: 0, ly: -10 },
+    { p: [[680, 215], [560, 215]], t: ".read", ly: -10 },
+    { p: [[560, 262], [680, 262]], t: "Pairs.Read", ly: 30, dash: true },
+    { p: [[560, 320], [610, 320], [610, 474], [680, 474]], t: "saves", at: 2, ly: -10 },
+    { p: [[280, 352], [280, 432]], t: "Pairs.Part on\n1→2's own stream", anchor: "start", lx: 14, ly: -6 },
+    { p: [[280, 540], [280, 610]], t: "parts changed", anchor: "start", lx: 14, ly: 8 },
+    { p: [[280, 750], [280, 820]] },
+    { p: [[835, 528], [835, 598]], t: "doc", anchor: "start", lx: 14, ly: 8 },
+    { p: [[835, 738], [835, 808]] },
   ],
 });
 legend("lg");

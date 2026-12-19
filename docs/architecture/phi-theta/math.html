@@ -64,25 +64,20 @@ is b's new place, saved as <code>.at</code>.</p>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-const X = 220, W = 500, C = X + W / 2;
-const rows = [
+const X = 260, W = 640;
+const { boxes, arrows, ys } = column(X, W, [
   ["the link a→b", "Δφ · Δθ · r · s, whole numbers", "state"],
-  ["angles and length", "φ, θ = 2π·Δ / (12·s′) · L = (r / s′)·ρ", "plain"],
+  ["angles and length", "φ, θ = 2π·Δ / (12·s′)\nL = (r / s′)·ρ", "plain"],
   ["v", "( L sin φ cos θ, L cos φ, L sin φ sin θ )", "plain"],
-  ["turned by a's ref", "about y by ref.θ / 12, then about z by ref.φ / 12", "plain"],
+  ["turned by a's ref", "about y by ref.θ / 12,\nthen about z by ref.φ / 12", "plain"],
   ["p = A + v", "A = a's place as x, y, z (frame.at)", "plain"],
-  ["b's place", "p as indices (φ, θ, r), the spelling nearest b's θ before", "task"],
-];
-const boxes = {}, arrows = [];
-rows.forEach(([t, s, k], i) => {
-  const y = 20 + i * 90;
-  boxes["r" + i] = [X, y, W, 56, t, s, k];
-  if (i > 0) arrows.push({ p: [[C, y - 34], [C, y]] });
-});
-boxes.a = [20, 20 + 3 * 90, 140, 146, "a", "place · ref", "state"];
-arrows.push({ p: [[160, 20 + 3 * 90 + 28], [X, 20 + 3 * 90 + 28]], t: "ref", ly: -4 });
-arrows.push({ p: [[160, 20 + 4 * 90 + 28], [X, 20 + 4 * 90 + 28]], t: "place", ly: -4 });
-diagram("d", 940, 20 + rows.length * 90, { boxes, arrows });
+  ["b's place", "p as indices (φ, θ, r),\nthe spelling nearest b's θ before", "task"],
+], 0, 56);
+const [y3, h3] = ys[3], [y4, h4] = ys[4];
+boxes.a = [0, y3, 170, y4 + h4 - y3, "a", "place · ref", "state"];
+arrows.push({ p: [[170, y3 + h3 / 2], [X, y3 + h3 / 2]], t: "ref", ly: -10 });
+arrows.push({ p: [[170, y4 + h4 / 2], [X, y4 + h4 / 2]], t: "place", ly: -10 });
+diagram("d", { boxes, arrows });
 legend("lg");
 </script>
 </body>

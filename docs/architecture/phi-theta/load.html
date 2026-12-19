@@ -27,30 +27,24 @@ running scene cannot take on or drop a node.</li>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-const X = 200, W = 450, C = X + W / 2;
-const rows = [
-  ["Scenes.list()", "the .scene folders in Documents, in Scenes.all order", "view"],
+const { boxes, arrows, ys } = column(0, 600, [
+  ["Scenes.list()", "the .scene folders in Documents,\nin Scenes.all order", "view"],
   ["Scenes.selectedIndex", "the persisted selection → tab", "view"],
-  ["Package.Live.open(url)", "reads the whole .scene folder into one Doc", "view"],
+  ["Package.Live.open(url)", "reads the whole .scene folder\ninto one Doc", "view"],
   ["Startup.isNetwork(doc)?", "no: a φ, θ scene", "plain"],
   ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
-  ["Topology.spec(doc, top)", "nodes, links · refuses any kind but PhiTheta", "view"],
-  ["Topology.linkSeed", "Links.Seed: frame, places, refs, links, s, Δt", "state"],
+  ["Topology.spec(doc, top)", "nodes, links\nrefuses any kind but PhiTheta", "view"],
+  ["Topology.linkSeed", "Links.Seed: frame, places,\nrefs, links, s, Δt", "state"],
   ["a place for each node", "else a LoadError", "plain"],
-  ["live.begin(top) → Package.Edits", "edits tagged with this run", "state"],
-  ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b · its inbox and its own stream", "state"],
-  ["Task { Pairs.Runner.run() } × pairs", "→ Startup.Scene: the pairs' handles and tasks", "task"],
-  ["SceneView(scene)", "Builder.Model(scene) · on appear, reads each pair's stream", "view"],
-];
-const boxes = {}, arrows = [];
-rows.forEach(([t, s, k], i) => {
-  const y = 20 + i * 86;
-  boxes["r" + i] = [X, y, W, 52, t, s, k];
-  if (i > 0) arrows.push({ p: [[C, y - 34], [C, y]] });
-});
-boxes.net = [700, 20 + 3 * 86, 210, 52, "Startup.loadNetwork", "the ring scene instead", "plain"];
-arrows.push({ p: [[X + W, 20 + 3 * 86 + 26], [700, 20 + 3 * 86 + 26]], t: "yes" });
-diagram("d", 940, 20 + rows.length * 86, { boxes, arrows });
+  ["live.begin(top)", "→ Package.Edits\nedits tagged with this run", "state"],
+  ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b\nits inbox and its own stream", "state"],
+  ["Pairs.Runner.run() × pairs", "each in its own Task\n→ Startup.Scene: the pairs'\nhandles and tasks", "task"],
+  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each pair's stream", "view"],
+], 0, 50);
+const [y3, h3] = ys[3];
+boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "the ring scene instead", "plain"];
+arrows.push({ p: [[600, y3 + h3 / 2], [680, y3 + h3 / 2]], t: "yes", ly: -10 });
+diagram("d", { boxes, arrows });
 legend("lg");
 </script>
 </body>

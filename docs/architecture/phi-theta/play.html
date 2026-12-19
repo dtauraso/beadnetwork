@@ -30,34 +30,26 @@ current one has no presses left.</li>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 900, {
-  boxes: {
-    src: [270, 20, 400, 56, "clock.Source", "a CADisplayLink on the main actor · one pulse a frame", "clock"],
-    pulse: [270, 120, 400, 56, "clock.Pulse", "frame · ms · scaledMs · speed", "state"],
-    sv: [270, 220, 400, 56, "SceneView .task", "for await p in pulses → links.pulse(p)", "view"],
-    now: [270, 320, 400, 56, "Builder.Model.pulse", "now = p.humanTick(Δt) = ms ÷ Δt", "view"],
-    q: [270, 420, 400, 56, "folder or play running?", "no → nothing happens", "plain"],
-    tick: [270, 520, 400, 56, "playTick(now)", "once per human tick · k += 1", "view"],
-    press: [270, 620, 400, 56, "sendPress(path, k ÷ playScale)", "on every playScale-th tick", "view"],
-    amt: [270, 720, 400, 56, ".amount(pair, the next increment)", "to each pair's receiving node", "task"],
-    same: [270, 820, 400, 56, "the same path as a press", "see An edit, end to end", "plain"],
-    btn: [20, 420, 190, 56, "▶ in the step tree", "startRun / startFolder", "view"],
-    next: [730, 520, 190, 56, "nextFolderStep", "when play is done", "view"],
-  },
-  arrows: [
-    { p: [[470, 76], [470, 120]] },
-    { p: [[470, 176], [470, 220]] },
-    { p: [[470, 276], [470, 320]] },
-    { p: [[470, 376], [470, 420]] },
-    { p: [[470, 476], [470, 520]], t: "yes", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 576], [470, 620]] },
-    { p: [[470, 676], [470, 720]], t: "for each pair", anchor: "start", lx: 8, ly: 8 },
-    { p: [[470, 776], [470, 820]] },
-    { p: [[210, 448], [270, 448]], t: "sets play", ly: -4 },
-    { p: [[670, 448], [825, 448], [825, 520]], t: "folder, no play", at: 0 },
-    { p: [[825, 576], [825, 600], [700, 600], [700, 548], [670, 548]], t: "next leaf", at: 1 },
-  ],
-});
+const { boxes, arrows, ys } = column(0, 600, [
+  ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
+  ["clock.Pulse", "frame · ms · scaledMs · speed", "state"],
+  ["SceneView .task", "for await p in pulses → links.pulse(p)", "view"],
+  ["Builder.Model.pulse", "now = p.humanTick(Δt) = ms ÷ Δt", "view"],
+  ["folder or play running?", "no → nothing happens", "plain"],
+  ["playTick(now)", "once per human tick · k += 1", "view"],
+  ["sendPress(path, k ÷ playScale)", "on every playScale-th tick", "view"],
+  [".amount(pair, next increment)", "to each pair's receiving node", "task"],
+  ["the same path as a press", "see An edit, end to end", "plain"],
+], 0, 70);
+Object.assign(arrows[4], { t: "yes", anchor: "start", lx: 14, ly: 8 });
+Object.assign(arrows[6], { t: "for each pair", anchor: "start", lx: 14, ly: 8 });
+const [y3, h3] = ys[3], [y4, h4] = ys[4], [y5, h5] = ys[5];
+boxes.btn = [700, y3, 330, h3, "▶ in the step tree", "startRun / startFolder", "view"];
+boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done", "view"];
+arrows.push({ p: [[760, y3 + h3], [760, y4 + 30], [600, y4 + 30]], t: "sets play", anchor: "start", lx: 14, ly: 8 });
+arrows.push({ p: [[600, y4 + h4 - 28], [960, y4 + h4 - 28], [960, y5]], t: "folder, no play", ly: -10 });
+arrows.push({ p: [[865, y5 + h5], [865, y5 + h5 + 35], [650, y5 + h5 + 35], [650, y5 + 60], [600, y5 + 60]], t: "next leaf", at: 1, ly: 30 });
+diagram("d", { boxes, arrows });
 legend("lg");
 </script>
 </body>

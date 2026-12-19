@@ -59,18 +59,18 @@ draws it, with the node's place from the last read of the pairs.</p>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-diagram("d", 940, 600, {
+diagram("d", {
   boxes: {
-    bm: [290, 20, 360, 56, "Builder.Model", "main actor · keeps each pair's part", "view"],
-    sv: [490, 200, 160, 56, "SceneView", "draws the parts", "view"],
-    p: [290, 300, 360, 108, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
-    live: [290, 520, 360, 56, "Package.Live", "edits · unbounded", "view"],
+    bm: [0, 0, 700, 108, "Builder.Model", "main actor · keeps each pair's part", "view"],
+    sv: [420, 300, 280, 108, "SceneView", "draws the parts", "view"],
+    p: [0, 560, 700, 172, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    live: [0, 900, 700, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[350, 76], [350, 300]], t: "inbox\n.amount\n.setRef\n.setS\n.read", anchor: "end", lx: -10, ly: -28 },
-    { p: [[420, 300], [420, 76]], t: "out\nPairs.Part", anchor: "start", lx: 10, ly: -40 },
-    { p: [[570, 76], [570, 200]], t: "parts\nPairs.Part per pair", anchor: "start", lx: 10, ly: -14 },
-    { p: [[480, 408], [480, 520]], t: "saves\n.pair\n.at\n.ref", anchor: "start", lx: 10, ly: -20 },
+    { p: [[70, 108], [70, 560]], t: "inbox\n.amount\n.setRef\n.setS\n.read", anchor: "start", lx: 14, ly: -46 },
+    { p: [[260, 560], [260, 108]], t: "out\nPairs.Part", anchor: "start", lx: 14, ly: -6 },
+    { p: [[560, 108], [560, 300]], t: "parts\nPairs.Part\nper pair", anchor: "start", lx: 14, ly: -20 },
+    { p: [[350, 732], [350, 900]], t: "saves\n.pair\n.at\n.ref", anchor: "start", lx: 14, ly: -32 },
   ],
 });
 legend("lg");

@@ -29,31 +29,34 @@ which is not saved). No gesture in this scene sends a node a drag.</li>
 <script>
 const rows = [
   [0, "ContentView", "TabView · Tab(\"φ, θ\") · NavigationStack", "view"],
-  [1, "SceneView", "owns SceneEntities, Builder.Model, clock.Source, overlay flags", "view"],
-  [2, "RealityView stage", "SceneEntities: nodes, pair arrows, ref arrows, ticks, labels, guides", "view"],
-  [2, "gestures", "orbit · zoom · pan · tap to select → camera only", "view"],
-  [2, ".overlay { CornerCards }", "the cards, the corner buttons and the toolbar", "view"],
-  [3, "toolbar · .primaryAction", "Home · Overlays (popover) · Frame (popover) · ⓘ Pole explainer", "view"],
-  [3, "bottom left: step tree card", "StepList · rename, add, move, open a top step → reload()", "view"],
-  [4, "Steps button", "glass · opens and closes the card above it", "plain"],
-  [3, "bottom right: Open step card", "LinksPanel · Frame · Links | Network | New", "view"],
-  [4, "Links", "OpenStep: each pair's Δφ Δθ r, the ref, the step's amounts", "view"],
-  [4, "Network", "NetworkCard + ReadoutCard · connect / disconnect pairs", "view"],
-  [4, "New", "NewNodeCard · add or drop a node → reload()", "view"],
-  [4, "Open step button", "glass · opens and closes the card above it", "plain"],
+  [1, "SceneView", "owns SceneEntities, Builder.Model,\nclock.Source, overlay flags", "view"],
+  [2, "RealityView stage", "SceneEntities: nodes, pair arrows,\nref arrows, ticks, labels, guides", "view"],
+  [2, "gestures", "orbit · zoom · pan · tap to select\n→ camera only", "view"],
+  [2, ".overlay { CornerCards }", "the cards, the corner buttons\nand the toolbar", "view"],
+  [3, "toolbar · .primaryAction", "Home · Overlays (popover)\nFrame (popover) · ⓘ Pole explainer", "view"],
+  [3, "bottom left: step tree card", "StepList · rename, add, move,\nopen a top step → reload()", "view"],
+  [4, "Steps button", "glass · opens and closes\nthe card above it", "plain"],
+  [3, "bottom right: Open step card", "LinksPanel · Frame\nLinks | Network | New", "view"],
+  [4, "Links", "OpenStep: each pair's Δφ Δθ r,\nthe ref, the step's amounts", "view"],
+  [4, "Network", "NetworkCard + ReadoutCard\nconnect / disconnect pairs", "view"],
+  [4, "New", "NewNodeCard\nadd or drop a node → reload()", "view"],
+  [4, "Open step button", "glass · opens and closes\nthe card above it", "plain"],
   [3, "or, with ⓘ on: PoleExplainer", "self-contained · PoleState", "view"],
 ];
-const boxes = {}, arrows = [];
+const boxes = {}, arrows = [], at = [];
+let y = 0;
 rows.forEach(([d, t, s, k], i) => {
-  const x = 30 + d * 60, y = 20 + i * 70;
-  boxes["r" + i] = [x, y, 560, 50, t, s, k];
+  const x = d * 60, h = bh(s);
+  boxes["r" + i] = [x, y, 1000 - 4 * 60, h, t, s, k];
+  at.push([x, y, h]);
   const parent = rows.slice(0, i).map((r, j) => [r[0], j]).filter(([pd]) => pd === d - 1).pop();
   if (parent) {
-    const px = 30 + parent[0] * 60 + 24, py = 20 + parent[1] * 70 + 50;
-    arrows.push({ p: [[px, py], [px, y + 25], [x, y + 25]] });
+    const [px, py, ph] = at[parent[1]];
+    arrows.push({ p: [[px + 28, py + ph], [px + 28, y + h / 2], [x, y + h / 2]] });
   }
+  y += h + 24;
 });
-diagram("d", 840, 20 + rows.length * 70, { boxes, arrows });
+diagram("d", { boxes, arrows });
 legend("lg");
 </script>
 </body>
