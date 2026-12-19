@@ -89,7 +89,7 @@ function render(items, cam, pts, w, h) {
   const pr = pts.map(cam);
   const xs = pr.map((p) => p[0]), ys = pr.map((p) => p[1]), zs = pr.map((p) => p[2]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const m = 50;
+  const m = 30;
   const sc = Math.min((w - 2 * m) / (x1 - x0 || 1), (h - 2 * m) / (y1 - y0 || 1));
   const ox = (w - sc * (x1 - x0)) / 2, oy = (h - sc * (y1 - y0)) / 2;
   const zm = zs.reduce((a, b) => a + b, 0) / zs.length;
