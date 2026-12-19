@@ -9,6 +9,7 @@ const MID = 'text-anchor="middle"';
 const rotY = (v, b) => [v[0] * cos(b) - v[2] * sin(b), v[1], v[0] * sin(b) + v[2] * cos(b)];
 const lean = (t0, t1, r, u) =>
   Array.from({ length: 49 }, (_, i) => mul(add(mul(u, sin(t0 + ((t1 - t0) * i) / 48)), mul(Y, cos(t0 + ((t1 - t0) * i) / 48))), r));
+const ruler = () => svg2(400, 132, [l2(30, 50, 334, 50, "vA"), ...[0, 1, 2].map((i) => l2(30 + 100 * i, 40, 30 + 100 * i, 60, "arc") + t2(80 + 100 * i, 34, `c${sub_("r")}`, "s", MID + GREY)), `<circle cx="30" cy="50" r="5" fill="#1c1c1e"/>`, `<circle class="node" cx="352" cy="50" r="18"/>`, t2(352, 58, "a", "t", MID), t2(30, 84, "O", "s", MID), p2([[30, 92], [30, 100], [330, 100], [330, 92]], "arc"), t2(180, 120, `r${sub_("a")} = 3 steps · c${sub_("r")} = one step's length`, "s", MID)].join(""));
 
 function ring(cx, cy, n, mark, label, count) {
   const r = 92;
@@ -67,11 +68,11 @@ Object.assign(PICS, {
       .line(A, flat(A), "vA").line(O, flat(A), "vA")
       .arc(O, Y, A, 0.8).text(arcPoints(O, Y, A, 0.8)[0], `φ${sub_("a")}`, "t", 8, -14)
       .arc(O, X, flat(A), 1.0, `θ${sub_("a")}`)
-      .text(mid(O, A), `c${sub_("r")} r${sub_("a")}`, "t", -92, 12, GREY)
+      .text(mid(O, A), "A", "t", -34, 34, GREY + BOLD)
       .text(mid(A, flat(A)), "y part", "s", 10, 6)
       .node(A, "a")
       .text(O, "O", "t", -30, 8)
-      .svg(420, 360),
+      .svg(420, 360) + ruler(),
 
   ticks: () =>
     svg2(720, 300, ring(130, 130, 24, 3, "s = 2 · 24 steps a turn", "Δφ = 3") + ring(590, 130, 12, 1, "s = 1 · 12 steps a turn", "Δφ = 1") +
