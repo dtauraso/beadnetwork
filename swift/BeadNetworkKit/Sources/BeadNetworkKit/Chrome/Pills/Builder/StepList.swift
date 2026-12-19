@@ -85,11 +85,39 @@ struct StepList: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            order(r)
             menu(r)
         }
         .padding(.leading, 4 + CGFloat(r.depth) * 22)
         .padding(.trailing, 4)
         .background(r.shown ? Card.lit : Color.clear)
+    }
+
+    func order(_ r: StepStore.StepRow) -> some View {
+        Menu {
+            ForEach(StepStore.graphs(model.doc, r.path), id: \.path) { g in
+                Section(g.label) {
+                    ForEach(g.chains, id: \.self) { c in
+                        ForEach(StepStore.lines(c), id: \.self) { line in
+                            Button(line) { model.treeOpen(g.path) }
+                        }
+                        Divider()
+                    }
+                    ForEach(g.free, id: \.self) { n in
+                        Button("node \(n)") { model.treeOpen(g.path) }
+                    }
+                    if g.chains.isEmpty && g.free.isEmpty {
+                        Text("no links")
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "list.number")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Card.label2)
+                .frame(width: Card.touch, height: 40)
+                .contentShape(Rectangle())
+        }
     }
 
     func menu(_ r: StepStore.StepRow) -> some View {
