@@ -18,29 +18,32 @@
 </svg>
 <main>
 <h1>The maths of a→b</h1>
-<p class="lead">How b's position is worked out from a's position and the link a→b.</p>
+<p class="lead">One process, from a's saved place to b drawn on the screen: a's place → A → v → B → b's place → drawn.</p>
+<p>A place is three numbers: how far from the scene's origin, how far it leans from the scene's y axis, and which way
+round. The link measures v from a, along a's own pole: that is <b>local</b>. Places, A and B are measured from the
+scene's origin, along the scene's y axis: that is <b>global</b>.</p>
+<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once:</p>
+<math display="block">
+  <mi>S</mi><mo stretchy="false">(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>L</mi>
+  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
+    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>cos</mi><mi>θ</mi></mtd></mtr>
+    <mtr><mtd><mi>cos</mi><mi>φ</mi></mtd></mtr>
+    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi></mtd></mtr>
+  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
+</math>
+<p>An arrow L long, leaning φ from the y axis, facing θ round it. The second number is the height along y; the first and
+third are how far out, split by θ.</p>
 
-<h2>The problem</h2>
-<p>We know where a is. The link says how to get from a to b. We want where b is.</p>
-<div class="pic">
-<svg viewBox="0 0 900 420">
-  <path class="ax" d="M100,370 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,370 V40" marker-end="url(#h-ax)"/>
-  <text class="s" x="866" y="377">x</text><text class="s" x="92" y="30">y</text>
-  <text class="s" x="60" y="398">scene origin</text>
-  <path class="vA" d="M100,370 L286,258" marker-end="url(#h-gy)"/>
-  <path class="va" d="M314,240 L596,138" marker-end="url(#h-or)"/>
-  <circle class="node" cx="300" cy="250" r="16"/><text class="t" x="293" y="258">a</text>
-  <circle class="node" cx="620" cy="130" r="16"/><text class="t" x="613" y="138">b</text>
-  <text class="t" x="150" y="290" fill="#6e6e73">A</text>
-  <text class="t" x="430" y="170" style="fill:#c77700">v</text>
-  <text class="s" x="645" y="120">where is b?</text>
-</svg>
-<div class="cap"><b>A</b> is a's position in the scene. <span class="c-or">v</span>, the arrow from a to b, comes from the link.</div>
-</div>
-<p>The link measures v from a, along a's own pole. That is <b>local</b>. A and the answer are measured from the scene's
-origin, along the scene's y axis. That is <b>global</b>. So the work is: build v locally, turn it into global, add it to A.</p>
+<h2>Step 1 · Make a's place into a point <span class="tag g">global</span></h2>
+<p>a's place is r<sub>a</sub>, φ<sub>a</sub>, θ<sub>a</sub>, the two angles counted in steps: t<sub>φ</sub> steps to a
+full turn of φ, t<sub>θ</sub> to a full turn of θ. c<sub>r</sub> is the length of one r of a place.</p>
+<math display="block">
+  <mi>A</mi><mo>=</mo><mi>S</mi><mo>(</mo><msub><mi>c</mi><mi>r</mi></msub><msub><mi>r</mi><mi>a</mi></msub><mo>,</mo>
+  <mn>360°</mn><mfrac><msub><mi>φ</mi><mi>a</mi></msub><msub><mi>t</mi><mi>φ</mi></msub></mfrac><mo>,</mo>
+  <mn>360°</mn><mfrac><msub><mi>θ</mi><mi>a</mi></msub><msub><mi>t</mi><mi>θ</mi></msub></mfrac><mo>)</mo>
+</math>
 
-<h2>Step 1 · Read the link <span class="tag l">local</span></h2>
+<h2>Step 2 · Read the link <span class="tag l">local</span></h2>
 <p>The link is four whole numbers: Δφ, Δθ, r and s. s is how finely a turn is divided: a full turn is 12 s, and s is at least 1.</p>
 <math display="block">
   <mi>φ</mi><mo>=</mo><mn>360°</mn><mo>·</mo><mfrac><mrow><mi>Δφ</mi></mrow><mrow><mn>12</mn><mi>s</mi></mrow></mfrac>
@@ -52,7 +55,7 @@ origin, along the scene's y axis. That is <b>global</b>. So the work is: build v
   <mi>L</mi><mo>=</mo><mi>ρ</mi><mo>·</mo><mfrac><mi>r</mi><mi>s</mi></mfrac>
 </math>
 <p><span class="c-gr">φ</span> is how far v leans away from a's pole. θ is which way it leans, round the pole. L is how long
-v is; ρ is the length of one r.</p>
+v is; ρ is the length of one r of a link.</p>
 <div class="pics">
 <div class="pic">
 <svg viewBox="0 0 440 380">
@@ -79,20 +82,14 @@ v is; ρ is the length of one r.</p>
 </div>
 </div>
 
-<h2>Step 2 · Build v as if a's pole pointed straight up <span class="tag l">local</span></h2>
-<p>Pretend a's pole is the y axis. Then v is:</p>
+<h2>Step 3 · Build v as if a's pole pointed straight up <span class="tag l">local</span></h2>
+<p>Pretend a's pole is the y axis. Then v is the same sum as step 1:</p>
 <math display="block">
-  <msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mi>L</mi>
-  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
-    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>cos</mi><mi>θ</mi></mtd></mtr>
-    <mtr><mtd><mi>cos</mi><mi>φ</mi></mtd></mtr>
-    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi></mtd></mtr>
-  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
+  <msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mi>S</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo>
 </math>
-<p>The second number is the height along the pole. The first and third are how far out, split by θ.</p>
 <p>One special case: when Δφ is more than half a turn and Δφ equals Δθ, the third number changes sign.</p>
 
-<h2>Step 3 · Tilt v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
+<h2>Step 4 · Tilt v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
 <p>a's pole does not have to point straight up. a's ref says where it points, in twelfths of a turn:</p>
 <math display="block">
   <mi>α</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>φ</mi></msub>
@@ -102,17 +99,7 @@ v is; ρ is the length of one r.</p>
 </math>
 <p>First v is turned round the y axis by β. Then the pole is tilted away from the scene's y axis, towards x, by α, and v
 tilts with it. That gives v in the scene's axes:</p>
-<div class="pics">
-<div class="pic">
-<svg viewBox="0 0 440 380">
-  <path class="pole" d="M120,330 V50"/><text class="s" x="132" y="64" style="fill:#2f9e44">a's pole = y</text>
-  <path class="va" d="M120,330 L280,196" marker-end="url(#h-or)"/>
-  <circle class="node" cx="120" cy="330" r="16"/><text class="t" x="113" y="338">a</text>
-  <text class="t" x="220" y="290" style="fill:#c77700">v<tspan baseline-shift="sub" font-size="17">a</tspan></text>
-</svg>
-<div class="cap">Before: built with the pole straight up.</div>
-</div>
-<div class="pic">
+<div class="pic" style="max-width:480px">
 <svg viewBox="0 0 440 380">
   <path class="ax" d="M120,330 V50"/><text class="s" x="80" y="40">scene y</text>
   <path class="pole" d="M120,330 L255,96"/><text class="s" x="230" y="80" style="fill:#2f9e44">a's pole</text>
@@ -124,8 +111,7 @@ tilts with it. That gives v in the scene's axes:</p>
   <text class="t" x="214" y="262">φ</text>
   <text class="t" x="300" y="284" style="fill:#c77700">v</text>
 </svg>
-<div class="cap">After: the pole is tilted by α, and v tilts with it. v still leans φ from the pole.</div>
-</div>
+<div class="cap">The pole is tilted by α from the scene's y, and v tilts with it. v still leans φ from the pole.</div>
 </div>
 <math display="block">
   <mi>v</mi><mo>=</mo><msub><mi>T</mi><mi>α</mi></msub><msub><mi>T</mi><mi>β</mi></msub><msub><mi>v</mi><mi>a</mi></msub>
@@ -149,11 +135,12 @@ tilts with it. That gives v in the scene's axes:</p>
 <p>T<sub>β</sub> turns v by β round y. T<sub>α</sub> then tilts it by α. When a's ref is zero, nothing turns and
 v = v<sub>a</sub>.</p>
 
-<h2>Step 4 · Start v at a <span class="tag g">global</span></h2>
+<h2>Step 5 · Start v at a <span class="tag g">global</span></h2>
 <div class="pic">
 <svg viewBox="0 0 900 400">
   <path class="ax" d="M100,360 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,360 V40" marker-end="url(#h-ax)"/>
   <text class="s" x="866" y="367">x</text><text class="s" x="92" y="30">y</text>
+  <text class="s" x="60" y="388">scene origin</text>
   <path class="vA" d="M100,360 L286,248" marker-end="url(#h-gy)"/>
   <path class="va" d="M314,230 L596,128" marker-end="url(#h-or)"/>
   <path class="vB" d="M100,360 L598,132" marker-end="url(#h-bl)"/>
@@ -163,14 +150,12 @@ v = v<sub>a</sub>.</p>
   <text class="t" x="440" y="160" style="fill:#c77700">v</text>
   <text class="t" x="440" y="300" style="fill:#007aff">B = A + v</text>
 </svg>
-<div class="cap">b's position is a's position plus the arrow.</div>
+<div class="cap">b's point is a's point plus the arrow.</div>
 </div>
 <math display="block"><mi>B</mi><mo>=</mo><mi>A</mi><mo>+</mo><mi>v</mi></math>
-<p>A is a's saved place made into a point, the same way as step 2 but from the scene's origin and the scene's y axis.</p>
 
-<h2>Step 5 · Save b's place <span class="tag g">global</span></h2>
-<p>b's place is saved as three numbers, like a's: how far from the scene's origin, how far it leans from the scene's y
-axis, and which way round.</p>
+<h2>Step 6 · Save b's place <span class="tag g">global</span></h2>
+<p>Step 1 run backwards: B is written as a place, the three numbers step 1 reads, and the place goes into b's file.</p>
 <div class="pic">
 <svg viewBox="0 0 700 380">
   <path class="ax" d="M100,340 H660" marker-end="url(#h-ax)"/><path class="ax" d="M100,340 V30" marker-end="url(#h-ax)"/>
@@ -187,19 +172,30 @@ axis, and which way round.</p>
   <msub><mi>r</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow><msub><mi>c</mi><mi>r</mi></msub></mfrac>
 </math>
 <math display="block">
-  <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mi>arccos</mi><mfrac><msub><mi>B</mi><mi>y</mi></msub><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow></mfrac>
+  <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mfrac><msub><mi>t</mi><mi>φ</mi></msub><mn>360°</mn></mfrac><mi>arccos</mi><mfrac><msub><mi>B</mi><mi>y</mi></msub><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow></mfrac>
 </math>
 <math display="block">
-  <msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mi>atan2</mi><mo>(</mo><msub><mi>B</mi><mi>z</mi></msub><mo>,</mo><msub><mi>B</mi><mi>x</mi></msub><mo>)</mo>
+  <msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mfrac><msub><mi>t</mi><mi>θ</mi></msub><mn>360°</mn></mfrac><mi>atan2</mi><mo>(</mo><msub><mi>B</mi><mi>z</mi></msub><mo>,</mo><msub><mi>B</mi><mi>x</mi></msub><mo>)</mo>
 </math>
-<p>c<sub>r</sub> is the length of one r of a place. The two angles are saved counted in steps, t<sub>φ</sub> steps to a
-full turn of φ and t<sub>θ</sub> to a full turn of θ.</p>
+<p>The numbers are not rounded to whole steps, so step 1 run on b's place gives B again.</p>
 <p>A place can go past the bottom of the sphere and up the other side, so every point can be written two ways: lean
 φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn facing the opposite way. b keeps the one whose θ is
-closest to its θ before, so its numbers do not jump.</p>
+closest to its θ before, so its numbers do not jump. Both name the same point.</p>
 
-<h2>Next</h2>
-<p>How b's place is used, to draw b, to start the next link and in b's file: <a href="place.html">Using b's place</a>.</p>
+<h2>Step 7 · Draw a and b</h2>
+<p>Every point above is measured from the scene's origin. On the screen the scene's origin sits at C, the scene's
+centre, so the picture of step 5 is drawn moved by C:</p>
+<math display="block">
+  <msub><mi>D</mi><mi>a</mi></msub><mo>=</mo><mi>C</mi><mo>+</mo><mi>A</mi>
+</math>
+<math display="block">
+  <msub><mi>D</mi><mi>b</mi></msub><mo>=</mo><mi>C</mi><mo>+</mo><mi>B</mi><mo>=</mo><msub><mi>D</mi><mi>a</mi></msub><mo>+</mo><mi>v</mi>
+</math>
+<p>The arrow of the link runs from D<sub>a</sub> to D<sub>b</sub>.</p>
+
+<h2>The next link</h2>
+<p>b→c is the same seven steps, started from b: step 1 reads b's place and gives B, and step 4 uses b's own pole, from
+b's ref. Changing a→b moves b, and c moves with it, but b's pole stays where it was.</p>
 </main>
 <script src="tabs.js"></script>
 </body>
