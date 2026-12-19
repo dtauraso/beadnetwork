@@ -1,11 +1,11 @@
 const HEADS = { or: ["#e08a00", 5], bl: ["#007aff", 5], gy: ["#8e8e93", 6], ax: ["#c7c7cc", 6] };
 
 const O = [0, 0, 0], X = [1, 0, 0], Y = [0, 1, 0];
-const PHI = deg(70), THETA = deg(62), ALPHA = deg(18), LEN = 2;
+const PHI = deg(80), THETA = deg(62), ALPHA = deg(18), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
 const POLE = tilt([0, 2.6, 0], ALPHA);
-const A = [0.2, 1.5, 0.5];
+const A = [0.35, 1.5, 0.6];
 const B = add(A, V);
 const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
 const BOLD = ' font-weight="700"';
@@ -23,7 +23,7 @@ function aToB(s) {
 
 const PICS = {
   problem: () => {
-    const a = [0.2, 1.5, 0.5], b = [1.6, 1.0, 1.4];
+    const a = [0.35, 1.5, 0.6], b = [1.75, 0.95, 1.3];
     return scene()
       .axes(O, 2)
       .line(O, a, "vA", "gy", [0, 18])
@@ -77,7 +77,7 @@ const PICS = {
   sum: () =>
     aToB(scene().axes(O, 1.9))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B = A + v", "t", -90, -22, BLUE + BOLD)
+      .text(mid(O, B), "B = A + v", "t", -30, -36, BLUE + BOLD)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400),
 
