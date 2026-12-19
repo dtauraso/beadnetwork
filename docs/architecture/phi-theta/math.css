@@ -1,21 +1,5 @@
 main { max-width: 980px; }
 p { max-width: 760px; }
-.eq, .im { font-family: "STIX Two Text", "Times New Roman", Times, serif; font-style: normal; }
-.eq { font-size: 24px; line-height: 1.3; text-align: center; margin: 14px 0; }
-.im { font-size: 1.15em; white-space: nowrap; }
-.eq sub, .im sub { font-size: 0.68em; font-style: italic; line-height: 0; }
-.eq b, .im b { font-family: "STIX Two Text", "Times New Roman", serif; }
-.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.12em; }
-.fr > span { padding: 0 0.2em; line-height: 1.25; }
-.fr > span + span { border-top: 1.5px solid currentColor; }
-.gap { display: inline-block; width: 1.2em; }
-.col { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
-  vertical-align: middle; margin-left: 0.3em; padding: 6px 18px; }
-.col::before, .col::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px;
-  border: 2px solid currentColor; }
-.col::before { left: 0; border-right: 0; }
-.col::after { right: 0; border-left: 0; }
-@media (max-width: 640px) { .eq { font-size: 20px; } }
 .pic { background: #fff; border: 1px solid var(--sep); border-radius: 16px; padding: 18px; margin: 16px 0; }
 .pics { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
 .pics .pic { flex: 1 1 380px; margin: 0; }
