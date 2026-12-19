@@ -126,6 +126,29 @@ const PICS = {
   },
 };
 
+const G2 = 'style="fill:#8e8e93"';
+const tr2 = (x1, y1, x2, y2, cls, hd, t = 22) => {
+  const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+  return l2(x1 + ux * t, y1 + uy * t, x2 - ux * t, y2 - uy * t, cls, hd);
+};
+const n2 = (x, y, name, cls = "node") => `<circle class="${cls}" cx="${x}" cy="${y}" r="18"/>` + t2(x, y + 8, name, "t", MID + (cls === "ghost" ? " " + G2 : ""));
+
+Object.assign(PICS, {
+  drift1: () => svg2(500, 210, [l2(30, 120, 470, 120, "ax"),
+    ...[0, 1, 2, 3, 4].map((i) => l2(30 + 110 * i, 112, 30 + 110 * i, 128, "arc") + t2(30 + 110 * i, 160, i, "s", MID)),
+    n2(250, 70, "b", "ghost"), t2(250, 34, "2", "s", MID + " " + G2), n2(291, 120, "b"), t2(330, 90, "2.37", "t", BLUE + BOLD),
+    t2(30, 200, `r${sub_("b")}, in steps`, "s")].join("")),
+  drift2: () => svg2(500, 300, [[360, 210, "1"], [395, 140, "2"], [405, 60, "3"]].map(([x, y, k], i) =>
+    tr2(90, 250, x, y, "va", "or") + n2(x, y, "b", i < 2 ? "ghost" : "node") + t2(x + 30, y + 8, `press ${k}`, "s", i < 2 ? G2 : ""))
+    .join("") + n2(90, 250, "a") + t2(10, 294, "every press starts here", "s")),
+  drift3: () => svg2(560, 220, [t2(10, 46, "(Φ, Θ)", "t", BOLD), t2(10, 186, `(t${sub_("φ")} − Φ, Θ + t${sub_("θ")}/2)`, "t", G2),
+    tr2(110, 50, 440, 110, "vB", "bl", 6), tr2(250, 176, 440, 110, "vA", "gy", 6), n2(462, 110, "b"),
+    t2(462, 160, "one point", "s", MID)].join("")),
+  drift4: () => svg2(520, 160, [[60, "a"], [260, "b"], [460, "c"]].map(([x, n]) => n2(x, 60, n)).join("") +
+    [160, 360].map((x) => tr2(x - 100, 60, x + 100, 60, "va", "or") + t2(x, 110, "+ ε, once", "t", MID + " " + ORANGE)).join("") +
+    t2(260, 150, "ε ≈ 10⁻¹⁵ of a step", "s", MID)),
+});
+
 function head([name, [fill, size]]) {
   return `<marker id="h-${name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${size}" markerHeight="${size}" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${fill}"/></marker>`;
 }
