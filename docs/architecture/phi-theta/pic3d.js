@@ -58,9 +58,9 @@ function scene({ az = -40, el = 22, k = DIST } = {}) {
       items.push({ k: 2, p });
       return s;
     },
-    node(p, name) {
+    node(p, name, cls = "node") {
       pts.push(p);
-      items.push({ k: 3, p, name });
+      items.push({ k: 3, p, name, cls });
       return s;
     },
     text(p, str, cls = "t", dx = 0, dy = 0, attr = "") {
@@ -121,7 +121,7 @@ function render(items, cam, pts, w, h) {
     }
     if (it.k === 3) {
       const r = Math.max(12, Math.min(22, (16 * zm) / z));
-      return `<circle class="node" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><text class="t" x="${f1(x)}" y="${f1(y + 8)}" text-anchor="middle">${it.name}</text>`;
+      return `<circle class="${it.cls}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><text class="t" x="${f1(x)}" y="${f1(y + 8)}" text-anchor="middle">${it.name}</text>`;
     }
     const fs = it.cls === "s" ? 20 : 24, n = it.str.replace(/<[^>]*>/g, "").length;
     box(x + it.dx, y + it.dy - fs);
