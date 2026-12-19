@@ -32,40 +32,31 @@ place. <code>SceneEntities</code> computes no place itself.</li>
 <script src="tabs.js"></script>
 <script src="diagram.js"></script>
 <script>
-const L = { bm: 105, pr: 360, lv: 615, sv: 865 };
-const names = [
-  ["bm", "Builder.Model", "Links card", "view"],
-  ["pr", "pair 1→2", "Pairs.Runner", "task"], ["lv", "Package.Live", "→ Saver → files", "view"], ["sv", "SceneView", "SceneEntities", "view"],
-];
-const boxes = {}, lines = [], arrows = [], notes = [];
-names.forEach(([k, t, s, kind]) => {
-  boxes[k] = [L[k] - 85, 20, 170, 52, t, s, kind];
+diagram("d", 940, 610, {
+  boxes: {
+    press: [270, 20, 400, 56, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
+    pair: [270, 140, 400, 76, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = place of 1 + pair vector, not rounded", "task"],
+    parts: [270, 290, 400, 56, "Builder.Model.parts", "parts[1→2] = part", "state"],
+    sv: [270, 410, 400, 56, "SceneView", "entities.drawn = links.drawn · version += 1", "view"],
+    ent: [270, 520, 400, 70, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows, ticks, labels, nodes", "view"],
+    read: [20, 150, 190, 56, "Builder.Model", "refresh", "view"],
+    live: [730, 150, 190, 56, "Package.Live", "apply to Doc", "view"],
+    saver: [730, 290, 190, 56, "Saver", "writes only changed files", "task"],
+    disk: [730, 410, 190, 70, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
+  },
+  arrows: [
+    { p: [[470, 76], [470, 140]], t: ".amount(d), to 1→2's inbox", anchor: "start", lx: 8, ly: 8 },
+    { p: [[670, 48], [825, 48], [825, 150]], t: "live.edit · amounts", at: 0, ly: -4 },
+    { p: [[670, 190], [730, 190]], t: "saves", ly: -4 },
+    { p: [[210, 168], [270, 168]], t: ".read", ly: -4 },
+    { p: [[270, 196], [210, 196]], t: "Pairs.Read", ly: 22, dash: true },
+    { p: [[470, 216], [470, 290]], t: "Pairs.Part on 1→2's own stream", anchor: "start", lx: 8, ly: 8 },
+    { p: [[470, 346], [470, 410]], t: "parts changed", anchor: "start", lx: 8, ly: 8 },
+    { p: [[470, 466], [470, 520]] },
+    { p: [[825, 206], [825, 290]], t: "doc", anchor: "start", lx: 8, ly: 8 },
+    { p: [[825, 346], [825, 410]] },
+  ],
 });
-let y = 110;
-const send = (a, b, t, dash) => {
-  const d = L[b] > L[a] ? -6 : 6;
-  arrows.push({ p: [[L[a], y], [L[b] + d, y]], t, dash });
-  y += 50;
-};
-const self = (a, text) => {
-  notes.push([L[a] + 10, y, text]);
-  y += 20 + 15 * text.split("\n").length;
-};
-self("bm", "press ▲ r on 1→2:\namount += inc");
-send("bm", "lv", "live.edit · the step's amounts/1To2.json");
-send("bm", "pr", ".amount(d), to 1→2's inbox");
-self("pr", "delta += d (refused if r < 0)\nb = place of 1 + pair vector, not rounded");
-send("pr", "lv", ".pair · .at(2) · in/1.json, node.json at");
-send("pr", "bm", "Pairs.Part on 1→2's own stream");
-self("lv", "apply to Doc → Saver\nwrites only changed files");
-self("bm", "parts[1→2] = part");
-send("bm", "sv", "parts changed");
-self("sv", "entities.drawn = links.drawn\nversion += 1");
-send("bm", "pr", "refresh: .read");
-send("pr", "bm", "Pairs.Read (pair + refusal)", true);
-self("sv", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes");
-names.forEach(([k]) => lines.push([L[k], 72, L[k], y]));
-diagram("d", 1040, y + 10, { boxes, lines, arrows, notes });
 legend("lg");
 </script>
 </body>
