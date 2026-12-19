@@ -58,7 +58,9 @@ towards global z:</p>
 
 <h2>Step 2 · Read the link <span class="tag l">local</span></h2>
 <p>The link is four counts: Δφ, Δθ, r and s. s is how finely a turn is divided: 12s steps make a full turn, and s is at
-least 1. ρ is the length of one r of a link. The link gives <b>v</b>'s length and two angles:</p>
+least 1. ρ is the length of one r of a link. While the editor runs a link, s is the editor's one s setting, shared by
+every link: the link's counts are rescaled from its own s to that s, in whole numbers, so a count that does not
+divide evenly is rounded towards 0. The link gives <b>v</b>'s length and two angles:</p>
 <div class="eq"><span class="col tall"><span><i>L</i></span><span><i>φ</i></span><span><i>θ</i></span></span>
 = <span class="col tall"><span><span class="fr"><span><i>ρ r</i></span><span><i>s</i></span></span></span>
 <span><span class="fr"><span>360° Δ<i>φ</i></span><span>12<i>s</i></span></span></span>
@@ -90,9 +92,10 @@ y<sub>a</sub> leans α from global y, and the arrow turns with it: z stays, and 
 <span>sin <i>φ</i> cos(<i>θ</i> + <i>β</i>) cos <i>α</i> + cos <i>φ</i> sin <i>α</i></span>
 <span>cos <i>φ</i> cos <i>α</i> − sin <i>φ</i> cos(<i>θ</i> + <i>β</i>) sin <i>α</i></span>
 <span>sin <i>φ</i> sin(<i>θ</i> + <i>β</i>)</span></span></div>
-<p>α turns in the same plane as φ, but the θ + β turn comes between them, so α adds to φ only when θ + β = 0, when
-<b>v</b> lies in the x–y plane and leans φ + α from global y. In the pictures θ + β is not 0, so <b>v</b> leaves that
-plane.</p>
+<p>α turns in the same plane as φ, but the θ + β turn comes between them. α simply adds to φ in three cases: when
+φ = 0, <b>v</b> lies along y<sub>a</sub> and leans α from global y; when θ + β = 0, <b>v</b> lies in the x–y plane on
+the side α turns towards and leans φ + α; when θ + β = 180°, it lies on the other side and leans φ − α. In the
+pictures θ + β is neither, so <b>v</b> leaves that plane.</p>
 <div class="pics">
 <div class="pic" data-pic="before"><div class="cap">Before: <b>v</b><sub>a</sub>, with y<sub>a</sub> along global
 y.</div></div>
@@ -113,26 +116,35 @@ y.</div></div>
 <span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>360°</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
 <span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>360°</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
 <p>The arccos is φ<sub>b</sub>, how far <b>B</b> leans from global y, and the atan2 is θ<sub>b</sub>, which way it
-faces.</p>
+faces. atan2 gives an angle from −180° to 180°; a negative one has a full turn added, so Θ<sub>b</sub> always
+lies from 0 up to t<sub>θ</sub>.</p>
 <p>The counts are not rounded to whole steps, so step 1 run on b's place gives <b>B</b> again.</p>
-<p>A place can go past the bottom of the sphere and up the other side, so every point can be written two ways: lean
-φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn facing the opposite way. b keeps the one whose θ is
-closest to its θ before, so its counts do not jump. Both name the same point.</p>
+<p>A place can go past the bottom of the sphere and up the other side, so a point off the y axis can be written two
+ways: lean φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn facing the opposite way. b keeps the one
+whose θ is closest to its θ before, so its counts do not jump. Both name the same point.</p>
+<p>A point on the y axis, above or below O, is the same point for every θ, so b keeps its θ before and takes only
+its r and Φ from <b>B</b>. When <b>B</b> is O itself, all three counts are 0.</p>
 
 <h2>Step 7 · Draw a and b</h2>
 <p>Every point above is measured from O. On the screen O is drawn at <b>C</b>, the scene's centre, so the picture of step 5
 is drawn moved by <b>C</b>. a is drawn at <b>D</b><sub>a</sub> and b at <b>D</b><sub>b</sub>:</p>
 <div class="eq">(<b>D</b><sub>a</sub>, <b>D</b><sub>b</sub>) = (<b>C</b> + <b>A</b>, <b>C</b> + <b>B</b>)</div>
-<p>The arrow of the link runs from <b>D</b><sub>a</sub> to <b>D</b><sub>b</sub>, and is still <b>v</b>:
-<b>D</b><sub>b</sub> − <b>D</b><sub>a</sub> = <b>B</b> − <b>A</b> = <b>v</b>.</p>
+<p>The arrow of the link is drawn back from b: it ends at <b>D</b><sub>b</sub> and starts at
+<b>D</b><sub>b</sub> − <b>v</b>. While the link's a is the a on the screen, that start is <b>D</b><sub>a</sub>:
+<b>D</b><sub>b</sub> − <b>v</b> = <b>C</b> + <b>B</b> − <b>v</b> = <b>C</b> + <b>A</b> = <b>D</b><sub>a</sub>.</p>
 <div class="pic" data-pic="draw"><div class="cap">The step 5 picture, moved so O sits at <b>C</b>.</div></div>
 
 <h2>The next link</h2>
 <p>b→c is the same seven steps, started from b: step 1 reads b's place and gives <b>B</b>, and steps 2 to 4 use b's local
 axes, whose pole y<sub>b</sub> comes from b's ref.</p>
+<p>Each link keeps its own copy of both its ends' places. It takes the copy from the saved places when it starts,
+which is when its step is opened, and keeps it until the step closes.</p>
 <p>Each link moves only its own b. Changing a→b moves b and saves b's new place, and c stays where it was. c moves
 only when b→c works its steps again: when b→c's own counts change, or when b's ref changes and turns
 y<sub>b</sub>. Until then c keeps the place b→c last gave it, measured from where b was then.</p>
+<p>b→c works its steps from its own copy of b's place. After a→b moves b in the same open step, that copy is b's
+place from when the step opened, so c is placed from there, and the b→c arrow starts where b was, apart from b on the
+screen. Opening the step again gives b→c b's new saved place.</p>
 <div class="pic" data-pic="next"><div class="cap"><b>B</b>, where a→b ends, is where b→c starts. b→c leans from
 y<sub>b</sub>, b's pole.</div></div>
 </main>
