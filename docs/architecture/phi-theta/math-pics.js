@@ -1,7 +1,7 @@
 const HEADS = { or: ["#e08a00", 5], bl: ["#007aff", 5], gy: ["#8e8e93", 6], ax: ["#c7c7cc", 6] };
 
 const O = [0, 0, 0], X = [1, 0, 0], Y = [0, 1, 0];
-const PHI = deg(80), THETA = deg(62), ALPHA = deg(18), LEN = 2;
+const PHI = deg(62), THETA = deg(34), ALPHA = deg(18), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
 const POLE = tilt([0, 2.6, 0], ALPHA);
@@ -23,7 +23,7 @@ function aToB(s) {
 
 const PICS = {
   problem: () => {
-    const a = [0.35, 1.5, 0.6], b = [1.75, 0.95, 1.3];
+    const a = [0.35, 1.5, 0.6], b = [1.75, 1.75, 1.3];
     return scene()
       .axes(O, 2)
       .line(O, a, "vA", "gy", [0, 18])
@@ -48,7 +48,7 @@ const PICS = {
       .arc(O, Y, VA, 0.9, "φ")
       .arc(O, X, flat(VA), 1.1, "θ")
       .text(mid(O, VA), "L", "t", 14, 22, ORANGE)
-      .text(VA, "v", "t", 8, 20, ORANGE + BOLD)
+      .text(VA, "v", "t", 6, -14, ORANGE + BOLD)
       .node(O, "a")
       .svg(420, 360),
 
@@ -58,7 +58,7 @@ const PICS = {
       .line(O, [0, 2.6, 0], "pole")
       .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
-      .text(VA, `v${sub_("a")}`, "t", 8, 20, ORANGE + BOLD)
+      .text(VA, `v${sub_("a")}`, "t", 6, -14, ORANGE + BOLD)
       .node(O, "a")
       .svg(280, 380),
 
@@ -77,7 +77,7 @@ const PICS = {
   sum: () =>
     aToB(scene().axes(O, 1.9))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B = A + v", "t", -30, -36, BLUE + BOLD)
+      .text(B, "B = A + v", "t", -10, 62, BLUE + BOLD)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400),
 
