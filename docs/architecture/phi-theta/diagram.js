@@ -52,7 +52,12 @@ function diagram(id, w, h, spec) {
     ${(spec.groups || []).map(glabel).join("")}
     ${(spec.notes || []).map(note).join("")}
   </svg>`;
-  document.getElementById(id).innerHTML = svg;
+  const el = document.getElementById(id);
+  el.innerHTML = svg;
+  const s = el.querySelector("svg"), b = s.getBBox(), pad = 12;
+  const vw = b.width + 2 * pad, vh = b.height + 2 * pad;
+  s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${vw} ${vh}`);
+  s.style.maxWidth = `${Math.round(vw * 1.6)}px`;
 }
 
 function legend(id) {
