@@ -119,6 +119,17 @@ the one whose θ is closest to its θ before, so its counts do not jump.</div></
 <div class="pic" data-pic="pole"><div class="cap">A point on the y axis is the same point for every θ, so b keeps its
 θ before and takes only r and Φ from <b>B</b>. When <b>B</b> is O, all three counts are 0.</div></div>
 </div>
+<p><b>Why b does not drift.</b></p>
+<ol>
+<li>The counts keep their fractions. Step 1 on b's polar gives <b>B</b> back, off only by the computer's rounding,
+about 10<sup>−15</sup> of a step.</li>
+<li>b is never built from b's old polar. Each edit makes <b>B</b> = <b>A</b> + <b>v</b> afresh, from a's polar
+and the link's counts, and neither changes when b moves. The rounding happens once per edit and never adds up: ten
+presses land where one equal press would.</li>
+<li>b's old polar only chooses a name. Its θ before picks between the two ways of writing <b>B</b>, or keeps θ on the
+y axis; every choice is the same point.</li>
+<li>Along a→b→c, c is built from b's saved polar, so each link adds that rounding once, not once per edit.</li>
+</ol>
 
 <h2>Step 7 · Draw a and b</h2>
 <div class="eq">(<b>D</b><sub>a</sub>, <b>D</b><sub>b</sub>) = (<b>C</b> + <b>A</b>, <b>C</b> + <b>B</b>)</div>
