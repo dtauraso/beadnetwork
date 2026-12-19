@@ -133,5 +133,6 @@ function render(items, cam, pts, w, h) {
   });
   const lo = [0, 1].map((i) => Math.min(...bx.map((b) => b[i])) - 12);
   const hi = [0, 1].map((i) => Math.max(...bx.map((b) => b[i])) + 12);
-  return `<svg viewBox="${f1(lo[0])} ${f1(lo[1])} ${f1(hi[0] - lo[0])} ${f1(hi[1] - lo[1])}">${out.join("")}</svg>`;
+  const vw = hi[0] - lo[0], vh = hi[1] - lo[1];
+  return `<svg width="${f1(vw)}" height="${f1(vh)}" viewBox="${f1(lo[0])} ${f1(lo[1])} ${f1(vw)} ${f1(vh)}">${out.join("")}</svg>`;
 }

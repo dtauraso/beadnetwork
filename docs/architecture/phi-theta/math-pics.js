@@ -22,11 +22,20 @@ function aToB(s) {
 }
 
 const PICS = {
-  problem: () =>
-    aToB(scene().axes(O, 0.6))
+  problem: () => {
+    const a = [1.1, 0.15, 0.9], b = [2.3, 0.6, 1.8];
+    return scene()
+      .axes(O, 0.45)
+      .line(O, a, "vA", "gy", [0, 18])
+      .line(a, b, "va", "or", [18, 18])
+      .node(a, "a")
+      .node(b, "b")
+      .text(mid(O, a), "A", "t", -8, -12, GREY + BOLD)
+      .text(mid(a, b), "v", "t", -6, -12, ORANGE + BOLD)
       .text(O, "O", "t", -30, 8)
-      .text(B, "where is b?", "s", 26, 6)
-      .svg(540, 400),
+      .text(b, "where is b?", "s", 26, 6)
+      .svg(540, 400);
+  },
 
   link: () =>
     scene({ el: 26 })
