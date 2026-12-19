@@ -14,6 +14,17 @@ function renderTabs() {
   const tabs = TABS.map(([h, n]) => `<a href="${h}" class="tab ${h === here ? "on" : ""}">${n}</a>`).join("");
   document.getElementById("tabs").innerHTML =
     `<div class="tbar"><b class="tbrand">How the φ, θ tab works today</b><div class="trow">${tabs}</div>${stepTabs()}</div>`;
+  if (document.querySelector(".trow.sub")) {
+    addEventListener("resize", stem);
+    stem();
+  }
+}
+
+function stem() {
+  const sub = document.querySelector(".trow.sub"), on = document.querySelector(".trow:not(.sub) .tab.on");
+  const s = sub.getBoundingClientRect(), t = on.getBoundingClientRect();
+  sub.style.setProperty("--x", `${t.left + t.width / 2 - s.left}px`);
+  sub.style.setProperty("--h", `${s.top - t.bottom}px`);
 }
 
 function stepTabs() {
