@@ -14,7 +14,7 @@ let usage = """
 usage: ReadScene [-json] <X.scene> [top step ...]
 
 Prints the values a scene's top steps are saved as: the frame, each node's
-place, and each link's Δ, with the x, y, z the app makes from them. Run it
+polar, and each link's Δ, with the x, y, z the app makes from them. Run it
 before and after pressing a button and diff the two.
 
 -json prints only the saved values, none of the computed ones.
@@ -50,7 +50,7 @@ struct JSONAngles: Encodable {
 
 struct JSONNode: Encodable {
     let id: String
-    let place: JSONAngles?
+    let polar: JSONAngles?
 }
 
 struct JSONLink: Encodable {
@@ -82,7 +82,7 @@ for k in tops {
         if asJSON {
             json.append(JSONStep(
                 step: k, name: name, s: seed.s, rho: f.rho, constantR: f.cr, maxIndexPhi: f.tphi, maxIndexTheta: f.ttheta,
-                nodes: spec.nodes.map { n in JSONNode(id: n.id, place: seed.places[n.id].map { JSONAngles(phi: $0.phi, theta: $0.theta, r: $0.r) }) },
+                nodes: spec.nodes.map { n in JSONNode(id: n.id, polar: seed.polars[n.id].map { JSONAngles(phi: $0.phi, theta: $0.theta, r: $0.r) }) },
                 links: spec.links.map { l in JSONLink(from: l.from, to: l.to, delta: JSONAngles(phi: Double(l.delta.phi), theta: Double(l.delta.theta), r: Double(l.delta.r)), s: l.delta.s) }
             ))
             continue
@@ -90,18 +90,18 @@ for k in tops {
         out += "step \(k)  \"\(name)\"\n"
         out += "  frame  rho=\(num(f.rho))  constant-r=\(num(f.cr))  max-index-phi=\(f.tphi)  max-index-theta=\(f.ttheta)  s=\(seed.s)  turn=12·s ticks\n"
         for n in spec.nodes {
-            guard let p = seed.places[n.id] else {
-                out += "  node \(n.id.padding(toLength: 3, withPad: " ", startingAt: 0)) (no place)\n"
+            guard let p = seed.polars[n.id] else {
+                out += "  node \(n.id.padding(toLength: 3, withPad: " ", startingAt: 0)) (no polar)\n"
                 continue
             }
             let v = f.at(p)
-            out += "  node \(n.id.padding(toLength: 3, withPad: " ", startingAt: 0)) place φ=\(num(p.phi)) θ=\(num(p.theta)) r=\(num(p.r))   x=\(num(v.x)) y=\(num(v.y)) z=\(num(v.z))\n"
+            out += "  node \(n.id.padding(toLength: 3, withPad: " ", startingAt: 0)) polar φ=\(num(p.phi)) θ=\(num(p.theta)) r=\(num(p.r))   x=\(num(v.x)) y=\(num(v.y)) z=\(num(v.z))\n"
         }
         for l in spec.links {
             let d = l.dir()
             let v = f.vec(1, d)
             out += "  link \(l.from)→\(l.to)  Δ sum φ=\(l.delta.phi) θ=\(l.delta.theta) r=\(l.delta.r) ticks s=\(l.delta.s)   direction φ=\(num(d.phi)) θ=\(num(d.theta)) r=\(num(d.r))   vector x=\(num(v.x)) y=\(num(v.y)) z=\(num(v.z))\n"
-            if let from = seed.places[l.from], let to = seed.places[l.to] {
+            if let from = seed.polars[l.from], let to = seed.polars[l.to] {
                 let end = f.at(from).add(v)
                 let got = f.at(to)
                 out += "           \(l.from) + vector = x=\(num(end.x)) y=\(num(end.y)) z=\(num(end.z))   node \(l.to) is at x=\(num(got.x)) y=\(num(got.y)) z=\(num(got.z))\n"

@@ -35,7 +35,7 @@ public enum polarindex {
         }
     }
 
-    public struct Place: Sendable, Hashable {
+    public struct PolarCounts: Sendable, Hashable {
         public var phi: Double
         public var theta: Double
         public var r: Double
@@ -59,15 +59,15 @@ public enum polarindex {
         }
     }
 
-    public static func nearest(_ p: Place, _ sc: SceneConstants) -> Index {
+    public static func nearest(_ p: PolarCounts, _ sc: SceneConstants) -> Index {
         canonical(Index(phi: Int(p.phi.rounded()), theta: Int(p.theta.rounded()), r: Int(p.r.rounded())), sc)
     }
 
-    public static func rest(_ p: Place) -> Place {
-        Place(phi: p.phi - p.phi.rounded(), theta: p.theta - p.theta.rounded(), r: p.r - p.r.rounded())
+    public static func rest(_ p: PolarCounts) -> PolarCounts {
+        PolarCounts(phi: p.phi - p.phi.rounded(), theta: p.theta - p.theta.rounded(), r: p.r - p.r.rounded())
     }
 
-    public static func toPolarAt(_ o: Index, _ rest: Place, _ sc: SceneConstants) -> polar.Polar {
+    public static func toPolarAt(_ o: Index, _ rest: PolarCounts, _ sc: SceneConstants) -> polar.Polar {
         polar.Polar(
             r: (Double(o.r) + rest.r) * sc.constantR,
             phi: (Double(o.phi) + rest.phi) * sc.constantPhi,

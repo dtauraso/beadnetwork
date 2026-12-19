@@ -80,12 +80,12 @@ extension Pairs {
                 refused = pair.amount(d)
                 if refused.isEmpty {
                     save(.pair(pair.link))
-                    save(.at(pair.b.id, pair.b.place))
+                    save(.at(pair.b.id, pair.b.polar))
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
-                save(.at(pair.b.id, pair.b.place))
+                save(.at(pair.b.id, pair.b.polar))
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -95,7 +95,7 @@ extension Pairs {
                 refused = ""
                 return
             }
-            let name = pair.name, b = pair.b.place, what = String(describing: m)
+            let name = pair.name, b = pair.b.polar, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
         }

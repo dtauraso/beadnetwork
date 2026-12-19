@@ -16,10 +16,10 @@ extension Builder.Model {
         nodes.contains(newNode.center) ? newNode.center : (nodes.first ?? "")
     }
 
-    public func newPlace() -> Links.Place {
+    public func newPolar() -> Links.PolarCounts {
         let id = newCenter
         let v = Links.refTurn(ref(id)).rotate(frame.vec(1, newNode.at))
-        return frame.gridAt(frame.at(places[id] ?? Links.Place()).add(v))
+        return frame.gridAt(frame.at(polars[id] ?? Links.PolarCounts()).add(v))
     }
 
     public func newEdit(_ k: String, _ sign: Int, typed: Double? = nil) {
@@ -57,7 +57,7 @@ extension Builder.Model {
         guard let reload, !nodes.isEmpty else {
             return
         }
-        if let why = Dispatch.addLinkNode(scene.live, top: scene.top, at: newPlace()) {
+        if let why = Dispatch.addLinkNode(scene.live, top: scene.top, at: newPolar()) {
             refused = why
             return
         }

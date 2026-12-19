@@ -9,8 +9,8 @@
 <div id="tabs"></div>
 <main>
 <h1>Tasks and inboxes</h1>
-<p class="lead">The task is the pair. Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: a's place and
-ref, the a→b counts, and b's place. A node has no task of its own. The cards (Links, Network, the Frame popover) and play
+<p class="lead">The task is the pair. Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: a's polar and
+ref, the a→b counts, and b's polar. A node has no task of its own. The cards (Links, Network, the Frame popover) and play
 send straight to the pair's inbox, which <code>Builder.Model</code> keeps. A send never waits, and a full bounded inbox is a
 <code>preconditionFailure</code> with a site tag. The pair publishes its drawing on its own stream back to
 <code>Builder.Model</code>, and <code>SceneView</code> draws what <code>Builder.Model</code> keeps.</p>
@@ -19,14 +19,14 @@ send straight to the pair's inbox, which <code>Builder.Model</code> keeps. A sen
 <h2>What a pair holds</h2>
 <table>
 <tr><th>Part</th><th>Fields</th><th>Changed by</th></tr>
-<tr><td>a</td><td>place · ref</td><td><code>.setRef</code></td></tr>
+<tr><td>a</td><td>polar · ref</td><td><code>.setRef</code></td></tr>
 <tr><td>a→b</td><td>Δφ · Δθ · r · s</td><td><code>.amount</code> · <code>.setS</code></td></tr>
-<tr><td>b</td><td>place</td><td>the pair itself, when a→b or a's ref changes</td></tr>
+<tr><td>b</td><td>polar</td><td>the pair itself, when a→b or a's ref changes</td></tr>
 </table>
 <h2>Pairs.Msg, a pair's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector, not rounded to a grid point, saves, publishes</td></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's polar plus the pair's vector, not rounded to a grid point, saves, publishes</td></tr>
 <tr><td><code>.setRef(k, v)</code></td><td>the Network tab, to every pair that starts at that node</td><td>sets a's ref. The vector turns, so b moves as for an amount.</td></tr>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on a's ref, saves</td></tr>
 <tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair and its last refusal</td></tr>
@@ -40,30 +40,30 @@ send straight to the pair's inbox, which <code>Builder.Model</code> keeps. A sen
 </table>
 <h2>What is not told</h2>
 <ul class="notes">
-<li>When a pair moves b, no other pair hears of it. A pair that starts at b keeps the place of b it was made with.</li>
+<li>When a pair moves b, no other pair hears of it. A pair that starts at b keeps the polar of b it was made with.</li>
 <li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
-<li>Two pairs into the same node each hold their own place for it. The node is drawn where the pair whose name sorts last puts it.</li>
+<li>Two pairs into the same node each hold their own polar for it. The node is drawn where the pair whose name sorts last puts it.</li>
 </ul>
 <h2>Who starts and stops a pair</h2>
 <table>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
 <tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a pair for each a→b in the step; the scene keeps their inboxes and tasks</td></tr>
-<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair from the two nodes' last places, adds its task to the scene's, saves <code>.pair</code></td></tr>
+<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair from the two nodes' last polars, adds its task to the scene's, saves <code>.pair</code></td></tr>
 <tr><td>unlink on the Network card</td><td><code>Builder.Model</code></td><td>ends the pair's inbox, so its task stops; saves <code>.unpair</code></td></tr>
 <tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>cancels every pair task the scene holds</td></tr>
 </table>
 <h2>A node no pair holds as a</h2>
 <p>Its reference is in no task. <code>Builder.Model</code> keeps it, saves it with <code>.ref</code> when the Network card changes it, and
-draws it, with the node's place from the last read of the pairs.</p>
+draws it, with the node's polar from the last read of the pairs.</p>
 </main>
-<script src="tabs.js?v=2"></script>
+<script src="tabs.js?v=3"></script>
 <script src="diagram.js"></script>
 <script>
 diagram("d", {
   boxes: {
     bm: [0, 0, 700, 108, "Builder.Model", "main actor · keeps each pair's part", "view"],
     sv: [420, 300, 280, 108, "SceneView", "draws the parts", "view"],
-    p: [0, 560, 700, 172, "pair a→b", "a: place · ref\na→b: Δφ Δθ r s\nb: place", "task"],
+    p: [0, 560, 700, 172, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar", "task"],
     live: [0, 900, 700, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [

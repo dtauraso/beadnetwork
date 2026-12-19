@@ -5,7 +5,7 @@ extension Package {
     public enum Edit: Sendable {
         case pair(Link.Link)
         case unpair(from: String, to: String)
-        case at(String, Links.Place)
+        case at(String, Links.PolarCounts)
         case ref(String, Links.Ref)
         case kindNode(id: String, index: polarindex.Index, offsets: [String: polarindex.Offset])
     }

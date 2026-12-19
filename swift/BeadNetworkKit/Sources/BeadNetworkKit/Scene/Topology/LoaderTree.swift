@@ -8,7 +8,7 @@ public enum Topology {
     public struct Node: Sendable, Hashable {
         public var id: String
         public var type: String
-        public var at: Links.Place?
+        public var at: Links.PolarCounts?
         public var ref = Links.Ref()
     }
 
@@ -54,7 +54,7 @@ public enum Topology {
             sd.refs[n.id] = n.ref
             Links.mustBeRefCount(n.id, n.ref)
             if let at = n.at {
-                sd.places[n.id] = at
+                sd.polars[n.id] = at
             }
         }
         return sd

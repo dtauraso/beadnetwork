@@ -19,7 +19,7 @@ public enum Builder {
         public private(set) var nodes: [String]
         public internal(set) var refs: [String: Links.Ref] = [:]
         public internal(set) var links: [Link.Link] = []
-        public internal(set) var places: [String: Links.Place] = [:]
+        public internal(set) var polars: [String: Links.PolarCounts] = [:]
         public var frame: Link.Frame
         public var s: Int
         public var tickMs: Int
@@ -51,7 +51,7 @@ public enum Builder {
             s = scene.seed.s
             tickMs = scene.seed.tickMs
             steps = Self.loadSteps(scene)
-            places = scene.seed.places
+            polars = scene.seed.polars
             for id in scene.ids {
                 var r = scene.seed.refs[id] ?? Links.Ref()
                 r.s = Link.shownS(scene.seed.s)

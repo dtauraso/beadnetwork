@@ -1,5 +1,5 @@
 public enum Links {
-    public typealias Place = polarindex.Place
+    public typealias PolarCounts = polarindex.PolarCounts
 
     public struct Ref: Sendable, Hashable {
         public var phi: Int

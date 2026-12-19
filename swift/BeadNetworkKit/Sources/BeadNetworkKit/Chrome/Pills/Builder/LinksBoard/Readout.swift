@@ -3,9 +3,9 @@ import SwiftUI
 extension Builder.Model {
     public var readoutLines: [String] {
         let n = Builder.num
-        var out = ["node  place φ θ r  ref φ θ"]
+        var out = ["node  polar φ θ r  ref φ θ"]
         for id in nodes {
-            let p = places[id] ?? Links.Place()
+            let p = polars[id] ?? Links.PolarCounts()
             let r = ref(id)
             out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(r.phi) \(r.theta)")
         }
@@ -22,7 +22,7 @@ struct ReadoutCard: View {
     let model: Builder.Model
 
     var body: some View {
-        NetworkCard.box("numbers", "each node's place and ref, and each pair") {
+        NetworkCard.box("numbers", "each node's polar and ref, and each pair") {
             Text(model.readoutLines.joined(separator: "\n"))
                 .font(.system(size: 14).monospacedDigit())
                 .textSelection(.enabled)

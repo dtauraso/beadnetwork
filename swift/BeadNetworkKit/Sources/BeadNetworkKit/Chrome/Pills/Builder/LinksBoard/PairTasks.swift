@@ -46,8 +46,8 @@ extension Builder.Model {
         if from == to || pairs[from + "→" + to] != nil {
             return
         }
-        guard let ap = places[from], let bp = places[to] else {
-            refused = "\(from)→\(to): one of the two has no place, so the pair is not made"
+        guard let ap = polars[from], let bp = polars[to] else {
+            refused = "\(from)→\(to): one of the two has no polar, so the pair is not made"
             return
         }
         let s = Link.shownS(self.s)
@@ -55,7 +55,7 @@ extension Builder.Model {
         r.s = s
         var l = Link.Link(from: from, to: to)
         l.setS(s)
-        let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, place: ap, ref: r), b: Pairs.B(id: to, place: bp))
+        let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, polar: ap, ref: r), b: Pairs.B(id: to, polar: bp))
         let (h, t) = Pairs.start(p, edits: scene.edits, sceneCenter: scene.sceneCenter)
         scene.running.tasks.append(t)
         holders[l.name] = steps.base
@@ -76,26 +76,26 @@ extension Builder.Model {
 
     public func refresh() async {
         var ls: [Link.Link] = []
-        var asB: [String: Links.Place] = [:]
+        var asB: [String: Links.PolarCounts] = [:]
         for h in pairs.values {
             guard let r = await h.read() else {
                 continue
             }
             ls.append(r.pair.link)
-            places[r.pair.a.id] = r.pair.a.place
+            polars[r.pair.a.id] = r.pair.a.polar
             refs[r.pair.a.id] = r.pair.a.ref
-            asB[r.pair.b.id] = r.pair.b.place
+            asB[r.pair.b.id] = r.pair.b.polar
             if !r.refused.isEmpty {
                 refused = r.refused
             }
         }
-        places.merge(asB) { $1 }
+        polars.merge(asB) { $1 }
         links = Pairs.sortLinks(ls)
     }
 
     public var drawn: Pairs.Drawn {
         let lone = nodes.compactMap { id in
-            places[id].map { Pairs.drawn(Pairs.A(id: id, place: $0, ref: ref(id)), scene.seed.frame, scene.sceneCenter) }
+            polars[id].map { Pairs.drawn(Pairs.A(id: id, polar: $0, ref: ref(id)), scene.seed.frame, scene.sceneCenter) }
         }
         return Pairs.drawn(Array(parts.values), lone: lone, sceneCenter: scene.sceneCenter)
     }

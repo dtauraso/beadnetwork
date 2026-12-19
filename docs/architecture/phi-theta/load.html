@@ -24,7 +24,7 @@ what was saved survives. These call it in φ, θ:</p>
 running scene cannot take on or drop a node.</li>
 </ul>
 </main>
-<script src="tabs.js?v=2"></script>
+<script src="tabs.js?v=3"></script>
 <script src="diagram.js"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
@@ -34,8 +34,8 @@ const { boxes, arrows, ys } = column(0, 600, [
   ["Startup.isNetwork(doc)?", "no: a φ, θ scene", "plain"],
   ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
   ["Topology.spec(doc, top)", "nodes, links\nrefuses any kind but PhiTheta", "view"],
-  ["Topology.linkSeed", "Links.Seed: frame, places,\nrefs, links, s, Δt", "state"],
-  ["a place for each node", "else a LoadError", "plain"],
+  ["Topology.linkSeed", "Links.Seed: frame, polars,\nrefs, links, s, Δt", "state"],
+  ["a polar for each node", "else a LoadError", "plain"],
   ["live.begin(top)", "→ Package.Edits\nedits tagged with this run", "state"],
   ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b\nits inbox and its own stream", "state"],
   ["Pairs.Runner.run() × pairs", "each in its own Task\n→ Startup.Scene: the pairs'\nhandles and tasks", "task"],

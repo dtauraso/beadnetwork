@@ -9,7 +9,7 @@ public enum EdgeGeom {
     }
 
     public static func worldPos(_ center: Vec3, _ idx: polarindex.Index, _ sc: polarindex.SceneConstants) -> Vec3 {
-        center.add(polar.polar2cart(polarindex.toPolarAt(idx, polarindex.Place(), sc)))
+        center.add(polar.polar2cart(polarindex.toPolarAt(idx, polarindex.PolarCounts(), sc)))
     }
 
     public struct Derived: Sendable, Hashable {
