@@ -1,105 +1,124 @@
 const HEADS = { or: ["#e08a00", 5], bl: ["#007aff", 5], gy: ["#8e8e93", 6], ax: ["#c7c7cc", 6] };
 
+const O = [0, 0, 0], X = [1, 0, 0], Y = [0, 1, 0];
+const PHI = deg(40), THETA = deg(35), ALPHA = deg(30), LEN = 2;
+const VA = S(LEN, PHI, THETA);
+const V = tilt(VA, ALPHA);
+const POLE = tilt([0, 2.6, 0], ALPHA);
+const A = [0.2, 2.0, -2.0];
+const B = add(A, V);
+const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
+const sub_ = (s) => `<tspan baseline-shift="sub" font-size="17">${s}</tspan>`;
+
+function aToB(s) {
+  return s
+    .line(O, A, "vA", "gy", [0, 18])
+    .line(A, B, "va", "or", [18, 18])
+    .node(A, "a")
+    .node(B, "b")
+    .text(mid(O, A), "A", "t", -30, 8, GREY)
+    .text(mid(A, B), "v", "t", 4, 26, ORANGE);
+}
+
 const PICS = {
-  problem: ["0 0 900 420", `
-  <path class="ax" d="M100,370 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,370 V40" marker-end="url(#h-ax)"/>
-  <text class="s" x="866" y="377">x</text><text class="s" x="92" y="30">y</text>
-  <text class="s" x="60" y="398">scene origin</text>
-  <path class="vA" d="M100,370 L286,258" marker-end="url(#h-gy)"/>
-  <path class="va" d="M314,240 L596,138" marker-end="url(#h-or)"/>
-  <circle class="node" cx="300" cy="250" r="16"/><text class="t" x="293" y="258">a</text>
-  <circle class="node" cx="620" cy="130" r="16"/><text class="t" x="613" y="138">b</text>
-  <text class="t" x="150" y="290" fill="#6e6e73">A</text>
-  <text class="t" x="430" y="170" style="fill:#c77700">v</text>
-  <text class="s" x="645" y="120">where is b?</text>`],
+  problem: () =>
+    aToB(scene().axes(O, 1.5))
+      .text(O, "scene origin", "s", -120, 6)
+      .text(B, "where is b?", "s", 26, 6)
+      .svg(900, 420),
 
-  side: ["0 0 440 380", `
-  <path class="pole" d="M120,320 V50"/><text class="s" x="132" y="64" style="fill:#2f9e44">a's pole</text>
-  <path class="va" d="M120,320 L280,186" marker-end="url(#h-or)"/>
-  <path class="arc" d="M120,240 A80,80 0 0,1 181.3,268.6"/>
-  <text class="t" x="142" y="225">φ</text>
-  <text class="t" x="220" y="280" style="fill:#c77700">L</text>
-  <circle class="node" cx="120" cy="320" r="16"/><text class="t" x="113" y="328">a</text>`],
+  side: () =>
+    scene()
+      .axes(O, 2, ["x", null, "z"])
+      .line(O, [0, 2.6, 0], "pole")
+      .text([0, 2.6, 0], "a's pole", "s", 10, 0, GREEN)
+      .line(O, VA, "va", "or", [18, 0])
+      .arc(O, Y, VA, 0.9, "φ")
+      .text(mid(O, VA), "L", "t", 12, 10, ORANGE)
+      .node(O, "a")
+      .svg(440, 380),
 
-  above: ["0 0 440 380", `
-  <path class="ax" d="M200,190 H410" marker-end="url(#h-ax)"/><text class="s" x="414" y="197">x</text>
-  <path class="ax" d="M200,190 V360" marker-end="url(#h-ax)"/><text class="s" x="210" y="368">z</text>
-  <path class="va" d="M200,190 L322,292" marker-end="url(#h-or)"/>
-  <path class="arc" d="M270,190 A70,70 0 0,1 253.6,235"/>
-  <text class="t" x="280" y="230">θ</text>
-  <circle class="node" cx="200" cy="190" r="16"/><text class="t" x="193" y="198">a</text>
-  <text class="s" x="60" y="150">pole points at you</text>`],
+  above: () =>
+    scene({ el: 34 })
+      .axes(O, 2, ["x", null, "z"])
+      .line(O, [0, 2.2, 0], "pole")
+      .text([0, 2.2, 0], "a's pole", "s", 10, 0, GREEN)
+      .line(O, VA, "va", "or", [18, 0])
+      .line(VA, flat(VA), "vA")
+      .line(O, flat(VA), "vA")
+      .arc(O, X, flat(VA), 1, "θ")
+      .node(O, "a")
+      .svg(440, 380),
 
-  before: ["0 0 440 380", `
-  <path class="pole" d="M120,330 V50"/><text class="s" x="132" y="64" style="fill:#2f9e44">a's pole = y</text>
-  <path class="va" d="M120,330 L280,196" marker-end="url(#h-or)"/>
-  <circle class="node" cx="120" cy="330" r="16"/><text class="t" x="113" y="338">a</text>
-  <text class="t" x="220" y="290" style="fill:#c77700">v<tspan baseline-shift="sub" font-size="17">a</tspan></text>`],
+  before: () =>
+    scene()
+      .axes(O, 2, ["x", null, "z"])
+      .line(O, [0, 2.6, 0], "pole")
+      .text([0, 2.6, 0], "a's pole = y", "s", 10, 0, GREEN)
+      .line(O, VA, "va", "or", [18, 0])
+      .text(VA, `v${sub_("a")}`, "t", 8, 20, ORANGE)
+      .node(O, "a")
+      .svg(440, 380),
 
-  after: ["0 0 440 380", `
-  <path class="ax" d="M120,330 V50"/><text class="s" x="80" y="40">scene y</text>
-  <path class="pole" d="M120,330 L255,96"/><text class="s" x="230" y="80" style="fill:#2f9e44">a's pole</text>
-  <path class="arc" d="M120,240 A90,90 0 0,1 165,252"/>
-  <text class="t" x="132" y="226">α</text>
-  <path class="va" d="M120,330 L326,294" marker-end="url(#h-or)"/>
-  <circle class="node" cx="120" cy="330" r="16"/><text class="t" x="113" y="338">a</text>
-  <path class="arc" d="M175,234.7 A110,110 0 0,1 228.3,310.9"/>
-  <text class="t" x="214" y="262">φ</text>
-  <text class="t" x="300" y="284" style="fill:#c77700">v</text>`],
+  after: () =>
+    scene()
+      .axes(O, 2, ["x", "scene y", "z"])
+      .line(O, POLE, "pole")
+      .text(POLE, "a's pole", "s", 10, 0, GREEN)
+      .arc(O, Y, POLE, 1.2, "α")
+      .line(O, V, "va", "or", [18, 0])
+      .arc(O, POLE, V, 0.8, "φ")
+      .text(V, "v", "t", 8, 20, ORANGE)
+      .node(O, "a")
+      .svg(440, 380),
 
-  sum: ["0 0 900 400", `
-  <path class="ax" d="M100,360 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,360 V40" marker-end="url(#h-ax)"/>
-  <text class="s" x="866" y="367">x</text><text class="s" x="92" y="30">y</text>
-  <text class="s" x="60" y="388">scene origin</text>
-  <path class="vA" d="M100,360 L286,248" marker-end="url(#h-gy)"/>
-  <path class="va" d="M314,230 L596,128" marker-end="url(#h-or)"/>
-  <path class="vB" d="M100,360 L598,132" marker-end="url(#h-bl)"/>
-  <circle class="node" cx="300" cy="240" r="16"/><text class="t" x="293" y="248">a</text>
-  <circle class="node" cx="620" cy="120" r="16"/><text class="t" x="613" y="128">b</text>
-  <text class="t" x="170" y="270" fill="#6e6e73">A</text>
-  <text class="t" x="440" y="160" style="fill:#c77700">v</text>
-  <text class="t" x="440" y="300" style="fill:#007aff">B = A + v</text>`],
+  sum: () =>
+    aToB(scene().axes(O, 1.5))
+      .line(O, B, "vB", "bl", [0, 18])
+      .text(mid(O, B), "B = A + v", "t", 18, 4, BLUE)
+      .text(O, "scene origin", "s", -120, 6)
+      .svg(900, 400),
 
-  save: ["0 0 700 380", `
-  <path class="ax" d="M100,340 H660" marker-end="url(#h-ax)"/><path class="ax" d="M100,340 V30" marker-end="url(#h-ax)"/>
-  <text class="s" x="666" y="347">x</text><text class="s" x="92" y="20">y</text>
-  <path class="vB" d="M100,340 L404,131" marker-end="url(#h-bl)"/>
-  <path class="arc" d="M100,250 A90,90 0 0,1 174,289"/>
-  <text class="t" x="118" y="236">φ<tspan baseline-shift="sub" font-size="17">b</tspan></text>
-  <text class="t" x="270" y="270" style="fill:#007aff">|B|</text>
-  <circle class="node" cx="420" cy="120" r="16"/><text class="t" x="413" y="128">b</text>`],
+  save: () =>
+    scene()
+      .axes(O, 2.4)
+      .line(O, B, "vB", "bl", [0, 18])
+      .line(B, flat(B), "vA")
+      .line(O, flat(B), "vA")
+      .arc(O, Y, B, 1.6).text(arcPoints(O, Y, B, 1.6)[0], `φ${sub_("b")}`, "t", -40, 18)
+      .arc(O, X, flat(B), 1.4, `θ${sub_("b")}`)
+      .text(mid(O, B), "|B|", "t", 14, 0, BLUE)
+      .node(B, "b")
+      .svg(700, 380),
 
-  draw: ["0 0 900 400", `
-  <path class="ax" d="M60,370 H860" marker-end="url(#h-ax)"/><path class="ax" d="M60,370 V30" marker-end="url(#h-ax)"/>
-  <text class="s" x="20" y="394">screen origin</text>
-  <circle cx="220" cy="300" r="6" fill="#1c1c1e"/><text class="t" x="196" y="334">C</text>
-  <text class="s" x="110" y="270">scene origin</text>
-  <path class="vA" d="M220,300 L462,318" marker-end="url(#h-gy)"/>
-  <path class="vB" d="M220,300 L638,122" marker-end="url(#h-bl)"/>
-  <path class="va" d="M490,306 L644,132" marker-end="url(#h-or)"/>
-  <circle class="node" cx="480" cy="320" r="16"/><text class="t" x="473" y="328">a</text>
-  <circle class="node" cx="656" cy="114" r="16"/><text class="t" x="649" y="122">b</text>
-  <text class="t" x="330" y="345" fill="#6e6e73">A</text>
-  <text class="t" x="390" y="190" style="fill:#007aff">B</text>
-  <text class="t" x="590" y="250" style="fill:#c77700">v</text>
-  <text class="t" x="506" y="345">D<tspan baseline-shift="sub" font-size="17">a</tspan> = C + A</text>
-  <text class="t" x="680" y="110">D<tspan baseline-shift="sub" font-size="17">b</tspan> = C + B</text>`],
+  draw: () =>
+    aToB(scene().axes(O, 1.5))
+      .line(O, B, "vB", "bl", [0, 18])
+      .text(mid(O, B), "B", "t", 12, 24, BLUE)
+      .dot([-2, -1.4, 0.6])
+      .text([-2, -1.4, 0.6], "screen origin", "s", -40, 30)
+      .line([-2, -1.4, 0.6], O, "vA", "gy", [6, 6])
+      .dot(O)
+      .text(O, "C, the scene origin", "t", -205, 6)
+      .text(A, `D${sub_("a")} = C + A`, "t", -132, 8)
+      .text(B, `D${sub_("b")} = C + B`, "t", 26, 6)
+      .svg(900, 420),
 
-  next: ["0 0 900 400", `
-  <path class="ax" d="M100,360 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,360 V40" marker-end="url(#h-ax)"/>
-  <text class="s" x="60" y="388">scene origin</text>
-  <path class="vA" d="M100,360 L246,214" marker-end="url(#h-gy)"/>
-  <path class="vB" d="M100,360 L540,159" marker-end="url(#h-bl)"/>
-  <path class="pole" d="M560,150 L620,40"/><text class="s" x="630" y="50" style="fill:#2f9e44">b's pole</text>
-  <path class="va" d="M278,197 L538,154" marker-end="url(#h-or)"/>
-  <path class="va" d="M576,158 L760,250" marker-end="url(#h-or)"/>
-  <circle class="node" cx="260" cy="200" r="16"/><text class="t" x="253" y="208">a</text>
-  <circle class="node" cx="560" cy="150" r="16"/><text class="t" x="553" y="158">b</text>
-  <circle class="node" cx="780" cy="260" r="16"/><text class="t" x="773" y="268">c</text>
-  <text class="t" x="140" y="270" fill="#6e6e73">A</text>
-  <text class="t" x="340" y="310" style="fill:#007aff">B, the A of b→c</text>
-  <text class="t" x="380" y="162" style="fill:#c77700">a→b</text>
-  <text class="t" x="680" y="185" style="fill:#c77700">b→c</text>`],
+  next: () => {
+    const ab = deg(-25);
+    const bPole = add(B, tilt([0, 1.8, 0], ab));
+    const c = add(B, tilt(S(1.8, deg(70), deg(10)), ab));
+    return aToB(scene().axes(O, 1.5))
+      .line(O, B, "vB", "bl", [0, 18])
+      .text(mid(O, B), "B, the A of b→c", "t", 18, 4, BLUE)
+      .line(B, bPole, "pole")
+      .text(bPole, "b's pole", "s", 10, 0, GREEN)
+      .line(B, c, "va", "or", [18, 18])
+      .text(mid(B, c), "b→c", "t", 16, 14, ORANGE)
+      .node(c, "c")
+      .text(O, "scene origin", "s", -120, 6)
+      .svg(900, 420);
+  },
 };
 
 function head([name, [fill, size]]) {
@@ -114,7 +133,7 @@ function drawPics() {
     if (!pic) {
       throw new Error(`math-pics: no picture named ${d.dataset.pic}`);
     }
-    d.insertAdjacentHTML("afterbegin", `<svg viewBox="${pic[0]}">${pic[1]}</svg>`);
+    d.insertAdjacentHTML("afterbegin", pic());
   }
 }
 
