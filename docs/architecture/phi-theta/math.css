@@ -1,0 +1,20 @@
+main { max-width: 980px; }
+p { max-width: 760px; }
+math { font-size: 24px; }
+math[display="block"] { margin: 18px 0 18px 24px; }
+.pic { background: #fff; border: 1px solid var(--sep); border-radius: 16px; padding: 18px; margin: 16px 0; }
+.pics { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+.pics .pic { flex: 1 1 380px; margin: 0; }
+.pic svg { display: block; width: 100%; height: auto; }
+.cap { font-size: 16px; color: var(--label2); margin-top: 8px; }
+svg .t { font-size: 24px; fill: #1c1c1e; }
+svg .s { font-size: 20px; fill: #6e6e73; }
+svg .ax { stroke: #c7c7cc; stroke-width: 2; fill: none; }
+svg .pole { stroke: #2f9e44; stroke-width: 3; stroke-dasharray: 9 7; fill: none; }
+svg .va { stroke: #e08a00; stroke-width: 4; fill: none; }
+svg .vA { stroke: #8e8e93; stroke-width: 3; stroke-dasharray: 8 6; fill: none; }
+svg .vB { stroke: #007aff; stroke-width: 4; fill: none; }
+svg .arc { stroke: #1c1c1e; stroke-width: 2; fill: none; }
+svg .node { fill: #fff; stroke: #1c1c1e; stroke-width: 2.5; }
+.c-or { color: #c77700; font-weight: 600; }
+.c-gr { color: #2f9e44; font-weight: 600; }
