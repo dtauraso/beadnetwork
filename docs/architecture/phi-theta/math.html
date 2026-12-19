@@ -61,7 +61,8 @@ v is; ρ is the length of one r of a link.</p>
 <math display="block">
   <msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mi>S</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo>
 </math>
-<p>One special case: when Δφ is more than half a turn and Δφ equals Δθ, the third number changes sign.</p>
+<p>One special case: when Δφ is more than half a turn and Δφ equals Δθ, the third number changes sign, which is the same
+as using −θ for θ.</p>
 
 <h2>Step 4 · Tilt v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
 <p>a's pole does not have to point straight up. a's ref says where it points, in twelfths of a turn:</p>
@@ -71,34 +72,30 @@ v is; ρ is the length of one r of a link.</p>
 <math display="block">
   <mi>β</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>θ</mi></msub>
 </math>
-<p>First v is turned round the y axis by β. Then the pole is tilted away from the scene's y axis, towards x, by α, and v
-tilts with it. That gives v in the scene's axes:</p>
+<p>Two turns, the same two kinds as φ and θ.</p>
+<p><b>Turn 1 · β round y.</b> This is a turn in the x–z plane, the plane θ turns in, so it adds to θ:</p>
+<math display="block">
+  <msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mi>S</mi><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>+</mo><mi>β</mi><mo>)</mo>
+</math>
+<p><b>Turn 2 · α towards x.</b> This is a turn in the x–y plane, the plane φ leans in: the pole tilts away from the
+scene's y by α, and v tilts with it. z does not move; x and y turn by α:</p>
+<math display="block">
+  <msub><mi>v</mi><mi>x</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mn>1</mn><mi>x</mi></mrow></msub><mi>cos</mi><mi>α</mi><mo>+</mo><msub><mi>v</mi><mrow><mn>1</mn><mi>y</mi></mrow></msub><mi>sin</mi><mi>α</mi>
+</math>
+<math display="block">
+  <msub><mi>v</mi><mi>y</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mn>1</mn><mi>y</mi></mrow></msub><mi>cos</mi><mi>α</mi><mo>−</mo><msub><mi>v</mi><mrow><mn>1</mn><mi>x</mi></mrow></msub><mi>sin</mi><mi>α</mi>
+</math>
+<math display="block">
+  <msub><mi>v</mi><mi>z</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mn>1</mn><mi>z</mi></mrow></msub>
+</math>
+<p>α turns in the same plane as φ, but the θ + β turn comes between them, so α adds to φ only when θ + β = 0: v lies in
+the plane the pole tilts in, as in the pictures. Then v = S(L, φ + α, 0).</p>
 <div class="pics">
 <div class="pic" data-pic="before"><div class="cap">Before: built with the pole straight up.</div></div>
 <div class="pic" data-pic="after"><div class="cap">After: the pole is tilted by α, and v tilts with it. v still leans φ from the
 pole.</div></div>
 </div>
-<math display="block">
-  <mi>v</mi><mo>=</mo><msub><mi>T</mi><mi>α</mi></msub><msub><mi>T</mi><mi>β</mi></msub><msub><mi>v</mi><mi>a</mi></msub>
-</math>
-<math display="block">
-  <msub><mi>T</mi><mi>β</mi></msub><mo>=</mo>
-  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
-    <mtr><mtd><mi>cos</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mi>sin</mi><mi>β</mi></mtd></mtr>
-    <mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr>
-    <mtr><mtd><mi>sin</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mi>cos</mi><mi>β</mi></mtd></mtr>
-  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
-</math>
-<math display="block">
-  <msub><mi>T</mi><mi>α</mi></msub><mo>=</mo>
-  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
-    <mtr><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mi>sin</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
-    <mtr><mtd><mo>−</mo><mi>sin</mi><mi>α</mi></mtd><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
-    <mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr>
-  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
-</math>
-<p>T<sub>β</sub> turns v by β round y. T<sub>α</sub> then tilts it by α. When a's ref is zero, nothing turns and
-v = v<sub>a</sub>.</p>
+<p>When a's ref is zero, neither turn moves anything and v = v<sub>a</sub>.</p>
 
 <h2>Step 5 · Start v at a <span class="tag g">global</span></h2>
 <div class="pic" data-pic="sum"><div class="cap">b's point is a's point plus the arrow.</div></div>
