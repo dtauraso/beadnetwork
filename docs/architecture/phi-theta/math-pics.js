@@ -5,7 +5,7 @@ const PHI = deg(40), THETA = deg(35), ALPHA = deg(30), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
 const POLE = tilt([0, 2.6, 0], ALPHA);
-const A = [0.9, 1.4, 0.2];
+const A = [0.5, 1.0, 0.2];
 const B = add(A, V);
 const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
 const BOLD = ' font-weight="700"';
@@ -17,15 +17,15 @@ function aToB(s) {
     .line(A, B, "va", "or", [18, 18])
     .node(A, "a")
     .node(B, "b")
-    .text(mid(O, A), "A", "t", -36, -22, GREY + BOLD)
+    .text(mid(O, A), "A", "t", 12, 4, GREY + BOLD)
     .text(mid(A, B), "v", "t", 4, 26, ORANGE + BOLD);
 }
 
 const PICS = {
   problem: () =>
-    aToB(scene().axes(O, 0.9))
+    aToB(scene().axes(O, 0.6))
       .text(O, "O", "t", -30, 8)
-      .text(B, "where is b?", "s", -40, -30)
+      .text(B, "where is b?", "s", 26, 6)
       .svg(540, 400),
 
   link: () =>
@@ -66,7 +66,7 @@ const PICS = {
       .svg(280, 380),
 
   sum: () =>
-    aToB(scene().axes(O, 0.9))
+    aToB(scene().axes(O, 0.6))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), "B = A + v", "t", 22, 26, BLUE + BOLD)
       .text(O, "O", "t", -30, 8)
@@ -85,7 +85,7 @@ const PICS = {
       .svg(420, 360),
 
   draw: () =>
-    aToB(scene().axes(O, 0.9))
+    aToB(scene().axes(O, 0.6))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), "B", "t", 18, 24, BLUE + BOLD)
       .dot([-1.4, 0, 0.8])
@@ -101,7 +101,7 @@ const PICS = {
     const ab = deg(-25);
     const bPole = add(B, tilt([0, 1.8, 0], ab));
     const c = add(B, tilt(S(1.8, deg(70), deg(10)), ab));
-    return aToB(scene().axes(O, 0.9))
+    return aToB(scene().axes(O, 0.6))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 22, 28, BLUE)
       .line(B, bPole, "pole")
