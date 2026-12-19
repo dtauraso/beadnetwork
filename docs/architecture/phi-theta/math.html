@@ -24,7 +24,7 @@ turned into on the way to b's place is global again. Only two steps make the lin
 <tr><th>What</th><th>Global or local</th><th>Where</th></tr>
 <tr><td>ρ, c_r, t_φ, t_θ</td><td>global: one set for the whole scene</td><td><code>scene.json</code></td></tr>
 <tr><td>the link's Δφ, Δθ, r, s, and the φ, θ, L made from them</td><td><b>local</b>: φ is from a's pole, θ round it, L from a's centre</td><td>step 1</td></tr>
-<tr><td>v, before turning</td><td>global axes: built as if a's pole were the scene's +y</td><td>step 2</td></tr>
+<tr><td>v, before turning</td><td>global axes, no start point: x, y, z in the scene's axes, built as if a's pole were the scene's +y</td><td>step 2</td></tr>
 <tr><td>a's ref</td><td>global: two counts from the scene's +y axis, set by hand, not from any other node or link</td><td>step 3</td></tr>
 <tr><td>v turned by a's ref</td><td><b>local direction</b>: the formula that makes φ, θ mean "from a's pole"</td><td>step 3</td></tr>
 <tr><td>A, a's centre</td><td>global: a's saved place, written in scene x, y, z</td><td>step 4</td></tr>
@@ -57,8 +57,10 @@ L = (r / s′) · ρ                   the distance from a's centre to b's centr
 remainder.</p>
 
 <h2>2. The link's vector, in a's unturned frame <span class="tag g">global axes</span></h2>
-<p>The vector v is the arrow from a's centre to b's centre. It is first built as if a's pole pointed straight up the
-scene's +y axis: φ is the angle down from +y, θ is the angle round y, measured from +x towards +z (<code>Link.cart</code>).</p>
+<p>v is a direction and a length, with no start point. Its three numbers are written in the scene's x, y, z axes, and it is
+built as if a's pole pointed straight up the scene's +y axis: φ is the angle down from +y, θ is the angle round y, measured
+from +x towards +z (<code>Link.cart</code>). So v is the arrow from a's centre to b's centre only when a's ref is 0, 0.
+For any other ref it points the wrong way until step 3 turns it, and it is not placed at a's centre until step 4.</p>
 <pre>v = ( L·sin φ·cos θ,   L·cos φ,   L·sin φ·sin θ )</pre>
 <p>One exception (<code>Frame.cart</code>): when Δφ is more than half a turn (above 6·s′) and Δφ = Δθ, the z of v is
 negated.</p>
@@ -112,7 +114,7 @@ const X = 260, W = 640;
 const { boxes, arrows, ys } = column(X, W, [
   ["the link a→b", "Δφ · Δθ · r · s, whole numbers", "state"],
   ["angles and length", "φ down from a's pole, θ round it,\nL from a's centre to b's", "plain"],
-  ["the link's vector v", "a's centre to b's centre,\nas if a's pole pointed up y", "plain"],
+  ["the link's vector v", "direction and length, no start point,\nas if a's pole pointed up y", "plain"],
   ["v turned", "spun round y by ref.θ/12 turn,\nthen tilted by ref.φ/12 turn", "plain"],
   ["p = A + v turned", "A = a's place as x, y, z", "plain"],
   ["b's place", "p as indices (φ, θ, r),\nthe spelling nearest b's θ before", "task"],
