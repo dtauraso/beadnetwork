@@ -44,9 +44,11 @@ origin, along the scene's y axis. That is <b>global</b>. So the work is: build v
 <p>The link is four whole numbers: Δφ, Δθ, r and s. s is how finely a turn is divided: a full turn is 12 s, and s is at least 1.</p>
 <math display="block">
   <mi>φ</mi><mo>=</mo><mn>360°</mn><mo>·</mo><mfrac><mrow><mi>Δφ</mi></mrow><mrow><mn>12</mn><mi>s</mi></mrow></mfrac>
-  <mspace width="2em"/>
+</math>
+<math display="block">
   <mi>θ</mi><mo>=</mo><mn>360°</mn><mo>·</mo><mfrac><mrow><mi>Δθ</mi></mrow><mrow><mn>12</mn><mi>s</mi></mrow></mfrac>
-  <mspace width="2em"/>
+</math>
+<math display="block">
   <mi>L</mi><mo>=</mo><mi>ρ</mi><mo>·</mo><mfrac><mi>r</mi><mi>s</mi></mfrac>
 </math>
 <p><span class="c-gr">φ</span> is how far v leans away from a's pole. θ is which way it leans, round the pole. L is how long
@@ -81,11 +83,11 @@ v is; ρ is the length of one r.</p>
 <p>Pretend a's pole is the y axis. Then v is:</p>
 <math display="block">
   <msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mi>L</mi>
-  <mrow><mo>(</mo><mtable>
+  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
     <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>cos</mi><mi>θ</mi></mtd></mtr>
     <mtr><mtd><mi>cos</mi><mi>φ</mi></mtd></mtr>
     <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi></mtd></mtr>
-  </mtable><mo>)</mo></mrow>
+  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
 </math>
 <p>The second number is the height along the pole. The first and third are how far out, split by θ.</p>
 <p>One special case: when Δφ is more than half a turn and Δφ equals Δθ, the third number changes sign.</p>
@@ -94,7 +96,8 @@ v is; ρ is the length of one r.</p>
 <p>a's pole does not have to point straight up. a's ref says where it points, in twelfths of a turn:</p>
 <math display="block">
   <mi>α</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>φ</mi></msub>
-  <mspace width="2em"/>
+</math>
+<math display="block">
   <mi>β</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>θ</mi></msub>
 </math>
 <p>First v is turned round the y axis by β. Then the pole is tilted away from the scene's y axis, towards x, by α, and v
@@ -125,20 +128,25 @@ tilts with it. That gives v in the scene's axes:</p>
 </div>
 </div>
 <math display="block">
-  <mi>v</mi><mo>=</mo>
-  <mrow><mo>(</mo><mtable>
-    <mtr><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mi>sin</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
-    <mtr><mtd><mo>−</mo><mi>sin</mi><mi>α</mi></mtd><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
-    <mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr>
-  </mtable><mo>)</mo></mrow>
-  <mrow><mo>(</mo><mtable>
+  <mi>v</mi><mo>=</mo><msub><mi>T</mi><mi>α</mi></msub><msub><mi>T</mi><mi>β</mi></msub><msub><mi>v</mi><mi>a</mi></msub>
+</math>
+<math display="block">
+  <msub><mi>T</mi><mi>β</mi></msub><mo>=</mo>
+  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
     <mtr><mtd><mi>cos</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mi>sin</mi><mi>β</mi></mtd></mtr>
     <mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr>
     <mtr><mtd><mi>sin</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mi>cos</mi><mi>β</mi></mtd></mtr>
-  </mtable><mo>)</mo></mrow>
-  <msub><mi>v</mi><mi>a</mi></msub>
+  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
 </math>
-<p>The right-hand matrix turns by β round y. The left-hand one tilts by α. When a's ref is zero, nothing turns and
+<math display="block">
+  <msub><mi>T</mi><mi>α</mi></msub><mo>=</mo>
+  <mrow><mo stretchy="true" fence="true">(</mo><mtable>
+    <mtr><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mi>sin</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
+    <mtr><mtd><mo>−</mo><mi>sin</mi><mi>α</mi></mtd><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
+    <mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr>
+  </mtable><mo stretchy="true" fence="true">)</mo></mrow>
+</math>
+<p>T<sub>β</sub> turns v by β round y. T<sub>α</sub> then tilts it by α. When a's ref is zero, nothing turns and
 v = v<sub>a</sub>.</p>
 
 <h2>Step 4 · Start v at a <span class="tag g">global</span></h2>
@@ -177,9 +185,11 @@ axis, and which way round.</p>
 </div>
 <math display="block">
   <msub><mi>r</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow><msub><mi>c</mi><mi>r</mi></msub></mfrac>
-  <mspace width="2em"/>
+</math>
+<math display="block">
   <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mi>arccos</mi><mfrac><msub><mi>B</mi><mi>y</mi></msub><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow></mfrac>
-  <mspace width="2em"/>
+</math>
+<math display="block">
   <msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mi>atan2</mi><mo>(</mo><msub><mi>B</mi><mi>z</mi></msub><mo>,</mo><msub><mi>B</mi><mi>x</mi></msub><mo>)</mo>
 </math>
 <p>c<sub>r</sub> is the length of one r of a place. The two angles are saved counted in steps, t<sub>φ</sub> steps to a
