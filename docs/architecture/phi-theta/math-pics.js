@@ -8,6 +8,7 @@ const POLE = tilt([0, 2.6, 0], ALPHA);
 const A = [0.2, 2.0, -2.0];
 const B = add(A, V);
 const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
+const BOLD = ' font-weight="700"';
 const sub_ = (s) => `<tspan baseline-shift="sub" font-size="17">${s}</tspan>`;
 
 function aToB(s) {
@@ -16,22 +17,22 @@ function aToB(s) {
     .line(A, B, "va", "or", [18, 18])
     .node(A, "a")
     .node(B, "b")
-    .text(mid(O, A), "A", "t", -30, 8, GREY)
-    .text(mid(A, B), "v", "t", 4, 26, ORANGE);
+    .text(mid(O, A), "A", "t", -30, 8, GREY + BOLD)
+    .text(mid(A, B), "v", "t", 4, 26, ORANGE + BOLD);
 }
 
 const PICS = {
   problem: () =>
     aToB(scene().axes(O, 1.5))
-      .text(O, "scene origin", "s", -120, 6)
+      .text(O, "O", "t", -30, 8)
       .text(B, "where is b?", "s", 26, 6)
       .svg(900, 640),
 
   side: () =>
     scene()
-      .axes(O, 2, ["x", null, "z"])
+      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.6, 0], "pole")
-      .text([0, 2.6, 0], "a's pole", "s", 10, 0, GREEN)
+      .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
       .arc(O, Y, VA, 0.9, "φ")
       .text(mid(O, VA), "L", "t", 12, 10, ORANGE)
@@ -40,9 +41,9 @@ const PICS = {
 
   above: () =>
     scene({ el: 34 })
-      .axes(O, 2, ["x", null, "z"])
+      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.2, 0], "pole")
-      .text([0, 2.2, 0], "a's pole", "s", 10, 0, GREEN)
+      .text([0, 2.2, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
       .line(VA, flat(VA), "vA")
       .line(O, flat(VA), "vA")
@@ -52,11 +53,11 @@ const PICS = {
 
   before: () =>
     scene()
-      .axes(O, 2, ["x", null, "z"])
+      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.6, 0], "pole")
-      .text([0, 2.6, 0], "a's pole = y", "s", 10, 0, GREEN)
+      .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
-      .text(VA, `v${sub_("a")}`, "t", 8, 20, ORANGE)
+      .text(VA, `v${sub_("a")}`, "t", 8, 20, ORANGE + BOLD)
       .node(O, "a")
       .svg(440, 600),
 
@@ -64,19 +65,19 @@ const PICS = {
     scene()
       .axes(O, 2, ["x", "y", "z"])
       .line(O, POLE, "pole")
-      .text(POLE, "a's pole", "s", 10, 0, GREEN)
+      .text(POLE, `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .arc(O, Y, POLE, 1.2, "α")
       .line(O, V, "va", "or", [18, 0])
       .arc(O, POLE, V, 0.8, "φ")
-      .text(V, "v", "t", 8, 20, ORANGE)
+      .text(V, "v", "t", 8, 20, ORANGE + BOLD)
       .node(O, "a")
       .svg(440, 600),
 
   sum: () =>
     aToB(scene().axes(O, 1.5))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B = A + v", "t", 18, 4, BLUE)
-      .text(O, "scene origin", "s", -120, 6)
+      .text(mid(O, B), "B = A + v", "t", 18, 4, BLUE + BOLD)
+      .text(O, "O", "t", -30, 8)
       .svg(900, 640),
 
   save: () =>
@@ -94,14 +95,14 @@ const PICS = {
   draw: () =>
     aToB(scene().axes(O, 1.5))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B", "t", 12, 24, BLUE)
+      .text(mid(O, B), "B", "t", 12, 24, BLUE + BOLD)
       .dot([-2, -1.4, 0.6])
       .text([-2, -1.4, 0.6], "screen origin", "s", -40, 30)
       .line([-2, -1.4, 0.6], O, "vA", "gy", [6, 6])
       .dot(O)
-      .text(O, "C, the scene origin", "t", -205, 6)
-      .text(A, `D${sub_("a")} = C + A`, "t", -132, 8)
-      .text(B, `D${sub_("b")} = C + B`, "t", 26, 6)
+      .text(O, `<tspan font-weight="700">C</tspan>, where O is drawn`, "t", -225, 6)
+      .text(A, `D${sub_("a")} = C + A`, "t", -140, 8, BOLD)
+      .text(B, `D${sub_("b")} = C + B`, "t", 26, 6, BOLD)
       .svg(900, 640),
 
   next: () => {
@@ -110,13 +111,13 @@ const PICS = {
     const c = add(B, tilt(S(1.8, deg(70), deg(10)), ab));
     return aToB(scene().axes(O, 1.5))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B, the A of b→c", "t", 18, 4, BLUE)
+      .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 18, 4, BLUE)
       .line(B, bPole, "pole")
-      .text(bPole, "b's pole", "s", 10, 0, GREEN)
+      .text(bPole, `y${sub_("b")}, b's pole`, "s", 10, 0, GREEN)
       .line(B, c, "va", "or", [18, 18])
       .text(mid(B, c), "b→c", "t", 16, 14, ORANGE)
       .node(c, "c")
-      .text(O, "scene origin", "s", -120, 6)
+      .text(O, "O", "t", -30, 8)
       .svg(900, 640);
   },
 };
