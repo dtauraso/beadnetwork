@@ -24,9 +24,10 @@ body {
 }
 .tab.on { background: var(--blue); color: #fff; border-color: var(--blue); }
 .trow.sub { flex-basis: 100%; box-sizing: border-box; padding: 8px 10px; background: #e8f1ff;
-  border: 2px solid var(--blue); border-radius: 14px; position: relative; }
-.trow.sub::before { content: ""; position: absolute; left: var(--x, 40px); top: calc(-2px - var(--h, 14px)); width: 0;
-  height: var(--h, 14px); border-left: 3px solid var(--blue); transform: translateX(-1.5px); }
+  border: 2px solid var(--blue); border-radius: 14px; position: relative; margin: 6px 0 4px; }
+.trow.sub::before { content: ""; position: absolute; left: var(--x, 40px); top: -9px; width: 14px; height: 14px;
+  background: #e8f1ff; border: 2px solid var(--blue); border-right: 0; border-bottom: 0;
+  transform: translateX(-9px) rotate(45deg); }
 .trow.sub .tab { font-size: 14px; padding: 4px 11px; }
 .trow.sub .tab.on { background: #fff; color: var(--blue); border: 2px solid var(--blue); font-weight: 600; }
 main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 60px; }

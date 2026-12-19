@@ -21,10 +21,13 @@ function renderTabs() {
 }
 
 function stem() {
-  const sub = document.querySelector(".trow.sub"), on = document.querySelector(".trow:not(.sub) .tab.on");
+  const row = document.querySelector(".trow:not(.sub)"), sub = document.querySelector(".trow.sub");
+  const on = row.querySelector(":scope > .tab.on");
+  row.append(sub);
+  const line = [...row.querySelectorAll(":scope > .tab")].filter((t) => t.offsetTop === on.offsetTop).pop();
+  line.after(sub);
   const s = sub.getBoundingClientRect(), t = on.getBoundingClientRect();
   sub.style.setProperty("--x", `${t.left + t.width / 2 - s.left}px`);
-  sub.style.setProperty("--h", `${s.top - t.bottom}px`);
 }
 
 function stepTabs() {
