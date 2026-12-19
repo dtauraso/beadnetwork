@@ -28,28 +28,20 @@ const PICS = {
       .text(B, "where is b?", "s", 26, 6)
       .svg(900, 640),
 
-  side: () =>
-    scene()
-      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
+  link: () =>
+    scene({ el: 26 })
+      .axes(O, 2.2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
       .line(O, [0, 2.6, 0], "pole")
       .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
-      .arc(O, Y, VA, 0.9, "φ")
-      .text(mid(O, VA), "L", "t", 12, 10, ORANGE)
-      .node(O, "a")
-      .svg(440, 600),
-
-  above: () =>
-    scene({ el: 34 })
-      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
-      .line(O, [0, 2.2, 0], "pole")
-      .text([0, 2.2, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
-      .line(O, VA, "va", "or", [18, 0])
       .line(VA, flat(VA), "vA")
       .line(O, flat(VA), "vA")
-      .arc(O, X, flat(VA), 1, "θ")
+      .arc(O, Y, VA, 0.9, "φ")
+      .arc(O, X, flat(VA), 1.1, "θ")
+      .text(mid(O, VA), "L", "t", 14, 22, ORANGE)
+      .text(VA, "v", "t", 8, 20, ORANGE + BOLD)
       .node(O, "a")
-      .svg(440, 600),
+      .svg(700, 600),
 
   before: () =>
     scene()
