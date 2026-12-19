@@ -21,6 +21,7 @@
   border: 2px solid currentColor; }
 .col::before { left: 0; border-right: 0; }
 .col::after { right: 0; border-left: 0; }
+.col.tall > span { display: block; height: 2.7em; line-height: 2.7em; }
 @media (max-width: 640px) { .eq { font-size: 20px; } }
 </style>
 </head>
@@ -41,31 +42,26 @@ are global.</li>
 class="c-gr">a's pole</span>. The link measures <b>v</b> in a's local axes.</li>
 </ul>
 <p>An axis with no subscript is always global. Bold letters are arrows (vectors); italic letters are numbers.</p>
-<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once. An arrow is
-written as a column of its three parts, x at the top, then y, then z:</p>
-<div class="eq"><i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i>) = <i>L</i><span class="col"><span>sin <i>φ</i> cos <i>θ</i></span>
-<span>cos <i>φ</i></span><span>sin <i>φ</i> sin <i>θ</i></span></span></div>
-<p>An arrow L long, leaning φ from a y axis and facing θ round it, from that x axis towards that z axis. The y part is
-the height along y; the x and z parts are how far out, split by θ. S is used with the global axes in step 1 and with
-a's local axes in step 3.</p>
+<p>Each step is one formula. An arrow is written as a column of its three parts: x at the top, then y, then z.</p>
 
 <h2>Step 1 · Make a's place into a point <span class="tag g">global</span></h2>
-<p>a's place is three counts: r<sub>a</sub>, and Φ<sub>a</sub> and Θ<sub>a</sub>, a's two angles counted in steps
-(capital letters, to keep them apart from the angles φ<sub>a</sub> and θ<sub>a</sub>). t<sub>φ</sub> steps make a full
-turn of φ, and t<sub>θ</sub> steps a full turn of θ. c<sub>r</sub> is the length of one r of a place.</p>
-<div class="eq"><i>L</i><sub>a</sub> = <i>c</i><sub>r</sub> · <i>r</i><sub>a</sub></div>
-<div class="eq"><i>φ</i><sub>a</sub> = 360° · <span class="fr"><span><i>Φ</i><sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span></div>
-<div class="eq"><i>θ</i><sub>a</sub> = 360° · <span class="fr"><span><i>Θ</i><sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
-<div class="eq"><b>A</b> = <i>S</i>(<i>L</i><sub>a</sub>, <i>φ</i><sub>a</sub>, <i>θ</i><sub>a</sub>) = <i>L</i><sub>a</sub><span class="col">
+<p>a's place is three counts: r<sub>a</sub>, and Φ<sub>a</sub> and Θ<sub>a</sub>, a's two angles counted in steps.
+t<sub>φ</sub> steps make a full turn of φ, t<sub>θ</sub> steps a full turn of θ, and c<sub>r</sub> is the length of
+one r. So a is c<sub>r</sub> r<sub>a</sub> from O, leaning
+<span class="im"><i>φ</i><sub>a</sub> = 360° Φ<sub>a</sub> / <i>t</i><sub>φ</sub></span> from global y and facing
+<span class="im"><i>θ</i><sub>a</sub> = 360° Θ<sub>a</sub> / <i>t</i><sub>θ</sub></span> round it, from global x
+towards global z:</p>
+<div class="eq"><b>A</b> = <i>c</i><sub>r</sub> <i>r</i><sub>a</sub><span class="col">
 <span>sin <i>φ</i><sub>a</sub> cos <i>θ</i><sub>a</sub></span><span>cos <i>φ</i><sub>a</sub></span>
 <span>sin <i>φ</i><sub>a</sub> sin <i>θ</i><sub>a</sub></span></span></div>
+<p>The y part is the height along global y; the x and z parts are how far out, split by θ<sub>a</sub>.</p>
 
 <h2>Step 2 · Read the link <span class="tag l">local</span></h2>
 <p>The link is four counts: Δφ, Δθ, r and s. s is how finely a turn is divided: 12s steps make a full turn, and s is at
-least 1. ρ is the length of one r of a link.</p>
-<div class="eq"><i>L</i> = <i>ρ</i> · <span class="fr"><span><i>r</i></span><span><i>s</i></span></span></div>
-<div class="eq"><i>φ</i> = 360° · <span class="fr"><span>Δ<i>φ</i></span><span>12<i>s</i></span></span></div>
-<div class="eq"><i>θ</i> = 360° · <span class="fr"><span>Δ<i>θ</i></span><span>12<i>s</i></span></span></div>
+least 1. ρ is the length of one r of a link. The link gives <b>v</b>'s length and two angles:</p>
+<div class="eq">(<i>L</i>, <i>φ</i>, <i>θ</i>) = <span class="fr"><span><i>ρ r</i></span><span><i>s</i></span></span>,<span class="gap"></span>
+<span class="fr"><span>360° Δ<i>φ</i></span><span>12<i>s</i></span></span>,<span class="gap"></span>
+<span class="fr"><span>360° Δ<i>θ</i></span><span>12<i>s</i></span></span></div>
 <p>L is how long <b>v</b> is. φ is how far <b>v</b> leans from y<sub>a</sub>, a's pole. θ is which way it leans, round
 y<sub>a</sub>, from x<sub>a</sub> towards z<sub>a</sub>.</p>
 <div class="pics">
@@ -75,8 +71,8 @@ x<sub>a</sub> towards z<sub>a</sub>.</div></div>
 </div>
 
 <h2>Step 3 · Build v in a's local axes <span class="tag l">local</span></h2>
-<p>The same sum as step 1, used with a's local axes:</p>
-<div class="eq"><b>v</b><sub>a</sub> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i>) = <i>L</i><span class="col"><span>sin <i>φ</i> cos <i>θ</i></span>
+<p>The same formula as step 1, used with a's local axes:</p>
+<div class="eq"><b>v</b><sub>a</sub> = <i>L</i><span class="col"><span>sin <i>φ</i> cos <i>θ</i></span>
 <span>cos <i>φ</i></span><span>sin <i>φ</i> sin <i>θ</i></span></span></div>
 <p>Its three numbers are along x<sub>a</sub>, y<sub>a</sub>, z<sub>a</sub>. Read them as global x, y, z, and <b>v</b><sub>a</sub>
 is <b>v</b> as it would be if a's pole pointed along global y.</p>
@@ -84,21 +80,21 @@ is <b>v</b> as it would be if a's pole pointed along global y.</p>
 using −θ for θ.</p>
 
 <h2>Step 4 · Turn v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
-<p>a's pole does not have to point along global y. a's ref says where it points, in twelfths of a turn:</p>
-<div class="eq"><i>α</i> = 360° · <span class="fr"><span>ref<sub>φ</sub></span><span>12</span></span></div>
-<div class="eq"><i>β</i> = 360° · <span class="fr"><span>ref<sub>θ</sub></span><span>12</span></span></div>
-<p>Two turns of <b>v</b><sub>a</sub>, the same two kinds as φ and θ, both about global axes.</p>
-<p><b>Turn 1 · β round global y.</b> A turn in the x–z plane, the plane θ turns in, so it adds to θ:</p>
-<div class="eq"><b>u</b> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i> + <i>β</i>) = <i>L</i><span class="col">
-<span>sin <i>φ</i> cos(<i>θ</i> + <i>β</i>)</span><span>cos <i>φ</i></span>
+<p>a's pole does not have to point along global y. a's ref says where it points, in twelfths of a turn:
+<span class="im"><i>α</i> = 360° ref<sub>φ</sub> / 12</span> and <span class="im"><i>β</i> = 360° ref<sub>θ</sub> /
+12</span>. <b>v</b><sub>a</sub> takes two turns, the same two kinds as φ and θ, both about global axes:</p>
+<ul>
+<li><b>Turn 1 · β round global y.</b> A turn in the x–z plane, the plane θ turns in, so θ becomes θ + β.</li>
+<li><b>Turn 2 · α from global y towards global x.</b> A turn in the x–y plane, the plane φ leans in. a's pole
+y<sub>a</sub> leans α from global y, and the arrow turns with it: z stays, and x and y turn by α.</li>
+</ul>
+<div class="eq"><b>v</b> = <i>L</i><span class="col">
+<span>sin <i>φ</i> cos(<i>θ</i> + <i>β</i>) cos <i>α</i> + cos <i>φ</i> sin <i>α</i></span>
+<span>cos <i>φ</i> cos <i>α</i> − sin <i>φ</i> cos(<i>θ</i> + <i>β</i>) sin <i>α</i></span>
 <span>sin <i>φ</i> sin(<i>θ</i> + <i>β</i>)</span></span></div>
-<p><b>Turn 2 · α from global y towards global x.</b> A turn in the x–y plane, the plane φ leans in. a's pole y<sub>a</sub>
-leans α from global y, and <b>u</b> turns with it. z stays; x and y turn by α:</p>
-<div class="eq"><b>v</b> = <span class="col"><span><i>u</i><sub>x</sub> cos <i>α</i> + <i>u</i><sub>y</sub> sin <i>α</i></span>
-<span><i>u</i><sub>y</sub> cos <i>α</i> − <i>u</i><sub>x</sub> sin <i>α</i></span><span><i>u</i><sub>z</sub></span></span></div>
 <p>α turns in the same plane as φ, but the θ + β turn comes between them, so α adds to φ only when θ + β = 0, when
-<b>v</b> lies in the x–y plane: then <span class="im"><b>v</b> = <i>S</i>(<i>L</i>, <i>φ</i> + <i>α</i>, 0)</span>.
-In the pictures θ + β is not 0, so <b>v</b> leaves that plane.</p>
+<b>v</b> lies in the x–y plane and leans φ + α from global y. In the pictures θ + β is not 0, so <b>v</b> leaves that
+plane.</p>
 <div class="pics">
 <div class="pic" data-pic="before"><div class="cap">Before: <b>v</b><sub>a</sub>, with y<sub>a</sub> along global
 y.</div></div>
@@ -114,12 +110,12 @@ y.</div></div>
 <h2>Step 6 · Save b's place <span class="tag g">global</span></h2>
 <p>Step 1 run backwards: <b>B</b> is written as a place, the three counts step 1 reads, and the place goes into b's file.</p>
 <div class="pic" data-pic="save"><div class="cap">b's place is measured from O, along the global axes.</div></div>
-<div class="eq"><i>L</i><sub>b</sub> = |<b>B</b>|</div>
-<div class="eq"><i>φ</i><sub>b</sub> = arccos <span class="fr"><span><i>B</i><sub>y</sub></span><span><i>L</i><sub>b</sub></span></span></div>
-<div class="eq"><i>θ</i><sub>b</sub> = atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</div>
-<div class="eq"><i>r</i><sub>b</sub> = <span class="fr"><span><i>L</i><sub>b</sub></span><span><i>c</i><sub>r</sub></span></span>,<span class="gap"></span>
-<i>Φ</i><sub>b</sub> = <i>t</i><sub>φ</sub> · <span class="fr"><span><i>φ</i><sub>b</sub></span><span>360°</span></span>,<span class="gap"></span>
-<i>Θ</i><sub>b</sub> = <i>t</i><sub>θ</sub> · <span class="fr"><span><i>θ</i><sub>b</sub></span><span>360°</span></span></div>
+<div class="eq"><span class="col tall"><span><i>r</i><sub>b</sub></span><span>Φ<sub>b</sub></span><span>Θ<sub>b</sub></span></span>
+= <span class="col tall"><span><span class="fr"><span>|<b>B</b>|</span><span><i>c</i><sub>r</sub></span></span></span>
+<span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>360°</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
+<span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>360°</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
+<p>The arccos is φ<sub>b</sub>, how far <b>B</b> leans from global y, and the atan2 is θ<sub>b</sub>, which way it
+faces.</p>
 <p>The counts are not rounded to whole steps, so step 1 run on b's place gives <b>B</b> again.</p>
 <p>A place can go past the bottom of the sphere and up the other side, so every point can be written two ways: lean
 φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn facing the opposite way. b keeps the one whose θ is
@@ -127,10 +123,10 @@ closest to its θ before, so its counts do not jump. Both name the same point.</
 
 <h2>Step 7 · Draw a and b</h2>
 <p>Every point above is measured from O. On the screen O is drawn at <b>C</b>, the scene's centre, so the picture of step 5
-is drawn moved by <b>C</b>:</p>
-<div class="eq"><b>D</b><sub>a</sub> = <b>C</b> + <b>A</b></div>
-<div class="eq"><b>D</b><sub>b</sub> = <b>C</b> + <b>B</b> = <b>D</b><sub>a</sub> + <b>v</b></div>
-<p>The arrow of the link runs from <b>D</b><sub>a</sub> to <b>D</b><sub>b</sub>.</p>
+is drawn moved by <b>C</b>. a is drawn at <b>D</b><sub>a</sub> and b at <b>D</b><sub>b</sub>:</p>
+<div class="eq">(<b>D</b><sub>a</sub>, <b>D</b><sub>b</sub>) = (<b>C</b> + <b>A</b>, <b>C</b> + <b>B</b>)</div>
+<p>The arrow of the link runs from <b>D</b><sub>a</sub> to <b>D</b><sub>b</sub>, and is still <b>v</b>:
+<b>D</b><sub>b</sub> − <b>D</b><sub>a</sub> = <b>B</b> − <b>A</b> = <b>v</b>.</p>
 <div class="pic" data-pic="draw"><div class="cap">The step 5 picture, moved so O sits at <b>C</b>.</div></div>
 
 <h2>The next link</h2>
