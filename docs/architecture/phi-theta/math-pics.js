@@ -5,7 +5,7 @@ const PHI = deg(40), THETA = deg(35), ALPHA = deg(30), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
 const POLE = tilt([0, 2.6, 0], ALPHA);
-const A = [1.3, 0.5, 1.6];
+const A = [0.9, 1.4, 0.2];
 const B = add(A, V);
 const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
 const BOLD = ' font-weight="700"';
@@ -17,7 +17,7 @@ function aToB(s) {
     .line(A, B, "va", "or", [18, 18])
     .node(A, "a")
     .node(B, "b")
-    .text(mid(O, A), "A", "t", -8, 32, GREY + BOLD)
+    .text(mid(O, A), "A", "t", -36, -22, GREY + BOLD)
     .text(mid(A, B), "v", "t", 4, 26, ORANGE + BOLD);
 }
 
@@ -68,7 +68,7 @@ const PICS = {
   sum: () =>
     aToB(scene().axes(O, 0.9))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B = A + v", "t", -70, -16, BLUE + BOLD)
+      .text(mid(O, B), "B = A + v", "t", 22, 26, BLUE + BOLD)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400),
 
@@ -79,7 +79,7 @@ const PICS = {
       .line(B, flat(B), "vA")
       .line(O, flat(B), "vA")
       .arc(O, Y, B, 0.75).text(arcPoints(O, Y, B, 0.75)[0], `φ${sub_("b")}`, "t", -44, 30)
-      .arc(O, X, flat(B), 1.1, `θ${sub_("b")}`)
+      .arc(O, X, flat(B), 1.7, `θ${sub_("b")}`)
       .text(mid(O, B), "|B|", "t", -20, -16, BLUE)
       .node(B, "b")
       .svg(420, 360),
@@ -87,13 +87,13 @@ const PICS = {
   draw: () =>
     aToB(scene().axes(O, 0.9))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), "B", "t", -10, -14, BLUE + BOLD)
+      .text(mid(O, B), "B", "t", 18, 24, BLUE + BOLD)
       .dot([-1.4, 0, 0.8])
       .text([-1.4, 0, 0.8], "screen origin", "s", -60, 34)
       .line([-1.4, 0, 0.8], O, "vA", "gy", [6, 6])
       .dot(O)
       .text(O, `<tspan font-weight="700">C</tspan>, where O is drawn`, "t", -240, -10)
-      .text(A, `D${sub_("a")} = C + A`, "t", -40, 46, BOLD)
+      .text(A, `D${sub_("a")} = C + A`, "t", -160, -16, BOLD)
       .text(B, `D${sub_("b")} = C + B`, "t", 26, 6, BOLD)
       .svg(540, 400),
 
@@ -103,7 +103,7 @@ const PICS = {
     const c = add(B, tilt(S(1.8, deg(70), deg(10)), ab));
     return aToB(scene().axes(O, 0.9))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", -150, -22, BLUE)
+      .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 22, 28, BLUE)
       .line(B, bPole, "pole")
       .text(bPole, `y${sub_("b")}, b's pole`, "s", 10, 0, GREEN)
       .line(B, c, "va", "or", [18, 18])
