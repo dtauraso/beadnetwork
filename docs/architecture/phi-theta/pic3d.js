@@ -23,9 +23,8 @@ function camera(pts, az, el, k) {
   const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i])));
   const hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
   const centre = mid(lo, hi);
-  const size = Math.hypot(...sub(hi, lo)) || 1;
   const dir = [sin(deg(az)) * cos(deg(el)), sin(deg(el)), cos(deg(az)) * cos(deg(el))];
-  const eye = add(centre, mul(dir, size * k));
+  const eye = add(centre, mul(dir, k));
   const f = unit(sub(centre, eye));
   const r = unit(cross(f, [0, 1, 0]));
   const u = cross(r, f);
@@ -36,7 +35,9 @@ function camera(pts, az, el, k) {
   };
 }
 
-function scene({ az = -40, el = 22, k = 3.2 } = {}) {
+const DIST = 11, PX = 1100;
+
+function scene({ az = -40, el = 22, k = DIST } = {}) {
   const items = [];
   const pts = [];
   const s = {
@@ -89,9 +90,7 @@ function render(items, cam, pts, w, h) {
   const pr = pts.map(cam);
   const xs = pr.map((p) => p[0]), ys = pr.map((p) => p[1]), zs = pr.map((p) => p[2]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const m = 30;
-  const sc = Math.min((w - 2 * m) / (x1 - x0 || 1), (h - 2 * m) / (y1 - y0 || 1));
-  const ox = (w - sc * (x1 - x0)) / 2, oy = (h - sc * (y1 - y0)) / 2;
+  const sc = PX, ox = 0, oy = 0;
   const zm = zs.reduce((a, b) => a + b, 0) / zs.length;
   const at = (p) => {
     const c = cam(p);

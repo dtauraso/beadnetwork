@@ -4,7 +4,7 @@ const O = [0, 0, 0], X = [1, 0, 0], Y = [0, 1, 0];
 const PHI = deg(62), THETA = deg(34), ALPHA = deg(18), LEN = 2;
 const VA = S(LEN, PHI, THETA);
 const V = tilt(VA, ALPHA);
-const POLE = tilt([0, 2.6, 0], ALPHA);
+const POLE = tilt([0, 2.3, 0], ALPHA);
 const A = [0.35, 1.5, 0.6];
 const B = add(A, V);
 const GREY = 'fill="#6e6e73"', ORANGE = 'style="fill:#c77700"', BLUE = 'style="fill:#007aff"', GREEN = 'style="fill:#2f9e44"';
@@ -40,9 +40,9 @@ const PICS = {
   link: () => {
     const w = S(LEN, deg(50), deg(58));
     return scene({ el: 34, az: -70 })
-      .axes(O, 2.2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
-      .line(O, [0, 2.6, 0], "pole")
-      .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
+      .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
+      .line(O, [0, 2.3, 0], "pole")
+      .text([0, 2.3, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, w, "va", "or", [18, 0])
       .line(w, flat(w), "vA")
       .line(O, flat(w), "vA")
@@ -57,8 +57,8 @@ const PICS = {
   before: () =>
     scene()
       .axes(O, 2, [`x${sub_("a")}`, null, `z${sub_("a")}`])
-      .line(O, [0, 2.6, 0], "pole")
-      .text([0, 2.6, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
+      .line(O, [0, 2.3, 0], "pole")
+      .text([0, 2.3, 0], `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
       .line(O, VA, "va", "or", [18, 0])
       .text(VA, `v${sub_("a")}`, "t", 6, -14, ORANGE + BOLD)
       .node(O, "a")
@@ -77,7 +77,7 @@ const PICS = {
       .svg(280, 380),
 
   sum: () =>
-    aToB(scene().axes(O, 1.9))
+    aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
       .text(B, "B = A + v", "t", -10, 62, BLUE + BOLD)
       .text(O, "O", "t", -30, 8)
@@ -85,7 +85,7 @@ const PICS = {
 
   save: () =>
     scene()
-      .axes(O, 1.8)
+      .axes(O, 2)
       .line(O, B, "vB", "bl", [0, 18])
       .line(B, flat(B), "vA")
       .line(O, flat(B), "vA")
@@ -96,7 +96,7 @@ const PICS = {
       .svg(420, 360),
 
   draw: () =>
-    aToB(scene().axes(O, 1.9))
+    aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), "B", "t", -30, -16, BLUE + BOLD)
       .dot([-1.5, 0.2, -0.6])
@@ -110,11 +110,11 @@ const PICS = {
 
   next: () => {
     const ab = deg(-25);
-    const bPole = add(B, tilt([0, 1.8, 0], ab));
-    const c = add(B, tilt(S(1.8, deg(70), deg(10)), ab));
-    return aToB(scene().axes(O, 1.9))
+    const bPole = add(B, tilt([0, 1.2, 0], ab));
+    const c = add(B, tilt(S(1.3, deg(60), deg(10)), ab));
+    return aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
-      .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 40, 44, BLUE)
+      .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 30, 64, BLUE)
       .line(B, bPole, "pole")
       .text(bPole, `y${sub_("b")}, b's pole`, "s", -120, 0, GREEN)
       .line(B, c, "va", "or", [18, 18])
