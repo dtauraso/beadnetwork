@@ -22,10 +22,3 @@ svg .ghost { fill: #fff; stroke: #8e8e93; stroke-width: 2.5; stroke-dasharray: 5
 .flow span { padding: 6px 12px; border: 1px solid var(--sep); border-radius: 10px; background: #f7f7fa; }
 .flow em { font-style: normal; font-size: 13px; color: var(--label2); display: flex; align-items: center; gap: 6px; padding-left: 26px; }
 .flow em::before { content: "↓"; font-size: 20px; line-height: 1.2; color: var(--label); }
-.copies { border-collapse: collapse; font-size: 18px; margin: 6px auto 14px; border-radius: 0; }
-.copies th, .copies td { background: none; border: 0; border-bottom: 1px solid var(--sep); text-transform: none; letter-spacing: 0; color: var(--label); overflow-wrap: normal; padding: 8px 14px; }
-.copies thead th { white-space: nowrap; font-size: 16px; font-weight: 700; color: var(--label2); text-align: center; }
-.copies thead th:first-child { text-align: left; color: var(--label); width: 120px; }
-.copies tbody th { font-size: 16px; font-weight: 400; color: var(--label2); }
-.copies td { text-align: center; width: 120px; }
-.copies td.old { color: #c77700; font-weight: 700; }
