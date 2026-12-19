@@ -17,3 +17,8 @@ svg .arc { stroke: #1c1c1e; stroke-width: 2; fill: none; }
 svg .node { fill: #fff; stroke: #1c1c1e; stroke-width: 2.5; }
 .c-or { color: #c77700; font-weight: 600; }
 .c-gr { color: #2f9e44; font-weight: 600; }
+svg .ghost { fill: #fff; stroke: #8e8e93; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; font-size: 18px; }
+.flow span { padding: 6px 12px; border: 1px solid var(--sep); border-radius: 10px; background: #f7f7fa; }
+.flow em { font-style: normal; font-size: 13px; color: var(--label2); text-align: center; min-width: 34px; }
+.flow em::before { content: "→"; display: block; font-size: 20px; line-height: 1; color: var(--label); }
