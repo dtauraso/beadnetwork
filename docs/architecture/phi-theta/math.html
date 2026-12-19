@@ -4,120 +4,216 @@
 <meta charset="utf-8">
 <title>φ, θ · The maths of a→b</title>
 <link rel="stylesheet" href="style.css">
+<style>
+main { max-width: 980px; }
+p { max-width: 760px; }
+math { font-size: 24px; }
+math[display="block"] { margin: 18px 0 18px 24px; }
+.pic { background: #fff; border: 1px solid var(--sep); border-radius: 16px; padding: 18px; margin: 16px 0; }
+.pics { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
+.pics .pic { flex: 1 1 380px; margin: 0; }
+.pic svg { display: block; width: 100%; height: auto; }
+.cap { font-size: 16px; color: var(--label2); margin-top: 8px; }
+svg .t { font-size: 24px; fill: #1c1c1e; }
+svg .s { font-size: 20px; fill: #6e6e73; }
+svg .ax { stroke: #c7c7cc; stroke-width: 2; fill: none; }
+svg .pole { stroke: #2f9e44; stroke-width: 3; stroke-dasharray: 9 7; fill: none; }
+svg .va { stroke: #e08a00; stroke-width: 4; fill: none; }
+svg .vA { stroke: #8e8e93; stroke-width: 3; stroke-dasharray: 8 6; fill: none; }
+svg .vB { stroke: #007aff; stroke-width: 4; fill: none; }
+svg .arc { stroke: #1c1c1e; stroke-width: 2; fill: none; }
+svg .node { fill: #fff; stroke: #1c1c1e; stroke-width: 2.5; }
+.c-or { color: #c77700; font-weight: 600; }
+.c-bl { color: #007aff; font-weight: 600; }
+.c-gr { color: #2f9e44; font-weight: 600; }
+</style>
 </head>
 <body>
 <div id="tabs"></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="h-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08a00"/></marker>
+    <marker id="h-bl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#007aff"/></marker>
+    <marker id="h-gy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8e8e93"/></marker>
+    <marker id="h-ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c7c7cc"/></marker>
+  </defs>
+</svg>
 <main>
 <h1>The maths of a→b</h1>
-<p class="lead">The link a→b gives b's position relative to a. These five steps turn it into b's place in the scene.</p>
+<p class="lead">How b's position is worked out from a's position and the link a→b.</p>
 
-<h2>Two frames</h2>
-<table>
-<tr><th></th><th>Scene frame <span class="tag g">global</span></th><th>a's frame <span class="tag l">local</span></th></tr>
-<tr><td>origin</td><td>the scene's origin</td><td>a's centre</td></tr>
-<tr><td>up (φ = 0)</td><td>the scene's +y</td><td>a's pole</td></tr>
-</table>
-<p>a's ref sets which way a's pole points. a's place sets where a's centre is. Both are given in the scene frame.</p>
+<h2>The problem</h2>
+<p>We know where a is. The link says how to get from a to b. We want where b is.</p>
+<div class="pic">
+<svg viewBox="0 0 900 420">
+  <path class="ax" d="M100,370 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,370 V40" marker-end="url(#h-ax)"/>
+  <text class="s" x="866" y="377">x</text><text class="s" x="92" y="30">y</text>
+  <text class="s" x="60" y="398">scene origin</text>
+  <path class="vA" d="M100,370 L286,258" marker-end="url(#h-gy)"/>
+  <path class="va" d="M314,240 L596,138" marker-end="url(#h-or)"/>
+  <circle class="node" cx="300" cy="250" r="16"/><text class="t" x="293" y="258">a</text>
+  <circle class="node" cx="620" cy="130" r="16"/><text class="t" x="613" y="138">b</text>
+  <text class="t" x="150" y="290" fill="#6e6e73">A</text>
+  <text class="t" x="430" y="170" style="fill:#c77700">v</text>
+  <text class="s" x="645" y="120">where is b?</text>
+</svg>
+<div class="cap"><b>A</b> is a's position in the scene. <span class="c-or">v</span>, the arrow from a to b, comes from the link.</div>
+</div>
+<p>The link measures v from a, along a's own pole. That is <b>local</b>. A and the answer are measured from the scene's
+origin, along the scene's y axis. That is <b>global</b>. So the work is: build v locally, turn it into global, add it to A.</p>
 
-<h2>Four vectors</h2>
-<table>
-<tr><th>Vector</th><th>Is</th><th>Frame</th></tr>
-<tr><td>v_a</td><td>the arrow a → b</td><td><span class="tag l">local</span></td></tr>
-<tr><td>v</td><td>the same arrow</td><td><span class="tag g">global</span></td></tr>
-<tr><td>A</td><td>the point at a's centre</td><td><span class="tag g">global</span></td></tr>
-<tr><td>p</td><td>the point at b's centre</td><td><span class="tag g">global</span></td></tr>
-</table>
+<h2>Step 1 · Read the link <span class="tag l">local</span></h2>
+<p>The link is four whole numbers: Δφ, Δθ, r and s. s is how finely a turn is divided: a full turn is 12 s, and s is at least 1.</p>
+<math display="block">
+  <mi>φ</mi><mo>=</mo><mn>360°</mn><mo>·</mo><mfrac><mrow><mi>Δφ</mi></mrow><mrow><mn>12</mn><mi>s</mi></mrow></mfrac>
+  <mspace width="2em"/>
+  <mi>θ</mi><mo>=</mo><mn>360°</mn><mo>·</mo><mfrac><mrow><mi>Δθ</mi></mrow><mrow><mn>12</mn><mi>s</mi></mrow></mfrac>
+  <mspace width="2em"/>
+  <mi>L</mi><mo>=</mo><mi>ρ</mi><mo>·</mo><mfrac><mi>r</mi><mi>s</mi></mfrac>
+</math>
+<p><span class="c-gr">φ</span> is how far v leans away from a's pole. θ is which way it leans, round the pole. L is how long
+v is; ρ is the length of one r.</p>
+<div class="pics">
+<div class="pic">
+<svg viewBox="0 0 440 380">
+  <path class="pole" d="M120,320 V50"/><text class="s" x="132" y="64" style="fill:#2f9e44">a's pole</text>
+  <path class="va" d="M120,320 L280,186" marker-end="url(#h-or)"/>
+  <path class="arc" d="M120,240 A80,80 0 0,1 181.3,268.6"/>
+  <text class="t" x="142" y="225">φ</text>
+  <text class="t" x="220" y="280" style="fill:#c77700">L</text>
+  <circle class="node" cx="120" cy="320" r="16"/><text class="t" x="113" y="328">a</text>
+</svg>
+<div class="cap">From the side: v leans φ away from a's pole.</div>
+</div>
+<div class="pic">
+<svg viewBox="0 0 440 380">
+  <path class="ax" d="M200,190 H410" marker-end="url(#h-ax)"/><text class="s" x="414" y="197">x</text>
+  <path class="ax" d="M200,190 V360" marker-end="url(#h-ax)"/><text class="s" x="210" y="368">z</text>
+  <path class="va" d="M200,190 L322,292" marker-end="url(#h-or)"/>
+  <path class="arc" d="M270,190 A70,70 0 0,1 253.6,235"/>
+  <text class="t" x="280" y="230">θ</text>
+  <circle class="node" cx="200" cy="190" r="16"/><text class="t" x="193" y="198">a</text>
+  <text class="s" x="60" y="150">pole points at you</text>
+</svg>
+<div class="cap">From above, looking down a's pole: θ is measured from x towards z.</div>
+</div>
+</div>
 
-<div class="fig"><div id="d"></div></div>
+<h2>Step 2 · Build v as if a's pole pointed straight up <span class="tag l">local</span></h2>
+<p>Pretend a's pole is the y axis. Then v is:</p>
+<math display="block">
+  <msub><mi>v</mi><mi>a</mi></msub><mo>=</mo><mi>L</mi>
+  <mrow><mo>(</mo><mtable>
+    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>cos</mi><mi>θ</mi></mtd></mtr>
+    <mtr><mtd><mi>cos</mi><mi>φ</mi></mtd></mtr>
+    <mtr><mtd><mi>sin</mi><mi>φ</mi><mspace width="0.2em"/><mi>sin</mi><mi>θ</mi></mtd></mtr>
+  </mtable><mo>)</mo></mrow>
+</math>
+<p>The second number is the height along the pole. The first and third are how far out, split by θ.</p>
+<p>One special case: when Δφ is more than half a turn and Δφ equals Δθ, the third number changes sign.</p>
 
-<h2>1. Angles and length <span class="tag l">local</span></h2>
-<p>The link is four whole numbers: Δφ, Δθ, r, s. A full turn is 12·s ticks (s′ = max(1, s)). ρ is the length of one r of
-a link.</p>
-<pre>φ = 360° · Δφ / (12·s′)        down from a's pole
-θ = 360° · Δθ / (12·s′)        round a's pole
-L = ρ · r / s′                 distance from a</pre>
+<h2>Step 3 · Tilt v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
+<p>a's pole does not have to point straight up. a's ref says where it points, in twelfths of a turn:</p>
+<math display="block">
+  <mi>α</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>φ</mi></msub>
+  <mspace width="2em"/>
+  <mi>β</mi><mo>=</mo><mn>30°</mn><mo>·</mo><msub><mi>ref</mi><mi>θ</mi></msub>
+</math>
+<p>First v is turned round the y axis by β. Then the pole is tilted away from the scene's y axis, towards x, by α, and v
+tilts with it. That gives v in the scene's axes:</p>
+<div class="pics">
+<div class="pic">
+<svg viewBox="0 0 440 380">
+  <path class="pole" d="M120,330 V50"/><text class="s" x="132" y="64" style="fill:#2f9e44">a's pole = y</text>
+  <path class="va" d="M120,330 L280,196" marker-end="url(#h-or)"/>
+  <circle class="node" cx="120" cy="330" r="16"/><text class="t" x="113" y="338">a</text>
+  <text class="t" x="220" y="290" style="fill:#c77700">v<tspan baseline-shift="sub" font-size="17">a</tspan></text>
+</svg>
+<div class="cap">Before: built with the pole straight up.</div>
+</div>
+<div class="pic">
+<svg viewBox="0 0 440 380">
+  <path class="ax" d="M120,330 V50"/><text class="s" x="80" y="40">scene y</text>
+  <path class="pole" d="M120,330 L255,96"/><text class="s" x="230" y="80" style="fill:#2f9e44">a's pole</text>
+  <path class="arc" d="M120,240 A90,90 0 0,1 165,252"/>
+  <text class="t" x="132" y="226">α</text>
+  <path class="va" d="M120,330 L326,294" marker-end="url(#h-or)"/>
+  <circle class="node" cx="120" cy="330" r="16"/><text class="t" x="113" y="338">a</text>
+  <path class="arc" d="M175,234.7 A110,110 0 0,1 228.3,310.9"/>
+  <text class="t" x="214" y="262">φ</text>
+  <text class="t" x="300" y="284" style="fill:#c77700">v</text>
+</svg>
+<div class="cap">After: the pole is tilted by α, and v tilts with it. v still leans φ from the pole.</div>
+</div>
+</div>
+<math display="block">
+  <mi>v</mi><mo>=</mo>
+  <mrow><mo>(</mo><mtable>
+    <mtr><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mi>sin</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
+    <mtr><mtd><mo>−</mo><mi>sin</mi><mi>α</mi></mtd><mtd><mi>cos</mi><mi>α</mi></mtd><mtd><mn>0</mn></mtd></mtr>
+    <mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr>
+  </mtable><mo>)</mo></mrow>
+  <mrow><mo>(</mo><mtable>
+    <mtr><mtd><mi>cos</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mi>sin</mi><mi>β</mi></mtd></mtr>
+    <mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr>
+    <mtr><mtd><mi>sin</mi><mi>β</mi></mtd><mtd><mn>0</mn></mtd><mtd><mi>cos</mi><mi>β</mi></mtd></mtr>
+  </mtable><mo>)</mo></mrow>
+  <msub><mi>v</mi><mi>a</mi></msub>
+</math>
+<p>The right-hand matrix turns by β round y. The left-hand one tilts by α. When a's ref is zero, nothing turns and
+v = v<sub>a</sub>.</p>
 
-<h2>2. The arrow in a's frame <span class="tag l">local</span></h2>
-<pre>v_a = ( L·sin φ·cos θ,  L·cos φ,  L·sin φ·sin θ )</pre>
-<p>Exception: if Δφ is past half a turn and Δφ = Δθ, the z of v_a is negated.</p>
+<h2>Step 4 · Start v at a <span class="tag g">global</span></h2>
+<div class="pic">
+<svg viewBox="0 0 900 400">
+  <path class="ax" d="M100,360 H860" marker-end="url(#h-ax)"/><path class="ax" d="M100,360 V40" marker-end="url(#h-ax)"/>
+  <text class="s" x="866" y="367">x</text><text class="s" x="92" y="30">y</text>
+  <path class="vA" d="M100,360 L286,248" marker-end="url(#h-gy)"/>
+  <path class="va" d="M314,230 L596,128" marker-end="url(#h-or)"/>
+  <path class="vB" d="M100,360 L598,132" marker-end="url(#h-bl)"/>
+  <circle class="node" cx="300" cy="240" r="16"/><text class="t" x="293" y="248">a</text>
+  <circle class="node" cx="620" cy="120" r="16"/><text class="t" x="613" y="128">b</text>
+  <text class="t" x="170" y="270" fill="#6e6e73">A</text>
+  <text class="t" x="440" y="160" style="fill:#c77700">v</text>
+  <text class="t" x="440" y="300" style="fill:#007aff">B = A + v</text>
+</svg>
+<div class="cap">b's position is a's position plus the arrow.</div>
+</div>
+<math display="block"><mi>B</mi><mo>=</mo><mi>A</mi><mo>+</mo><mi>v</mi></math>
+<p>A is a's saved place made into a point, the same way as step 2 but from the scene's origin and the scene's y axis.</p>
 
-<h2>3. Turn into the scene's axes <span class="tag l">local</span> → <span class="tag g">global</span></h2>
-<p>Rotate v_a by a's ref: spin round y by β, then tilt round z by α.</p>
-<pre>β = 360° · ref.θ / 12          α = 360° · ref.φ / 12
+<h2>Step 5 · Save b's place <span class="tag g">global</span></h2>
+<p>b's place is saved as three numbers, like a's: how far from the scene's origin, how far it leans from the scene's y
+axis, and which way round.</p>
+<div class="pic">
+<svg viewBox="0 0 700 380">
+  <path class="ax" d="M100,340 H660" marker-end="url(#h-ax)"/><path class="ax" d="M100,340 V30" marker-end="url(#h-ax)"/>
+  <text class="s" x="666" y="347">x</text><text class="s" x="92" y="20">y</text>
+  <path class="vB" d="M100,340 L404,131" marker-end="url(#h-bl)"/>
+  <path class="arc" d="M100,250 A90,90 0 0,1 174,289"/>
+  <text class="t" x="118" y="236">φ<tspan baseline-shift="sub" font-size="17">b</tspan></text>
+  <text class="t" x="270" y="270" style="fill:#007aff">|B|</text>
+  <circle class="node" cx="420" cy="120" r="16"/><text class="t" x="413" y="128">b</text>
+</svg>
+<div class="cap">b's place is measured from the scene's origin.</div>
+</div>
+<math display="block">
+  <msub><mi>r</mi><mi>b</mi></msub><mo>=</mo><mfrac><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow><msub><mi>c</mi><mi>r</mi></msub></mfrac>
+  <mspace width="2em"/>
+  <msub><mi>φ</mi><mi>b</mi></msub><mo>=</mo><mi>arccos</mi><mfrac><msub><mi>B</mi><mi>y</mi></msub><mrow><mo>|</mo><mi>B</mi><mo>|</mo></mrow></mfrac>
+  <mspace width="2em"/>
+  <msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mi>atan2</mi><mo>(</mo><msub><mi>B</mi><mi>z</mi></msub><mo>,</mo><msub><mi>B</mi><mi>x</mi></msub><mo>)</mo>
+</math>
+<p>c<sub>r</sub> is the length of one r of a place. The two angles are saved counted in steps, t<sub>φ</sub> steps to a
+full turn of φ and t<sub>θ</sub> to a full turn of θ.</p>
+<p>A place can go past the bottom of the sphere and up the other side, so every point can be written two ways: lean
+φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn facing the opposite way. b keeps the one whose θ is
+closest to its θ before, so its numbers do not jump.</p>
 
-x′ = x·cos β − z·sin β         z′ = x·sin β + z·cos β
-x″ = x′·cos α + y·sin α        y″ = y·cos α − x′·sin α
-
-v = ( x″, y″, z′ )</pre>
-<p>If a's ref is 0, 0, then v = v_a.</p>
-
-<h2>4. Start at a's centre <span class="tag g">global</span></h2>
-<pre>A = a's place as x, y, z
-p = A + v</pre>
-
-<h2>5. b's place <span class="tag g">global</span></h2>
-<p>Write p as indices, the same kind as a's place. c_r is the length of one r of a place; t_φ and t_θ are the indices in a
-full turn.</p>
-<pre>r = |p| / c_r
-φ = acos(y / |p|) · t_φ / 360°
-θ = atan2(z, x) · t_θ / 360°       (+ t_θ if negative)</pre>
-<p>Every point has a second way to be written, over the pole: (t_φ − φ, θ + t_θ/2, r). b keeps the one whose θ is
-closer to its θ before, so its numbers do not jump when it passes a pole.</p>
-
-<h2>In a chain</h2>
-<p>In 1→2→3, the link 2→3 uses node 2's frame: node 2's centre and node 2's ref. Node 2's ref is its own; it does not
-turn with 1→2.</p>
-
-<h2>In the code</h2>
-<table>
-<tr><th>Step</th><th>Function</th><th>File</th></tr>
-<tr><td>all</td><td><code>Pair.placeB</code></td><td><code>Node/Pairs/Pair.swift</code></td></tr>
-<tr><td>1</td><td><code>Sum.drawn</code></td><td><code>Node/Link/Link.swift</code></td></tr>
-<tr><td>2</td><td><code>Frame.vec</code>, <code>Link.cart</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
-<tr><td>3</td><td><code>Turn.rotate</code></td><td><code>Node/Link/Turn.swift</code></td></tr>
-<tr><td>4</td><td><code>Frame.at</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
-<tr><td>5</td><td><code>Frame.gridNear</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
-</table>
+<h2>The next link</h2>
+<p>For b→c, the same five steps run from b: b's position and b's own pole. b's pole comes from b's ref. Changing the link
+a→b moves b, and c moves with it, but b's pole stays where it was.</p>
 </main>
 <script src="tabs.js"></script>
-<script src="diagram.js"></script>
-<script>
-const X = 250, W = 620, GX = 220, GW = 680;
-const bands = [
-  ["Local", [
-    ["the link", "Δφ · Δθ · r · s"],
-    ["1 · angles and length", "φ, θ, L"],
-    ["2 · v_a", "the arrow a → b, a's frame"],
-  ]],
-  ["Local → global", [
-    ["3 · turn", "v = v_a rotated by a's ref"],
-  ]],
-  ["Global", [
-    ["4 · start at a", "p = A + v"],
-    ["5 · b's place", "p as indices"],
-  ]],
-];
-const boxes = {}, arrows = [], groups = [], ys = [];
-let y = 0, prev = null;
-bands.forEach(([label, rows]) => {
-  const top = y;
-  y += 58;
-  rows.forEach(([t, s]) => {
-    const h = bh(s);
-    boxes["r" + ys.length] = [X, y, W, h, t, s, "plain"];
-    if (prev !== null) arrows.push({ p: [[X + W / 2, prev], [X + W / 2, y]] });
-    ys.push([y, h]);
-    prev = y + h;
-    y += h + 44;
-  });
-  groups.push([GX, top, GW, y - 22 - top, label]);
-  y += 18;
-});
-const [y3, h3] = ys[3], [y4, h4] = ys[4];
-boxes.a = [0, y3, 180, y4 + h4 - y3, "a", "ref\nplace", "state"];
-arrows.push({ p: [[180, y3 + h3 / 2], [X, y3 + h3 / 2]], t: "ref", ly: -10 });
-arrows.push({ p: [[180, y4 + h4 / 2], [X, y4 + h4 / 2]], t: "place", ly: -10 });
-diagram("d", { boxes, arrows, groups });
-</script>
 </body>
 </html>
