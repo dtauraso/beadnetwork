@@ -4,7 +4,7 @@ public typealias LinkSpace = Link
 
 public enum Link {
     public typealias Vec3 = Vectors.Vec3
-    public typealias Place = polarindex.Place
+    public typealias PolarCounts = polarindex.PolarCounts
 
     public static let turnTicks = 12
 
@@ -24,23 +24,23 @@ public enum Link {
         var cellPhi: Double { 2 * .pi / Double(tphi) }
         var cellTheta: Double { 2 * .pi / Double(ttheta) }
 
-        public func at(_ i: Place) -> Vec3 {
+        public func at(_ i: PolarCounts) -> Vec3 {
             LinkSpace.cart(i.r * cr, i.phi * cellPhi, i.theta * cellTheta)
         }
 
-        public func indexOf(_ p: Vec3) -> Place {
+        public func indexOf(_ p: Vec3) -> PolarCounts {
             let r = p.length()
             if r < 1e-9 {
-                return Place()
+                return PolarCounts()
             }
-            return Place(
+            return PolarCounts(
                 phi: acos(max(-1, min(1, p.y / r))) / cellPhi,
                 theta: atan2(p.z, p.x) / cellTheta,
                 r: r / cr
             )
         }
 
-        public func gridAt(_ p: Vec3) -> Place {
+        public func gridAt(_ p: Vec3) -> PolarCounts {
             var j = indexOf(p)
             if j.theta < -1e-9 {
                 j.theta += Double(ttheta)
@@ -50,18 +50,18 @@ public enum Link {
             return j
         }
 
-        public func gridNear(_ p: Vec3, _ was: Place) -> Place {
+        public func gridNear(_ p: Vec3, _ was: PolarCounts) -> PolarCounts {
             let j = gridAt(p)
             let n = p.length()
             if n >= 1e-9 && hypot(p.x, p.z) < 1e-9 * n {
-                return Place(phi: j.phi, theta: was.theta, r: j.r)
+                return PolarCounts(phi: j.phi, theta: was.theta, r: j.r)
             }
             let tt = Double(ttheta)
             func gap(_ a: Double) -> Double {
                 let d = fmod(fmod(a - was.theta, tt) + tt, tt)
                 return min(d, tt - d)
             }
-            let o = Place(phi: Double(tphi) - j.phi, theta: fmod(j.theta + tt / 2, tt), r: j.r)
+            let o = PolarCounts(phi: Double(tphi) - j.phi, theta: fmod(j.theta + tt / 2, tt), r: j.r)
             if gap(o.theta) < gap(j.theta) - 1e-9 {
                 return o
             }

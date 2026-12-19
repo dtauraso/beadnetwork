@@ -61,7 +61,7 @@ Object.assign(PICS, {
       .svg(540, 400);
   },
 
-  place: () =>
+  polar: () =>
     scene()
       .axes(O, 2)
       .line(O, A, "vA", "gy", [0, 18])
@@ -176,9 +176,9 @@ Object.assign(PICS, {
   },
 
   copies: () =>
-    [["a→b changes", [["b's saved place", "b₀", "b₁"], ["a→b's copy of b", "b₀", "b₁"], ["b→c's copy of b", "b₀", "!b₀"], ["c", "c₀", "c₀"]]],
-      ["then b→c changes", [["b's saved place", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "!b₀"], ["c", "c₀", "!b₀ + w"]]],
-      ["leave the step,\nthen open it again", [["b's saved place", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "b₁"], ["c", "b₀ + w", "b₀ + w"]]]]
+    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["a→b's copy of b", "b₀", "b₁"], ["b→c's copy of b", "b₀", "!b₀"], ["c", "c₀", "c₀"]]],
+      ["then b→c changes", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "!b₀"], ["c", "c₀", "!b₀ + w"]]],
+      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "b₁"], ["c", "b₀ + w", "b₀ + w"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   stale: () => {

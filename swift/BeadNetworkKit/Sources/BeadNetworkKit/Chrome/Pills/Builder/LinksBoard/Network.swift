@@ -110,7 +110,7 @@ struct NetGraph: View {
         Canvas { ctx, size in
             let ids = model.nodes
             let pts = ids.map { id -> (Double, Double) in
-                let c = model.frame.at(model.places[id] ?? Links.Place())
+                let c = model.frame.at(model.polars[id] ?? Links.PolarCounts())
                 return (c.x, c.y)
             }
             let at = Self.spots(pts, size)

@@ -17,7 +17,7 @@ extension Scenes {
             throw SceneError(description: "scene.json: maxIndexPhi=\(c.maxIndexPhi) maxIndexTheta=\(c.maxIndexTheta) must be EVEN — a half turn is maxIndex/2 steps, and an odd ring has no exact half")
         }
         if abs(c.constantR - lattice.slotR) > 1e-9 {
-            throw SceneError(description: "scene.json: constantR=\(goV(c.constantR)) is not lattice.SlotR=\(goV(lattice.slotR)) — one radial index IS one slot, so the scene grid and the bead lattice are the same grid; a scene whose every node has an `at` place is on its own frame and skips this")
+            throw SceneError(description: "scene.json: constantR=\(goV(c.constantR)) is not lattice.SlotR=\(goV(lattice.slotR)) — one radial index IS one slot, so the scene grid and the bead lattice are the same grid; a scene whose every node has an `at` polar is on its own frame and skips this")
         }
     }
 }
@@ -49,7 +49,7 @@ extension Topology {
         var placed = !ids.isEmpty
         for id in ids {
             let f = nodes[id]!.file
-            let at = f.at.map { Links.Place(phi: $0.phi, theta: $0.theta, r: $0.r) }
+            let at = f.at.map { Links.PolarCounts(phi: $0.phi, theta: $0.theta, r: $0.r) }
             if at == nil {
                 placed = false
             }

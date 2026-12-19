@@ -48,14 +48,14 @@ extension Builder.Model {
     }
 
     func runPair(_ l: Link.Link, at: [Int]) {
-        guard let ap = places[l.from], let bp = places[l.to] else {
+        guard let ap = polars[l.from], let bp = polars[l.to] else {
             return
         }
         let s = Link.shownS(self.s)
         var r = ref(l.from)
         r.s = s
         let edits = scene.live.begin(top: scene.top, at: at)
-        let p = Pairs.Pair(frame: scene.seed.frame, link: Link.normalized(l, s), a: Pairs.A(id: l.from, place: ap, ref: r), b: Pairs.B(id: l.to, place: bp))
+        let p = Pairs.Pair(frame: scene.seed.frame, link: Link.normalized(l, s), a: Pairs.A(id: l.from, polar: ap, ref: r), b: Pairs.B(id: l.to, polar: bp))
         let (h, t) = Pairs.start(p, edits: edits, sceneCenter: scene.sceneCenter)
         scene.running.tasks.append(t)
         holders[l.name] = at

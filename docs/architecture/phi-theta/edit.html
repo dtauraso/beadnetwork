@@ -17,7 +17,7 @@ arrows are sends that do not wait. Dashed arrows are the answers to a <code>read
 <h2>Who owns which part of the result</h2>
 <ul class="notes">
 <li><b>The pair's numbers</b> (Δφ, Δθ, r, s): the pair 1→2's own task.</li>
-<li><b>Where node 2 stands</b>: the same task, which holds 2 as its b. It is node 1's place plus the pair's vector, turned by node 1's
+<li><b>Where node 2 stands</b>: the same task, which holds 2 as its b. It is node 1's polar plus the pair's vector, turned by node 1's
 reference, exactly where that vector ends: nothing rounds it to a grid point. <code>frame.gridNear</code> writes that point back as
 (φ, θ, r), choosing between its two spellings (straight, or over the pole with θ half a turn on) the one whose θ is nearer b's θ
 before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing else is asked or told.</li>
@@ -26,16 +26,16 @@ Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its
 own arrow, on that pair's own stream. <code>Builder.Model</code> keeps the newest part from each pair. b comes without reference arrows,
 since the pair holds no ref for b: they come from the pair that holds the node as a, or from <code>Builder.Model</code>, moved to b's
-place. <code>SceneEntities</code> computes no place itself.</li>
+polar. <code>SceneEntities</code> computes no polar itself.</li>
 </ul>
 </main>
-<script src="tabs.js?v=2"></script>
+<script src="tabs.js?v=3"></script>
 <script src="diagram.js"></script>
 <script>
 diagram("d", {
   boxes: {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
-    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = place of 1 + pair vector,\nnot rounded", "task"],
+    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = polar of 1 + pair vector,\nnot rounded", "task"],
     parts: [0, 432, 560, 108, "Builder.Model.parts", "parts[1→2] = part", "state"],
     sv: [0, 610, 560, 140, "SceneView", "entities.drawn = links.drawn\nversion += 1", "view"],
     ent: [0, 820, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],

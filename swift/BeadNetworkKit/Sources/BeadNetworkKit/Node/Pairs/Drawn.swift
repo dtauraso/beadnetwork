@@ -64,7 +64,7 @@ extension Pairs {
     }
 
     public static func drawn(_ e: A, _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> DrawnNode {
-        let c = sceneCenter.add(frame.at(e.place))
+        let c = sceneCenter.add(frame.at(e.polar))
         let (phi, theta) = frame.refVecs(e.ref.s, Links.refTurn(e.ref))
         let refs = [phi, theta].compactMap { arrow(c, c.add($0), .ref) }
         return DrawnNode(id: e.id, center: c, ticks: Link.turnTicks * e.ref.s, refs: refs)
@@ -86,7 +86,7 @@ extension Pairs {
 extension Pairs.Pair {
     func part(_ sceneCenter: Link.Vec3) -> Pairs.Part {
         let a = Pairs.drawn(self.a, frame, sceneCenter)
-        let bc = sceneCenter.add(frame.at(self.b.place))
+        let bc = sceneCenter.add(frame.at(self.b.polar))
         let b = Pairs.DrawnNode(id: self.b.id, center: bc, ticks: Link.turnTicks * self.a.ref.s)
         let arrows = [Pairs.arrow(b.center.sub(vec()), b.center, .start)].compactMap { $0 }
         return Pairs.Part(key: name, nodes: [a, b], arrows: arrows)

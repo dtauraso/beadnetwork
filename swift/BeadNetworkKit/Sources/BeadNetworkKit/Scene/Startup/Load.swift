@@ -34,8 +34,8 @@ public enum Startup {
         }
         let s = max(1, doc.step([top])?.file.s ?? 1)
         let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs(doc.scene))
-        for n in spec.nodes where seed.places[n.id] == nil {
-            throw LoadError(description: "node \"\(n.id)\" has no `at` place in its node.json — a φ, θ node is placed on the scene sphere by its own place, and has nowhere to stand without one")
+        for n in spec.nodes where seed.polars[n.id] == nil {
+            throw LoadError(description: "node \"\(n.id)\" has no `at` polar in its node.json — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
         }
         let ids = spec.nodes.map(\.id)
         let edits = live.begin(top: top)
@@ -44,12 +44,12 @@ public enum Startup {
         let running = Running()
         var pairs: [Pairs.Handle] = []
         for l in seed.links {
-            guard let ap = seed.places[l.from], let bp = seed.places[l.to] else {
+            guard let ap = seed.polars[l.from], let bp = seed.polars[l.to] else {
                 continue
             }
             var ref = seed.refs[l.from] ?? Links.Ref()
             ref.s = shownS
-            let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, place: ap, ref: ref), b: Pairs.B(id: l.to, place: bp))
+            let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, polar: ap, ref: ref), b: Pairs.B(id: l.to, polar: bp))
             let (h, t) = Pairs.start(p, edits: edits, sceneCenter: center)
             pairs.append(h)
             running.tasks.append(t)

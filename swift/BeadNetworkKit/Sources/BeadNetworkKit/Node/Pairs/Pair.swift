@@ -3,23 +3,23 @@ import Foundation
 public enum Pairs {
     public struct A: Sendable, Hashable {
         public var id: String
-        public var place: Links.Place
+        public var polar: Links.PolarCounts
         public var ref: Links.Ref
 
-        public init(id: String, place: Links.Place, ref: Links.Ref) {
+        public init(id: String, polar: Links.PolarCounts, ref: Links.Ref) {
             self.id = id
-            self.place = place
+            self.polar = polar
             self.ref = ref
         }
     }
 
     public struct B: Sendable, Hashable {
         public var id: String
-        public var place: Links.Place
+        public var polar: Links.PolarCounts
 
-        public init(id: String, place: Links.Place) {
+        public init(id: String, polar: Links.PolarCounts) {
             self.id = id
-            self.place = place
+            self.polar = polar
         }
     }
 
@@ -45,8 +45,8 @@ public enum Pairs {
             frame.linkVec(link, Links.refTurn(a.ref))
         }
 
-        mutating func placeB() {
-            b.place = frame.gridNear(frame.at(a.place).add(vec()), b.place)
+        mutating func polarB() {
+            b.polar = frame.gridNear(frame.at(a.polar).add(vec()), b.polar)
         }
 
         mutating func amount(_ d: Axis.Ints) -> String {
@@ -57,13 +57,13 @@ public enum Pairs {
                 return "\(name) r: adding \(d.r >= 0 ? "+" : "")\(d.r) would take r below 0, so it stays at \(shown)"
             }
             link.delta = next
-            placeB()
+            polarB()
             return ""
         }
 
         mutating func setRef(_ m: Links.SetRef) {
             a.ref.set(m)
-            placeB()
+            polarB()
         }
 
         mutating func setS(_ v: Int) {

@@ -15,7 +15,7 @@ enum Dispatch {
     }
 
     @MainActor
-    static func addLinkNode(_ live: Package.Live, top: Int, at: Links.Place) -> String? {
+    static func addLinkNode(_ live: Package.Live, top: Int, at: Links.PolarCounts) -> String? {
         if let why = refuseStructural(live.url, kind: kindPhiTheta) { return why }
         live.edit { d in
             d.editNodes(top) { nodes in
