@@ -26,7 +26,7 @@ send straight to the pair's inbox, which <code>Builder.Model</code> keeps. A sen
 <h2>Pairs.Msg, a pair's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector on the grid, saves, publishes</td></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), puts b at a's place plus the pair's vector, not rounded to a grid point, saves, publishes</td></tr>
 <tr><td><code>.setRef(k, v)</code></td><td>the Network tab, to every pair that starts at that node</td><td>sets a's ref. The vector turns, so b moves as for an amount.</td></tr>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on a's ref, saves</td></tr>
 <tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair and its last refusal</td></tr>

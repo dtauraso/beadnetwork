@@ -18,7 +18,9 @@ arrows are sends that do not wait. Dashed arrows are the answers to a <code>read
 <ul class="notes">
 <li><b>The pair's numbers</b> (Δφ, Δθ, r, s): the pair 1→2's own task.</li>
 <li><b>Where node 2 stands</b>: the same task, which holds 2 as its b. It is node 1's place plus the pair's vector, turned by node 1's
-reference and put on the nearest grid point (<code>frame.gridNear</code>). Nothing else is asked or told.</li>
+reference, exactly where that vector ends: nothing rounds it to a grid point. <code>frame.gridNear</code> writes that point back as
+(φ, θ, r), choosing between its two spellings (straight, or over the pole with θ half a turn on) the one whose θ is nearer b's θ
+before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing else is asked or told.</li>
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its
@@ -52,7 +54,7 @@ const self = (a, text) => {
 self("bm", "press ▲ r on 1→2:\namount += inc");
 send("bm", "lv", "live.edit · the step's amounts/1To2.json");
 send("bm", "pr", ".amount(d), to 1→2's inbox");
-self("pr", "delta += d (refused if r < 0)\nb = place of 1 + pair vector, on the grid");
+self("pr", "delta += d (refused if r < 0)\nb = place of 1 + pair vector, not rounded");
 send("pr", "lv", ".pair · .at(2) · in/1.json, node.json at");
 send("pr", "bm", "Pairs.Part on 1→2's own stream");
 self("lv", "apply to Doc → Saver\nwrites only changed files");
