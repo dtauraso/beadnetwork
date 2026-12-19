@@ -25,7 +25,7 @@ const PICS = {
     aToB(scene().axes(O, 1.5))
       .text(O, "scene origin", "s", -120, 6)
       .text(B, "where is b?", "s", 26, 6)
-      .svg(900, 420),
+      .svg(900, 640),
 
   side: () =>
     scene()
@@ -36,7 +36,7 @@ const PICS = {
       .arc(O, Y, VA, 0.9, "φ")
       .text(mid(O, VA), "L", "t", 12, 10, ORANGE)
       .node(O, "a")
-      .svg(440, 380),
+      .svg(440, 600),
 
   above: () =>
     scene({ el: 34 })
@@ -48,7 +48,7 @@ const PICS = {
       .line(O, flat(VA), "vA")
       .arc(O, X, flat(VA), 1, "θ")
       .node(O, "a")
-      .svg(440, 380),
+      .svg(440, 600),
 
   before: () =>
     scene()
@@ -58,11 +58,11 @@ const PICS = {
       .line(O, VA, "va", "or", [18, 0])
       .text(VA, `v${sub_("a")}`, "t", 8, 20, ORANGE)
       .node(O, "a")
-      .svg(440, 380),
+      .svg(440, 600),
 
   after: () =>
     scene()
-      .axes(O, 2, ["x", "scene y", "z"])
+      .axes(O, 2, ["x", "y", "z"])
       .line(O, POLE, "pole")
       .text(POLE, "a's pole", "s", 10, 0, GREEN)
       .arc(O, Y, POLE, 1.2, "α")
@@ -70,14 +70,14 @@ const PICS = {
       .arc(O, POLE, V, 0.8, "φ")
       .text(V, "v", "t", 8, 20, ORANGE)
       .node(O, "a")
-      .svg(440, 380),
+      .svg(440, 600),
 
   sum: () =>
     aToB(scene().axes(O, 1.5))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), "B = A + v", "t", 18, 4, BLUE)
       .text(O, "scene origin", "s", -120, 6)
-      .svg(900, 400),
+      .svg(900, 640),
 
   save: () =>
     scene()
@@ -89,7 +89,7 @@ const PICS = {
       .arc(O, X, flat(B), 1.4, `θ${sub_("b")}`)
       .text(mid(O, B), "|B|", "t", 14, 0, BLUE)
       .node(B, "b")
-      .svg(700, 380),
+      .svg(700, 600),
 
   draw: () =>
     aToB(scene().axes(O, 1.5))
@@ -102,7 +102,7 @@ const PICS = {
       .text(O, "C, the scene origin", "t", -205, 6)
       .text(A, `D${sub_("a")} = C + A`, "t", -132, 8)
       .text(B, `D${sub_("b")} = C + B`, "t", 26, 6)
-      .svg(900, 420),
+      .svg(900, 640),
 
   next: () => {
     const ab = deg(-25);
@@ -117,7 +117,7 @@ const PICS = {
       .text(mid(B, c), "b→c", "t", 16, 14, ORANGE)
       .node(c, "c")
       .text(O, "scene origin", "s", -120, 6)
-      .svg(900, 420);
+      .svg(900, 640);
   },
 };
 

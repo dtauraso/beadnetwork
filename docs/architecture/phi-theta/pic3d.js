@@ -97,19 +97,28 @@ function render(items, cam, pts, w, h) {
     const c = cam(p);
     return [ox + (c[0] - x0) * sc, oy + (y1 - c[1]) * sc, c[2]];
   };
+  const bx = [];
+  const box = (x, y) => bx.push([x, y]);
   const out = [...items].sort((a, b) => a.k - b.k).map((it) => {
     if (it.k === 0) {
       let a = at(it.p), b = at(it.q);
       const d = unit([b[0] - a[0], b[1] - a[1], 0]);
       a = [a[0] + d[0] * it.trim[0], a[1] + d[1] * it.trim[0]];
       b = [b[0] - d[0] * it.trim[1], b[1] - d[1] * it.trim[1]];
+      box(a[0], a[1]);
+      box(b[0], b[1]);
       const head = it.head ? ` marker-end="url(#h-${it.head})"` : "";
       return `<path class="${it.cls}" d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])}"${head}/>`;
     }
     if (it.k === 1) {
+      it.ps.forEach((p) => box(...at(p)));
       return `<path class="${it.cls}" d="M${it.ps.map((p) => at(p).slice(0, 2).map(f1).join(",")).join(" L")}"/>`;
     }
     const [x, y, z] = at(it.p);
+    if (it.k !== 4) {
+      box(x - 24, y - 24);
+      box(x + 24, y + 24);
+    }
     if (it.k === 2) {
       return `<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="#1c1c1e"/>`;
     }
@@ -117,7 +126,12 @@ function render(items, cam, pts, w, h) {
       const r = Math.max(12, Math.min(22, (16 * zm) / z));
       return `<circle class="node" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><text class="t" x="${f1(x)}" y="${f1(y + 8)}" text-anchor="middle">${it.name}</text>`;
     }
+    const fs = it.cls === "s" ? 20 : 24, n = it.str.replace(/<[^>]*>/g, "").length;
+    box(x + it.dx, y + it.dy - fs);
+    box(x + it.dx + n * fs * 0.56, y + it.dy + fs * 0.4);
     return `<text class="${it.cls}" x="${f1(x + it.dx)}" y="${f1(y + it.dy)}" ${it.attr}>${it.str}</text>`;
   });
-  return `<svg viewBox="0 0 ${w} ${h}">${out.join("")}</svg>`;
+  const lo = [0, 1].map((i) => Math.min(...bx.map((b) => b[i])) - 12);
+  const hi = [0, 1].map((i) => Math.max(...bx.map((b) => b[i])) + 12);
+  return `<svg viewBox="${f1(lo[0])} ${f1(lo[1])} ${f1(hi[0] - lo[0])} ${f1(hi[1] - lo[1])}">${out.join("")}</svg>`;
 }

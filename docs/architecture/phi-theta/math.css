@@ -6,7 +6,7 @@ math[display="block"] { margin: 14px 0 14px 24px; max-width: calc(100% - 24px); 
 .pic { background: #fff; border: 1px solid var(--sep); border-radius: 16px; padding: 18px; margin: 16px 0; }
 .pics { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
 .pics .pic { flex: 1 1 380px; margin: 0; }
-.pic svg { display: block; width: 100%; height: auto; }
+.pic svg { display: block; width: 100%; height: auto; max-height: 620px; }
 .cap { font-size: 16px; color: var(--label2); margin-top: 8px; }
 svg .t { font-size: 24px; fill: #1c1c1e; }
 svg .s { font-size: 20px; fill: #6e6e73; }
