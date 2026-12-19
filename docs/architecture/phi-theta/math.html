@@ -9,101 +9,74 @@
 <div id="tabs"></div>
 <main>
 <h1>The maths of a→b</h1>
-<p class="lead">The link a→b says where node b is, as seen from node a. This page follows how the pair's task turns that
-into b's place in the scene, in <code>Pair.placeB()</code>. It runs after every <code>.amount</code> (a press of ▲ or ▼)
-and every <code>.setRef</code>, and nothing on the way is rounded.</p>
+<p class="lead">The link a→b gives b's position relative to a. These five steps turn it into b's place in the scene.</p>
 
 <h2>Two frames</h2>
-<p>Every position on this page is measured in one of two frames. The whole calculation is: write b in a's frame, then
-move it into the scene's frame.</p>
 <table>
-<tr><th></th><th>The scene's frame <span class="tag g">global</span></th><th>a's frame <span class="tag l">local</span></th></tr>
-<tr><td>Starts at</td><td>the scene's origin</td><td>a's centre</td></tr>
-<tr><td>φ = 0 points</td><td>up the scene's +y axis</td><td>along a's pole</td></tr>
-<tr><td>Is used by</td><td>every node's place, so a's place and b's place</td><td>the link a→b, and only that link</td></tr>
+<tr><th></th><th>Scene frame <span class="tag g">global</span></th><th>a's frame <span class="tag l">local</span></th></tr>
+<tr><td>origin</td><td>the scene's origin</td><td>a's centre</td></tr>
+<tr><td>up (φ = 0)</td><td>the scene's +y</td><td>a's pole</td></tr>
 </table>
-<p>a's frame is tied to the scene's frame by two things a holds, both measured in the scene's frame:</p>
-<ul class="notes">
-<li><b>a's place</b> says where a's frame starts.</li>
-<li><b>a's ref</b> says which way a's pole points. It is set by hand on the Links card and saved in a's
-<code>node.json</code>; it does not follow any other node or link.</li>
-</ul>
+<p>a's ref sets which way a's pole points. a's place sets where a's centre is. Both are given in the scene frame.</p>
+
+<h2>Four vectors</h2>
+<table>
+<tr><th>Vector</th><th>Is</th><th>Frame</th></tr>
+<tr><td>v_a</td><td>the arrow a → b</td><td><span class="tag l">local</span></td></tr>
+<tr><td>v</td><td>the same arrow</td><td><span class="tag g">global</span></td></tr>
+<tr><td>A</td><td>the point at a's centre</td><td><span class="tag g">global</span></td></tr>
+<tr><td>p</td><td>the point at b's centre</td><td><span class="tag g">global</span></td></tr>
+</table>
 
 <div class="fig"><div id="d"></div></div>
 
-<h2>Part 1 · Where b is in a's frame <span class="tag l">local</span></h2>
+<h2>1. Angles and length <span class="tag l">local</span></h2>
+<p>The link is four whole numbers: Δφ, Δθ, r, s. A full turn is 12·s ticks (s′ = max(1, s)). ρ is the length of one r of
+a link.</p>
+<pre>φ = 360° · Δφ / (12·s′)        down from a's pole
+θ = 360° · Δθ / (12·s′)        round a's pole
+L = ρ · r / s′                 distance from a</pre>
 
-<h3>Step 1. The link's numbers become two angles and a length</h3>
-<p>The link is four whole numbers (<code>Link.Sum</code>), stored in b's <code>in/&lt;a&gt;.json</code>: Δφ, Δθ, r and s.
-s is the ticks in one twelfth of a turn, so a full turn is 12·s ticks; s′ = max(1, s) keeps it from being 0.</p>
-<pre>φ = 360° · wrap(Δφ) / (12·s′)      how far down from a's pole
-θ = 360° · wrap(Δθ) / (12·s′)      how far round a's pole
-L = (r / s′) · ρ                   how far from a's centre, in scene units</pre>
-<p><code>wrap</code> brings Δφ and Δθ into one turn, 0 … 12·s′ − 1. A press of ▲ adds d·s′ ticks (<code>Sum.add</code>), so
-d = 1 turns the link by 30° or makes it one ρ longer.</p>
+<h2>2. The arrow in a's frame <span class="tag l">local</span></h2>
+<pre>v_a = ( L·sin φ·cos θ,  L·cos φ,  L·sin φ·sin θ )</pre>
+<p>Exception: if Δφ is past half a turn and Δφ = Δθ, the z of v_a is negated.</p>
 
-<h3>Step 2. The angles and length become a vector, v_a</h3>
-<p>v_a is the arrow from a's centre to b's centre, written in a's frame: its y axis is a's pole, and θ is measured round
-it from x towards z (<code>Link.cart</code>).</p>
-<pre>v_a = ( L·sin φ·cos θ,   L·cos φ,   L·sin φ·sin θ )</pre>
-<p>One exception (<code>Frame.cart</code>): when Δφ is more than half a turn and Δφ = Δθ, the z of v_a is negated.</p>
+<h2>3. Turn into the scene's axes <span class="tag l">local</span> → <span class="tag g">global</span></h2>
+<p>Rotate v_a by a's ref: spin round y by β, then tilt round z by α.</p>
+<pre>β = 360° · ref.θ / 12          α = 360° · ref.φ / 12
 
-<h2>Part 2 · From a's frame to the scene's frame <span class="tag l">local</span> → <span class="tag g">global</span></h2>
-<p>A frame differs from the scene's in two ways, which way it faces and where it starts, so moving v_a across takes two
-steps.</p>
-
-<h3>Step 3. Turn: point it the way a's pole points</h3>
-<p>Rotate v_a by a's ref (<code>Links.refTurn</code>, <code>Turn.rotate</code>). The ref is two whole numbers, each in
-twelfths of a turn: first ref.θ spins round the y axis, then ref.φ tilts away from +y towards +x. The result, v, is the
-same arrow written in the scene's axes. A ref of 0, 0 means a's pole already points up +y, and v = v_a.</p>
-<pre>β = 360° · ref.θ / 12               α = 360° · ref.φ / 12
-
-spin round y by β:   x′ = x·cos β − z·sin β        z′ = x·sin β + z·cos β
-tilt round z by α:   x″ = x′·cos α + y·sin α       y″ = y·cos α − x′·sin α
+x′ = x·cos β − z·sin β         z′ = x·sin β + z·cos β
+x″ = x′·cos α + y·sin α        y″ = y·cos α − x′·sin α
 
 v = ( x″, y″, z′ )</pre>
-<p>The ref's own s is not used: one unit of ref is always 30°.</p>
+<p>If a's ref is 0, 0, then v = v_a.</p>
 
-<h3>Step 4. Shift: start it at a's centre</h3>
-<p>v still starts nowhere. <code>Frame.at</code> turns a's place, three indices (φᵢ, θᵢ, rᵢ), into a's centre A in the
-scene's x, y, z, and v is added to it. p is b's centre in the scene's frame.</p>
-<pre>A = cart( rᵢ·c_r,  φᵢ · 360°/t_φ,  θᵢ · 360°/t_θ )
+<h2>4. Start at a's centre <span class="tag g">global</span></h2>
+<pre>A = a's place as x, y, z
 p = A + v</pre>
 
-<h2>Part 3 · b's place in the scene's frame <span class="tag g">global</span></h2>
-
-<h3>Step 5. p becomes b's place indices</h3>
-<p>b's place is saved the same way as a's: three indices round the scene's origin. <code>Frame.indexOf</code> undoes
-<code>cart</code>, and <code>Frame.gridAt</code> adds t_θ to a negative θ so it lies in 0 … t_θ.</p>
+<h2>5. b's place <span class="tag g">global</span></h2>
+<p>Write p as indices, the same kind as a's place. c_r is the length of one r of a place; t_φ and t_θ are the indices in a
+full turn.</p>
 <pre>r = |p| / c_r
-φ = acos(y / |p|) / (360°/t_φ)
-θ = atan2(z, x) / (360°/t_θ)</pre>
-<p>A point has two sets of indices: φ runs a full turn, so (φ, θ) and, over the pole, (t_φ − φ, θ + t_θ/2) name the same
-x, y, z. acos only gives the first. <code>Frame.gridNear</code> keeps whichever has θ nearer b's θ before the press, so b's
-numbers do not jump by half a turn as it passes a pole. On the y axis itself, where θ has no meaning, b keeps its θ. The
-result is saved as b's <code>at</code>.</p>
+φ = acos(y / |p|) · t_φ / 360°
+θ = atan2(z, x) · t_θ / 360°       (+ t_θ if negative)</pre>
+<p>Every point has a second way to be written, over the pole: (t_φ − φ, θ + t_θ/2, r). b keeps the one whose θ is
+closer to its θ before, so its numbers do not jump when it passes a pole.</p>
 
-<h2>A chain is local one link at a time</h2>
-<p>In 1→2→3, the link 2→3 is measured in node 2's frame: from node 2's centre, along node 2's own ref. Node 2's place comes
-from the link 1→2, but node 2's ref does not. Turning 1→2 moves node 3 along with node 2, and leaves the direction of 2→3
-unchanged.</p>
+<h2>In a chain</h2>
+<p>In 1→2→3, the link 2→3 uses node 2's frame: node 2's centre and node 2's ref. Node 2's ref is its own; it does not
+turn with 1→2.</p>
 
-<h2>The scene's numbers</h2>
+<h2>In the code</h2>
 <table>
-<tr><th>Name</th><th>Means</th></tr>
-<tr><td>ρ (<code>rho</code>)</td><td>scene units in one r of a link</td></tr>
-<tr><td>c_r (<code>constantR</code>)</td><td>scene units in one r of a node's place</td></tr>
-<tr><td>t_φ, t_θ (<code>maxIndexPhi</code>, <code>maxIndexTheta</code>)</td><td>place indices in a full turn of φ, of θ</td></tr>
-</table>
-
-<h2>Where it is</h2>
-<table>
-<tr><th>Step</th><th>Code</th></tr>
-<tr><td>the whole</td><td><code>Pair.placeB</code> · <code>Pair.vec</code> — <code>Node/Pairs/Pair.swift</code></td></tr>
-<tr><td>1</td><td><code>Sum.drawn</code> · <code>Sum.add</code> — <code>Node/Link/Link.swift</code></td></tr>
-<tr><td>2</td><td><code>Frame.vec</code> · <code>Frame.cart</code> · <code>Link.cart</code> · <code>Link.wrap</code> — <code>Node/Link/Frame.swift</code></td></tr>
-<tr><td>3</td><td><code>Frame.linkVec</code> · <code>Turn.rotate</code> — <code>Node/Link/Turn.swift</code>; <code>Links.refTurn</code> — <code>Node/Links/Ref.swift</code></td></tr>
-<tr><td>4, 5</td><td><code>Frame.at</code> · <code>indexOf</code> · <code>gridAt</code> · <code>gridNear</code> — <code>Node/Link/Frame.swift</code></td></tr>
+<tr><th>Step</th><th>Function</th><th>File</th></tr>
+<tr><td>all</td><td><code>Pair.placeB</code></td><td><code>Node/Pairs/Pair.swift</code></td></tr>
+<tr><td>1</td><td><code>Sum.drawn</code></td><td><code>Node/Link/Link.swift</code></td></tr>
+<tr><td>2</td><td><code>Frame.vec</code>, <code>Link.cart</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
+<tr><td>3</td><td><code>Turn.rotate</code></td><td><code>Node/Link/Turn.swift</code></td></tr>
+<tr><td>4</td><td><code>Frame.at</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
+<tr><td>5</td><td><code>Frame.gridNear</code></td><td><code>Node/Link/Frame.swift</code></td></tr>
 </table>
 </main>
 <script src="tabs.js"></script>
@@ -111,17 +84,17 @@ unchanged.</p>
 <script>
 const X = 250, W = 620, GX = 220, GW = 680;
 const bands = [
-  ["Part 1 · local", [
-    ["the link a→b", "Δφ · Δθ · r · s"],
-    ["1 · angles and length", "φ from a's pole, θ round it, L"],
-    ["2 · v_a", "the arrow a → b in a's frame"],
+  ["Local", [
+    ["the link", "Δφ · Δθ · r · s"],
+    ["1 · angles and length", "φ, θ, L"],
+    ["2 · v_a", "the arrow a → b, a's frame"],
   ]],
-  ["Part 2 · to global", [
-    ["3 · turn by a's ref", "v: the same arrow, scene's axes"],
-    ["4 · shift by a's place", "p = A + v, b's centre"],
+  ["Local → global", [
+    ["3 · turn", "v = v_a rotated by a's ref"],
   ]],
-  ["Part 3 · global", [
-    ["5 · b's place", "indices round the scene's origin"],
+  ["Global", [
+    ["4 · start at a", "p = A + v"],
+    ["5 · b's place", "p as indices"],
   ]],
 ];
 const boxes = {}, arrows = [], groups = [], ys = [];
@@ -137,11 +110,11 @@ bands.forEach(([label, rows]) => {
     prev = y + h;
     y += h + 44;
   });
-  groups.push([GX, top, GW, y - 44 + 22 - top, label]);
-  y += -44 + 22 + 40;
+  groups.push([GX, top, GW, y - 22 - top, label]);
+  y += 18;
 });
 const [y3, h3] = ys[3], [y4, h4] = ys[4];
-boxes.a = [0, y3, 180, y4 + h4 - y3, "a", "ref\nplace\nboth global", "state"];
+boxes.a = [0, y3, 180, y4 + h4 - y3, "a", "ref\nplace", "state"];
 arrows.push({ p: [[180, y3 + h3 / 2], [X, y3 + h3 / 2]], t: "ref", ly: -10 });
 arrows.push({ p: [[180, y4 + h4 / 2], [X, y4 + h4 / 2]], t: "place", ly: -10 });
 diagram("d", { boxes, arrows, groups });
