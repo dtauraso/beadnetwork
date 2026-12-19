@@ -1,6 +1,6 @@
 main { max-width: 980px; }
 p { max-width: 760px; }
-math { font-size: 24px; }
+math { font-size: 24px; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
 math[display="block"] { margin: 14px 0 14px 24px; max-width: calc(100% - 24px); }
 .coleq { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0; }
 .coleq .col { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
