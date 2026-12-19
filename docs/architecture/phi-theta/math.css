@@ -3,8 +3,12 @@ p { max-width: 760px; }
 math { font-size: 24px; }
 math[display="block"] { margin: 14px 0 14px 24px; max-width: calc(100% - 24px); }
 .coleq { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0; }
-.coleq .col { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 16px;
-  border: solid currentColor; border-width: 0 2px; border-radius: 18px / 50%; }
+.coleq .col { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 6px 18px; }
+.coleq .col::before, .coleq .col::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px;
+  border: 2px solid currentColor; }
+.coleq .col::before { left: 0; border-right: 0; }
+.coleq .col::after { right: 0; border-left: 0; }
 @media (max-width: 640px) { math { font-size: 20px; } math[display="block"] { margin-left: 8px; } }
 .pic { background: #fff; border: 1px solid var(--sep); border-radius: 16px; padding: 18px; margin: 16px 0; }
 .pics { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; }
