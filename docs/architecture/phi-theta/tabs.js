@@ -3,6 +3,7 @@ const TABS = [
   ["load.html", "Loading"],
   ["tasks.html", "Tasks and inboxes"],
   ["edit.html", "An edit, end to end"],
+  ["math.html", "The maths of a→b"],
   ["play.html", "Play and time"],
   ["files.html", "Files"],
   ["chrome.html", "Screen"],

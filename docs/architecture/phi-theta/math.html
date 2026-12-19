@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>φ, θ · The maths of a→b</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tabs"></div>
+<main>
+<h1>The maths of a→b</h1>
+<p class="lead">How the pair a→b turns its whole numbers into where b stands. It runs in the pair's own task, in
+<code>Pair.placeB()</code>, on every <code>.amount</code> and <code>.setRef</code>, and nowhere else. Nothing on the way is rounded:
+b lands exactly where the vector ends.</p>
+<div class="fig"><div id="d"></div></div>
+<div class="legend" id="lg"></div>
+
+<h2>1. The link's numbers</h2>
+<p>The link a→b holds whole numbers Δφ, Δθ, r and s (<code>Link.Sum</code>). Let s′ = max(1, s). A full turn is 12·s′ ticks
+(<code>Link.turnTicks</code> = 12), and <code>wrap</code> brings an angle into 0 … 12·s′.</p>
+<pre>φ = 2π · wrap(Δφ) / (12·s′)
+θ = 2π · wrap(Δθ) / (12·s′)
+L = (r / s′) · ρ                 ρ = frame.rho, the length of one r</pre>
+
+<h2>2. The vector, before turning</h2>
+<p>y is the pole axis (<code>Link.cart</code>).</p>
+<pre>v = ( L·sin φ·cos θ,  L·cos φ,  L·sin φ·sin θ )</pre>
+<p>One special case (<code>Frame.cart</code>): when Δφ is past half a turn and Δφ = Δθ, z is negated.</p>
+
+<h2>3. Turned by a's reference</h2>
+<p>a's ref holds whole numbers ref.φ and ref.θ, read as twelfths of a turn (<code>Links.refTurn</code>). The ref's own s is not
+used here: the ref is divided by 12, the link by 12·s′.</p>
+<pre>α = 2π · ref.φ / 12          β = 2π · ref.θ / 12
+
+about y by β:   x′ = x·cos β − z·sin β        z′ = x·sin β + z·cos β
+about z by α:   x″ = x′·cos α + y·sin α       y″ = y·cos α − x′·sin α
+
+v_turned = ( x″, y″, z′ )</pre>
+
+<h2>4. Added to a's position</h2>
+<p>a's place is grid indices (φᵢ, θᵢ, rᵢ). <code>frame.at</code> makes it x, y, z with the same <code>Link.cart</code>.</p>
+<pre>A = cart( rᵢ·c_r,  φᵢ·2π/t_φ,  θᵢ·2π/t_θ )      c_r = frame.cr, t_φ = frame.tphi, t_θ = frame.ttheta
+p = A + v_turned</pre>
+
+<h2>5. Back to indices</h2>
+<p><code>frame.indexOf</code> and <code>frame.gridAt</code> write p back as indices, θ kept in 0 … t_θ.</p>
+<pre>r = |p| / c_r
+φ = acos(y / |p|) / (2π/t_φ)
+θ = atan2(z, x) / (2π/t_θ)</pre>
+<p>A point has two spellings: this one, and over the pole, (t_φ − φ, θ + t_θ/2, r). <code>frame.gridNear</code> keeps the one whose
+θ is nearer b's θ before, so b does not jump between them as it moves. On the pole, where θ means nothing, b keeps its θ. That
+is b's new place, saved as <code>.at</code>.</p>
+
+<h2>Where it is</h2>
+<table>
+<tr><th>Step</th><th>Code</th></tr>
+<tr><td>the whole</td><td><code>Pair.placeB</code> · <code>Pair.vec</code> — <code>Node/Pairs/Pair.swift</code></td></tr>
+<tr><td>1 numbers</td><td><code>Sum.drawn</code> — <code>Node/Link/Link.swift</code></td></tr>
+<tr><td>2 vector</td><td><code>Frame.vec</code> · <code>Frame.cart</code> · <code>Link.cart</code> · <code>Link.wrap</code> — <code>Node/Link/Frame.swift</code></td></tr>
+<tr><td>3 turn</td><td><code>Frame.linkVec</code> · <code>Turn.rotate</code> — <code>Node/Link/Turn.swift</code>; <code>Links.refTurn</code> — <code>Node/Links/Ref.swift</code></td></tr>
+<tr><td>4, 5 place</td><td><code>Frame.at</code> · <code>indexOf</code> · <code>gridAt</code> · <code>gridNear</code> — <code>Node/Link/Frame.swift</code></td></tr>
+</table>
+</main>
+<script src="tabs.js"></script>
+<script src="diagram.js"></script>
+<script>
+const X = 220, W = 500, C = X + W / 2;
+const rows = [
+  ["the link a→b", "Δφ · Δθ · r · s, whole numbers", "state"],
+  ["angles and length", "φ, θ = 2π·Δ / (12·s′) · L = (r / s′)·ρ", "plain"],
+  ["v", "( L sin φ cos θ, L cos φ, L sin φ sin θ )", "plain"],
+  ["turned by a's ref", "about y by ref.θ / 12, then about z by ref.φ / 12", "plain"],
+  ["p = A + v", "A = a's place as x, y, z (frame.at)", "plain"],
+  ["b's place", "p as indices (φ, θ, r), the spelling nearest b's θ before", "task"],
+];
+const boxes = {}, arrows = [];
+rows.forEach(([t, s, k], i) => {
+  const y = 20 + i * 90;
+  boxes["r" + i] = [X, y, W, 56, t, s, k];
+  if (i > 0) arrows.push({ p: [[C, y - 34], [C, y]] });
+});
+boxes.a = [20, 20 + 3 * 90, 140, 146, "a", "place · ref", "state"];
+arrows.push({ p: [[160, 20 + 3 * 90 + 28], [X, 20 + 3 * 90 + 28]], t: "ref", ly: -4 });
+arrows.push({ p: [[160, 20 + 4 * 90 + 28], [X, 20 + 4 * 90 + 28]], t: "place", ly: -4 });
+diagram("d", 940, 20 + rows.length * 90, { boxes, arrows });
+legend("lg");
+</script>
+</body>
+</html>
