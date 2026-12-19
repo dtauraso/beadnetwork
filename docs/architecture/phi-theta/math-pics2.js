@@ -25,7 +25,7 @@ function ring(cx, cy, n, mark, label, count) {
 
 function grid(title, cols, rows) {
   const lw = 200, cw = 150, rh = 46, w = lw + cw * cols.length, h = rh * (rows.length + 1) + 28;
-  const out = [t2(4, 30, title, "s", BOLD), ...cols.map((c, i) => t2(lw + cw * i + cw / 2, 30, c, "s", MID + BOLD))];
+  const tl = title.split("\n"), out = [...tl.map((s, i) => t2(4, 30 - 11 * (tl.length - 1) + 22 * i, s, "s", BOLD)), ...cols.map((c, i) => t2(lw + cw * i + cw / 2, 30, c, "s", MID + BOLD))];
   rows.forEach(([name, cells], j) => {
     const y = rh * (j + 1) + 30;
     out.push(l2(0, y - 30, w, y - 30, "ax"), t2(4, y, name, "s"));
@@ -178,7 +178,7 @@ Object.assign(PICS, {
   copies: () =>
     [["a→b changes", [["b's saved place", "b₀", "b₁"], ["a→b's copy of b", "b₀", "b₁"], ["b→c's copy of b", "b₀", "!b₀"], ["c", "c₀", "c₀"]]],
       ["then b→c changes", [["b's saved place", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "!b₀"], ["c", "c₀", "!b₀ + w"]]],
-      ["step opens again", [["b's saved place", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "b₁"], ["c", "b₀ + w", "b₀ + w"]]]]
+      ["leave the step,\nthen open it again", [["b's saved place", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "b₁"], ["c", "b₀ + w", "b₀ + w"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   stale: () => {
