@@ -23,17 +23,20 @@ are global.</li>
 class="c-gr">a's pole</span>. The link measures <b>v</b> in a's local axes.</li>
 </ul>
 <p>An axis with no subscript is always global. Bold letters are arrows (vectors); italic letters are numbers.</p>
-<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once:</p>
+<p>Two steps turn three numbers into an arrow, and they are the same sum. Write it once:
+<math><mi>S</mi><mrow><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo></mrow></math>
+is an arrow, and these are its x, y and z parts:</p>
 <math display="block">
-  <mi>S</mi><mrow><mo>(</mo><mi>L</mi><mo>,</mo><mi>φ</mi><mo>,</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mi>L</mi>
-  <mrow><mo>(</mo><mtable>
-    <mtr><mtd><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.3em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi></mtd></mtr>
-    <mtr><mtd><mi>cos</mi><mspace width="0.17em"/><mi>φ</mi></mtd></mtr>
-    <mtr><mtd><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.3em"/><mi>sin</mi><mspace width="0.17em"/><mi>θ</mi></mtd></mtr>
-  </mtable><mo>)</mo></mrow>
+  <msub><mi>S</mi><mi>x</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi>
 </math>
-<p>An arrow L long, leaning φ from a y axis and facing θ round it, from that x axis towards that z axis. The second number
-is the height along y; the first and third are how far out, split by θ. S is used with the global axes in step 1 and with
+<math display="block">
+  <msub><mi>S</mi><mi>y</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>φ</mi>
+</math>
+<math display="block">
+  <msub><mi>S</mi><mi>z</mi></msub><mo>=</mo><mi>L</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>φ</mi><mspace width="0.17em"/><mi>sin</mi><mspace width="0.17em"/><mi>θ</mi>
+</math>
+<p>An arrow L long, leaning φ from a y axis and facing θ round it, from that x axis towards that z axis. S<sub>y</sub> is
+the height along y; S<sub>x</sub> and S<sub>z</sub> are how far out, split by θ. S is used with the global axes in step 1 and with
 a's local axes in step 3.</p>
 
 <h2>Step 1 · Make a's place into a point <span class="tag g">global</span></h2>
@@ -80,7 +83,7 @@ x<sub>a</sub> towards z<sub>a</sub>.</div></div>
 </math>
 <p>Its three numbers are along x<sub>a</sub>, y<sub>a</sub>, z<sub>a</sub>. Read them as global x, y, z, and <b>v</b><sub>a</sub>
 is <b>v</b> as it would be if a's pole pointed along global y.</p>
-<p>One special case: when Δφ is more than half a turn and Δφ = Δθ, the third number changes sign, which is the same as
+<p>One special case: when Δφ is more than half a turn and Δφ = Δθ, S<sub>z</sub> changes sign, which is the same as
 using −θ for θ.</p>
 
 <h2>Step 4 · Turn v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
