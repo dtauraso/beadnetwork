@@ -56,7 +56,9 @@ turn of φ, and t<sub>θ</sub> steps a full turn of θ. c<sub>r</sub> is the len
 <div class="eq"><i>L</i><sub>a</sub> = <i>c</i><sub>r</sub> · <i>r</i><sub>a</sub></div>
 <div class="eq"><i>φ</i><sub>a</sub> = 360° · <span class="fr"><span><i>Φ</i><sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span></div>
 <div class="eq"><i>θ</i><sub>a</sub> = 360° · <span class="fr"><span><i>Θ</i><sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
-<div class="eq"><b>A</b> = <i>S</i>(<i>L</i><sub>a</sub>, <i>φ</i><sub>a</sub>, <i>θ</i><sub>a</sub>)</div>
+<div class="eq"><b>A</b> = <i>S</i>(<i>L</i><sub>a</sub>, <i>φ</i><sub>a</sub>, <i>θ</i><sub>a</sub>) = <i>L</i><sub>a</sub><span class="col">
+<span>sin <i>φ</i><sub>a</sub> cos <i>θ</i><sub>a</sub></span><span>cos <i>φ</i><sub>a</sub></span>
+<span>sin <i>φ</i><sub>a</sub> sin <i>θ</i><sub>a</sub></span></span></div>
 
 <h2>Step 2 · Read the link <span class="tag l">local</span></h2>
 <p>The link is four counts: Δφ, Δθ, r and s. s is how finely a turn is divided: 12s steps make a full turn, and s is at
@@ -74,7 +76,8 @@ x<sub>a</sub> towards z<sub>a</sub>.</div></div>
 
 <h2>Step 3 · Build v in a's local axes <span class="tag l">local</span></h2>
 <p>The same sum as step 1, used with a's local axes:</p>
-<div class="eq"><b>v</b><sub>a</sub> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i>)</div>
+<div class="eq"><b>v</b><sub>a</sub> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i>) = <i>L</i><span class="col"><span>sin <i>φ</i> cos <i>θ</i></span>
+<span>cos <i>φ</i></span><span>sin <i>φ</i> sin <i>θ</i></span></span></div>
 <p>Its three numbers are along x<sub>a</sub>, y<sub>a</sub>, z<sub>a</sub>. Read them as global x, y, z, and <b>v</b><sub>a</sub>
 is <b>v</b> as it would be if a's pole pointed along global y.</p>
 <p>One special case: when Δφ is more than half a turn and Δφ = Δθ, the z part changes sign, which is the same as
@@ -86,7 +89,9 @@ using −θ for θ.</p>
 <div class="eq"><i>β</i> = 360° · <span class="fr"><span>ref<sub>θ</sub></span><span>12</span></span></div>
 <p>Two turns of <b>v</b><sub>a</sub>, the same two kinds as φ and θ, both about global axes.</p>
 <p><b>Turn 1 · β round global y.</b> A turn in the x–z plane, the plane θ turns in, so it adds to θ:</p>
-<div class="eq"><b>u</b> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i> + <i>β</i>)</div>
+<div class="eq"><b>u</b> = <i>S</i>(<i>L</i>, <i>φ</i>, <i>θ</i> + <i>β</i>) = <i>L</i><span class="col">
+<span>sin <i>φ</i> cos(<i>θ</i> + <i>β</i>)</span><span>cos <i>φ</i></span>
+<span>sin <i>φ</i> sin(<i>θ</i> + <i>β</i>)</span></span></div>
 <p><b>Turn 2 · α from global y towards global x.</b> A turn in the x–y plane, the plane φ leans in. a's pole y<sub>a</sub>
 leans α from global y, and <b>u</b> turns with it. z stays; x and y turn by α:</p>
 <div class="eq"><b>v</b> = <span class="col"><span><i>u</i><sub>x</sub> cos <i>α</i> + <i>u</i><sub>y</sub> sin <i>α</i></span>
