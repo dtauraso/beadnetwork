@@ -116,7 +116,7 @@ const PICS = {
     return aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 30, 64, BLUE)
-      .line(B, add(B, [0, 1.8, 0]), "ax").text(add(B, [0, 1.8, 0]), "global y", "s", -30, -8).line(B, bPole, "pole").path(arcPoints(B, Y, tilt(Y, ab), 1.25), "arc").text(arcPoints(B, Y, tilt(Y, ab), 1.5)[12], `α${sub_("b")}`, "t", -2, 4)
+      .line(B, add(B, [0, 1.8, 0]), "ax").text(add(B, [0, 1.8, 0]), "y", "s", -4, -8).line(B, bPole, "pole").path(arcPoints(B, Y, tilt(Y, ab), 1.25), "arc").text(arcPoints(B, Y, tilt(Y, ab), 1.5)[12], `α${sub_("b")}`, "t", -2, 4)
       .text(bPole, `b's pole, y${sub_("b")}`, "s", -120, 0, GREEN)
       .line(B, c, "va", "or", [18, 18]).path(arcPoints(B, tilt(Y, ab), sub(c, B), 0.5), "va").text(arcPoints(B, tilt(Y, ab), sub(c, B), 0.85)[8], "φ", "t", 0, 4, ORANGE)
       .text(mid(B, c), "b→c", "t", 16, 14, ORANGE)
