@@ -22,6 +22,9 @@ what was saved survives. These call it in φ, θ:</p>
 <li>Opening another top-level step in the step tree (<code>Builder.Model.openTop</code>). It writes the open step, then reloads.</li>
 <li>Adding or deleting a node from the New tab (<code>Builder.Model.addNode</code>, <code>dropNode</code> through <code>Dispatch</code>). A
 running scene cannot take on or drop a node.</li>
+<li>＋ from b on the Links list (<code>Builder.Model.chain</code>). It saves a new node and its link, chained from the link into b,
+then reloads.</li>
+<li>chain to on the Links list (<code>Builder.Model.chainTo</code>). It saves <code>chainedFrom</code> on a link, then reloads.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
@@ -39,7 +42,7 @@ const { boxes, arrows, ys } = column(0, 600, [
   ["live.begin(top)", "→ Package.Edits\nedits tagged with this run", "state"],
   ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b\nits inbox and its own stream", "state"],
   ["Pairs.Runner.run() × pairs", "each in its own Task\n→ Startup.Scene: the pairs'\nhandles and tasks", "task"],
-  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each pair's stream", "view"],
+  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each pair's stream and sends\n.chain to wire the chained pairs", "view"],
 ], 0, 50);
 const [y3, h3] = ys[3];
 boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "the ring scene instead", "plain"];
