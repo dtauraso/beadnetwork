@@ -3,10 +3,12 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
-        for u in pairs.values where u.to == h.from && u.name != h.name {
+        starting[h.from, default: [:]][h.name] = h
+        ending[h.to, default: [:]][h.name] = h
+        for u in (ending[h.from] ?? [:]).values {
             u.send(.copyTo(h))
         }
-        for d in pairs.values where d.from == h.to && d.name != h.name {
+        for d in (starting[h.to] ?? [:]).values {
             h.send(.copyTo(d))
         }
         Task {
