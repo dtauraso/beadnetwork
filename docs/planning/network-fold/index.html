@@ -5,7 +5,7 @@
 <title>Network tab · a selector for its sections</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=4">
+<link rel="stylesheet" href="fold.css?v=5">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -47,6 +47,9 @@ to the first item. When a section has more than six items, the item selector is 
 <p class="lede">Past six items a segmented selector's labels get too narrow to tap, so the item selector becomes one
 button that shows the pick; tapping it opens the full list, with the pick ticked, over the rows. The section selector
 above it stays segmented: it always has four.</p>
+<p class="lede">The open list starts with a <b>search field</b>, focused so the keyboard is up at once. Typing keeps
+only the items whose name contains what is typed (<b>7</b> leaves node 7, or the links 6→7 and 7→8) and shows how
+many are left of how many. Picking an item, or closing the list, clears the search.</p>
 <div class="row" id="dd"></div>
 </section>
 
@@ -57,6 +60,6 @@ above it stays segmented: it always has four.</p>
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="selector.js?v=5"></script>
+<script src="selector.js?v=8"></script>
 </body>
 </html>

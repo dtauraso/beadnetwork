@@ -80,13 +80,21 @@ const pinned = (lit) => `<div class="sec pinned"><div class="subline">network ·
 const items = (list, on, tap) => `<div class="seg items">${list.map((x) =>
   `<span class="${x === on ? "on" : ""} ${x === tap ? "tap" : ""}">${x}</span>`).join("")}</div>`;
 const FITS = 6;
-const dropdown = (list, pick, open) => `<div class="dd"><span class="ddb ${open ? "tap" : ""}">${pick}<i>⌄</i></span>
-<span class="note">${list.length} items</span>${open ? `<div class="ddm">${list.map((x) =>
-  `<div class="${x === pick ? "hot" : ""}">${x === pick ? "✓ " : ""}${x}</div>`).join("")}</div>` : ""}</div>`;
-const big = (pick, open) => {
-  const sub = S.nodes[1];
-  return `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph({ nodes: [pick] }, BIG)}</div></div>
-${picker("nodes")}${dropdown(BIG.NODES, pick, open)}<div class="subline">${sub}</div>${group(refRows(pick))}`;
+function dropdown(list, pick, open, q = "") {
+  const shown = list.filter((x) => x.includes(q));
+  const search = `<div class="dds"><span class="mag">⌕</span>${q ? `<b>${q}</b><span class="caret"></span>` : `<span class="caret"></span><span class="ph">Search</span>`}
+<span class="cnt">${q ? `${shown.length} of ${list.length}` : ""}</span></div>`;
+  const rows = shown.map((x) => `<div class="${x === pick ? "hot" : ""}">${x === pick ? "✓ " : ""}${x}</div>`).join("");
+  return `<div class="dd"><span class="ddb ${open ? "tap" : ""}">${pick}<i>⌄</i></span>
+<span class="note">${list.length} items</span>${open ? `<div class="ddm">${search}${rows}</div>` : ""}</div>`;
+}
+const BIG_LINKS = BIG.LINKS.map(([a, b]) => `${a}→${b}`);
+const big = (sec, pick, open, q) => {
+  const nodes = sec === "nodes";
+  const lit = nodes ? { nodes: [pick] } : { links: [pick], nodes: pick.split("→") };
+  const body = nodes ? group(refRows(pick)) : group([moveRow(...pick.split("→"))]);
+  return `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit, BIG)}</div></div>
+${picker(sec)}${dropdown(nodes ? BIG.NODES : BIG_LINKS, pick, open, q)}<div class="subline">${S[sec][1]}</div>${body}${open && !q ? `<div style="height:230px"></div>` : ""}`;
 };
 const selected = (on, item, tap) => {
   const [list, body, lit] = ITEMS[on];
@@ -111,14 +119,16 @@ document.getElementById("sel").innerHTML = [
 ].join("");
 
 document.getElementById("dd").innerHTML = [
-  state(`1 · nine nodes, more than ${FITS}: the item selector is a dropdown showing the pick`, card(big("1", false))),
-  state("2 · tap it: the list opens over the rows", card(big("1", true))),
-  state("3 · pick 7: the list closes, node 7's steppers show and 7 is lit", card(big("7", false))),
+  state(`1 · nine nodes, more than ${FITS}: the item selector is a dropdown showing the pick`, card(big("nodes", "1", false))),
+  state("2 · tap it: the list opens with the search field on top, empty and focused", card(big("nodes", "1", true))),
+  state("3 · pick 7: the list closes, node 7's steppers show and 7 is lit", card(big("nodes", "7", false))),
+  state("4 · in move, open it and type 7: only 6→7 and 7→8 are left", card(big("move a link", "1→2", true, "7"))),
+  state("5 · pick 7→8: the list closes and the search clears; 7→8 is lit", card(big("move a link", "7→8", false))),
 ].join("");
 
 const PARTS = [
   ["view", "NetworkCard", "Chrome/Pills/Builder/LinksBoard/Network.swift",
-    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items (.segmented up to six items, .menu past six), then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
+    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items (.segmented up to six items; past six a button opening a popover with a focused search TextField over the items whose name contains it, since a .menu Picker cannot hold a search field), then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
   ["view", "LinksPanel", "Chrome/Pills/Builder/LinksPanel.swift",
     "the Network tab draws NetworkCard then ReadoutCard", "draws NetworkCard only; ReadoutCard is drawn by it when numbers is picked", "chg"],
   ["state", "Builder.Model", "Chrome/Pills/Builder/Model.swift",

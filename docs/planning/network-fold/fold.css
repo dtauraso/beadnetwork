@@ -11,6 +11,12 @@
 .ddm div { padding: 9px 14px; border-top: 1px solid var(--sep); }
 .ddm div:first-child { border-top: 0; }
 .ddm .hot { color: var(--blue); font-weight: 600; }
+.ddm { width: 200px; }
+.ddm .dds { display: flex; align-items: center; gap: 6px; margin: 8px; padding: 6px 10px; background: var(--g1); border-radius: 9px; border-top: 0; }
+.dds .mag { color: var(--g2); }
+.dds .ph { color: var(--g2); }
+.dds .cnt { margin-left: auto; color: var(--g2); font-size: 12px; }
+.dds .caret { width: 2px; height: 17px; background: var(--blue); }
 .seg.items span { padding: 5px 4px; font-size: 13px; white-space: nowrap; }
 .subline { font-size: 13px; color: var(--g2); margin: 0 4px 6px; }
 .graph { height: 150px; background: #fff; border-radius: 14px; }
