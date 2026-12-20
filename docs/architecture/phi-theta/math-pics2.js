@@ -183,7 +183,7 @@ Object.assign(PICS, {
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
-    const a = add(A, [0.1, -0.2, -0.9]), v0 = S(3, deg(70), deg(25)), v1 = S(3, deg(35), deg(90));
+    const a = add(A, [0.5, -0.8, -1.4]), v0 = S(3, deg(70), deg(25)), v1 = S(3, deg(35), deg(90));
     const b0 = add(a, v0), b1 = add(a, v1), w = S(1.3, deg(50), deg(20));
     const c0 = add(b0, w), c1 = add(b1, w), ya = add(a, [0, 3.2, 0]), xa = add(a, [3.4, 0, 0]);
     const f0 = add(a, flat(v0)), f1 = add(a, flat(v1));
