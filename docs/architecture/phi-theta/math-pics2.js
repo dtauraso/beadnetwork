@@ -183,15 +183,23 @@ Object.assign(PICS, {
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
-    const v0 = sub(B, A), v1 = tilt(v0, deg(-70)), b1 = add(A, v1), w = S(1.3, deg(50), deg(20));
-    const c0 = add(B, w), c1 = add(b1, w);
+    const a = add(A, [0, 1.2, 0]), v0 = S(2.2, deg(70), deg(30)), v1 = S(2.2, deg(35), deg(85));
+    const b0 = add(a, v0), b1 = add(a, v1), w = S(1.3, deg(50), deg(20));
+    const c0 = add(b0, w), c1 = add(b1, w), ya = add(a, [0, 2.4, 0]), fl = add(a, [0, -1.3, 0]), xa = add(fl, [2.6, 0, 0]);
+    const f0 = add(fl, flat(v0)), f1 = add(fl, flat(v1));
     return scene()
       .axes(O, 2)
-      .path(arcPoints(A, v0, v1, 0.7), "arc").text(arcPoints(A, v0, v1, 1.0)[12], "a→b turns", "t", 4, -34, ORANGE)
-      .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
-      .line(A, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
-      .node(A, "a").node(B, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
-      .text(B, "b₀, before", "s", 26, 6, GREY)
+      .line(a, ya, "pole").text(ya, `y${sub_("a")}`, "s", 10, 0, GREEN)
+      .line(a, fl, "pole").line(fl, xa, "ax").text(xa, `x${sub_("a")}`, "s", 8, 4)
+      .line(b0, f0, "vA").line(fl, f0, "vA").line(b1, f1, "vA").line(fl, f1, "vA")
+      .path(arcPoints(a, Y, v0, 1.3), "arc").text(arcPoints(a, Y, v0, 1.6)[19], `φ${sub_("0")}`, "t", 12, 0, GREY)
+      .path(arcPoints(a, Y, v1, 0.75), "arc").text(arcPoints(a, Y, v1, 1.0)[12], `φ${sub_("1")}`, "t", 0, 6, ORANGE)
+      .path(arcPoints(fl, X, flat(v0), 1.6), "arc").text(arcPoints(fl, X, flat(v0), 1.25)[12], `θ${sub_("0")}`, "t", 0, 6, GREY)
+      .path(arcPoints(fl, X, flat(v1), 1.0), "arc").text(arcPoints(fl, X, flat(v1), 0.6)[14], `θ${sub_("1")}`, "t", 0, 6, ORANGE)
+      .line(a, b0, "vA", "", [18, 18]).line(b0, c0, "vA", "", [18, 18])
+      .line(a, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
+      .node(a, "a").node(b0, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
+      .text(b0, "b₀, before", "s", 26, 6, GREY)
       .text(c0, "c before", "s", 26, 6, GREY)
       .text(b1, "b₁, now", "s", 26, 6)
       .text(c1, "c = b₁ + w", "s", 26, 6)
