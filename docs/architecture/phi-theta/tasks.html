@@ -74,17 +74,15 @@ diagram("d", {
   boxes: {
     bm: [0, 0, 700, 108, "Builder.Model", "main actor · keeps each pair's newest drawing:\nits nodes and arrow", "view"],
     sv: [420, 300, 280, 108, "SceneView", "draws the parts", "view"],
-    p: [0, 560, 340, 172, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar", "task"],
-    q: [440, 560, 260, 172, "pair b→c", "chained from a→b\nb: polar\nc: polar", "task"],
-    live: [0, 900, 700, 108, "Package.Live", "edits · unbounded", "view"],
+    p: [0, 560, 700, 204, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar\nchained: the next pairs' inboxes", "task"],
+    live: [0, 932, 700, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
     { p: [[70, 108], [70, 560]], t: "inbox\n.amount\n.setRef\n.setS\n.read\n.chain", anchor: "start", lx: 14, ly: -56 },
-    { p: [[340, 646], [440, 646]], t: ".from(b₁)", ly: -10 },
+    { p: [[700, 620], [820, 620], [820, 704], [700, 704]], at: 1, t: ".from(b₁)\ninto the\nnext pair's\ninbox", anchor: "start", lx: 14, ly: -26 },
     { p: [[260, 560], [260, 108]], t: "out\nPairs.Part", anchor: "start", lx: 14, ly: -6 },
     { p: [[560, 108], [560, 300]], t: "parts\nPairs.Part\nper pair", anchor: "start", lx: 14, ly: -20 },
-    { p: [[170, 732], [170, 900]], t: "saves\n.pair\n.at\n.ref", anchor: "start", lx: 14, ly: -32 },
-    { p: [[570, 732], [570, 900]], t: "saves\n.at", anchor: "start", lx: 14, ly: -12 },
+    { p: [[350, 764], [350, 932]], t: "saves\n.pair\n.at\n.ref", anchor: "start", lx: 14, ly: -32 },
   ],
 });
 legend("lg");
@@ -102,7 +100,7 @@ codeLinks("main code, #d text", {
   ".setS": at(RUN, "case .setS(let"), ".setS(v)": at(RUN, "case .setS(let"),
   ".read": at(RUN, "case .read(let"), ".read(continuation)": at(RUN, "case .read(let"),
   ".chain": at(RUN, "case .chain(let"), ".chain(h)": at(RUN, "case .chain(let"),
-  ".from": at(RUN, "case .from(let"), ".from(b₁)": at(RUN, "case .from(let"), "pair b→c": at(RUN, "func yieldB("),
+  ".from": at(RUN, "case .from(let"), ".from(b₁)": at(RUN, "case .from(let"), "chained": at(RUN, "func yieldB("),
   "chainedFrom": at(K + "Node/Link/Link.swift", "chainedFrom"),
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),
   "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
