@@ -28,34 +28,14 @@ Branching from the middle of a chain (from 2) is the same ＋ on that node's nam
 
 <section data-tab="D · architecture">
 <h2>D · how the architecture changes: a pair passes its b on</h2>
-<p class="lede">When a pair moves b, it sends b₁ to every pair that starts at b. That pair takes it as its copy of b in
-place of b₀, places its own end again, and passes that on. A move runs down the chain one inbox at a time, with no
-pair reading another's state.</p>
+<p class="lede">The chain action that makes a new pair links it to the pair it was chained from. When that pair's b
+changes, it yields b₁ into the new pair's inbox, and the new pair replaces the b₀ it holds with b₁.</p>
 <h3>A move</h3>
 <div class="row" id="d"></div>
 <h3>Saving and wiring</h3>
 <div class="row" id="dv"></div>
 <h3>The copies</h3>
 <div class="row" id="dt"></div>
-<h3>Questions</h3>
-<p class="lede">Each question uses the chain a → b → c → d. A pair "has a task" only while its step is open.</p>
-<ol class="lede">
-<li><b>A pair with no task.</b> b→c moves c to c₁. c→d has no task. Should c→d's task be started to place d?<br>
-<b>Decided:</b> no. b→c has saved c₁ as c's place. When c→d's task starts, it reads c₁ as its copy of c and places d
-from it.</li>
-<li><b>Placing on start.</b> Following 1, opening c→d's step moves d and saves d's new place, though nothing was
-pressed. Is that all right?</li>
-<li><b>A gap in the chain.</b> a→b and c→d have tasks; b→c has none. a→b moves b to b₁. Nothing places c₁ until b→c's
-step opens, so c and d stay where they were. Is that all right, or should c₁ be placed some other way?</li>
-<li><b>Across steps.</b> a→b and b→c are in step 1; c→d is in step 2. When b→c moves c, should it pass c₁ on to c→d,
-or does a chain stop at its own step's links?</li>
-<li><b>Which file.</b> If 4 is yes: you are editing step 1, and c→d moves d. Is d's new place saved in step 1's file
-or in step 2's?</li>
-<li><b>A loop.</b> Links a→b, b→c and c→a make a loop. A move from a→b comes back round to a→b. Should it stop there,
-or should a link that closes a loop be refused?</li>
-<li><b>Two links into one node.</b> a→b and x→b both end at b. Each places b from its own start, so they disagree.
-Which one places b, or is the second link into b refused?</li>
-</ol>
 </section>
 
 <section data-tab="E · a chain's result">
@@ -76,7 +56,7 @@ and b do not, since a move only runs down the chain.</div></div>
 
 <script src="../../architecture/phi-theta/pic3d.js?v=17"></script>
 <script src="mock.js?v=9"></script>
-<script src="arch.js?v=3"></script>
+<script src="arch.js?v=4"></script>
 <script src="chain-pics.js?v=2"></script>
 </body>
 </html>

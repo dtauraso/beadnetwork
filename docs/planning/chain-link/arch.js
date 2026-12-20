@@ -12,7 +12,7 @@ const today = flow("today · a→b moves b, and b→c is not told", [
   box("pair b→c", ["b: still b₀", "b→c's counts w", "c: c₀ = b₀ + w"], "stale"),
 ]);
 
-const next = flow("proposed · a→b moves b, then sends b₁ to every pair that starts at b", [
+const next = flow("proposed · a→b moves b, then yields b₁ into each pair chained from it", [
   card4, arrow(".amount"),
   box("pair a→b", ["a", "a→b's counts", "b: b₀ → <em>b₁</em>"]), arrow(".from(b₁)", "new"),
   box("pair b→c", ["b: b₀ → <em>b₁</em>", "b→c's counts w", "c: c₀ → <em>c₁ = b₁ + w</em>"]), arrow(".from(c₁)", "new"),
@@ -25,9 +25,9 @@ const saves = flow("each pair saves only its own b, as today", [
   box("pair b→c", ["c₁"]), arrow(".at(c, c₁)"), live("c's file"),
 ]);
 
-const wire = flow("who b→c is: the model gives each pair the inboxes of the pairs that start at its b", [
-  box("Builder.Model", ["starts and stops pairs", "(syncPairs)"], "ui"), arrow(".next([b→c, b→d])"),
-  box("pair a→b", ["next: b→c, b→d"]),
+const wire = flow("wiring: the chain action that makes b→c links it to a→b", [
+  box("chain from a→b", ["makes b→c"], "ui"), arrow(".chain(b→c's inbox)"),
+  box("pair a→b", ["chained: b→c"]),
 ]);
 
 const grid = (rows) => `<table class="grid"><tr><th>a→b changes</th><th>before</th><th>today</th><th>proposed</th></tr>${rows
