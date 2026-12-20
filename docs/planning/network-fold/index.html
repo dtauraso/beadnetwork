@@ -41,11 +41,12 @@ panel lives (switching Links · Network · New and back keeps it) and is not sav
 <b>links</b> list the nodes, <b>move</b> lists the links, <b>numbers</b> lists nodes · pairs. Only the picked item's
 rows are drawn, and the graph lights it in orange: the node, or for <b>links</b> the node and the links out of it,
 or for <b>move</b> the link. Each section keeps its own pick; when the picked node or link is removed, the pick goes
-to the first item. When a section has more than six items, the item selector is a dropdown instead (below).</p>
+to the first item. The item selector is a dropdown with a search field at any count, so a section of two items
+reads the same as one of fourteen (below).</p>
 <div class="row" id="sel"></div>
-<h3>More items than fit: a dropdown</h3>
-<p class="lede">Past six items a segmented selector's labels get too narrow to tap, so the item selector becomes one
-button that shows the pick; tapping it opens the full list, with the pick ticked, over the rows. The section selector
+<h3>The dropdown</h3>
+<p class="lede">The item selector is one button that shows the pick; tapping it opens the full list, with the pick
+ticked, over the rows. There is no cutoff: it is a dropdown for two items and for fourteen. The section selector
 above it stays segmented: it always has four.</p>
 <p class="lede">The open list starts with a <b>search field</b>, focused so the keyboard is up at once. Typing keeps
 only the items whose name contains what is typed (<b>7</b> leaves node 7, or the links 6→7 and 7→8) and shows how
@@ -64,6 +65,6 @@ digit narrows it. The open list is capped at the panel's height and scrolls unde
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="selector.js?v=10"></script>
+<script src="selector.js?v=11"></script>
 </body>
 </html>

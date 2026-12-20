@@ -77,9 +77,6 @@ const PICKS = [["nodes", "nodes"], ["links", "links"], ["move", "move a link"], 
 const picker = (on, tap) => `<div class="seg sel">${PICKS.map(([l, k]) =>
   `<span class="${k === on ? "on" : ""} ${k === tap ? "tap" : ""}">${l}</span>`).join("")}</div>`;
 const pinned = (lit) => `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit)}</div></div>`;
-const items = (list, on, tap) => `<div class="seg items">${list.map((x) =>
-  `<span class="${x === on ? "on" : ""} ${x === tap ? "tap" : ""}">${x}</span>`).join("")}</div>`;
-const FITS = 6;
 function dropdown(list, pick, open, q = "") {
   const shown = list.filter((x) => x.includes(q));
   const search = `<div class="dds"><span class="mag">⌕</span>${q ? `<b>${q}</b><span class="caret"></span>` : `<span class="caret"></span><span class="ph">Search</span>`}
@@ -109,7 +106,7 @@ ${picker(sec)}${dropdown(list, pick, open, q)}<div class="subline">${S[sec][1]}<
 const selected = (on, item, tap) => {
   const [list, body, lit] = ITEMS[on];
   const pick = item ?? list[0];
-  return `${pinned(lit(pick))}${picker(on, tap === on ? on : "")}${items(list, pick, tap === pick ? pick : "")}
+  return `${pinned(lit(pick))}${picker(on, tap === on ? on : "")}${dropdown(list, pick, false)}
 <div class="subline">${S[on][1]}</div>${body(pick)}`;
 };
 
@@ -129,7 +126,7 @@ document.getElementById("sel").innerHTML = [
 ].join("");
 
 document.getElementById("dd").innerHTML = [
-  state(`1 · nine nodes, more than ${FITS}: the item selector is a dropdown showing the pick`, card(big("nodes", "1", false))),
+  state("1 · nine nodes: the item selector shows the pick", card(big("nodes", "1", false))),
   state("2 · tap it: the list opens with the search field on top, empty and focused", card(big("nodes", "1", true))),
   state("3 · type 7: only node 7 is left, 1 of 9", card(big("nodes", "1", true, "7"))),
   state("4 · pick 7: the list closes and the search clears; node 7's steppers show and 7 is lit", card(big("nodes", "7", false))),
@@ -148,7 +145,7 @@ document.getElementById("dd14").innerHTML = [
 
 const PARTS = [
   ["view", "NetworkCard", "Chrome/Pills/Builder/LinksBoard/Network.swift",
-    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items (.segmented up to six items; past six a button opening a popover with a focused search TextField over the items whose name contains it, since a .menu Picker cannot hold a search field), then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
+    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, an item selector over that section's items, at any count: a button showing the pick that opens a popover with a focused search TextField over the items whose name contains it (a .menu Picker cannot hold a search field), then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
   ["view", "LinksPanel", "Chrome/Pills/Builder/LinksPanel.swift",
     "the Network tab draws NetworkCard then ReadoutCard", "draws NetworkCard only; ReadoutCard is drawn by it when numbers is picked", "chg"],
   ["state", "Builder.Model", "Chrome/Pills/Builder/Model.swift",
