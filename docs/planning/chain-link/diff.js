@@ -1,9 +1,10 @@
-const DK = { view: ["#e8f1ff", "#007aff"], task: ["#fff4e0", "#e08a00"], add: ["#e9f8ec", "#2f9e44"] };
+const DK = { view: ["#e8f1ff", "#007aff"], task: ["#fff4e0", "#e08a00"], add: ["#e9f8ec", "#2f9e44"], file: ["#f3eefc", "#7048e8"] };
 const ADD = "#2f9e44";
 const dEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const dLine = (x, y, l, anchor, size, green) => {
-  const add = green || l.startsWith("+");
-  return `<text x="${x}" y="${y}" style="font-size:${size}px;text-anchor:${anchor};fill:${add ? ADD : "#3a3a3c"};font-weight:${add ? 700 : 400}">${dEsc(l)}</text>`;
+  const add = green || l.startsWith("+"), bad = l.startsWith("!");
+  const fill = bad ? "#e03131" : add ? ADD : "#3a3a3c";
+  return `<text x="${x}" y="${y}" style="font-size:${size}px;text-anchor:${anchor};fill:${fill};font-weight:${add || bad ? 700 : 400}">${dEsc(bad ? l.slice(1) : l)}</text>`;
 };
 
 function dBox([x, y, w, h, title, sub, kind]) {
@@ -15,20 +16,28 @@ function dBox([x, y, w, h, title, sub, kind]) {
     .map((l, i) => dLine(x + w / 2, top + 36 + 30 + i * 34, l, "middle", 26)).join("")}`;
 }
 
-function dArrow({ p, t, lx = 14, ly = 0, add, at = 0 }) {
+function dArrow({ p, t, lx = 14, ly = 0, add, at = 0 }, id) {
   const [[x1, y1], [x2, y2]] = [p[at], p[at + 1]];
   const lab = t.split("\n").map((l, j) => dLine((x1 + x2) / 2 + lx, (y1 + y2) / 2 + ly + j * 32, add && j === 0 && !l.startsWith("+") ? "+ " + l : l, "start", 26, add)).join("");
-  return `<polyline points="${p.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${add ? ADD : "#3a3a3c"}" stroke-width="${add ? 3.5 : 2}" marker-end="url(#${add ? "dh-add" : "dh"})"/>${lab}`;
+  return `<polyline points="${p.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${add ? ADD : "#3a3a3c"}" stroke-width="${add ? 3.5 : 2}" marker-end="url(#${id}-${add ? "dh-add" : "dh"})"/>${lab}`;
 }
 
-function dDiagram(id, boxes, arrows) {
+function dDiagram(id, boxes, arrows, heads = []) {
   const head = (n, c) => `<marker id="${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`;
   const el = document.getElementById(id);
   el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;font-family:-apple-system,system-ui,sans-serif">
-<defs>${head("dh", "#3a3a3c")}${head("dh-add", ADD)}</defs>${boxes.map(dBox).join("")}${arrows.map(dArrow).join("")}</svg>`;
-  const s = el.querySelector("svg"), b = s.getBBox(), pad = 14;
-  s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`);
-  s.style.maxWidth = `${Math.round(b.width + 2 * pad)}px`;
+<defs>${head(id + "-dh", "#3a3a3c")}${head(id + "-dh-add", ADD)}</defs>${boxes.map(dBox).join("")}${arrows.map((a) => dArrow(a, id)).join("")}${heads.map(([x, y, t]) => `<text x="${x}" y="${y}" style="font-size:30px;font-weight:700;fill:#8e8e93">${dEsc(t)}</text>`).join("")}</svg>`;
+  const s = el.querySelector("svg"), pad = 14;
+  const fit = () => {
+    const b = s.getBBox();
+    if (b.width === 0 || s.hasAttribute("viewBox")) {
+      return;
+    }
+    s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`);
+    s.style.maxWidth = `${Math.round(b.width + 2 * pad)}px`;
+  };
+  fit();
+  addEventListener("hashchange", fit);
 }
 
 dDiagram("ddiff", [

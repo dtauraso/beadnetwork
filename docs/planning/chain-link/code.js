@@ -15,12 +15,4 @@ const partsTable = `<table class="grid parts"><tr><th></th><th>part</th><th>wher
   ([k, name, where, was, now]) => `<tr><td class="kind">${k}</td><td><b>${name}</b></td><td class="where">${where}</td><td>${was || "—"}</td><td class="${now === "no change" ? "" : "chg"}">${now}</td></tr>`,
 ).join("")}</table>`;
 
-const making = flow("making a chain: ＋ from b on a→b's chain", [
-  box("links list", ["＋ from b"], "ui"), arrow("chain action"),
-  box("Dispatch.addLinkNode", ["node c, placed from b", "link b→c, chainedFrom a→b"]), arrow("reload"),
-  box("Load", ["starts a→b, b→c, …"]), arrow(".chain(b→c's inbox)", "new"),
-  box("pair a→b", ["chained: b→c"]),
-]);
-
 document.getElementById("dp").innerHTML = partsTable;
-document.getElementById("dm").innerHTML = making;

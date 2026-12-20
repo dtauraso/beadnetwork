@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Links list · chain a new link from a link's end</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
-<link rel="stylesheet" href="mock.css?v=9">
+<link rel="stylesheet" href="mock.css?v=10">
 </head>
 <body>
 <h1>Links list · chain a new link from a link's end</h1>
@@ -34,7 +34,8 @@ Branching from the middle of a chain (from 2) is the same ＋ on that node's nam
 <h3>The parts</h3>
 <div class="row" id="dp"></div>
 <h3>Making a chain</h3>
-<div class="row" id="dm"></div>
+<p class="lede"><span class="kk" style="background:#e8f1ff;border-color:#007aff"></span>main actor (UI and what it calls) <span class="kk" style="background:#fff4e0;border-color:#e08a00"></span>task with its own inbox <span class="kk" style="background:#f3eefc;border-color:#7048e8"></span>files on disk · <b style="color:#2f9e44">＋ green</b> is added</p>
+<div id="dm" style="background:#fff;border-radius:16px;padding:16px"></div>
 </section>
 
 <section data-tab="D2 · a move">
@@ -42,9 +43,9 @@ Branching from the middle of a chain (from 2) is the same ＋ on that node's nam
 <p class="lede">The chain action that makes a new pair links it to the pair it was chained from. When that pair's b
 changes, it yields b₁ into the new pair's inbox, and the new pair replaces the b₀ it holds with b₁.</p>
 <h3>A move</h3>
-<div class="row" id="d"></div>
+<div id="d" style="background:#fff;border-radius:16px;padding:16px"></div>
 <h3>Saving and wiring</h3>
-<div class="row" id="dv"></div>
+<div id="dv" style="background:#fff;border-radius:16px;padding:16px"></div>
 <h3>The copies</h3>
 <div class="row" id="dt"></div>
 </section>
@@ -67,9 +68,10 @@ and b do not, since a move only runs down the chain.</div></div>
 
 <script src="../../architecture/phi-theta/pic3d.js?v=17"></script>
 <script src="mock.js?v=10"></script>
-<script src="arch.js?v=4"></script>
+<script src="arch.js?v=5"></script>
 <script src="chain-pics.js?v=2"></script>
-<script src="code.js?v=2"></script>
-<script src="diff.js?v=7"></script>
+<script src="code.js?v=3"></script>
+<script src="diff.js?v=9"></script>
+<script src="flows.js?v=2"></script>
 </body>
 </html>
