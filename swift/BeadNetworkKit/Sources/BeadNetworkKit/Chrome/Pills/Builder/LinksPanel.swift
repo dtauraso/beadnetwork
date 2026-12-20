@@ -24,13 +24,15 @@ public struct LinksPanel: View {
             }
             .pickerStyle(.segmented)
             .controlSize(.large)
+            if model.tab == Builder.tabNetwork && !model.nodes.isEmpty {
+                NetworkHead(model: model)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if model.tab == Builder.tabNew {
                         NewNodeCard(model: model)
                     } else if model.tab == Builder.tabNetwork {
                         NetworkCard(model: model)
-                        ReadoutCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.system(size: 17, weight: .semibold))
                         Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)

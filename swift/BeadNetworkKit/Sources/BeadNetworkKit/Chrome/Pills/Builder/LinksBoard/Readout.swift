@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension Builder.Model {
-    public var readoutLines: [String] {
+    public var readoutNodes: [String] {
         let n = Builder.num
         var out = ["node  polar φ θ r  ref φ θ"]
         for id in nodes {
@@ -9,7 +9,12 @@ extension Builder.Model {
             let r = ref(id)
             out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(n(r.ticks.phi)) \(n(r.ticks.theta))")
         }
-        out.append("pair  φ θ r")
+        return out
+    }
+
+    public var readoutPairs: [String] {
+        let n = Builder.num
+        var out = ["pair  φ θ r"]
         for l in links {
             let d = l.dir()
             out.append("\(l.from)→\(l.to)  \(n(d.phi)) \(n(d.theta)) \(n(d.r))")
@@ -18,16 +23,14 @@ extension Builder.Model {
     }
 }
 
-struct ReadoutCard: View {
-    let model: Builder.Model
+struct Readout: View {
+    let lines: [String]
 
     var body: some View {
-        NetworkCard.box("numbers", "each node's polar and ref, and each pair") {
-            Text(model.readoutLines.joined(separator: "\n"))
-                .font(.system(size: 14).monospacedDigit())
-                .textSelection(.enabled)
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        Text(lines.joined(separator: "\n"))
+            .font(.system(size: 14).monospacedDigit())
+            .textSelection(.enabled)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

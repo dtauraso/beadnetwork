@@ -36,34 +36,35 @@ struct NetworkCard: View {
     let model: Builder.Model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if !model.nodes.isEmpty {
-                Self.box("network", "seen along z") {
-                    NetGraph(model: model).frame(height: 190).padding(8)
-                }
-                Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
-                    ForEach(model.nodes, id: \.self) { id in
-                        ref(id, "φ", Axis.phi, model.ref(id).ticks.phi)
-                        ref(id, "θ", Axis.theta, model.ref(id).ticks.theta)
-                    }
-                }
-            }
-            if model.nodes.count > 1 {
-                Self.box("links", "each node, then the nodes it feeds · tap one to unlink") {
-                    ForEach(model.nodes, id: \.self) { from in
+        let sec = model.netPick
+        if let pick = model.netChosen(sec) {
+            CardGroup {
+                switch sec {
+                case Builder.netNodes:
+                    ref(pick, "φ", Axis.phi, model.ref(pick).ticks.phi)
+                    ref(pick, "θ", Axis.theta, model.ref(pick).ticks.theta)
+                case Builder.netLinks:
+                    if model.nodes.count > 1 {
                         HStack(alignment: .top, spacing: 8) {
-                            Text("\(from)  →")
+                            Text("\(pick)  →")
                                 .font(.system(size: 16, weight: .semibold))
                                 .frame(width: 56, alignment: .leading).frame(minHeight: Card.touch)
-                            FlowChips(chips: chips(from))
+                            FlowChips(chips: chips(pick))
                         }
                         .cardCell()
+                    } else {
+                        Text("A link needs two nodes.").font(.system(size: 16)).cardCell()
                     }
+                case Builder.netMove:
+                    if let l = model.links.first(where: { $0.name == pick }) {
+                        MoveRow(model: model, link: l)
+                    }
+                default:
+                    Readout(lines: pick == "pairs" ? model.readoutPairs : model.readoutNodes)
                 }
             }
-            if !model.links.isEmpty {
-                MoveLinks(model: model)
-            }
+        } else {
+            Text("No links yet.").font(.system(size: 16)).foregroundStyle(Card.label2).padding(.horizontal, 4)
         }
     }
 
@@ -102,8 +103,10 @@ struct NetworkCard: View {
 
 struct NetGraph: View {
     let model: Builder.Model
+    var lit: (nodes: Set<String>, links: Set<String>) = ([], [])
 
     static let rad: CGFloat = 13
+    static let hot = Color(red: 0.88, green: 0.54, blue: 0.12)
     static let head: CGFloat = 6
     static let turn = 0.45
     static let twin: CGFloat = 3
@@ -118,15 +121,16 @@ struct NetGraph: View {
             let at = Self.spots(pts, size)
             for (i, from) in ids.enumerated() {
                 for (j, to) in ids.enumerated() where model.link(from, to) != nil {
-                    arrow(&ctx, at[i], at[j], model.link(to, from) != nil)
+                    arrow(&ctx, at[i], at[j], model.link(to, from) != nil, lit.links.contains(from + "→" + to))
                 }
             }
             for (i, id) in ids.enumerated() {
                 let p = at[i]
+                let on = lit.nodes.contains(id)
                 let box = CGRect(x: p.x - Self.rad, y: p.y - Self.rad, width: 2 * Self.rad, height: 2 * Self.rad)
-                ctx.fill(Path(ellipseIn: box), with: .color(.white))
+                ctx.fill(Path(ellipseIn: box), with: .color(on ? Self.hot : .white))
                 ctx.stroke(Path(ellipseIn: box), with: .color(.primary))
-                ctx.draw(Text(id).font(.system(size: 13, weight: .semibold)).foregroundStyle(.black), at: p)
+                ctx.draw(Text(id).font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? .white : .black), at: p)
             }
         }
     }
@@ -159,7 +163,7 @@ struct NetGraph: View {
         return ns.map { CGPoint(x: x0 + m + ($0.0 - minX) * s, y: my - ($0.1 - cy) * s) }
     }
 
-    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool) {
+    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool) {
         var p = p0, q = q0
         let dx = q.x - p.x, dy = q.y - p.y
         let d = hypot(dx, dy)
@@ -181,6 +185,6 @@ struct NetGraph: View {
             path.move(to: b)
             path.addLine(to: CGPoint(x: b.x - (ux * c - uy * s) * Self.head, y: b.y - (ux * s + uy * c) * Self.head))
         }
-        ctx.stroke(path, with: .color(.accentColor), lineWidth: 2)
+        ctx.stroke(path, with: .color(on ? Self.hot : .accentColor), lineWidth: on ? 4 : 2)
     }
 }

@@ -31,6 +31,8 @@ public enum Builder {
         public var open: Set<String> = []
         public var framePop = false
         public var tab = Builder.tabLinks
+        public var netPick = Builder.netLinks
+        public var netItem: [String: String] = [:]
         public var newNode = Builder.NewNode()
         public var tail: String?
         public var tailTo: String?

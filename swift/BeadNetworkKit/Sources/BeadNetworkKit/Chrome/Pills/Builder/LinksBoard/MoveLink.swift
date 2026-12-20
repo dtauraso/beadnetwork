@@ -47,27 +47,26 @@ extension Builder.Model {
     }
 }
 
-struct MoveLinks: View {
+struct MoveRow: View {
     let model: Builder.Model
+    let link: Link.Link
 
     var body: some View {
-        NetworkCard.box("move a link", "to any step; it runs while that step or one inside it is open") {
-            ForEach(model.links, id: \.name) { l in
-                HStack {
-                    Text(l.name).font(.system(size: 16, weight: .semibold))
-                    Spacer()
-                    Menu {
-                        if model.scene.top == 0 {
-                            MoveTarget(model: model, link: l, to: [], label: model.stepLabel([]))
-                        }
-                        StepTargets(model: model, link: l, under: [])
-                    } label: {
-                        Text("move to…").font(.system(size: 16)).frame(minHeight: Card.touch)
-                    }
+        HStack {
+            Text(link.name).font(.system(size: 16, weight: .semibold))
+            Text("in " + model.pathLabel(model.holders[link.name] ?? model.steps.base))
+                .font(.system(size: 14)).foregroundStyle(Card.label2)
+            Spacer()
+            Menu {
+                if model.scene.top == 0 {
+                    MoveTarget(model: model, link: link, to: [], label: model.stepLabel([]))
                 }
-                .cardCell()
+                StepTargets(model: model, link: link, under: [])
+            } label: {
+                Text("move to…").font(.system(size: 16)).frame(minHeight: Card.touch)
             }
         }
+        .cardCell()
     }
 }
 
