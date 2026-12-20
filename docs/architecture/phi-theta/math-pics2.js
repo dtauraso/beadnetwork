@@ -177,9 +177,9 @@ Object.assign(PICS, {
   },
 
   copies: () =>
-    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["a→b's copy of b", "b₀", "b₁"], ["b→c's copy of b", "b₀", "!b₀"], ["c", "c₀", "c₀"]]],
-      ["then b→c changes", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "!b₀"], ["c", "c₀", "!b₀ + w"]]],
-      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "!b₀", "b₁"], ["c", "b₀ + w", "b₀ + w"]]]]
+    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["a→b's copy of b", "b₀", "b₁"], ["b→c's copy of b", "b₀", "b₁"], ["c", "b₀ + w", "b₁ + w"]]],
+      ["then b→c changes", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "b₁ + w", "b₁ + w′"]]],
+      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "b₁ + w′", "b₁ + w′"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   stale: () => {

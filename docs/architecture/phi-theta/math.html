@@ -141,15 +141,15 @@ scene's centre. The arrow is drawn back from b: it ends at <b>D</b><sub>b</sub> 
 <div class="pic" data-pic="next"><div class="cap">b→c is the same seven steps started from b. <b>B</b>, where a→b
 ends, is where b→c starts, and b→c leans φ from b's pole, y<sub>b</sub>. b's ref tilts y<sub>b</sub> α<sub>b</sub> from global y; with b's ref at 0, y<sub>b</sub> is global y.</div></div>
 <div class="pic" data-pic="copies"><div class="cap">Each link keeps its own copy of both its ends' polars, taken from
-the saved polars when its step opens. Each link moves only its own b: c moves only when b→c's counts change, or b's
-ref changes and turns y<sub>b</sub>. w is b→c's arrow.</div></div>
-<div class="pic" data-pic="stale"><div class="cap">After a→b moves b in the same open step, b→c still holds b's polar
+the saved polars when its step opens. When b→c is chained to a→b, a→b yields b₁ into b→c's inbox as soon as it moves b,
+so b→c's copy of b and c follow at once. w is b→c's arrow, and w′ its arrow after its counts change.</div></div>
+<div class="pic" data-pic="stale"><div class="cap">If b→c is not chained to a→b, it is not told. After a→b moves b in the same open step, b→c still holds b's polar
 from when the step opened (the dashed line is a→b as it was then). c is placed from there, and the b→c arrow starts where b was. Opening the step again gives
 b→c b's new polar.</div></div>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="pic3d.js?v=17"></script>
 <script src="math-pics.js?v=23"></script>
-<script src="math-pics2.js?v=27"></script>
+<script src="math-pics2.js?v=28"></script>
 </body>
 </html>
