@@ -40,7 +40,8 @@ pair reading another's state.</p>
 <h3>Questions</h3>
 <ol class="lede">
 <li>A move reaches c→d, but c→d's step is not open, so it has no task. Start its task, or leave c→d as it is until its
-step opens?</li>
+step opens?<br><b>Decided:</b> don't start it. c₁ is already saved as c's place, by b→c. When c→d starts, it takes c's
+saved place as its copy of c and places d from it.</li>
 <li>a→b is held at step 1 and c→d at step 2. Does c's new place go into step 2's file?</li>
 <li>A chain loops back to a. Should the move stop when it comes back to the pair it started at, or fail loudly?</li>
 </ol>
