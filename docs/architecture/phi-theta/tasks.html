@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
 <link rel="stylesheet" href="style.css?v=5">
+<style>a.code code { color: var(--blue); text-decoration: underline dotted; } a.code text { fill: var(--blue); text-decoration: underline; }</style>
 </head>
 <body>
 <div id="tabs"></div>
@@ -74,6 +75,27 @@ diagram("d", {
   ],
 });
 legend("lg");
+const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", RUN = K + "Node/Pairs/Run.swift:", LIVE = K + "Scene/Package/Live.swift:";
+const CODE = {
+  "Pairs.Runner": RUN + 60, "pair a→b": RUN + 60, "Pairs.Pair": K + "Node/Pairs/Pair.swift:26",
+  "Builder.Model": K + "Chrome/Pills/Builder/Model.swift:17", "SceneView": K + "Scene/SceneView.swift:4",
+  "Package.Live": LIVE + 29, "Pairs.Part": K + "Node/Pairs/Drawn.swift:32", "preconditionFailure": RUN + 35,
+  ".amount": RUN + 79, ".amount(d)": RUN + 79, ".setRef": RUN + 85, ".setRef(k, v)": RUN + 85,
+  ".setS": RUN + 89, ".setS(v)": RUN + 89, ".read": RUN + 93, ".read(continuation)": RUN + 93,
+  "Builder.Model.refresh": K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift:77",
+  ".pair": LIVE + 6, ".unpair": LIVE + 7, ".at": LIVE + 8, ".at(b)": LIVE + 8, ".ref": LIVE + 9, ".ref(a)": LIVE + 9,
+  "Startup.load": K + "Scene/Startup/Load.swift:29", "ContentView": "swift/BeadNetwork/BeadNetwork/ContentView.swift:78",
+};
+const REPO = "/Users/David/Documents/github/beadnetwork/", NS = "http://www.w3.org/2000/svg";
+document.querySelectorAll("main code, #d text, #d tspan").forEach((el) => {
+  const at = CODE[el.textContent.trim()];
+  if (!at || el.querySelector("tspan")) return;
+  const a = el.namespaceURI === NS ? document.createElementNS(NS, "a") : document.createElement("a");
+  a.setAttribute("href", `vscode://file${REPO}${at}`);
+  a.setAttribute("class", "code");
+  el.replaceWith(a);
+  a.append(el);
+});
 </script>
 </body>
 </html>
