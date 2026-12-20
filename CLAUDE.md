@@ -195,4 +195,4 @@ the session goes to `memory/` as a lesson, and what became code is already in gi
 **Plan docs are allowed, per change, in `docs/planning/`**, for a change that reverses a
 documented invariant or ripples across code and several pages at once. A plan doc states intent,
 not live state: no "current step", no checkboxes, no summary of what is done
-(`check-no-state-cache.sh`). Plans stay on `main` when the change lands.
+(`check-no-state-cache.sh`).

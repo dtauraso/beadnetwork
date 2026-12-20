@@ -23,6 +23,6 @@ history, and the repo holds what is current. If a page here is wrong, fix it or 
 
 ## Planning
 
-`docs/planning/` holds plans, finished and future, and they stay on `main`. Screenshots taken during a change go under `docs/planning/visual-editor/screenshots/`
+`docs/planning/` holds plans. Screenshots taken during a change go under `docs/planning/visual-editor/screenshots/`
 with a date-prefixed kebab name (`scripts/checks/hooks/check-stray-screenshots.sh`), and
 are referenced from whatever memory file the work lands in.
