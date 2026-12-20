@@ -47,6 +47,23 @@ enum Dispatch {
     }
 
     @MainActor
+    static func addChainLink(_ live: Package.Live, top: Int, linkAt: [Int], link: Link.Link) -> String? {
+        if let why = refuseStructural(live.url, kind: nil) { return why }
+        if live.doc.nodes(top)[link.to] == nil {
+            return "\(link.name): there is no node \(link.to), so the link is not made"
+        }
+        if live.doc.nodes(at: linkAt)[link.to]?.links[link.from] != nil {
+            return "\(link.name) is already there, so a second one is not made"
+        }
+        live.edit { d in
+            d.editNodes(at: linkAt) { nodes in
+                nodes[link.to, default: Package.Node()].links[link.from] = link.file
+            }
+        }
+        return nil
+    }
+
+    @MainActor
     static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
