@@ -1,4 +1,4 @@
-:root { --blue: #007aff; --g1: #f2f2f7; --g2: #8e8e93; --sep: #e5e5ea; --or: #e08a1e; }
+:root { --blue: #007aff; --g1: #f2f2f7; --g2: #8e8e93; --sep: #e5e5ea; --label2: #3a3a3c; --or: #e08a1e; }
 body { font: 15px -apple-system, system-ui, sans-serif; background: #fafafa; color: #1c1c1e; margin: 32px; max-width: 1400px; }
 h1 { font-size: 26px; }
 h2 { font-size: 19px; margin-top: 40px; }

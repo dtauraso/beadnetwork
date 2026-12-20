@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Links list · chain a new link from a link's end</title>
-<link rel="stylesheet" href="mock.css?v=5">
+<link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
+<link rel="stylesheet" href="mock.css?v=6">
 </head>
 <body>
 <h1>Links list · chain a new link from a link's end</h1>
@@ -57,9 +58,24 @@ pair reading another's state.</p>
 <div class="row" id="dv"></div>
 <h3>The copies</h3>
 <div class="row" id="dt"></div>
+<h3>The result for a chain a → b → c → d</h3>
+<p class="lede">Dashed nodes and lines are where they were before the change.</p>
+<div class="pics">
+<div class="pic" data-pic="before"><div class="cap">Before: b, c and d each placed from the one before, by v, w
+and u.</div></div>
+<div class="pic" data-pic="today"><div class="cap">Today, after a→b changes to v<sub>1</sub>: b moves to
+b<sub>1</sub>, but b→c still holds b<sub>0</sub>, so c and d stay, and w starts where b was.</div></div>
+<div class="pic" data-pic="proposed"><div class="cap">Proposed, after a→b changes to v<sub>1</sub>: b<sub>1</sub>
+goes to b→c, c moves to b<sub>1</sub> + w, and c<sub>1</sub> goes to c→d, so d moves to c<sub>1</sub> + u. The whole
+chain after b moves with it; w and u do not change.</div></div>
+<div class="pic" data-pic="middle"><div class="cap">Proposed, after b→c changes to w<sub>1</sub>: c and d move; a
+and b do not, since a move only runs down the chain.</div></div>
+</div>
 </section>
 
-<script src="mock.js?v=5"></script>
+<script src="../../architecture/phi-theta/pic3d.js?v=17"></script>
+<script src="mock.js?v=6"></script>
 <script src="arch.js?v=2"></script>
+<script src="chain-pics.js?v=2"></script>
 </body>
 </html>
