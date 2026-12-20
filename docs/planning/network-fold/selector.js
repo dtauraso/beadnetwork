@@ -11,31 +11,49 @@ const card = (body) => `<div class="card">${cardTop()}${body}</div>`;
 const state = (cap, html) => `<div class="state"><div class="cap">${cap}</div>${html}</div>`;
 
 let graphs = 0;
-function graph() {
+function graph(lit = {}) {
   const h = `h${graphs++}`;
+  const on = (a, b) => (lit.links ?? []).includes(`${a}→${b}`);
   const lines = LINKS.map(([a, b]) => `<line x1="${AT[a][0]}" y1="${AT[a][1]}" x2="${AT[b][0]}" y2="${AT[b][1]}"
-stroke="#007aff" stroke-width="2" marker-end="url(#${h})"/>`).join("");
-  const dots = NODES.map((n) => `<circle cx="${AT[n][0]}" cy="${AT[n][1]}" r="13" fill="#fff" stroke="#1c1c1e"/>
-<text x="${AT[n][0]}" y="${AT[n][1] + 4}" text-anchor="middle">${n}</text>`).join("");
-  return `<svg class="graph" viewBox="0 0 370 150" width="100%"><defs><marker id="${h}"viewBox="0 0 10 10" refX="22" refY="5"
-markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#007aff"/></marker></defs>${lines}${dots}</svg>`;
+stroke="${on(a, b) ? "#e08a1e" : "#007aff"}" stroke-width="${on(a, b) ? 4 : 2}" marker-end="url(#${h})"/>`).join("");
+  const dots = NODES.map((n) => {
+    const hot = (lit.nodes ?? []).includes(n);
+    return `<circle cx="${AT[n][0]}" cy="${AT[n][1]}" r="13" fill="${hot ? "#e08a1e" : "#fff"}" stroke="#1c1c1e"/>
+<text x="${AT[n][0]}" y="${AT[n][1] + 4}" text-anchor="middle" fill="${hot ? "#fff" : "#000"}">${n}</text>`;
+  }).join("");
+  return `<svg class="graph" viewBox="0 0 370 150" width="100%"><defs><marker id="${h}" viewBox="0 0 10 10" refX="22" refY="5"
+markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#007aff"/></marker></defs>${lines}${dots}</svg>`;
 }
 
-const refs = () => group(NODES.flatMap((n) => [cell(`node ${n}  ref φ${stp("0")}`), cell(`node ${n}  ref θ${stp(n === "3" ? "1" : "0")}`)]));
-const chips = () => group(NODES.map((f) => cell(`<b style="width:44px">${f} →</b><span class="chips">${NODES.filter((t) => t !== f)
-  .map((t) => LINKS.some(([a, b]) => a === f && b === t) ? `<span class="chip lit">${t}</span>` : `<span class="chip">＋${t}</span>`).join("")}</span>`)));
-const moves = () => group(LINKS.map(([a, b]) => cell(`<b>${a} → ${b}</b><span style="margin-left:auto;color:var(--blue)">move to…</span>`)));
-const nums = () => group([`<pre class="nums">node  polar φ θ r  ref φ θ
+const REF = { 3: ["0", "1"] };
+const refRows = (n) => [cell(`node ${n}  ref φ${stp((REF[n] ?? ["0"])[0])}`), cell(`node ${n}  ref θ${stp((REF[n] ?? ["0", "0"])[1])}`)];
+const chipRow = (f) => cell(`<b style="width:44px">${f} →</b><span class="chips">${NODES.filter((t) => t !== f)
+  .map((t) => LINKS.some(([a, b]) => a === f && b === t) ? `<span class="chip lit">${t}</span>` : `<span class="chip">＋${t}</span>`).join("")}</span>`);
+const moveRow = (a, b) => cell(`<b>${a} → ${b}</b><span class="note">in step 1</span><span style="margin-left:auto;color:var(--blue)">move to…</span>`);
+const NODE_NUMS = `node  polar φ θ r  ref φ θ
 1  0 0 3  0 0
 2  2.50 0 3  0 0
 3  5 0 3  0 1
 4  7.50 0 3  0 0
-5  10 0 3  0 0
-pair  φ θ r
+5  10 0 3  0 0`;
+const PAIR_NUMS = `pair  φ θ r
 1→2  2.50 0 3
 2→3  2.50 0 3
 3→4  2.50 1 3
-4→5  2.50 0 3</pre>`]);
+4→5  2.50 0 3`;
+const pre = (t) => group([`<pre class="nums">${t}</pre>`]);
+const refs = () => group(NODES.flatMap(refRows));
+const chips = () => group(NODES.map(chipRow));
+const moves = () => group(LINKS.map(([a, b]) => moveRow(a, b)));
+const nums = () => pre(`${NODE_NUMS}\n${PAIR_NUMS}`);
+
+const LNAMES = LINKS.map(([a, b]) => `${a}→${b}`);
+const ITEMS = {
+  "nodes": [NODES, (n) => group(refRows(n)), (n) => ({ nodes: [n] })],
+  "links": [NODES, (f) => group([chipRow(f)]), (f) => ({ nodes: [f], links: LNAMES.filter((l) => l.startsWith(f + "→")) })],
+  "move a link": [LNAMES, (l) => group([moveRow(...l.split("→"))]), (l) => ({ links: [l], nodes: l.split("→") })],
+  "numbers": [["nodes", "pairs"], (k) => pre(k === "nodes" ? NODE_NUMS : PAIR_NUMS), () => ({})],
+};
 
 const SECS = [
   ["network", "seen along z", "5 nodes · 4 links", () => `<div class="group">${graph()}</div>`],
@@ -51,10 +69,14 @@ const S = Object.fromEntries(SECS.map((s) => [s[0], s]));
 const PICKS = [["nodes", "nodes"], ["links", "links"], ["move", "move a link"], ["numbers", "numbers"]];
 const picker = (on, tap) => `<div class="seg sel">${PICKS.map(([l, k]) =>
   `<span class="${k === on ? "on" : ""} ${k === tap ? "tap" : ""}">${l}</span>`).join("")}</div>`;
-const pinned = () => `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph()}</div></div>`;
-const selected = (on, tap) => {
-  const [, sub, , body] = S[on];
-  return `${pinned()}${picker(on, tap)}<div class="subline">${sub}</div>${body()}`;
+const pinned = (lit) => `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit)}</div></div>`;
+const items = (list, on, tap) => `<div class="seg items">${list.map((x) =>
+  `<span class="${x === on ? "on" : ""} ${x === tap ? "tap" : ""}">${x}</span>`).join("")}</div>`;
+const selected = (on, item, tap) => {
+  const [list, body, lit] = ITEMS[on];
+  const pick = item ?? list[0];
+  return `${pinned(lit(pick))}${picker(on, tap === on ? on : "")}${items(list, pick, tap === pick ? pick : "")}
+<div class="subline">${S[on][1]}</div>${body(pick)}`;
 };
 
 document.getElementById("today").innerHTML = [
@@ -65,19 +87,20 @@ document.getElementById("today").innerHTML = [
 ].join("");
 
 document.getElementById("sel").innerHTML = [
-  state("1 · as the tab opens: the graph, then links", card(selected("links"))),
-  state("2 · pick nodes: the ten ref rows replace the chips; the graph stays", card(selected("nodes", "nodes"))),
-  state("3 · pick move: one row per link", card(selected("move a link", "move a link"))),
-  state("4 · pick numbers: the readout", card(selected("numbers", "numbers"))),
+  state("1 · as the tab opens: links, from node 1; 1 and 1→2 lit in the graph", card(selected("links"))),
+  state("2 · pick 3 in the item selector: only 3's chips; 3 and 3→4 lit", card(selected("links", "3", "3"))),
+  state("3 · pick nodes, then 3: only node 3's two ref steppers", card(selected("nodes", "3", "nodes"))),
+  state("4 · pick move, then 2→3: only that link's row; 2→3 lit", card(selected("move a link", "2→3", "2→3"))),
+  state("5 · pick numbers, then pairs: only the pair lines", card(selected("numbers", "pairs", "pairs"))),
 ].join("");
 
 const PARTS = [
   ["view", "NetworkCard", "Chrome/Pills/Builder/LinksBoard/Network.swift",
-    "draws network, nodes, links and MoveLinks one under another", "draws the graph, then a segmented Picker bound to model.netPick, then only the picked section", "chg"],
+    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items, then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
   ["view", "LinksPanel", "Chrome/Pills/Builder/LinksPanel.swift",
     "the Network tab draws NetworkCard then ReadoutCard", "draws NetworkCard only; ReadoutCard is drawn by it when numbers is picked", "chg"],
   ["state", "Builder.Model", "Chrome/Pills/Builder/Model.swift",
-    "tab is the only panel state", "＋ netPick, beside tab, starting at links; not written to the scene", "chg"],
+    "tab is the only panel state", "＋ netPick, beside tab, starting at links; ＋ netItem: [String: String], the picked item per section, falling back to the first when it is gone (a node or link removed); neither written to the scene", "chg"],
   ["view", "MoveLinks, ReadoutCard", "LinksBoard/MoveLink.swift, LinksBoard/Readout.swift", "—", "no change", ""],
   ["tasks", "pair tasks, node tasks, files", "Node/, NodeKinds/, Scene/Startup/", "—", "no change", ""],
 ];

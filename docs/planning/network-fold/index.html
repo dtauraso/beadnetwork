@@ -5,7 +5,7 @@
 <title>Network tab · a selector for its sections</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=2">
+<link rel="stylesheet" href="fold.css?v=3">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -19,7 +19,8 @@ graph), <b>nodes</b> (two ref steppers per node), <b>links</b> (a chip row per n
 graph scrolls away as soon as anything below it is reached, and the section being worked in sits under the ones that
 are not.</p>
 <p class="lede">The proposal: the graph stays on top, and under it a selector, <b>nodes · links · move · numbers</b>,
-shows one of the other four sections at a time.</p>
+shows one of the other four sections at a time. A second selector under it picks one item of that section, so
+only that item's rows are drawn.</p>
 
 <div class="tabs" id="tabs"></div>
 
@@ -36,6 +37,11 @@ panel ends; everything below the line is reached by scrolling, and scrolling to 
 segmented selector picks <b>nodes</b>, <b>links</b>, <b>move</b> (move a link) or <b>numbers</b>; only that section
 is drawn, and the scroll holds only it. <b>links</b> is picked when the tab first opens. The pick lasts while the
 panel lives (switching Links · Network · New and back keeps it) and is not saved with the scene.</p>
+<p class="lede">Under the section selector, an <b>item selector</b> lists that section's items: <b>nodes</b> and
+<b>links</b> list the nodes, <b>move</b> lists the links, <b>numbers</b> lists nodes · pairs. Only the picked item's
+rows are drawn, and the graph lights it in orange: the node, or for <b>links</b> the node and the links out of it,
+or for <b>move</b> the link. Each section keeps its own pick; when the picked node or link is removed, the pick goes
+to the first item. With more items than fit across the panel, the item selector scrolls sideways.</p>
 <div class="row" id="sel"></div>
 </section>
 
@@ -46,6 +52,6 @@ panel lives (switching Links · Network · New and back keeps it) and is not sav
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="selector.js?v=1"></script>
+<script src="selector.js?v=3"></script>
 </body>
 </html>

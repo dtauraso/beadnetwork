@@ -1,7 +1,9 @@
 .sec { margin-top: 12px; }
 .seg.sel { margin: 12px 0 8px; }
 .seg.sel span { padding: 7px 4px; font-size: 14px; }
-.seg.sel span.tap { outline: 2px solid var(--blue); }
+.seg.sel span.tap, .seg.items span.tap { outline: 2px solid var(--blue); }
+.seg.items { margin: 0 0 8px; background: #ececf1; overflow-x: auto; }
+.seg.items span { padding: 5px 4px; font-size: 13px; white-space: nowrap; }
 .subline { font-size: 13px; color: var(--g2); margin: 0 4px 6px; }
 .graph { height: 150px; background: #fff; border-radius: 14px; }
 .graph text { font: 600 12px -apple-system, sans-serif; }
