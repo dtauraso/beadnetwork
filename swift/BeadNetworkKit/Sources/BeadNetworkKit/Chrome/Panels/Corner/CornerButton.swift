@@ -23,12 +23,10 @@ struct CornerButton: View {
         if on {
             Button(action: action) { icon }
                 .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
                 .accessibilityLabel(label)
         } else {
             Button(action: action) { icon.foregroundStyle(.tint) }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
                 .accessibilityLabel(label)
         }
     }
