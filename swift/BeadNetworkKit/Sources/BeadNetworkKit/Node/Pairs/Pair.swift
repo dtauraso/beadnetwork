@@ -66,6 +66,17 @@ public enum Pairs {
             polarB()
         }
 
+        mutating func reach(from p: Links.PolarCounts) -> String {
+            a.polar = p
+            guard let f = frame.fit(link, from: a.polar, to: b.polar, near: a.ref) else {
+                return "\(name): \(b.id) feeds the pair this press started from, so it stays, and no turn of \(a.id) points this link's φ θ at it"
+            }
+            a.ref.phi = f.ref.phi
+            a.ref.theta = f.ref.theta
+            link.delta.r = f.r
+            return ""
+        }
+
         mutating func setRef(_ m: Links.SetRef) {
             a.ref.set(m)
             polarB()

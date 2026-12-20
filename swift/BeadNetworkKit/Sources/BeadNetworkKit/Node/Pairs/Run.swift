@@ -108,6 +108,13 @@ extension Pairs {
                 if round == pair.name {
                     return
                 }
+                if chained.contains(where: { $0.name == round }) {
+                    refused = pair.reach(from: p)
+                    save(.pair(pair.link))
+                    save(.ref(pair.a.id, pair.a.ref))
+                    publish()
+                    return
+                }
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
                 yieldB(round)
