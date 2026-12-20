@@ -89,19 +89,20 @@ Object.assign(PICS, {
       .text(mid(px, pxz), `z${sub_("a")} part`, "s", 14, 20, BLUE)
       .text(mid(pxz, w), `y${sub_("a")} part`, "s", 12, 6, BLUE)
       .text(w, `v${sub_("a")}`, "t", 8, -12, ORANGE + BOLD)
-      .node(O, "a")
-      .svg(420, 360);
+      .node(O, "a").svg(420, 360);
   },
 
   flip: () => {
-    const v = S(LEN, deg(60), deg(28)), m = [v[0], v[1], -v[2]];
-    return scene()
+    const v = S(LEN, deg(60), deg(40)), m = [v[0], v[1], -v[2]], fr = Math.hypot(v[0], v[2]);
+    const floor = Array.from({ length: 73 }, (_, i) => [fr * cos((2 * PI * i) / 72), 0, fr * sin((2 * PI * i) / 72)]);
+    return scene({ el: 42 })
       .axes(O, 2.7, [`x${sub_("a")}`, `y${sub_("a")}`, `z${sub_("a")}`])
+      .line(O, [0, 0, -2], "ax").text([0, 0, -2], `−z${sub_("a")}`, "s", -44, -4).path(floor, "ax")
+      .line(flat(v), [v[0], 0, 0], "vA").line(flat(m), [v[0], 0, 0], "vA").line(flat(v), [0, 0, v[2]], "vA").line(flat(m), [0, 0, -v[2]], "vA")
       .line(O, v, "vA", "gy", [18, 0]).line(O, m, "va", "or", [18, 0])
       .line(v, flat(v), "vA").line(m, flat(m), "vA").line(O, flat(v), "vA").line(O, flat(m), "vA")
-      .arc(O, X, flat(v), 0.9, "θ").arc(O, X, flat(m), 1.4, "−θ")
-      .text(v, "z part as built", "s", 8, -10)
-      .text(m, "z part flipped", "s", 8, -10, ORANGE)
+      .path(arcPoints(O, X, flat(v), fr), "arc").path(arcPoints(O, X, flat(m), fr), "va").text(arcPoints(O, X, flat(v), fr * 1.2)[12], "θ", "t", -4, 8).text(arcPoints(O, X, flat(m), fr * 1.2)[12], "−θ", "t", -4, 0, ORANGE)
+      .text(v, "z part as built", "s", 24, 84).text(m, "z part flipped", "s", 8, -10, ORANGE)
       .node(O, "a")
       .svg(420, 360);
   },
@@ -142,9 +143,9 @@ Object.assign(PICS, {
     return svg2(470, 410, [l2(cx, cy, cx + 160, cy, "ax", "ax"), t2(cx + 168, cy + 7, "x", "s"),
       l2(cx, cy, cx, cy - 160, "ax", "ax"), t2(cx - 6, cy - 168, "z", "s"),
       l2(cx, cy, ...at2(cx, cy, r - 6, -PI / 2), "vB", "bl"), `<circle cx="${cx}" cy="${cy + r}" r="6" fill="#1c1c1e"/>`,
-      p2(arc2(cx, cy, 52, 0, -PI / 2, 20), "arc"), t2(cx + 52, cy + 62, "atan2: −90°", "s"),
-      p2(arc2(cx, cy, 140, 0, 1.5 * PI, 60), "vA"), t2(cx - 216, cy - 150, "+ 360° → 270°", "s", GREY),
-      t2(cx, cy + r + 80, `Θ${sub_("b")} = t${sub_("θ")} · 270° / 360°`, "t", MID)].join(""));
+      p2(arc2(cx, cy, 52, 0, -PI / 2, 20), "arc"), t2(cx + 52, cy + 62, "atan2: −π/2", "s"),
+      p2(arc2(cx, cy, 140, 0, 1.5 * PI, 60), "vA"), t2(cx - 216, cy - 150, "+ 2π → 3π/2", "s", GREY),
+      t2(cx, cy + r + 80, `Θ${sub_("b")} = t${sub_("θ")} · (3π/2) / 2π`, "t", MID)].join(""));
   },
 
   twoways: () => {
@@ -155,7 +156,7 @@ Object.assign(PICS, {
       .line(O, B, "vB", "bl", [0, 18])
       .path(one, "arc").path(two, "vA")
       .text(one[24], `φ${sub_("b")}, facing θ${sub_("b")}`, "s", -150, -6)
-      .text(two[24], `360° − φ${sub_("b")}, facing θ${sub_("b")} + 180°`, "s", -260, 40, GREY)
+      .text(two[24], `2π − φ${sub_("b")}, facing θ${sub_("b")} + π`, "s", -260, 40, GREY)
       .node(B, "b")
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);

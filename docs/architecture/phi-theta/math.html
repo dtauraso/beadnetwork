@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · From a's polar to b's: one link, step by step</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="math.css?v=21">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="math.css?v=23">
 <style>
 .eq, .im { font-family: "STIX Two Text", "Times New Roman", Times, serif; font-style: normal; }
 .eq { font-size: 24px; line-height: 1.3; text-align: center; margin: 14px 0; }
@@ -27,11 +27,8 @@
 </head>
 <body>
 <div id="tabs"></div>
-<main>
+<main data-steps>
 <h1>From a's polar to b's: one link, step by step</h1>
-<div class="pic"><div class="flow"><span>a's polar</span><em>1</em><span><b>A</b></span><em>2–4</em><span><b>v</b></span>
-<em>5</em><span><b>B</b></span><em>6</em><span>b's polar</span><em>7</em><span>drawn</span></div>
-<div class="cap">One process, from a's saved polar to b on the screen. Each arrow is one step.</div></div>
 <div class="pic" data-pic="problem"><div class="cap">We know where a is: <b>A</b> is a's position. The link gives
 <span class="c-or">v</span>, the arrow from a to b. We want where b is.</div></div>
 <div class="pic" data-pic="frames"><div class="cap">Two sets of axes. Global x, y, z, with origin O, are the scene's
@@ -40,32 +37,34 @@ sit at a; y<sub>a</sub> is <span class="c-gr">a's pole</span>, and the link meas
 <div class="pic" data-pic="key"><div class="cap">How to read the pictures and the formulas. An axis with no subscript
 is global. Each step is one formula.</div></div>
 
-<h2>Step 1 · Make a's polar into a point <span class="tag g">global</span></h2>
+<h2 data-tab="1 · a's polar to A">Step 1 · Make a's polar into a point <span class="tag g">global</span></h2>
 <div class="pic" data-pic="polar"><div class="cap">a's polar is three counts, r<sub>a</sub>, Φ<sub>a</sub> and
 Θ<sub>a</sub>. r<sub>a</sub> counts steps out from O, and c<sub>r</sub> is the length of one step, the same for every node: the line below is <b>A</b> laid straight, with r<sub>a</sub> = 3, so a is c<sub>r</sub> r<sub>a</sub> from O. It leans
 φ<sub>a</sub> from global y and faces θ<sub>a</sub> round it, from x towards z. The drop to the floor is the y part;
 the floor line splits into the x and z parts by θ<sub>a</sub>.</div></div>
-<div class="eq"><i>φ</i><sub>a</sub> = <span class="fr"><span>360° Φ<sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span>
-<span class="gap"></span><i>θ</i><sub>a</sub> = <span class="fr"><span>360° Θ<sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
+<div class="eq"><i>φ</i><sub>a</sub> = <span class="fr"><span>2π Φ<sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span>
+<span class="gap"></span><i>θ</i><sub>a</sub> = <span class="fr"><span>2π Θ<sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
 <div class="eq"><b>A</b> = <i>c</i><sub>r</sub> <i>r</i><sub>a</sub><span class="col">
 <span>sin <i>φ</i><sub>a</sub> cos <i>θ</i><sub>a</sub></span><span>cos <i>φ</i><sub>a</sub></span>
 <span>sin <i>φ</i><sub>a</sub> sin <i>θ</i><sub>a</sub></span></span></div>
 
-<h2>Step 2 · Read the link <span class="tag l">local</span></h2>
+<h2 data-tab="2 · Read the link">Step 2 · Read the link <span class="tag l">local</span></h2>
 <div class="pic" data-pic="ticks"><div class="cap">The link is four counts: Δφ, Δθ, r and s. 12s steps make a full
 turn, and s is at least 1. While the editor runs a link, s is the editor's one s setting, shared by every link: the
 counts are rescaled to it in whole numbers, rounded towards 0.</div></div>
 <div class="eq"><span class="col tall"><span><i>L</i></span><span><i>φ</i></span><span><i>θ</i></span></span>
 = <span class="col tall"><span><span class="fr"><span><i>ρ r</i></span><span><i>s</i></span></span></span>
-<span><span class="fr"><span>360° Δ<i>φ</i></span><span>12<i>s</i></span></span></span>
-<span><span class="fr"><span>360° Δ<i>θ</i></span><span>12<i>s</i></span></span></span></span></div>
+<span><span class="fr"><span>2π Δ<i>φ</i></span><span>12<i>s</i></span></span></span>
+<span><span class="fr"><span>2π Δ<i>θ</i></span><span>12<i>s</i></span></span></span></span></div>
 <div class="pic" data-pic="link"><div class="cap"><b>v</b> is L long, ρ being the length of one r of a link. It leans
 φ from y<sub>a</sub>, a's pole; θ is measured under <b>v</b>, round y<sub>a</sub> from x<sub>a</sub> towards
 z<sub>a</sub>.</div></div>
 
-<h2>Step 3 · Build v in a's local axes <span class="tag l">local</span></h2>
+<h2 data-tab="3 · v in a's axes">Step 3 · Build v in a's local axes <span class="tag l">local</span></h2>
 <div class="eq"><b>v</b><sub>a</sub> = <i>L</i><span class="col"><span>sin <i>φ</i> cos <i>θ</i></span>
-<span>cos <i>φ</i></span><span>sin <i>φ</i> sin <i>θ</i></span></span></div>
+<span>cos <i>φ</i></span><span>± sin <i>φ</i> sin <i>θ</i></span></span></div>
+<div class="eq">± is − when<br>Δ<i>φ</i> &gt; <span class="fr"><span><i>T s</i></span><span>2</span></span><br>and
+Δ<i>φ</i> = Δ<i>θ</i><br><i>T</i> = <code>turnTicks</code> = 12</div>
 <div class="pics">
 <div class="pic" data-pic="parts"><div class="cap">Step 1's formula in a's local axes: <b>v</b><sub>a</sub>'s three
 numbers are its parts along x<sub>a</sub>, y<sub>a</sub>, z<sub>a</sub>. Read as global x, y, z, <b>v</b><sub>a</sub>
@@ -74,13 +73,13 @@ is <b>v</b> as it would be if a's pole pointed along global y.</div></div>
 sign: the same as using −θ for θ.</div></div>
 </div>
 
-<h2>Step 4 · Turn v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
+<h2 data-tab="4 · Turn v">Step 4 · Turn v with a's pole <span class="tag l">local</span> → <span class="tag g">global</span></h2>
 <div class="pics">
 <div class="pic" data-pic="before"><div class="cap">Before: <b>v</b><sub>a</sub>, with y<sub>a</sub> along global y.
 When a's ref is zero, this is <b>v</b>.</div></div>
-<div class="pic" data-pic="turn1"><div class="cap">Turn 1 · β = 360° ref<sub>θ</sub> / 12 round global y, in the
+<div class="pic" data-pic="turn1"><div class="cap">Turn 1 · β = 2π ref<sub>θ</sub> / 12 round global y, in the
 x–z plane θ turns in: θ becomes θ + β.</div></div>
-<div class="pic" data-pic="after"><div class="cap">Turn 2 · α = 360° ref<sub>φ</sub> / 12 from global y towards x,
+<div class="pic" data-pic="after"><div class="cap">Turn 2 · α = 2π ref<sub>φ</sub> / 12 from global y towards x,
 in the x–y plane φ leans in. y<sub>a</sub> leans α, <b>v</b> turns with it and still leans φ from y<sub>a</sub>; z
 stays.</div></div>
 </div>
@@ -93,25 +92,25 @@ stays.</div></div>
 global y.</div></div>
 <div class="pic" data-pic="case1"><div class="cap">θ + β = 0: <b>v</b> lies in the x–y plane on the side α turns
 towards, and leans φ + α.</div></div>
-<div class="pic" data-pic="case2"><div class="cap">θ + β = 180°: <b>v</b> lies on the other side, and leans
+<div class="pic" data-pic="case2"><div class="cap">θ + β = π: <b>v</b> lies on the other side, and leans
 φ − α. Any other θ + β takes <b>v</b> out of that plane.</div></div>
 </div>
 
-<h2>Step 5 · Start v at a <span class="tag g">global</span></h2>
+<h2 data-tab="5 · B = A + v">Step 5 · Start v at a <span class="tag g">global</span></h2>
 <div class="pic" data-pic="sum"><div class="cap">b's point is a's point plus the arrow.</div></div>
 <div class="eq"><b>B</b> = <b>A</b> + <b>v</b></div>
 
-<h2>Step 6 · Save b's polar <span class="tag g">global</span></h2>
+<h2 data-tab="6 · B to b's polar">Step 6 · Save b's polar <span class="tag g">global</span></h2>
 <div class="pic" data-pic="save"><div class="cap">Step 1 run backwards: <b>B</b> is written as the three counts step 1
 reads, measured from O along the global axes, and saved in b's file. The counts are not rounded, so step 1 on b's
 polar gives <b>B</b> again.</div></div>
 <div class="eq"><span class="col tall"><span><i>r</i><sub>b</sub></span><span>Φ<sub>b</sub></span><span>Θ<sub>b</sub></span></span>
 = <span class="col tall"><span><span class="fr"><span>|<b>B</b>|</span><span><i>c</i><sub>r</sub></span></span></span>
-<span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>360°</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
-<span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>360°</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
+<span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>2π</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
+<span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>2π</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
 <div class="pics">
 <div class="pic" data-pic="wrap"><div class="cap">The arccos is φ<sub>b</sub> and the atan2 is θ<sub>b</sub>. atan2
-gives −180° to 180°; a negative angle has a full turn added, so Θ<sub>b</sub> lies from 0 up to
+gives −π to π; a negative angle has a full turn added, so Θ<sub>b</sub> lies from 0 up to
 t<sub>θ</sub>.</div></div>
 <div class="pic" data-pic="twoways"><div class="cap">A point off the y axis can be written two ways: lean
 φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn, past the bottom, facing the opposite way. b keeps
@@ -119,14 +118,25 @@ the one whose θ is closest to its θ before, so its counts do not jump.</div></
 <div class="pic" data-pic="pole"><div class="cap">A point on the y axis is the same point for every θ, so b keeps its
 θ before and takes only r and Φ from <b>B</b>. When <b>B</b> is O, all three counts are 0.</div></div>
 </div>
+<p><b>Why b does not drift.</b></p>
+<div class="pics">
+<div class="pic" data-pic="drift1"><div class="cap">1 · The counts keep their fractions, so step 1 brings b back to
+<b>B</b>. Rounded to 2, b would move.</div></div>
+<div class="pic" data-pic="drift2"><div class="cap">2 · Every press makes <b>B</b> = <b>A</b> + <b>v</b> from a, never
+from b's last polar, so presses do not pile up.</div></div>
+<div class="pic" data-pic="drift3"><div class="cap">3 · b's θ before only picks which of the two names to save. Both
+are the same point.</div></div>
+<div class="pic" data-pic="drift4"><div class="cap">4 · Along a→b→c each link adds the computer's rounding ε once, not
+once per edit.</div></div>
+</div>
 
-<h2>Step 7 · Draw a and b</h2>
+<h2 data-tab="7 · Draw a and b">Step 7 · Draw a and b</h2>
 <div class="eq">(<b>D</b><sub>a</sub>, <b>D</b><sub>b</sub>) = (<b>C</b> + <b>A</b>, <b>C</b> + <b>B</b>)</div>
 <div class="pic" data-pic="draw"><div class="cap">Every point is measured from O, and O is drawn at <b>C</b>, the
 scene's centre. The arrow is drawn back from b: it ends at <b>D</b><sub>b</sub> and starts at
 <b>D</b><sub>b</sub> − <b>v</b>, which is <b>D</b><sub>a</sub> while the link's a is the a on the screen.</div></div>
 
-<h2>The next link</h2>
+<h2 data-tab="b→c, the next link">The next link</h2>
 <div class="pic" data-pic="next"><div class="cap">b→c is the same seven steps started from b. <b>B</b>, where a→b
 ends, is where b→c starts, and b→c leans from y<sub>b</sub>, b's pole, which comes from b's ref.</div></div>
 <div class="pic" data-pic="copies"><div class="cap">Each link keeps its own copy of both its ends' polars, taken from
@@ -136,9 +146,9 @@ ref changes and turns y<sub>b</sub>. w is b→c's arrow.</div></div>
 from when the step opened (the dashed line is a→b as it was then). c is placed from there, and the b→c arrow starts where b was. Opening the step again gives
 b→c b's new polar.</div></div>
 </main>
-<script src="tabs.js?v=3"></script>
+<script src="tabs.js?v=8"></script>
 <script src="pic3d.js?v=17"></script>
-<script src="math-pics.js?v=17"></script>
-<script src="math-pics2.js?v=23"></script>
+<script src="math-pics.js?v=18"></script>
+<script src="math-pics2.js?v=26"></script>
 </body>
 </html>
