@@ -47,14 +47,15 @@ const SECS = [
 
 const flat = ([t, sub, , body]) => `<div class="sec"><div class="hd"><span>${t.toUpperCase()}</span></div>
 <div class="subline">${sub}</div>${body()}</div>`;
-function fold([t, sub, sum, body], open, opts = {}) {
-  const cls = `sh ${open ? "" : "fold"} ${opts.tap ? "tap" : ""}`;
-  const head = `<div class="${cls}"><span class="chev">${opts.pin ? "" : open ? "⌄" : "›"}</span><b>${t}</b>
-<span class="sum">${open ? "" : sum}</span></div>`;
-  return `<div class="sec ${opts.pin ? "pinned" : ""}">${head}${open ? `<div class="subline">${sub}</div>${body()}` : ""}</div>`;
-}
 const S = Object.fromEntries(SECS.map((s) => [s[0], s]));
-const folds = (openSet, tap) => SECS.map((s) => fold(s, openSet.includes(s[0]), { tap: s[0] === tap })).join("");
+const PICKS = [["nodes", "nodes"], ["links", "links"], ["move", "move a link"], ["numbers", "numbers"]];
+const picker = (on, tap) => `<div class="seg sel">${PICKS.map(([l, k]) =>
+  `<span class="${k === on ? "on" : ""} ${k === tap ? "tap" : ""}">${l}</span>`).join("")}</div>`;
+const pinned = () => `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph()}</div></div>`;
+const selected = (on, tap) => {
+  const [, sub, , body] = S[on];
+  return `${pinned()}${picker(on, tap)}<div class="subline">${sub}</div>${body()}`;
+};
 
 document.getElementById("today").innerHTML = [
   state("what fits in the panel: the graph and four of ten ref rows",
@@ -63,40 +64,28 @@ document.getElementById("today").innerHTML = [
 <div class="below">${flat([S.nodes[0], "…six more ref rows", "", () => ""])}${flat(S.links)}${flat(S["move a link"])}${flat(S.numbers)}</div>`)),
 ].join("");
 
-document.getElementById("a").innerHTML = [
-  state("1 · as the tab opens: the graph and links open, the rest one row each", card(folds(["network", "links"]))),
-  state("2 · tap nodes: its ten ref rows open under the graph; links stays open", card(folds(["network", "nodes", "links"], "nodes"))),
-  state("3 · fold network and links to work in numbers alone", card(folds(["numbers"], "numbers"))),
-].join("");
-
-const one = (open, tap) => fold(S.network, true, { pin: true })
-  + SECS.slice(1).map((s) => fold(s, s[0] === open, { tap: s[0] === tap })).join("");
-document.getElementById("b").innerHTML = [
-  state("1 · links is the open one", card(one("links"))),
-  state("2 · tap nodes: nodes opens, links folds", card(one("nodes", "nodes"))),
+document.getElementById("sel").innerHTML = [
+  state("1 · as the tab opens: the graph, then links", card(selected("links"))),
+  state("2 · pick nodes: the ten ref rows replace the chips; the graph stays", card(selected("nodes", "nodes"))),
+  state("3 · pick move: one row per link", card(selected("move a link", "move a link"))),
+  state("4 · pick numbers: the readout", card(selected("numbers", "numbers"))),
 ].join("");
 
 const PARTS = [
-  ["view", "NetworkCard.box", "Chrome/Pills/Builder/LinksBoard/Network.swift",
-    "a title, a sub line and a CardGroup, always open", "takes a summary and a fold key; the header is a Button that flips it, with a chevron; folded, it shows the summary and no body", "chg"],
+  ["view", "NetworkCard", "Chrome/Pills/Builder/LinksBoard/Network.swift",
+    "draws network, nodes, links and MoveLinks one under another", "draws the graph, then a segmented Picker bound to model.netPick, then only the picked section", "chg"],
+  ["view", "LinksPanel", "Chrome/Pills/Builder/LinksPanel.swift",
+    "the Network tab draws NetworkCard then ReadoutCard", "draws NetworkCard only; ReadoutCard is drawn by it when numbers is picked", "chg"],
   ["state", "Builder.Model", "Chrome/Pills/Builder/Model.swift",
-    "tab is the only panel state", "＋ folded: Set&lt;String&gt;, starting as [\"nodes\", \"move a link\", \"numbers\"]; not written to the scene", "chg"],
-  ["view", "MoveLinks, ReadoutCard", "LinksBoard/MoveLink.swift, LinksBoard/Readout.swift",
-    "call box with a title and sub", "also pass their summary line", "chg"],
+    "tab is the only panel state", "＋ netPick, beside tab, starting at links; not written to the scene", "chg"],
+  ["view", "MoveLinks, ReadoutCard", "LinksBoard/MoveLink.swift, LinksBoard/Readout.swift", "—", "no change", ""],
   ["tasks", "pair tasks, node tasks, files", "Node/, NodeKinds/, Scene/Startup/", "—", "no change", ""],
 ];
 document.getElementById("parts").innerHTML = `<tr><th>kind</th><th>part</th><th>where</th><th>today</th><th>proposed</th></tr>`
   + PARTS.map(([k, p, w, t, n, c]) => `<tr><td class="kind">${k}</td><td><b>${p}</b></td><td class="where">${w}</td><td>${t}</td><td class="${c}">${n}</td></tr>`).join("");
-document.getElementById("sums").innerHTML = `<tr><th>section</th><th>summary when folded</th><th>read from</th></tr>`
-  + [["network", "N nodes · M links", "model.nodes, model.links"],
-    ["nodes", "N nodes · the ones with a non-zero ref, and that ref", "model.ref(id).ticks"],
-    ["links", "the links, as a → b, joined with ·", "model.links"],
-    ["move a link", "M links, and the step(s) holding them", "model.holders, stepLabel"],
-    ["numbers", "N nodes · M pairs", "model.nodes, model.links"]]
-    .map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("");
 
 const sections = [...document.querySelectorAll("section[data-tab]")];
-const ids = ["today", "a", "b", "code"];
+const ids = ["today", "selector", "code"];
 function show() {
   const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
   sections.forEach((s, j) => { s.hidden = j !== i; });

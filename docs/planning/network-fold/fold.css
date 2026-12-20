@@ -1,10 +1,7 @@
 .sec { margin-top: 12px; }
-.sh { display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; }
-.sh b { font-size: 17px; }
-.sh .sum { color: var(--g2); font-size: 13px; flex: 1; }
-.sh .chev { color: var(--blue); font-size: 15px; width: 16px; text-align: center; }
-.sh.fold { background: #fff; border-radius: 14px; padding: 12px; }
-.sh.tap { outline: 2px solid var(--blue); }
+.seg.sel { margin: 12px 0 8px; }
+.seg.sel span { padding: 7px 4px; font-size: 14px; }
+.seg.sel span.tap { outline: 2px solid var(--blue); }
 .subline { font-size: 13px; color: var(--g2); margin: 0 4px 6px; }
 .graph { height: 150px; background: #fff; border-radius: 14px; }
 .graph text { font: 600 12px -apple-system, sans-serif; }
