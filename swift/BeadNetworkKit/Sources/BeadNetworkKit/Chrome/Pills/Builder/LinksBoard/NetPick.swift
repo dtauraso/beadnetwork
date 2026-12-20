@@ -99,7 +99,9 @@ struct ItemPicker: View {
         }
     }
 
-    var shown: [String] { find.isEmpty ? items : items.filter { $0.contains(find) } }
+    var sorted: [String] { items.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
+    var shown: [String] { find.isEmpty ? sorted : sorted.filter { $0.contains(find) } }
+    var numeric: Bool { items.allSatisfy { Int($0) != nil } }
 
     var list: some View {
         VStack(spacing: 0) {
@@ -108,6 +110,7 @@ struct ItemPicker: View {
                 TextField("Search", text: $find)
                     .focused($focused)
                     .autocorrectionDisabled()
+                    .digits(numeric)
                 if !find.isEmpty {
                     Text("\(shown.count) of \(items.count)").font(.system(size: 13)).foregroundStyle(Card.label2)
                 }
@@ -142,5 +145,15 @@ struct ItemPicker: View {
         .padding(.horizontal, 12)
         .frame(minHeight: Card.touch)
         .contentShape(Rectangle())
+    }
+}
+
+extension View {
+    @ViewBuilder func digits(_ on: Bool) -> some View {
+        #if os(iOS)
+        keyboardType(on ? .numberPad : .default)
+        #else
+        self
+        #endif
     }
 }
