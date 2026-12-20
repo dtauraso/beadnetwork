@@ -44,6 +44,10 @@ step opens?<br><b>Decided:</b> don't start it. c₁ is already saved as c's plac
 saved place as its copy of c and places d from it.</li>
 <li>a→b is held at step 1 and c→d at step 2. Does c's new place go into step 2's file?</li>
 <li>A chain loops back to a. Should the move stop when it comes back to the pair it started at, or fail loudly?</li>
+<li>a→b moves b. b→c has no task, but c→d's task is running. Only b→c can place c₁, so c→d keeps d placed from c₀
+until b→c's step opens. Is that all right, or should a→b's move reach c→d some other way?</li>
+<li>Two pairs end at the same node: a→b and x→b. Each places b from its own a, so they disagree. Which one places b,
+or is a second link into b refused?</li>
 </ol>
 </section>
 
