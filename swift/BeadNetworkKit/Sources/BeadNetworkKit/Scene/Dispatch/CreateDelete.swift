@@ -74,16 +74,34 @@ enum Dispatch {
     static func removeLinkNode(_ live: Package.Live, top: Int, _ id: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
-            d.editNodes(top) { nodes in
-                nodes[id] = nil
-                for k in Array(nodes.keys) {
-                    nodes[k]?.links[id] = nil
-                    if nodes[k]?.file.selected == id {
-                        nodes[k]?.file.selected = nil
-                    }
+            if top == 0 {
+                dropNode(&d.nodes, id)
+                for k in Array(d.steps.keys) {
+                    d.steps[k]?.dropNode(id)
                 }
+            } else {
+                d.steps[top]?.dropNode(id)
             }
         }
         return nil
+    }
+
+    static func dropNode(_ nodes: inout [String: Package.Node], _ id: String) {
+        nodes[id] = nil
+        for k in Array(nodes.keys) {
+            nodes[k]?.links[id] = nil
+            if nodes[k]?.file.selected == id {
+                nodes[k]?.file.selected = nil
+            }
+        }
+    }
+}
+
+extension Package.Step {
+    mutating func dropNode(_ id: String) {
+        Dispatch.dropNode(&nodes, id)
+        for k in Array(steps.keys) {
+            steps[k]?.dropNode(id)
+        }
     }
 }
