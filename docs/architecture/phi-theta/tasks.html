@@ -14,9 +14,9 @@
 ref, the a→b counts, and b's polar. A node has no task of its own. The cards (Links, Network, the Frame popover) and play
 send straight to the pair's inbox, which <code>Builder.Model</code> keeps. A send never waits, and a full bounded inbox is a
 <code>preconditionFailure</code> with a site tag. The pair publishes its drawing on its own stream back to
-<code>Builder.Model</code>, and <code>SceneView</code> draws what <code>Builder.Model</code> keeps. A press moves one node.
-Every pair b→c that starts where a→b ends is a next pair of a→b: when a→b moves b, it yields b₁ into b→c's inbox, and b→c
-takes it as its copy of b and changes nothing else. It sends nothing on.</p>
+<code>Builder.Model</code>, and <code>SceneView</code> draws what <code>Builder.Model</code> keeps. Every pair b→c
+that starts where a→b ends is a next pair of a→b: when a→b moves b, it yields b₁ into b→c's inbox, and b→c takes it as its
+a, puts c at b₁ plus its own vector, and yields c on to its own next pairs.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What a pair holds</h2>
@@ -35,7 +35,7 @@ takes it as its copy of b and changes nothing else. It sends nothing on.</p>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the pair and on a's ref, saves</td></tr>
 <tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers the pair and its last refusal</td></tr>
 <tr><td><code>.chain(h)</code></td><td><code>Builder.Model.listen</code>, when a pair starts: to each pair ending where <code>h</code> starts, and from each pair starting where it ends</td><td>keeps <code>h</code> in its chained list, replacing one of the same name</td></tr>
-<tr><td><code>.from(b₁)</code></td><td>a pair that ends at this pair's a, after <code>.amount</code> or <code>.setRef</code> moves it</td><td>sets a's polar to <code>b₁</code> (<code>Pair.follow</code>) and changes nothing else: b, a's ref, Δφ, Δθ and r stay. Saves nothing, publishes, and yields nothing</td></tr>
+<tr><td><code>.from(b₁)</code></td><td>a pair that ends at this pair's a, after <code>.amount</code> or <code>.setRef</code> moves it</td><td>sets a's polar to <code>b₁</code> and puts b at it plus the pair's vector; a's ref, Δφ, Δθ and r stay. Saves b, publishes, and yields b on to its next pairs</td></tr>
 <tr><td><code>.place(a)</code></td><td><code>Builder.Model.chainExisting</code>, once, for a new link onto a node that feeds nothing</td><td>sets a's polar and puts b at it plus the pair's vector, saves, publishes, yields nothing</td></tr>
 </table>
 <h2>What a pair saves</h2>
@@ -48,9 +48,9 @@ takes it as its copy of b and changes nothing else. It sends nothing on.</p>
 </table>
 <h2>What is not told</h2>
 <ul class="notes">
-<li>When a pair moves b, its next pairs hear of it, by <code>.from</code>, and no one after them: a press moves one node.</li>
+<li>When a pair moves b, its next pairs hear of it by <code>.from</code>, move their own b, and pass it on: a press carries along the chain.</li>
 <li>Next pairs come from the links' ends, not from <code>chainedFrom</code>. <code>chainedFrom</code> only groups links into a chain on the Links list.</li>
-<li>A next pair is not turned or stretched to keep reaching its b. Only a new link is checked for whole ticks, in <code>Builder.Model.chainExisting</code>; links that exist are never checked or removed.</li>
+<li>A next pair is never turned or stretched: it moves its b instead. Only a new link is checked for whole ticks, in <code>Builder.Model.chainExisting</code>; links that exist are never checked or removed.</li>
 <li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
 <li>Two pairs into the same node each hold their own polar for it. The node is drawn where the pair whose name sorts last puts it.</li>
 </ul>
@@ -106,7 +106,7 @@ codeLinks("main code, #d text", {
   ".chain": at(RUN, "case .chain(let"), ".chain(h)": at(RUN, "case .chain(let"),
   ".from": at(RUN, "case .from(let"), ".from(b₁)": at(RUN, "case .from(let"), "chained": at(RUN, "func yieldB("),
   ".place": at(RUN, "case .place(let"), ".place(a)": at(RUN, "case .place(let"),
-  "Pair.follow": at(K + "Node/Pairs/Pair.swift", "func follow("), "frame.aim": at(K + "Node/Link/Fit.swift", "func aim("),
+  "frame.aim": at(K + "Node/Link/Fit.swift", "func aim("),
   "Builder.Model.chainExisting": at(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "func chainExisting("),
   "chainedFrom": at(K + "Node/Link/Link.swift", "chainedFrom"),
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),

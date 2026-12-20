@@ -21,8 +21,8 @@ arrows are sends that do not wait. Dashed arrows are the answers to a <code>read
 reference, exactly where that vector ends: nothing rounds it to a grid point. <code>frame.gridNear</code> writes that point back as
 (φ, θ, r), choosing between its two spellings (straight, or over the pole with θ half a turn on) the one whose θ is nearer b's θ
 before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing is asked. The only pairs told are 1→2's next pairs, those that start at 2: it yields
-node 2's new polar into their inboxes with <code>.from</code>. Each takes it as its copy of 2 and changes nothing else, not its
-b, 2's ref, nor its φ, θ, r, and yields nothing on: the press moves node 2 alone.</li>
+node 2's new polar into their inboxes with <code>.from</code>. Each takes it as its a, puts its own b at 2 plus its vector,
+saves it, and yields it on the same way, so every link after 2 keeps reaching its end.</li>
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its

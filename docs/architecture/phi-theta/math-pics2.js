@@ -189,12 +189,12 @@ Object.assign(PICS, {
       .path(arcPoints(A, v0, v1, 0.7), "arc")
       .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
       .line(A, b1, "va", "or", [18, 18]).line(b1, e1, "va", "or", [18, 18])
-      .node(A, "a").node(B, "b", "ghost").node(b1, "b").node(c0, "c")
+      .node(A, "a").node(B, "b", "ghost").node(b1, "b").node(c0, "c", "ghost").node(e1, "c")
       .text(B, "b₀, before", "s", 26, 6, GREY)
       .text(b1, "b₁, now", "s", -78, -24)
-      .text(c0, "c stays", "s", 26, 6)
+      .text(c0, "c₀, before", "s", 26, 6, GREY)
       .text(mid(B, c0), "w", "t", 16, 22, GREY)
-      .text(e1, "w, from b₁", "t", 10, -10, ORANGE)
+      .text(e1, "c₁ = b₁ + w", "t", 10, -10, ORANGE)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);
   },

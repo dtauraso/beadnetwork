@@ -106,7 +106,9 @@ extension Pairs {
                 chained.append(h)
                 return
             case .from(let p):
-                pair.follow(p)
+                pair.from(p)
+                save(.at(pair.b.id, pair.b.polar))
+                yieldB()
             case .place(let p):
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
