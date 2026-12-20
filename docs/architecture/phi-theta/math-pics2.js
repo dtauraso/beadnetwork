@@ -89,8 +89,7 @@ Object.assign(PICS, {
       .text(mid(px, pxz), `z${sub_("a")} part`, "s", 14, 20, BLUE)
       .text(mid(pxz, w), `y${sub_("a")} part`, "s", 12, 6, BLUE)
       .text(w, `v${sub_("a")}`, "t", 8, -12, ORANGE + BOLD)
-      .node(O, "a")
-      .svg(420, 360);
+      .node(O, "a").svg(420, 360);
   },
 
   flip: () => {
@@ -98,15 +97,12 @@ Object.assign(PICS, {
     const floor = Array.from({ length: 73 }, (_, i) => [fr * cos((2 * PI * i) / 72), 0, fr * sin((2 * PI * i) / 72)]);
     return scene()
       .axes(O, 2.7, [`x${sub_("a")}`, `y${sub_("a")}`, `z${sub_("a")}`])
-      .line(O, [0, 0, -2], "ax").text([0, 0, -2], `−z${sub_("a")}`, "s", -44, -4)
-      .path(floor, "ax")
-      .line(flat(v), [v[0], 0, 0], "vA").line(flat(m), [v[0], 0, 0], "vA")
-      .line(flat(v), [0, 0, v[2]], "vA").line(flat(m), [0, 0, -v[2]], "vA")
+      .line(O, [0, 0, -2], "ax").text([0, 0, -2], `−z${sub_("a")}`, "s", -44, -4).path(floor, "ax")
+      .line(flat(v), [v[0], 0, 0], "vA").line(flat(m), [v[0], 0, 0], "vA").line(flat(v), [0, 0, v[2]], "vA").line(flat(m), [0, 0, -v[2]], "vA")
       .line(O, v, "vA", "gy", [18, 0]).line(O, m, "va", "or", [18, 0])
       .line(v, flat(v), "vA").line(m, flat(m), "vA").line(O, flat(v), "vA").line(O, flat(m), "vA")
       .arc(O, X, flat(v), 0.8, "θ").arc(O, X, flat(m), 1.15, "−θ")
-      .text(v, "z part as built", "s", 8, -10)
-      .text(m, "z part flipped", "s", 8, -10, ORANGE)
+      .text(v, "z part as built", "s", 8, -10).text(m, "z part flipped", "s", 8, -10, ORANGE)
       .node(O, "a")
       .svg(420, 360);
   },
