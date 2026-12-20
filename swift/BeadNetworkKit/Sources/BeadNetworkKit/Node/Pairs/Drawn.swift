@@ -88,7 +88,7 @@ extension Pairs.Pair {
         let a = Pairs.drawn(self.a, frame, sceneCenter)
         let bc = sceneCenter.add(frame.at(self.b.polar))
         let b = Pairs.DrawnNode(id: self.b.id, center: bc, ticks: Link.turnTicks * self.a.ref.s)
-        let arrows = [Pairs.arrow(b.center.sub(vec()), b.center, .start)].compactMap { $0 }
+        let arrows = [Pairs.arrow(a.center, a.center.add(vec()), .start)].compactMap { $0 }
         return Pairs.Part(key: name, nodes: [a, b], arrows: arrows)
     }
 }

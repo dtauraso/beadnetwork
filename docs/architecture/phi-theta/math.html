@@ -141,12 +141,8 @@ scene's centre. The arrow is drawn back from b: it ends at <b>D</b><sub>b</sub> 
 <div class="pic" data-pic="next"><div class="cap">b→c is the same seven steps started from b. <b>B</b>, where a→b
 ends, is where b→c starts, and b→c leans φ from b's pole, y<sub>b</sub>. b's ref tilts y<sub>b</sub> α<sub>b</sub> from global y; with b's ref at 0, y<sub>b</sub> is global y.</div></div>
 <div class="pic" data-pic="copies"><div class="cap">Each link keeps its own copy of both its ends' polars, taken from
-the saved polars when its step opens. b→c is a next pair of a→b because it starts where a→b ends, however either was
-made. When a→b moves b, it yields b₁ into b→c's inbox. b→c takes b₁ as its copy of b and puts c at b₁ plus its vector.
-b's ref and b→c's Δφ, Δθ, r do not change.</div></div>
-<div class="pic" data-pic="follow"><div class="cap">a→b moves b from b₀ to b₁ and yields b₁ into b→c's inbox. b→c's
-arrow w, the same Δφ, Δθ, r and b's same ref, now starts at b₁, and c moves to its end, c₁ = b₁ + w. b→c yields c₁ on to
-the pairs after it. The dashed lines are a→b and b→c before.</div></div>
+the saved polars when its step opens. When a→b moves b, it sends b₁ to b→c with .moveCopy. b→c takes b₁ as its copy of b, so its arrow, the
+same Δφ, Δθ, r from b's same ref, now starts at b₁ and need not end at c. c does not move and b→c sends nothing on.</div></div>
 <h2 data-tab="a pair before a pair">A new pair before another pair must aim in whole ticks</h2>
 <p>When a→b ends where b→c starts, b stays where b→c has it, and a's ref stays as it is. <code>frame.aim</code> runs Steps 3
 and 4 backwards: it takes the gap <b>g</b> = B − A, undoes a's ref (turn 2, then turn 1), and reads the φ, θ the link

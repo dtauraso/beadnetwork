@@ -23,6 +23,10 @@ extension Builder.Model {
     func quietStop(_ name: String) {
         let h = pairs[name]
         pairs[name] = nil
+        if let h {
+            starting[h.from]?[name] = nil
+            ending[h.to]?[name] = nil
+        }
         parts[name] = nil
         holders[name] = nil
         pairEdits[name] = nil

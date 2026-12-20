@@ -10,8 +10,8 @@ extension Pairs {
         case setRef(Links.SetRef)
         case setS(Int)
         case read(CheckedContinuation<Read?, Never>)
-        case chain(Handle)
-        case from(Links.PolarCounts)
+        case copyTo(Handle)
+        case moveCopy(Links.PolarCounts)
         case place(Links.PolarCounts)
     }
 
@@ -68,7 +68,7 @@ extension Pairs {
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Part>.Continuation
         var refused = ""
-        var chained: [Handle] = []
+        var copyTo: [Handle] = []
 
         func run() async {
             var r = self
@@ -86,13 +86,13 @@ extension Pairs {
                 if refused.isEmpty {
                     save(.pair(pair.link))
                     save(.at(pair.b.id, pair.b.polar))
-                    yieldB()
+                    sendCopy()
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
                 save(.at(pair.b.id, pair.b.polar))
-                yieldB()
+                sendCopy()
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -101,14 +101,12 @@ extension Pairs {
                 c.resume(returning: Read(pair: pair, refused: refused))
                 refused = ""
                 return
-            case .chain(let h):
-                chained.removeAll { $0.name == h.name }
-                chained.append(h)
+            case .copyTo(let h):
+                copyTo.removeAll { $0.name == h.name }
+                copyTo.append(h)
                 return
-            case .from(let p):
-                pair.from(p)
-                save(.at(pair.b.id, pair.b.polar))
-                yieldB()
+            case .moveCopy(let p):
+                pair.a.polar = p
             case .place(let p):
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
@@ -118,9 +116,9 @@ extension Pairs {
             publish()
         }
 
-        mutating func yieldB() {
+        mutating func sendCopy() {
             let b = pair.b.polar
-            chained = chained.filter { $0.send(.from(b)) }
+            copyTo = copyTo.filter { $0.send(.moveCopy(b)) }
         }
 
         func save(_ e: Package.Edit) {

@@ -42,6 +42,8 @@ public enum Builder {
         public var now: Int64 = 0
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var parts: [String: Pairs.Part] = [:]
+        var starting: [String: [String: Pairs.Handle]] = [:]
+        var ending: [String: [String: Pairs.Handle]] = [:]
         var listening = false
         var holders: [String: [Int]] = [:]
         var pairEdits: [String: Package.Edits] = [:]
