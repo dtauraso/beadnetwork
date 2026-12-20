@@ -56,6 +56,15 @@ struct RingCards: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(16)
+        .overlay(alignment: .topTrailing) {
+            if overlays {
+                OverlaysDock(path: path, scene: scene, flags: $flags)
+                    .frame(width: 440, height: 340)
+                    .boardPanel()
+                    .cornerCard(CGSize(width: 440, height: 340))
+                    .padding(16)
+            }
+        }
         .toolbar { items }
         .onAppear {
             ring = ViewState.bool(path, "ring-card") ?? true
@@ -74,12 +83,10 @@ struct RingCards: View {
                 }
                 .menuOrder(.fixed)
             }
-            Button("Overlays", systemImage: "circle.circle") { overlays.toggle() }
-                .popover(isPresented: $overlays) {
-                    OverlaysDock(path: path, scene: scene, flags: $flags)
-                        .frame(width: 440, height: 340)
-                        .boardPanel()
-                }
+            Toggle(isOn: $overlays) {
+                Label("Overlays", systemImage: "circle.circle")
+            }
+            .toggleStyle(.button)
         }
     }
 

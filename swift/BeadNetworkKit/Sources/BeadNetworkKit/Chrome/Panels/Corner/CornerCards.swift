@@ -51,6 +51,11 @@ struct CornerCards: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(16)
+        .overlay(alignment: .topTrailing) {
+            if overlays {
+                overlaySheet.padding(16)
+            }
+        }
         .toolbar { items }
         .onAppear {
             tree = ViewState.bool(path, "tree-card") ?? true
@@ -86,8 +91,7 @@ struct CornerCards: View {
     @ToolbarContentBuilder var items: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Home", systemImage: "house", action: home)
-            Button("Overlays", systemImage: "circle.circle") { overlays.toggle() }
-                .popover(isPresented: $overlays) { overlaySheet }
+            item("Overlays", "circle.circle", on: overlays) { overlays.toggle() }
             item("Frame", "arrow.up.left.and.arrow.down.right", on: model.framePop) {
                 pole = false
                 if !step {
@@ -117,6 +121,7 @@ struct CornerCards: View {
         }
         .frame(width: 440, height: scene.anglesPill ? 420 : 340)
         .boardPanel()
+        .cornerCard(CGSize(width: 440, height: scene.anglesPill ? 420 : 340))
     }
 
     func flip(_ on: inout Bool, _ key: String) {
