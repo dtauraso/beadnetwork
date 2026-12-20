@@ -67,3 +67,14 @@ document.getElementById("c").innerHTML = [
   state("2 · New opens with centre 5 and the link on", card(newTab, "New")),
   state("3 · back on Links, 5 → 6 is open", card(stepGroup() + list([...LINKS, added].map((l, i) => link(l, { cls: i === 3 ? "new" : "" }))))),
 ].join("");
+
+const sections = [...document.querySelectorAll("section[data-tab]")];
+const ids = ["a", "b", "c"];
+function show() {
+  const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
+  sections.forEach((s, j) => { s.hidden = j !== i; });
+  document.querySelectorAll(".tabs a").forEach((t, j) => t.classList.toggle("on", j === i));
+}
+document.getElementById("tabs").innerHTML = sections.map((s, j) => `<a href="#${ids[j]}">${s.dataset.tab}</a>`).join("");
+addEventListener("hashchange", show);
+show();

@@ -48,3 +48,7 @@ h2 { font-size: 19px; margin-top: 40px; }
 .chip.lit { background: var(--blue); color: #fff; }
 .check { margin-left: auto; width: 44px; height: 26px; border-radius: 13px; background: #34c759; position: relative; }
 .check::after { content: ""; position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; border-radius: 11px; background: #fff; }
+.tabs { display: flex; gap: 6px; background: #e3e3e8; border-radius: 12px; padding: 4px; width: fit-content; margin-top: 24px; }
+.tabs a { padding: 8px 16px; border-radius: 9px; color: #1c1c1e; text-decoration: none; }
+.tabs a.on { background: #fff; box-shadow: 0 1px 3px #0002; font-weight: 600; }
+section h2 { margin-top: 24px; }
