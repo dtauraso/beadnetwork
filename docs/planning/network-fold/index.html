@@ -5,7 +5,7 @@
 <title>Network tab · a selector for its sections</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=5">
+<link rel="stylesheet" href="fold.css?v=6">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -51,6 +51,10 @@ above it stays segmented: it always has four.</p>
 only the items whose name contains what is typed (<b>7</b> leaves node 7, or the links 6→7 and 7→8) and shows how
 many are left of how many. Picking an item, or closing the list, clears the search.</p>
 <div class="row" id="dd"></div>
+<h3>Twelve or more nodes</h3>
+<p class="lede">With fourteen nodes a single digit no longer picks one node: <b>1</b> leaves 1 and 10–14, and a second
+digit narrows it. The open list is capped at the panel's height and scrolls under the search field, which stays put.</p>
+<div class="row" id="dd14"></div>
 </section>
 
 <section data-tab="Code">
@@ -60,6 +64,6 @@ many are left of how many. Picking an item, or closing the list, clears the sear
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="selector.js?v=9"></script>
+<script src="selector.js?v=10"></script>
 </body>
 </html>

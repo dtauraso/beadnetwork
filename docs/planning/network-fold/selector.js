@@ -88,13 +88,23 @@ function dropdown(list, pick, open, q = "") {
   return `<div class="dd"><span class="ddb ${open ? "tap" : ""}">${pick}<i>⌄</i></span>
 <span class="note">${list.length} items</span>${open ? `<div class="ddm">${search}${rows}</div>` : ""}</div>`;
 }
-const BIG_LINKS = BIG.LINKS.map(([a, b]) => `${a}→${b}`);
-const big = (sec, pick, open, q) => {
+const HUGE_N = Array.from({ length: 14 }, (_, i) => String(i + 1));
+const HUGE = {
+  NODES: HUGE_N,
+  LINKS: HUGE_N.slice(1).map((n, i) => [HUGE_N[i], n]),
+  AT: Object.fromEntries(HUGE_N.map((n, i) => {
+    const top = i < 7, k = top ? i : 13 - i;
+    return [n, [30 + k * 51, (top ? 22 : 92) + (k % 2) * 30]];
+  })),
+};
+const big = (sec, pick, open, q, sc = BIG) => {
   const nodes = sec === "nodes";
+  const list = nodes ? sc.NODES : sc.LINKS.map(([a, b]) => `${a}→${b}`);
   const lit = nodes ? { nodes: [pick] } : { links: [pick], nodes: pick.split("→") };
   const body = nodes ? group(refRows(pick)) : group([moveRow(...pick.split("→"))]);
-  return `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit, BIG)}</div></div>
-${picker(sec)}${dropdown(nodes ? BIG.NODES : BIG_LINKS, pick, open, q)}<div class="subline">${S[sec][1]}</div>${body}${open && !q ? `<div style="height:230px"></div>` : ""}`;
+  const room = open ? Math.min(310, Math.max(0, list.filter((x) => x.includes(q ?? "")).length * 37 - 95)) : 0;
+  return `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit, sc)}</div></div>
+${picker(sec)}${dropdown(list, pick, open, q)}<div class="subline">${S[sec][1]}</div>${body}<div style="height:${room}px"></div>`;
 };
 const selected = (on, item, tap) => {
   const [list, body, lit] = ITEMS[on];
@@ -125,6 +135,15 @@ document.getElementById("dd").innerHTML = [
   state("4 · pick 7: the list closes and the search clears; node 7's steppers show and 7 is lit", card(big("nodes", "7", false))),
   state("5 · in move, open it and type 7: only 6→7 and 7→8 are left", card(big("move a link", "1→2", true, "7"))),
   state("6 · pick 7→8: the list closes and the search clears; 7→8 is lit", card(big("move a link", "7→8", false))),
+].join("");
+
+document.getElementById("dd14").innerHTML = [
+  state("1 · fourteen nodes: the open list is long, so it scrolls under the search field", card(big("nodes", "1", true, "", HUGE))),
+  state("2 · type 1: 1, 10, 11, 12, 13 and 14 are left, 6 of 14", card(big("nodes", "1", true, "1", HUGE))),
+  state("3 · type 12: only node 12 is left, 1 of 14", card(big("nodes", "1", true, "12", HUGE))),
+  state("4 · pick 12: the list closes and the search clears; node 12's steppers show and 12 is lit", card(big("nodes", "12", false, "", HUGE))),
+  state("5 · in move, type 1: every link with a 1 in either end, 6 of 13", card(big("move a link", "1→2", true, "1", HUGE))),
+  state("6 · keep typing, 13: only 12→13 and 13→14, 2 of 13", card(big("move a link", "1→2", true, "13", HUGE))),
 ].join("");
 
 const PARTS = [
