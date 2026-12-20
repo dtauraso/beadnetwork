@@ -34,12 +34,21 @@ function activate(context) {
     }
     const rel = url.searchParams.get("file") ?? "";
     const abs = path.resolve(root, rel);
-    if (url.pathname !== "/open" || !abs.startsWith(root + path.sep) || !fs.existsSync(abs)) {
+    const known = url.pathname === "/open" || url.pathname === "/browse";
+    if (!known || !abs.startsWith(root + path.sep) || !fs.existsSync(abs)) {
       log.appendLine(`refused ${req.url}`);
       res.writeHead(404).end();
       return;
     }
     res.writeHead(200).end("ok");
+    if (url.pathname === "/browse") {
+      log.appendLine(`browse ${rel}`);
+      vscode.commands.executeCommand("workbench.action.browser.open", vscode.Uri.file(abs).toString()).then(
+        () => {},
+        (e) => log.appendLine(`failed ${e}`),
+      );
+      return;
+    }
     const line = lineOf(abs, url.searchParams.get("find") ?? "");
     log.appendLine(`open ${rel}:${line + 1}`);
     const at = new vscode.Range(line, 0, line, 0);
