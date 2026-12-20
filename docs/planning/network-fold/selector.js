@@ -10,8 +10,15 @@ const cardTop = () => `<div class="head"><b>Open step</b><span class="pill">Fram
 const card = (body) => `<div class="card">${cardTop()}${body}</div>`;
 const state = (cap, html) => `<div class="state"><div class="cap">${cap}</div>${html}</div>`;
 
+const BIG = {
+  NODES: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+  LINKS: [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["5", "6"], ["6", "7"], ["7", "8"], ["8", "9"]],
+  AT: { 1: [25, 115], 2: [65, 50], 3: [105, 110], 4: [145, 45], 5: [185, 105], 6: [225, 40], 7: [265, 100], 8: [305, 45], 9: [345, 110] },
+};
+const SMALL = { NODES, LINKS, AT };
+
 let graphs = 0;
-function graph(lit = {}) {
+function graph(lit = {}, { NODES, LINKS, AT } = SMALL) {
   const h = `h${graphs++}`;
   const on = (a, b) => (lit.links ?? []).includes(`${a}→${b}`);
   const lines = LINKS.map(([a, b]) => `<line x1="${AT[a][0]}" y1="${AT[a][1]}" x2="${AT[b][0]}" y2="${AT[b][1]}"
@@ -72,6 +79,15 @@ const picker = (on, tap) => `<div class="seg sel">${PICKS.map(([l, k]) =>
 const pinned = (lit) => `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph(lit)}</div></div>`;
 const items = (list, on, tap) => `<div class="seg items">${list.map((x) =>
   `<span class="${x === on ? "on" : ""} ${x === tap ? "tap" : ""}">${x}</span>`).join("")}</div>`;
+const FITS = 6;
+const dropdown = (list, pick, open) => `<div class="dd"><span class="ddb ${open ? "tap" : ""}">${pick}<i>⌄</i></span>
+<span class="note">${list.length} items</span>${open ? `<div class="ddm">${list.map((x) =>
+  `<div class="${x === pick ? "hot" : ""}">${x === pick ? "✓ " : ""}${x}</div>`).join("")}</div>` : ""}</div>`;
+const big = (pick, open) => {
+  const sub = S.nodes[1];
+  return `<div class="sec pinned"><div class="subline">network · seen along z</div><div class="group">${graph({ nodes: [pick] }, BIG)}</div></div>
+${picker("nodes")}${dropdown(BIG.NODES, pick, open)}<div class="subline">${sub}</div>${group(refRows(pick))}`;
+};
 const selected = (on, item, tap) => {
   const [list, body, lit] = ITEMS[on];
   const pick = item ?? list[0];
@@ -94,9 +110,15 @@ document.getElementById("sel").innerHTML = [
   state("5 · pick numbers, then pairs: only the pair lines", card(selected("numbers", "pairs", "pairs"))),
 ].join("");
 
+document.getElementById("dd").innerHTML = [
+  state(`1 · nine nodes, more than ${FITS}: the item selector is a dropdown showing the pick`, card(big("1", false))),
+  state("2 · tap it: the list opens over the rows", card(big("1", true))),
+  state("3 · pick 7: the list closes, node 7's steppers show and 7 is lit", card(big("7", false))),
+].join("");
+
 const PARTS = [
   ["view", "NetworkCard", "Chrome/Pills/Builder/LinksBoard/Network.swift",
-    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items, then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
+    "draws network, nodes, links and MoveLinks one under another", "draws the graph, a segmented Picker bound to model.netPick, a second Picker over that section's items (.segmented up to six items, .menu past six), then only the picked item's rows; NetGraph lights the picked node or link", "chg"],
   ["view", "LinksPanel", "Chrome/Pills/Builder/LinksPanel.swift",
     "the Network tab draws NetworkCard then ReadoutCard", "draws NetworkCard only; ReadoutCard is drawn by it when numbers is picked", "chg"],
   ["state", "Builder.Model", "Chrome/Pills/Builder/Model.swift",

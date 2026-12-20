@@ -2,7 +2,15 @@
 .seg.sel { margin: 12px 0 8px; }
 .seg.sel span { padding: 7px 4px; font-size: 14px; }
 .seg.sel span.tap, .seg.items span.tap { outline: 2px solid var(--blue); }
-.seg.items { margin: 0 0 8px; background: #ececf1; overflow-x: auto; }
+.seg.items { margin: 0 0 8px; background: #ececf1; }
+.dd { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.ddb { background: #fff; border-radius: 10px; padding: 7px 14px; color: var(--blue); font-weight: 600; box-shadow: 0 1px 3px #0002; }
+.ddb i { font-style: normal; margin-left: 8px; }
+.ddb.tap { outline: 2px solid var(--blue); }
+.ddm { position: absolute; top: 40px; left: 0; width: 160px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px #0003; z-index: 2; }
+.ddm div { padding: 9px 14px; border-top: 1px solid var(--sep); }
+.ddm div:first-child { border-top: 0; }
+.ddm .hot { color: var(--blue); font-weight: 600; }
 .seg.items span { padding: 5px 4px; font-size: 13px; white-space: nowrap; }
 .subline { font-size: 13px; color: var(--g2); margin: 0 4px 6px; }
 .graph { height: 150px; background: #fff; border-radius: 14px; }

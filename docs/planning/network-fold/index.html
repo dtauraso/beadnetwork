@@ -5,7 +5,7 @@
 <title>Network tab · a selector for its sections</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=3">
+<link rel="stylesheet" href="fold.css?v=4">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -41,8 +41,13 @@ panel lives (switching Links · Network · New and back keeps it) and is not sav
 <b>links</b> list the nodes, <b>move</b> lists the links, <b>numbers</b> lists nodes · pairs. Only the picked item's
 rows are drawn, and the graph lights it in orange: the node, or for <b>links</b> the node and the links out of it,
 or for <b>move</b> the link. Each section keeps its own pick; when the picked node or link is removed, the pick goes
-to the first item. With more items than fit across the panel, the item selector scrolls sideways.</p>
+to the first item. When a section has more than six items, the item selector is a dropdown instead (below).</p>
 <div class="row" id="sel"></div>
+<h3>More items than fit: a dropdown</h3>
+<p class="lede">Past six items a segmented selector's labels get too narrow to tap, so the item selector becomes one
+button that shows the pick; tapping it opens the full list, with the pick ticked, over the rows. The section selector
+above it stays segmented: it always has four.</p>
+<div class="row" id="dd"></div>
 </section>
 
 <section data-tab="Code">
@@ -52,6 +57,6 @@ to the first item. With more items than fit across the panel, the item selector 
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="selector.js?v=3"></script>
+<script src="selector.js?v=5"></script>
 </body>
 </html>
