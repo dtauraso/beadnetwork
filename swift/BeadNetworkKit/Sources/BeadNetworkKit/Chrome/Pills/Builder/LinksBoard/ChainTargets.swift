@@ -14,14 +14,21 @@ extension Builder.Model {
             return
         }
         var link = chainLink(from: l, to: to)
-        var fit: Links.Ref?
-        if links.contains(where: { $0.from == to }) {
-            guard let f = frame.fit(link, from: ap, to: bp, near: ref(l.to)) else {
-                refused = "\(link.name): \(to) feeds other nodes, so it stays, and no turn of \(l.to) points this link's φ θ at it; change the draft's φ or θ"
+        let next = links.contains(where: { $0.from == to })
+        if next {
+            let s = link.delta.per, n = LinkSpace.turnTicks * s
+            guard let m = frame.aim(from: ap, to: bp, ref: ref(l.to), s: s) else {
+                refused = "\(link.name): \(l.to) and \(to) are at the same place, so no φ θ points from one to the other"
                 return
             }
-            link.delta.r = f.r
-            fit = f.ref
+            guard m.whole else {
+                func shown(_ v: Double) -> String { String(format: "%.2f", v) }
+                refused = "\(link.name): \(to) feeds other pairs, so it stays where it is. To reach it from \(l.to) as \(l.to)'s ref stands, this link would need φ \(shown(m.phi)) and θ \(shown(m.theta)) of the \(n) ticks in a turn at s \(s), and those are not whole ticks, so the link is not made"
+                return
+            }
+            link.delta.phi = Int(m.phi.rounded()) % n
+            link.delta.theta = Int(m.theta.rounded()) % n
+            link.delta.r = Int(m.r.rounded())
         }
         if let why = Dispatch.addChainLink(scene.live, top: scene.top, linkAt: holders[l.name] ?? steps.base, link: link) {
             refused = why
@@ -30,13 +37,10 @@ extension Builder.Model {
         tail = nil
         tailTo = nil
         syncPairs()
-        if let fit {
-            sendRef(l.to, Links.SetRef(k: Axis.phi, v: fit.phi))
-            sendRef(l.to, Links.SetRef(k: Axis.theta, v: fit.theta))
-        } else {
+        if !next {
             pairs[link.name]?.send(.place(ap))
-            Task { await refresh() }
         }
+        Task { await refresh() }
     }
 }
 
