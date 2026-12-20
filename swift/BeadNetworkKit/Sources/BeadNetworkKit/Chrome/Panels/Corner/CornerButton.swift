@@ -15,8 +15,8 @@ struct CornerButton: View {
 
     var icon: some View {
         Image(systemName: name)
-            .font(.system(size: 19))
-            .frame(width: 30, height: 30)
+            .font(.system(size: 20))
+            .frame(width: Card.touch, height: Card.touch)
     }
 
     var body: some View {
