@@ -24,11 +24,11 @@ public struct LinksPanel: View {
             }
             .pickerStyle(.segmented)
             .controlSize(.large)
-            if model.tab == Builder.tabNetwork && !model.nodes.isEmpty {
-                NetworkHead(model: model)
-            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
+                    if model.tab == Builder.tabNetwork && !model.nodes.isEmpty {
+                        NetworkHead(model: model).padding(.bottom, 4)
+                    }
                     if model.tab == Builder.tabNew {
                         NewNodeCard(model: model)
                     } else if model.tab == Builder.tabNetwork {
