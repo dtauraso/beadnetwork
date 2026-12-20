@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Links list · chain a new link from a link's end</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
-<link rel="stylesheet" href="mock.css?v=7">
+<link rel="stylesheet" href="mock.css?v=9">
 </head>
 <body>
 <h1>Links list · chain a new link from a link's end</h1>
@@ -27,7 +27,15 @@ Branching from the middle of a chain (from 2) is the same ＋ on that node's nam
 </section>
 
 <section data-tab="D · architecture">
-<h2>D · how the architecture changes: a pair passes its b on</h2>
+<h2>D · architecture: what changes in the code</h2>
+<h3>The parts</h3>
+<div class="row" id="dp"></div>
+<h3>Making a chain</h3>
+<div class="row" id="dm"></div>
+</section>
+
+<section data-tab="D2 · a move">
+<h2>D2 · a move: a pair passes its b on</h2>
 <p class="lede">The chain action that makes a new pair links it to the pair it was chained from. When that pair's b
 changes, it yields b₁ into the new pair's inbox, and the new pair replaces the b₀ it holds with b₁.</p>
 <h3>A move</h3>
@@ -55,8 +63,9 @@ and b do not, since a move only runs down the chain.</div></div>
 </section>
 
 <script src="../../architecture/phi-theta/pic3d.js?v=17"></script>
-<script src="mock.js?v=9"></script>
+<script src="mock.js?v=10"></script>
 <script src="arch.js?v=4"></script>
 <script src="chain-pics.js?v=2"></script>
+<script src="code.js?v=2"></script>
 </body>
 </html>

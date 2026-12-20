@@ -64,7 +64,7 @@ const V2 = "2 · tap 3 → 7: it opens, and the links of its chain light";
 document.getElementById("bv").innerHTML = [state(V1, chains(false)), state(V2, chains(true))].join("");
 
 const sections = [...document.querySelectorAll("section[data-tab]")];
-const ids = ["b", "d", "e"];
+const ids = ["b", "d", "d2", "e"];
 function show() {
   const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
   sections.forEach((s, j) => { s.hidden = j !== i; });
