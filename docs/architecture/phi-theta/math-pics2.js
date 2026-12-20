@@ -183,29 +183,21 @@ Object.assign(PICS, {
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
-    const a = add(A, [0.5, -0.8, -1.4]), v0 = S(3, deg(70), deg(25)), v1 = S(3, deg(35), deg(90));
-    const b0 = add(a, v0), b1 = add(a, v1), w = S(1.3, deg(50), deg(20));
-    const c0 = add(b0, w), c1 = add(b1, w), ya = add(a, [0, 3.2, 0]), xa = add(a, [3.4, 0, 0]);
-    const f0 = add(a, flat(v0)), f1 = add(a, flat(v1));
+    const v0 = sub(B, A), v1 = tilt(v0, deg(-70)), b1 = add(A, v1), w = S(1.3, deg(50), deg(20));
+    const c0 = add(B, w), c1 = add(b1, w);
     return scene()
       .axes(O, 2)
-      .line(a, ya, "pole").text(ya, `y${sub_("a")}`, "s", 10, 0, GREEN)
-      .line(a, xa, "ax").text(xa, `x${sub_("a")}`, "s", 8, 4)
-      .line(b0, f0, "vA").line(a, f0, "vA").line(b1, f1, "vA").line(a, f1, "vA")
-      .path(arcPoints(a, Y, v0, 1.8), "arc").text(arcPoints(a, Y, v0, 2.1)[19], `φ${sub_("0")}`, "t", 12, 0, GREY)
-      .path(arcPoints(a, Y, v1, 1.0), "arc").text(arcPoints(a, Y, v1, 1.3)[12], `φ${sub_("1")}`, "t", 0, 6, ORANGE)
-      .path(arcPoints(a, X, flat(v0), 2.4), "arc").text(arcPoints(a, X, flat(v0), 2.0)[12], `θ${sub_("0")}`, "t", 0, 6, GREY)
-      .path(arcPoints(a, X, flat(v1), 1.5), "arc").text(arcPoints(a, X, flat(v1), 1.1)[14], `θ${sub_("1")}`, "t", 20, 2, ORANGE)
-      .line(a, b0, "vA", "", [18, 18]).line(b0, c0, "vA", "", [18, 18])
-      .line(a, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
-      .node(a, "a").node(b0, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
-      .text(b0, "b₀, before", "s", 26, 6, GREY)
+      .path(arcPoints(A, v0, v1, 0.7), "arc").text(arcPoints(A, v0, v1, 1.0)[12], "a→b turns", "t", 4, -34, ORANGE)
+      .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
+      .line(A, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
+      .node(A, "a").node(B, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
+      .text(B, "b₀, before", "s", 26, 6, GREY)
       .text(c0, "c before", "s", 26, 6, GREY)
       .text(b1, "b₁, now", "s", 26, 6)
       .text(c1, "c = b₁ + w", "s", 26, 6)
       .text(mid(b1, c1), "w", "t", 14, 14, ORANGE)
       .text(O, "O", "t", -30, 8)
-      .svg(540, 480);
+      .svg(540, 400);
   },
 });
 
