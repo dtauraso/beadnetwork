@@ -135,34 +135,6 @@ struct NetGraph: View {
         }
     }
 
-    static func spots(_ ns: [(Double, Double)], _ size: CGSize) -> [CGPoint] {
-        guard let f = ns.first else {
-            return []
-        }
-        var (minX, maxX, minY, maxY) = (f.0, f.0, f.1, f.1)
-        for n in ns {
-            minX = min(minX, n.0)
-            maxX = max(maxX, n.0)
-            minY = min(minY, n.1)
-            maxY = max(maxY, n.1)
-        }
-        let m = Double(rad + 6)
-        let iw = max(1, size.width - 2 * m), ih = max(1, size.height - 2 * m)
-        var s = Double.infinity
-        if maxX - minX > 1e-6 {
-            s = iw / (maxX - minX)
-        }
-        if maxY - minY > 1e-6 {
-            s = min(s, ih / (maxY - minY))
-        }
-        if s.isInfinite {
-            s = 0
-        }
-        let cy = (minY + maxY) / 2, my = size.height / 2
-        let x0 = (size.width - ((maxX - minX) * s + 2 * m)) / 2
-        return ns.map { CGPoint(x: x0 + m + ($0.0 - minX) * s, y: my - ($0.1 - cy) * s) }
-    }
-
     func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool) {
         var p = p0, q = q0
         let dx = q.x - p.x, dy = q.y - p.y
