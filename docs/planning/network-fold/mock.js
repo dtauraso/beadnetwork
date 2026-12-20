@@ -5,17 +5,19 @@ const AT = { 1: [40, 110], 2: [110, 60], 3: [190, 95], 4: [260, 45], 5: [330, 90
 const stp = (v) => `<span class="stp"><i>−</i><em>${v}</em><i>+</i></span>`;
 const cell = (inner, cls = "") => `<div class="cell ${cls}">${inner}</div>`;
 const group = (rows) => `<div class="group">${rows.join("")}</div>`;
-const top = () => `<div class="head"><b>Open step</b><span class="pill">Frame</span></div>
+const cardTop = () => `<div class="head"><b>Open step</b><span class="pill">Frame</span></div>
 <div class="seg">${["Links", "Network", "New"].map((t) => `<span class="${t === "Network" ? "on" : ""}">${t}</span>`).join("")}</div>`;
-const card = (body) => `<div class="card">${top()}${body}</div>`;
+const card = (body) => `<div class="card">${cardTop()}${body}</div>`;
 const state = (cap, html) => `<div class="state"><div class="cap">${cap}</div>${html}</div>`;
 
+let graphs = 0;
 function graph() {
+  const h = `h${graphs++}`;
   const lines = LINKS.map(([a, b]) => `<line x1="${AT[a][0]}" y1="${AT[a][1]}" x2="${AT[b][0]}" y2="${AT[b][1]}"
-stroke="#007aff" stroke-width="2" marker-end="url(#h)"/>`).join("");
+stroke="#007aff" stroke-width="2" marker-end="url(#${h})"/>`).join("");
   const dots = NODES.map((n) => `<circle cx="${AT[n][0]}" cy="${AT[n][1]}" r="13" fill="#fff" stroke="#1c1c1e"/>
 <text x="${AT[n][0]}" y="${AT[n][1] + 4}" text-anchor="middle">${n}</text>`).join("");
-  return `<svg class="graph" viewBox="0 0 370 150" width="100%"><defs><marker id="h" viewBox="0 0 10 10" refX="22" refY="5"
+  return `<svg class="graph" viewBox="0 0 370 150" width="100%"><defs><marker id="${h}"viewBox="0 0 10 10" refX="22" refY="5"
 markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#007aff"/></marker></defs>${lines}${dots}</svg>`;
 }
 
@@ -47,7 +49,7 @@ const flat = ([t, sub, , body]) => `<div class="sec"><div class="hd"><span>${t.t
 <div class="subline">${sub}</div>${body()}</div>`;
 function fold([t, sub, sum, body], open, opts = {}) {
   const cls = `sh ${open ? "" : "fold"} ${opts.tap ? "tap" : ""}`;
-  const head = `<div class="${cls}"><span class="chev">${open ? "⌄" : "›"}</span><b>${t}</b>
+  const head = `<div class="${cls}"><span class="chev">${opts.pin ? "" : open ? "⌄" : "›"}</span><b>${t}</b>
 <span class="sum">${open ? "" : sum}</span></div>`;
   return `<div class="sec ${opts.pin ? "pinned" : ""}">${head}${open ? `<div class="subline">${sub}</div>${body()}` : ""}</div>`;
 }
