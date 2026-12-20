@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
 <link rel="stylesheet" href="style.css?v=5">
+<style>a.code code { color: var(--blue); text-decoration: underline dotted; } a.code text { fill: var(--blue); text-decoration: underline; }</style>
 </head>
 <body>
 <div id="tabs"></div>
@@ -58,6 +59,7 @@ draws it, with the node's polar from the last read of the pairs.</p>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=2"></script>
 <script>
 diagram("d", {
   boxes: {
@@ -74,6 +76,25 @@ diagram("d", {
   ],
 });
 legend("lg");
+const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", RUN = K + "Node/Pairs/Run.swift", LIVE = K + "Scene/Package/Live.swift";
+const at = (file, find) => [file, find];
+codeLinks("main code, #d text", {
+  "Pairs.Runner": at(RUN, "struct Runner"), "pair a→b": at(RUN, "struct Runner"),
+  "Pairs.Pair": at(K + "Node/Pairs/Pair.swift", "struct Pair:"),
+  "Builder.Model": at(K + "Chrome/Pills/Builder/Model.swift", "final class Model"),
+  "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),
+  "Package.Live": at(LIVE, "final class Live"), "Pairs.Part": at(K + "Node/Pairs/Drawn.swift", "struct Part"),
+  "preconditionFailure": at(RUN, "case .dropped"),
+  ".amount": at(RUN, "case .amount(let"), ".amount(d)": at(RUN, "case .amount(let"),
+  ".setRef": at(RUN, "case .setRef(let"), ".setRef(k, v)": at(RUN, "case .setRef(let"),
+  ".setS": at(RUN, "case .setS(let"), ".setS(v)": at(RUN, "case .setS(let"),
+  ".read": at(RUN, "case .read(let"), ".read(continuation)": at(RUN, "case .read(let"),
+  "Builder.Model.refresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func refresh("),
+  ".pair": at(LIVE, "case pair("), ".unpair": at(LIVE, "case unpair("), ".at": at(LIVE, "case at("),
+  ".at(b)": at(LIVE, "case at("), ".ref": at(LIVE, "case ref("), ".ref(a)": at(LIVE, "case ref("),
+  "Startup.load": at(K + "Scene/Startup/Load.swift", "static func load("),
+  "ContentView": at("swift/BeadNetwork/BeadNetwork/ContentView.swift", "func reload("),
+});
 </script>
 </body>
 </html>
