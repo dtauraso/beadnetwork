@@ -61,6 +61,11 @@ public enum Pairs {
             return ""
         }
 
+        mutating func from(_ p: Links.PolarCounts) {
+            a.polar = p
+            polarB()
+        }
+
         mutating func setRef(_ m: Links.SetRef) {
             a.ref.set(m)
             polarB()

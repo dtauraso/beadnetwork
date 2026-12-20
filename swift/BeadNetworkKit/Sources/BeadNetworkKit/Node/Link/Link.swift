@@ -52,11 +52,19 @@ extension Link {
         public var from: String
         public var to: String
         public var delta: Sum
+        public var chainedFrom: String?
 
-        public init(from: String, to: String, delta: Sum) {
+        public init(from: String, to: String, delta: Sum, chainedFrom: String? = nil) {
             self.from = from
             self.to = to
             self.delta = delta
+            self.chainedFrom = chainedFrom
+        }
+
+        public var upstream: String? { chainedFrom.map { $0 + "→" + from } }
+
+        public var file: Package.InFile {
+            Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s, chainedFrom: chainedFrom)
         }
 
         public init(from: String, to: String) {

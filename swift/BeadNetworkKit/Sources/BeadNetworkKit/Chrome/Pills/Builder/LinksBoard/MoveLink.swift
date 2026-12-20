@@ -35,7 +35,7 @@ extension Builder.Model {
             return
         }
         let was = holders[l.name] ?? steps.base
-        let moved = Package.InFile(phi: l.delta.phi, theta: l.delta.theta, r: l.delta.r, s: l.delta.s)
+        let moved = l.file
         removeEdges { $0.from == l.from && $0.to == l.to }
         open.remove(l.name)
         quietStop(l.name)

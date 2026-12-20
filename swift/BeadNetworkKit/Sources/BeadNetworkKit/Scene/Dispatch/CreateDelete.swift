@@ -29,6 +29,24 @@ enum Dispatch {
     }
 
     @MainActor
+    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, linkAt: [Int], link: Link.Link) -> String? {
+        if let why = refuseStructural(live.url, kind: kindPhiTheta) { return why }
+        live.edit { d in
+            let id = newNodeID(d.nodes(at: top == 0 ? [] : [top]))
+            d.editNodes(top) { nodes in
+                var n = Package.Node()
+                n.file.kind = kindPhiTheta
+                n.file.at = Package.At(phi: at.phi, theta: at.theta, r: at.r)
+                nodes[id] = n
+            }
+            d.editNodes(at: linkAt) { nodes in
+                nodes[id, default: Package.Node()].links[link.from] = link.file
+            }
+        }
+        return nil
+    }
+
+    @MainActor
     static func deleteNode(_ live: Package.Live, _ id: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in

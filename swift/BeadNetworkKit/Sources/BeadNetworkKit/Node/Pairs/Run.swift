@@ -10,6 +10,8 @@ extension Pairs {
         case setRef(Links.SetRef)
         case setS(Int)
         case read(CheckedContinuation<Read?, Never>)
+        case chain(Handle)
+        case from(Links.PolarCounts)
     }
 
     public struct Read: Sendable {
@@ -20,6 +22,7 @@ extension Pairs {
     public struct Handle: Sendable {
         public let from: String
         public let to: String
+        public let upstream: String?
         let inbox: AsyncStream<Msg>.Continuation
         public let out: AsyncStream<Part>
 
@@ -54,7 +57,7 @@ extension Pairs {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
         let (parts, out) = AsyncStream<Part>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let r = Runner(pair: pair, inbox: inbox, edits: edits, sceneCenter: sceneCenter, out: out)
-        return (Handle(from: pair.a.id, to: pair.b.id, inbox: cont, out: parts), Task { await r.run() })
+        return (Handle(from: pair.a.id, to: pair.b.id, upstream: pair.link.upstream, inbox: cont, out: parts), Task { await r.run() })
     }
 
     struct Runner: Sendable {
@@ -64,6 +67,7 @@ extension Pairs {
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Part>.Continuation
         var refused = ""
+        var chained: [Handle] = []
 
         func run() async {
             var r = self
@@ -81,11 +85,13 @@ extension Pairs {
                 if refused.isEmpty {
                     save(.pair(pair.link))
                     save(.at(pair.b.id, pair.b.polar))
+                    yieldB()
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
                 save(.at(pair.b.id, pair.b.polar))
+                yieldB()
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -94,10 +100,23 @@ extension Pairs {
                 c.resume(returning: Read(pair: pair, refused: refused))
                 refused = ""
                 return
+            case .chain(let h):
+                chained.removeAll { $0.name == h.name }
+                chained.append(h)
+                return
+            case .from(let p):
+                pair.from(p)
+                save(.at(pair.b.id, pair.b.polar))
+                yieldB()
             }
             let name = pair.name, b = pair.b.polar, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
+        }
+
+        mutating func yieldB() {
+            let b = pair.b.polar
+            chained = chained.filter { $0.send(.from(b)) }
         }
 
         func save(_ e: Package.Edit) {

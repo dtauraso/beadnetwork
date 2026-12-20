@@ -10,22 +10,11 @@ extension Builder {
         public var label: String { link.from + " → " + link.to }
         public var dial: Dial { Dial.of(link.delta.angles()) }
     }
-
-    public struct NodeRows: Sendable, Hashable, Identifiable {
-        public var id: String
-        public var rows: [Row]
-    }
 }
 
 extension Builder.Model {
-    public func nodeRows() -> [Builder.NodeRows] {
-        nodes.compactMap { id in
-            let ls = linksTo(id)
-            if ls.isEmpty {
-                return nil
-            }
-            return Builder.NodeRows(id: id, rows: ls.map { Builder.Row(link: $0, dir: $0.dir(), sum: Builder.sum(amount($0).d)) })
-        }
+    func row(_ l: Link.Link) -> Builder.Row {
+        Builder.Row(link: l, dir: l.dir(), sum: Builder.sum(amount(l).d))
     }
 }
 
@@ -47,14 +36,24 @@ struct LinkRows: View {
         VStack(alignment: .leading, spacing: 6) {
             CardHeader(title: Builder.linksLabel, trailing: "φ  θ  r")
             CardGroup {
-                ForEach(model.nodeRows().flatMap(\.rows)) { r in
-                    VStack(spacing: 0) {
-                        row(r)
-                        if model.open.contains(r.id) {
-                            TurnCard(model: model, link: r.link)
-                                .padding(.horizontal, 4)
-                                .padding(.bottom, 10)
+                ForEach(model.chains()) { c in
+                    Text(c.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Card.label2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 14).padding(.top, 10)
+                    ForEach(c.links.map(model.row)) { r in
+                        VStack(spacing: 0) {
+                            row(r)
+                            if model.open.contains(r.id) {
+                                TurnCard(model: model, link: r.link)
+                                    .padding(.horizontal, 4)
+                                    .padding(.bottom, 10)
+                            }
                         }
+                    }
+                    if let l = c.last {
+                        ChainTail(model: model, link: l)
                     }
                 }
             }

@@ -1,0 +1,107 @@
+import SwiftUI
+
+extension Builder {
+    public struct Chain: Sendable, Hashable, Identifiable {
+        public var links: [Link.Link]
+
+        public var id: String { links.first?.name ?? "" }
+        public var last: Link.Link? { links.last }
+        public var title: String { "chain " + ([links.first?.from ?? ""] + links.map(\.to)).joined(separator: " → ") }
+    }
+}
+
+extension Builder.Model {
+    public func chains() -> [Builder.Chain] {
+        let names = Set(links.map(\.name))
+        var down: [String: [Link.Link]] = [:]
+        for l in links {
+            if let up = l.upstream, names.contains(up) {
+                down[up, default: []].append(l)
+            }
+        }
+        var out: [Builder.Chain] = []
+        var todo = links.filter { $0.upstream.map { !names.contains($0) } ?? true }
+        while !todo.isEmpty {
+            var l = todo.removeFirst()
+            var c = [l]
+            while let next = down[l.name], let first = next.first {
+                todo.append(contentsOf: next.dropFirst())
+                l = first
+                c.append(l)
+            }
+            out.append(Builder.Chain(links: c))
+        }
+        return out
+    }
+
+    public var nextID: String {
+        String((nodes.compactMap { Int($0) }.max() ?? 0) + 1)
+    }
+
+    public func chain(from l: Link.Link) {
+        guard let reload, let bp = polars[l.to] else {
+            return
+        }
+        let s = Link.shownS(self.s)
+        let at = newNode.at
+        func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
+        let link = Link.Link(from: l.to, to: nextID, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), chainedFrom: l.from)
+        let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
+        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link) {
+            refused = why
+            return
+        }
+        tail = nil
+        reload()
+    }
+}
+
+struct ChainTail: View {
+    let model: Builder.Model
+    let link: Link.Link
+
+    var body: some View {
+        if model.tail == link.name {
+            draft
+        } else {
+            HStack(spacing: 10) {
+                Text("＋ from \(link.to)").font(.system(size: 16, weight: .semibold)).foregroundStyle(Card.blue)
+                Text("a new node after \(link.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                Spacer(minLength: 0)
+            }
+            .cardCell()
+            .contentShape(Rectangle())
+            .onTapGesture { model.tail = link.name }
+        }
+    }
+
+    var draft: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Text("\(link.to) → \(model.nextID)").font(.system(size: 16, weight: .semibold))
+                Text("new node, placed from \(link.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                Spacer(minLength: 0)
+            }
+            .cardCell()
+            step("φ", Axis.phi, model.newNode.at.phi)
+            step("θ", Axis.theta, model.newNode.at.theta)
+            step("r", Axis.r, model.newNode.at.r)
+            HStack(spacing: 10) {
+                Spacer(minLength: 0)
+                Button("Cancel") { model.tail = nil }.buttonStyle(CardPill(lit: false))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link) }.buttonStyle(CardPill(lit: true))
+            }
+            .cardCell()
+        }
+    }
+
+    func step(_ label: String, _ k: String, _ v: Double) -> some View {
+        HStack {
+            Text(label).font(.system(size: 16))
+            Spacer()
+            StepperCell(value: Builder.num(v), down: { model.newEdit(k, -1) }, up: { model.newEdit(k, 1) },
+                        typed: { model.newEdit(k, 0, typed: $0) })
+        }
+        .cardCell()
+    }
+}

@@ -96,7 +96,7 @@ extension Package {
     static func apply(_ nodes: inout [String: Node], _ e: Edit) {
         switch e {
         case .pair(let l):
-            nodes[l.to]?.links[l.from] = InFile(phi: l.delta.phi, theta: l.delta.theta, r: l.delta.r, s: l.delta.s)
+            nodes[l.to]?.links[l.from] = l.file
         case .unpair(let from, let to):
             nodes[to]?.links[from] = nil
             if nodes[to]?.file.selected == from {
