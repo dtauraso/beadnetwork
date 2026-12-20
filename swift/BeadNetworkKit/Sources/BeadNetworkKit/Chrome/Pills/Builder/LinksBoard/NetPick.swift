@@ -51,11 +51,13 @@ extension Builder.Model {
 
 struct NetworkHead: View {
     @Bindable var model: Builder.Model
+    @State var wide: CGFloat = 360
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             CardGroup {
-                NetGraph(model: model, lit: model.netLit).frame(height: 220).padding(6)
+                let g = NetGraph(model: model, lit: model.netLit)
+                g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
             }
             Picker("", selection: $model.netPick) {
                 ForEach(Builder.netSections, id: \.self) { Text($0).tag($0) }
@@ -71,6 +73,7 @@ struct NetworkHead: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }
     }
 }
 

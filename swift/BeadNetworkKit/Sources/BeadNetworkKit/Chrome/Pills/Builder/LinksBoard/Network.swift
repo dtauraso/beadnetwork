@@ -111,13 +111,16 @@ struct NetGraph: View {
     static let turn = 0.45
     static let twin: CGFloat = 3
 
+    var pts: [(Double, Double)] {
+        model.nodes.map { id in
+            let c = model.frame.at(model.polars[id] ?? Links.PolarCounts())
+            return (c.x, c.y)
+        }
+    }
+
     var body: some View {
         Canvas { ctx, size in
             let ids = model.nodes
-            let pts = ids.map { id -> (Double, Double) in
-                let c = model.frame.at(model.polars[id] ?? Links.PolarCounts())
-                return (c.x, c.y)
-            }
             let at = Self.spots(pts, size)
             for (i, from) in ids.enumerated() {
                 for (j, to) in ids.enumerated() where model.link(from, to) != nil {

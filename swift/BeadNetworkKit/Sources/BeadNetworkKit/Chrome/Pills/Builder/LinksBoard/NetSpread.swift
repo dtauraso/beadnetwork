@@ -4,9 +4,13 @@ extension NetGraph {
     static let gap: CGFloat = 2 * rad + 16
     static let rounds = 120
 
-    static func spots(_ ns: [(Double, Double)], _ size: CGSize) -> [CGPoint] {
+    static let margin = Double(rad + 4)
+    static let shortest: CGFloat = 120
+    static let tallest: CGFloat = 360
+
+    static func span(_ ns: [(Double, Double)]) -> (minX: Double, maxX: Double, minY: Double, maxY: Double) {
         guard let f = ns.first else {
-            return []
+            return (0, 0, 0, 0)
         }
         var (minX, maxX, minY, maxY) = (f.0, f.0, f.1, f.1)
         for n in ns {
@@ -15,10 +19,37 @@ extension NetGraph {
             minY = min(minY, n.1)
             maxY = max(maxY, n.1)
         }
-        let m = Double(rad + 4)
+        return (minX, maxX, minY, maxY)
+    }
+
+    static func height(_ ns: [(Double, Double)], _ width: CGFloat) -> CGFloat {
+        let b = span(ns)
+        let iw = max(1, width - 2 * margin)
+        let w = b.maxX - b.minX, h = b.maxY - b.minY
+        let inner = w > 1e-6 ? iw * h / w : (h > 1e-6 ? tallest : 0)
+        return min(tallest, max(shortest, inner + 2 * margin))
+    }
+
+    static func spots(_ ns: [(Double, Double)], _ size: CGSize) -> [CGPoint] {
+        if ns.isEmpty {
+            return []
+        }
+        let b = span(ns), m = margin
         let iw = max(1, size.width - 2 * m), ih = max(1, size.height - 2 * m)
-        let u = { (v: Double, lo: Double, hi: Double) in hi - lo > 1e-6 ? (v - lo) / (hi - lo) : 0.5 }
-        let at = ns.map { CGPoint(x: m + u($0.0, minX, maxX) * iw, y: m + (1 - u($0.1, minY, maxY)) * ih) }
+        let w = b.maxX - b.minX, h = b.maxY - b.minY
+        var s = Double.infinity
+        if w > 1e-6 {
+            s = iw / w
+        }
+        if h > 1e-6 {
+            s = min(s, ih / h)
+        }
+        if s.isInfinite {
+            s = 0
+        }
+        let cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2
+        let mx = size.width / 2, my = size.height / 2
+        let at = ns.map { CGPoint(x: mx + ($0.0 - cx) * s, y: my - ($0.1 - cy) * s) }
         return spread(at, CGRect(x: m, y: m, width: iw, height: ih))
     }
 
