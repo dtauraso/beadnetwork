@@ -15,7 +15,7 @@ const today = flow("today · a→b moves b, and b→c is not told", [
 const next = flow("proposed · a→b moves b, then sends b₁ to every pair that starts at b", [
   card4, arrow(".amount"),
   box("pair a→b", ["a", "a→b's counts", "b: b₀ → <em>b₁</em>"]), arrow(".from(b₁)", "new"),
-  box("pair b→c", ["b: b₀ → <em>b₁</em>", "b→c's counts w", "c: c₀ → <em>b₁ + w</em>"]), arrow(".from(c₁)", "new"),
+  box("pair b→c", ["b: b₀ → <em>b₁</em>", "b→c's counts w", "c: c₀ → <em>c₁ = b₁ + w</em>"]), arrow(".from(c₁)", "new"),
   box("pair c→d", ["c: c₀ → <em>c₁</em>", "…"]),
 ]);
 
@@ -34,7 +34,7 @@ const grid = (rows) => `<table class="grid"><tr><th>a→b changes</th><th>before
   .map(([n, ...c]) => `<tr><td>${n}</td>${c.map((v) => `<td class="${v.startsWith("!") ? "bad" : ""}">${v.replace("!", "")}</td>`).join("")}</tr>`).join("")}</table>`;
 const copies = grid([
   ["b's saved polar", "b₀", "b₁", "b₁"], ["a→b's copy of b", "b₀", "b₁", "b₁"],
-  ["b→c's copy of b", "b₀", "!b₀", "b₁"], ["c", "c₀", "!c₀", "b₁ + w"],
+  ["b→c's copy of b", "b₀", "!b₀", "b₁"], ["c", "c₀", "!c₀", "c₁ = b₁ + w"],
 ]);
 
 document.getElementById("d").innerHTML = [today, next].join("");
