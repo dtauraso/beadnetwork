@@ -87,7 +87,7 @@ document.getElementById("bv").innerHTML = [state(V1, chains(false)), state(V2, c
 document.getElementById("cv").innerHTML = [state(V1, flatList(false)), state(V2, flatList(true))].join("");
 
 const sections = [...document.querySelectorAll("section[data-tab]")];
-const ids = ["a", "b", "c", "d"];
+const ids = ["a", "b", "c", "d", "e"];
 function show() {
   const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
   sections.forEach((s, j) => { s.hidden = j !== i; });
