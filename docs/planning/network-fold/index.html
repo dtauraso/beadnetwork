@@ -5,7 +5,11 @@
 <title>Network tab · a selector for its sections</title>
 <link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=1">
+<link rel="stylesheet" href="fold.css?v=2">
+<script>
+addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
+  `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
+</script>
 </head>
 <body>
 <h1>Network tab · a selector for its sections</h1>
@@ -42,6 +46,6 @@ panel lives (switching Links · Network · New and back keeps it) and is not sav
 <table class="grid parts" id="parts"></table>
 </section>
 
-<script src="mock.js?v=4"></script>
+<script src="selector.js?v=1"></script>
 </body>
 </html>
