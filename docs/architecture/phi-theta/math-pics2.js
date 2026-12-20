@@ -191,10 +191,10 @@ Object.assign(PICS, {
       .line(A, b1, "va", "or", [18, 18]).line(b1, c0, "va", "or", [18, 18])
       .node(A, "a").node(B, "b", "ghost").node(b1, "b").node(c0, "c")
       .text(B, "b₀, before", "s", 26, 6, GREY)
-      .text(b1, "b₁, now", "s", 26, 6)
+      .text(b1, "b₁, now", "s", -78, -24)
       .text(c0, "c stays", "s", 26, 6)
-      .text(mid(B, c0), "w", "t", 14, 14, GREY)
-      .text(mid(b1, c0), "w′ = c − b₁", "t", 14, 14, ORANGE)
+      .text(mid(B, c0), "w", "t", 16, 22, GREY)
+      .text(mid(b1, c0), "w′ = c − b₁", "t", -80, 32, ORANGE)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);
   },
