@@ -187,7 +187,7 @@ Object.assign(PICS, {
     const c0 = add(B, w), c1 = add(b1, w);
     return scene()
       .axes(O, 2)
-      .path(arcPoints(A, v0, v1, 0.7), "arc").text(arcPoints(A, v0, v1, 1.0)[12], "a→b turns", "t", 4, -34, ORANGE)
+      .path(arcPoints(A, v0, v1, 0.7), "arc").text(arcPoints(A, v0, v1, 1.0)[12], "Δφ, Δθ", "t", 4, -34, ORANGE)
       .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
       .line(A, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
       .node(A, "a").node(B, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
