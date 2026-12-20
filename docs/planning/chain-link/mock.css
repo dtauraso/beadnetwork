@@ -52,3 +52,6 @@ h2 { font-size: 19px; margin-top: 40px; }
 .tabs a { padding: 8px 16px; border-radius: 9px; color: #1c1c1e; text-decoration: none; }
 .tabs a.on { background: #fff; box-shadow: 0 1px 3px #0002; font-weight: 600; }
 section h2 { margin-top: 24px; }
+h3 { font-size: 15px; color: var(--g2); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 10px; }
+.lit { background: #f3f8ff; }
+.dim { opacity: .4; }

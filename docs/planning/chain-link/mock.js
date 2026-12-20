@@ -68,6 +68,24 @@ document.getElementById("c").innerHTML = [
   state("3 · back on Links, 5 → 6 is open", card(stepGroup() + list([...LINKS, added].map((l, i) => link(l, { cls: i === 3 ? "new" : "" }))))),
 ].join("");
 
+const V = [["1 → 2", "−1φ −1r", "2.50 0 3"], ["2 → 3", "not turned", "5 0 3"], ["3 → 7", "+1r", "5 0 4"],
+  ["2 → 8", "+2θ", "5 2 3"], ["4 → 5", "+1r", "0 0 3"], ["5 → 6", "+1r", "0 0 4"]];
+const LIT = ["1 → 2", "2 → 3", "3 → 7"];
+const lit = (on, l) => (!on ? "" : LIT.includes(l[0]) ? (l[0] === "3 → 7" ? "new" : "lit") : "dim");
+const vRow = (l, on, plus) => link(l, { plus, cls: lit(on, l) });
+
+const flat = (on, plus) => card(stepGroup() + list(V.map((l) => vRow(l, on, plus))));
+const chains = (on) => card(stepGroup() + `${linksHead()}<div class="group">
+${chainHead("chain 1 → 2 → 3 → 7")}${[V[0], V[1], V[2]].map((l) => vRow(l, on)).join("")}${tail("7")}
+${chainHead("branch from 2 · 2 → 8")}<div class="sub">${vRow(V[3], on)}${tail("8")}</div>
+${chainHead("chain 4 → 5 → 6")}${[V[4], V[5]].map((l) => vRow(l, on)).join("")}${tail("6")}</div>`);
+
+const V1 = "1 · a longer chain 1 → 2 → 3 → 7, a branch 2 → 8, and 4 → 5 → 6";
+const V2 = "2 · tap 3 → 7: it opens, and the links of its chain light";
+document.getElementById("av").innerHTML = [state(V1, flat(false, true)), state(V2, flat(true, true))].join("");
+document.getElementById("bv").innerHTML = [state(V1, chains(false)), state(V2, chains(true))].join("");
+document.getElementById("cv").innerHTML = [state(V1, flat(false)), state(V2, flat(true))].join("");
+
 const sections = [...document.querySelectorAll("section[data-tab]")];
 const ids = ["a", "b", "c"];
 function show() {
