@@ -111,12 +111,12 @@ const PICS = {
 
   next: () => {
     const ab = deg(-25);
-    const bPole = add(B, tilt([0, 1.2, 0], ab));
+    const bPole = add(B, tilt([0, 1.8, 0], ab));
     const c = add(B, tilt(S(1.3, deg(60), deg(10)), ab));
     return aToB(scene().axes(O, 2))
       .line(O, B, "vB", "bl", [0, 18])
       .text(mid(O, B), `<tspan font-weight="700">B</tspan>, the <tspan font-weight="700">A</tspan> of b→c`, "t", 30, 64, BLUE)
-      .line(B, bPole, "pole")
+      .line(B, add(B, [0, 1.8, 0]), "ax").text(add(B, [0, 1.8, 0]), "y", "s", -4, -8).line(B, bPole, "pole").arc(B, Y, tilt([0, 1.2, 0], ab), 0.9, `α${sub_("b")}`)
       .text(bPole, `b's pole, y${sub_("b")}`, "s", -120, 0, GREEN)
       .line(B, c, "va", "or", [18, 18])
       .text(mid(B, c), "b→c", "t", 16, 14, ORANGE)
