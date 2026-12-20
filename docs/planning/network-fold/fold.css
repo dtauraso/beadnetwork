@@ -1,0 +1,16 @@
+.sec { margin-top: 12px; }
+.sh { display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; }
+.sh b { font-size: 17px; }
+.sh .sum { color: var(--g2); font-size: 13px; flex: 1; }
+.sh .chev { color: var(--blue); font-size: 15px; width: 16px; text-align: center; }
+.sh.fold { background: #fff; border-radius: 14px; padding: 12px; }
+.sh.tap { outline: 2px solid var(--blue); }
+.subline { font-size: 13px; color: var(--g2); margin: 0 4px 6px; }
+.graph { height: 150px; background: #fff; border-radius: 14px; }
+.graph text { font: 600 12px -apple-system, sans-serif; }
+.cut { border-bottom: 2px dashed #ff3b30; position: relative; }
+.cut::after { content: "panel ends here · scroll for the rest"; position: absolute; right: 8px; bottom: -20px; font-size: 11px; color: #ff3b30; }
+.below { opacity: .45; margin-top: 26px; }
+.pinned { border-bottom: 1px solid var(--sep); padding-bottom: 8px; }
+pre.nums { margin: 0; padding: 12px; font: 13px ui-monospace, monospace; }
+code { font: 13px ui-monospace, monospace; background: #eef0f4; padding: 1px 4px; border-radius: 4px; }

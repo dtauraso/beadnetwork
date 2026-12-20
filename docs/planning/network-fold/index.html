@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network tab · fold its sections</title>
+<link rel="stylesheet" href="../../architecture/phi-theta/math.css?v=23">
+<link rel="stylesheet" href="../chain-link/mock.css?v=10">
+<link rel="stylesheet" href="fold.css?v=1">
+</head>
+<body>
+<h1>Network tab · fold its sections</h1>
+<p class="lede">In the φ, θ tab, <b>Open step → Network</b> stacks five sections in one scroll: <b>network</b> (the
+graph), <b>nodes</b> (two ref steppers per node), <b>links</b> (a chip row per node), <b>move a link</b> and
+<b>numbers</b>. With five nodes that is ten ref rows, five chip rows, a row per link and a block of text, so the
+graph scrolls away as soon as anything below it is reached, and the section being worked in sits under the ones that
+are not.</p>
+<p class="lede">The proposal: every section header becomes a fold. A folded section is one row: its title, a one-line
+summary of what is inside, and a chevron. Tapping the header opens or folds it.</p>
+
+<div class="tabs" id="tabs"></div>
+
+<section data-tab="Today">
+<h2>Today · five sections, all open</h2>
+<p class="lede">The φ, θ scene with nodes 1–5 and links 1→2, 2→3, 3→4, 4→5. The card is cut where the iPad's
+panel ends; everything below the line is reached by scrolling, and scrolling to it takes the graph off screen.</p>
+<div class="row" id="today"></div>
+</section>
+
+<section data-tab="A · independent folds">
+<h2>A · each section folds on its own <span class="rec">recommended</span></h2>
+<p class="lede">Each header carries a chevron and, when folded, a summary. Any number can be open at once. The
+graph and <b>links</b> start open; <b>nodes</b>, <b>move a link</b> and <b>numbers</b> start folded. What is open
+stays open while the panel lives (switching Links · Network · New and back keeps it), and is not saved with the
+scene.</p>
+<div class="row" id="a"></div>
+</section>
+
+<section data-tab="B · one open at a time">
+<h2>B · one section open at a time</h2>
+<p class="lede">The same headers, but opening one folds the one that was open. The graph is never folded: it stays
+on top as a fixed header so a change made below can always be seen in it.</p>
+<div class="row" id="b"></div>
+</section>
+
+<section data-tab="Code">
+<h2>What changes in the code</h2>
+<p class="lede">Only the chrome. No task, inbox, file or <code>Package</code> format changes; nothing in
+<code>Node/</code>, <code>NodeKinds/</code> or <code>Scene/Startup/</code> is touched.</p>
+<table class="grid parts" id="parts"></table>
+<h3>The summaries</h3>
+<table class="grid" id="sums"></table>
+</section>
+
+<script src="mock.js?v=1"></script>
+</body>
+</html>
