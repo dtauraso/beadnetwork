@@ -15,18 +15,20 @@ struct CornerButton: View {
 
     var icon: some View {
         Image(systemName: name)
-            .font(.system(size: 20))
-            .frame(width: Card.touch, height: Card.touch)
+            .font(.system(size: 19))
+            .frame(width: 30, height: 30)
     }
 
     var body: some View {
         if on {
             Button(action: action) { icon }
                 .buttonStyle(.glassProminent)
+                .buttonBorderShape(.circle)
                 .accessibilityLabel(label)
         } else {
-            Button(action: action) { icon }
+            Button(action: action) { icon.foregroundStyle(.tint) }
                 .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 .accessibilityLabel(label)
         }
     }
