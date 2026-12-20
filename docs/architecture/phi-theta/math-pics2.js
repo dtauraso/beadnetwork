@@ -182,16 +182,19 @@ Object.assign(PICS, {
       ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["a→b's copy of b", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "b₁ + w′", "b₁ + w′"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
-  stale: () => {
-    const b1 = add(A, S(1.7, deg(115), deg(100))), c = add(B, S(1.3, deg(50), deg(20)));
+  follow: () => {
+    const b1 = add(A, S(1.7, deg(115), deg(100))), w = S(1.3, deg(50), deg(20));
+    const c0 = add(B, w), c1 = add(b1, w);
     return scene()
       .axes(O, 2)
-      .line(A, B, "vA", "", [18, 18]).line(A, b1, "va", "or", [18, 18])
-      .line(B, c, "va", "or", [18, 18])
-      .node(A, "a").node(B, "b", "ghost").node(b1, "b").node(c, "c")
-      .text(B, "b as b→c holds it", "s", -80, 52, GREY)
-      .text(b1, "b now", "s", 26, 6)
-      .text(mid(B, c), "b→c", "t", 14, 14, ORANGE)
+      .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
+      .line(A, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
+      .node(A, "a").node(B, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
+      .text(B, "b₀, before", "s", 26, 6, GREY)
+      .text(c0, "c before", "s", 26, 6, GREY)
+      .text(b1, "b₁, now", "s", 26, 6)
+      .text(c1, "c = b₁ + w", "s", 26, 6)
+      .text(mid(b1, c1), "w", "t", 14, 14, ORANGE)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);
   },
