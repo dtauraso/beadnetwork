@@ -183,19 +183,19 @@ Object.assign(PICS, {
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
-    const a = add(A, [0, 1.2, 0]), v0 = S(2.2, deg(70), deg(30)), v1 = S(2.2, deg(35), deg(85));
+    const a = add(A, [0.1, -0.2, -0.9]), v0 = S(3, deg(70), deg(25)), v1 = S(3, deg(35), deg(90));
     const b0 = add(a, v0), b1 = add(a, v1), w = S(1.3, deg(50), deg(20));
-    const c0 = add(b0, w), c1 = add(b1, w), ya = add(a, [0, 2.4, 0]), fl = add(a, [0, -1.3, 0]), xa = add(fl, [2.6, 0, 0]);
-    const f0 = add(fl, flat(v0)), f1 = add(fl, flat(v1));
+    const c0 = add(b0, w), c1 = add(b1, w), ya = add(a, [0, 3.2, 0]), xa = add(a, [3.4, 0, 0]);
+    const f0 = add(a, flat(v0)), f1 = add(a, flat(v1));
     return scene()
       .axes(O, 2)
       .line(a, ya, "pole").text(ya, `y${sub_("a")}`, "s", 10, 0, GREEN)
-      .line(a, fl, "pole").line(fl, xa, "ax").text(xa, `x${sub_("a")}`, "s", 8, 4)
-      .line(b0, f0, "vA").line(fl, f0, "vA").line(b1, f1, "vA").line(fl, f1, "vA")
-      .path(arcPoints(a, Y, v0, 1.3), "arc").text(arcPoints(a, Y, v0, 1.6)[19], `φ${sub_("0")}`, "t", 12, 0, GREY)
-      .path(arcPoints(a, Y, v1, 0.75), "arc").text(arcPoints(a, Y, v1, 1.0)[12], `φ${sub_("1")}`, "t", 0, 6, ORANGE)
-      .path(arcPoints(fl, X, flat(v0), 1.6), "arc").text(arcPoints(fl, X, flat(v0), 1.25)[12], `θ${sub_("0")}`, "t", 0, 6, GREY)
-      .path(arcPoints(fl, X, flat(v1), 1.0), "arc").text(arcPoints(fl, X, flat(v1), 0.6)[14], `θ${sub_("1")}`, "t", 0, 6, ORANGE)
+      .line(a, xa, "ax").text(xa, `x${sub_("a")}`, "s", 8, 4)
+      .line(b0, f0, "vA").line(a, f0, "vA").line(b1, f1, "vA").line(a, f1, "vA")
+      .path(arcPoints(a, Y, v0, 1.8), "arc").text(arcPoints(a, Y, v0, 2.1)[19], `φ${sub_("0")}`, "t", 12, 0, GREY)
+      .path(arcPoints(a, Y, v1, 1.0), "arc").text(arcPoints(a, Y, v1, 1.3)[12], `φ${sub_("1")}`, "t", 0, 6, ORANGE)
+      .path(arcPoints(a, X, flat(v0), 2.4), "arc").text(arcPoints(a, X, flat(v0), 2.0)[12], `θ${sub_("0")}`, "t", 0, 6, GREY)
+      .path(arcPoints(a, X, flat(v1), 1.5), "arc").text(arcPoints(a, X, flat(v1), 1.1)[14], `θ${sub_("1")}`, "t", 20, 2, ORANGE)
       .line(a, b0, "vA", "", [18, 18]).line(b0, c0, "vA", "", [18, 18])
       .line(a, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
       .node(a, "a").node(b0, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
@@ -205,7 +205,7 @@ Object.assign(PICS, {
       .text(c1, "c = b₁ + w", "s", 26, 6)
       .text(mid(b1, c1), "w", "t", 14, 14, ORANGE)
       .text(O, "O", "t", -30, 8)
-      .svg(540, 400);
+      .svg(540, 480);
   },
 });
 
