@@ -33,6 +33,7 @@ public enum Builder {
         public var tab = Builder.tabLinks
         public var newNode = Builder.NewNode()
         public var tail: String?
+        public var tailTo: String?
         public var steps: Builder.Steps
         public var frameDraft: [String: Double] = [:]
         public var reload: (@MainActor () -> Void)?
@@ -55,7 +56,7 @@ public enum Builder {
             polars = scene.seed.polars
             for id in scene.ids {
                 var r = scene.seed.refs[id] ?? Links.Ref()
-                r.s = Link.shownS(scene.seed.s)
+                r.rescale(Link.shownS(scene.seed.s))
                 refs[id] = r
             }
             links = Pairs.sortLinks(scene.seed.links)

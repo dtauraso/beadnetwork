@@ -47,6 +47,23 @@ enum Dispatch {
     }
 
     @MainActor
+    static func addChainLink(_ live: Package.Live, top: Int, linkAt: [Int], link: Link.Link) -> String? {
+        if let why = refuseStructural(live.url, kind: nil) { return why }
+        if live.doc.nodes(top)[link.to] == nil {
+            return "\(link.name): there is no node \(link.to), so the link is not made"
+        }
+        if live.doc.nodes(at: linkAt)[link.to]?.links[link.from] != nil {
+            return "\(link.name) is already there, so a second one is not made"
+        }
+        live.edit { d in
+            d.editNodes(at: linkAt) { nodes in
+                nodes[link.to, default: Package.Node()].links[link.from] = link.file
+            }
+        }
+        return nil
+    }
+
+    @MainActor
     static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
@@ -74,16 +91,34 @@ enum Dispatch {
     static func removeLinkNode(_ live: Package.Live, top: Int, _ id: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
-            d.editNodes(top) { nodes in
-                nodes[id] = nil
-                for k in Array(nodes.keys) {
-                    nodes[k]?.links[id] = nil
-                    if nodes[k]?.file.selected == id {
-                        nodes[k]?.file.selected = nil
-                    }
+            if top == 0 {
+                dropNode(&d.nodes, id)
+                for k in Array(d.steps.keys) {
+                    d.steps[k]?.dropNode(id)
                 }
+            } else {
+                d.steps[top]?.dropNode(id)
             }
         }
         return nil
+    }
+
+    static func dropNode(_ nodes: inout [String: Package.Node], _ id: String) {
+        nodes[id] = nil
+        for k in Array(nodes.keys) {
+            nodes[k]?.links[id] = nil
+            if nodes[k]?.file.selected == id {
+                nodes[k]?.file.selected = nil
+            }
+        }
+    }
+}
+
+extension Package.Step {
+    mutating func dropNode(_ id: String) {
+        Dispatch.dropNode(&nodes, id)
+        for k in Array(steps.keys) {
+            steps[k]?.dropNode(id)
+        }
     }
 }

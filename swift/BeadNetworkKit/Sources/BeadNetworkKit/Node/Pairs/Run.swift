@@ -11,7 +11,7 @@ extension Pairs {
         case setS(Int)
         case read(CheckedContinuation<Read?, Never>)
         case chain(Handle)
-        case from(Links.PolarCounts)
+        case from(Links.PolarCounts, round: String)
     }
 
     public struct Read: Sendable {
@@ -85,13 +85,13 @@ extension Pairs {
                 if refused.isEmpty {
                     save(.pair(pair.link))
                     save(.at(pair.b.id, pair.b.polar))
-                    yieldB()
+                    yieldB(pair.name)
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
                 save(.at(pair.b.id, pair.b.polar))
-                yieldB()
+                yieldB(pair.name)
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -104,19 +104,29 @@ extension Pairs {
                 chained.removeAll { $0.name == h.name }
                 chained.append(h)
                 return
-            case .from(let p):
+            case .from(let p, let round):
+                if round == pair.name {
+                    return
+                }
+                if chained.contains(where: { $0.name == round }) {
+                    refused = pair.reach(from: p)
+                    save(.pair(pair.link))
+                    save(.ref(pair.a.id, pair.a.ref))
+                    publish()
+                    return
+                }
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
-                yieldB()
+                yieldB(round)
             }
             let name = pair.name, b = pair.b.polar, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
         }
 
-        mutating func yieldB() {
+        mutating func yieldB(_ round: String) {
             let b = pair.b.polar
-            chained = chained.filter { $0.send(.from(b)) }
+            chained = chained.filter { $0.send(.from(b, round: round)) }
         }
 
         func save(_ e: Package.Edit) {

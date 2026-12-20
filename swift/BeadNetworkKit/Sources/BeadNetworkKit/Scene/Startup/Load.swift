@@ -48,7 +48,7 @@ public enum Startup {
                 continue
             }
             var ref = seed.refs[l.from] ?? Links.Ref()
-            ref.s = shownS
+            ref.rescale(shownS)
             let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, polar: ap, ref: ref), b: Pairs.B(id: l.to, polar: bp))
             let (h, t) = Pairs.start(p, edits: edits, sceneCenter: center)
             pairs.append(h)

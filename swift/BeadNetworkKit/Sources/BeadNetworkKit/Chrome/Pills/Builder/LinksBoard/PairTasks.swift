@@ -3,10 +3,10 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
-        if let up = h.upstream {
-            pairs[up]?.send(.chain(h))
+        for u in pairs.values where u.to == h.from && u.name != h.name {
+            u.send(.chain(h))
         }
-        for d in pairs.values where d.upstream == h.name {
+        for d in pairs.values where d.from == h.to && d.name != h.name {
             h.send(.chain(d))
         }
         Task {
@@ -41,7 +41,7 @@ extension Builder.Model {
         }
         for id in nodes where !pairs.values.contains(where: { $0.from == id }) {
             var r = ref(id)
-            r.s = v
+            r.rescale(v)
             refs[id] = r
             scene.edits.send(.ref(id, r))
         }
@@ -58,7 +58,7 @@ extension Builder.Model {
         }
         let s = Link.shownS(self.s)
         var r = ref(from)
-        r.s = s
+        r.rescale(s)
         var l = Link.Link(from: from, to: to)
         l.setS(s)
         let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, polar: ap, ref: r), b: Pairs.B(id: to, polar: bp))

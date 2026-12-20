@@ -7,7 +7,7 @@ extension Builder.Model {
         for id in nodes {
             let p = polars[id] ?? Links.PolarCounts()
             let r = ref(id)
-            out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(r.phi) \(r.theta)")
+            out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(n(r.ticks.phi)) \(n(r.ticks.theta))")
         }
         out.append("pair  φ θ r")
         for l in links {

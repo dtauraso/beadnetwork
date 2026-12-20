@@ -18,13 +18,15 @@ extension Builder.Model {
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
         let ref = ref(id)
         let now = k == Axis.theta ? ref.theta : ref.phi
-        var v = now + sign
+        var v = now + sign * ref.per
         if let typed {
-            if !Builder.whole(typed) {
-                refused = "ref \(id) \(Scenes.goV(typed)): not a whole number, so it stays at \(now)"
+            let n = typed * Double(ref.per)
+            if !Builder.whole(n) {
+                let shown = Builder.num(Double(now) / Double(ref.per))
+                refused = "ref \(id) \(Scenes.goV(typed)): not a whole number of 1/\(ref.per) ticks, so it stays at \(shown)"
                 return
             }
-            v = Int(exactly: typed) ?? now
+            v = Int(n)
         }
         sendRef(id, Links.SetRef(k: k, v: v))
     }
@@ -41,8 +43,8 @@ struct NetworkCard: View {
                 }
                 Self.box("nodes", "each node's reference Δφ and Δθ, which turn every link out of it") {
                     ForEach(model.nodes, id: \.self) { id in
-                        ref(id, "φ", Axis.phi, model.ref(id).phi)
-                        ref(id, "θ", Axis.theta, model.ref(id).theta)
+                        ref(id, "φ", Axis.phi, model.ref(id).ticks.phi)
+                        ref(id, "θ", Axis.theta, model.ref(id).ticks.theta)
                     }
                 }
             }
@@ -73,11 +75,11 @@ struct NetworkCard: View {
             + free.map { to in Chip(label: "＋" + to, lit: false) { model.connect(from, to) } }
     }
 
-    func ref(_ id: String, _ label: String, _ k: String, _ v: Int) -> some View {
+    func ref(_ id: String, _ label: String, _ k: String, _ v: Double) -> some View {
         HStack {
             Text("node \(id)  ref \(label)").font(.system(size: 16))
             Spacer()
-            StepperCell(value: String(v), down: { model.setRef(id, k, -1) }, up: { model.setRef(id, k, 1) },
+            StepperCell(value: Builder.num(v), down: { model.setRef(id, k, -1) }, up: { model.setRef(id, k, 1) },
                         typed: { model.setRef(id, k, 0, typed: $0) })
         }
         .cardCell()
