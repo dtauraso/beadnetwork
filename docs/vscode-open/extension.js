@@ -20,6 +20,7 @@ function activate(context) {
   const log = vscode.window.createOutputChannel("docs open");
   const server = http.createServer((req, res) => {
     const origin = req.headers.origin ?? "null";
+    log.appendLine(`${req.method} ${req.url} from ${origin}`);
     if (!LOCAL.test(origin)) {
       log.appendLine(`refused origin ${origin}`);
       res.writeHead(403).end();
