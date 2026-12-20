@@ -95,14 +95,14 @@ Object.assign(PICS, {
   flip: () => {
     const v = S(LEN, deg(60), deg(40)), m = [v[0], v[1], -v[2]], fr = Math.hypot(v[0], v[2]);
     const floor = Array.from({ length: 73 }, (_, i) => [fr * cos((2 * PI * i) / 72), 0, fr * sin((2 * PI * i) / 72)]);
-    return scene()
+    return scene({ el: 42 })
       .axes(O, 2.7, [`x${sub_("a")}`, `y${sub_("a")}`, `z${sub_("a")}`])
       .line(O, [0, 0, -2], "ax").text([0, 0, -2], `−z${sub_("a")}`, "s", -44, -4).path(floor, "ax")
       .line(flat(v), [v[0], 0, 0], "vA").line(flat(m), [v[0], 0, 0], "vA").line(flat(v), [0, 0, v[2]], "vA").line(flat(m), [0, 0, -v[2]], "vA")
       .line(O, v, "vA", "gy", [18, 0]).line(O, m, "va", "or", [18, 0])
       .line(v, flat(v), "vA").line(m, flat(m), "vA").line(O, flat(v), "vA").line(O, flat(m), "vA")
-      .arc(O, X, flat(v), 0.8, "θ").arc(O, X, flat(m), 1.15, "−θ")
-      .text(v, "z part as built", "s", 8, -10).text(m, "z part flipped", "s", 8, -10, ORANGE)
+      .path(arcPoints(O, X, flat(v), fr), "arc").path(arcPoints(O, X, flat(m), fr), "va").text(arcPoints(O, X, flat(v), fr * 1.2)[12], "θ", "t", -4, 8).text(arcPoints(O, X, flat(m), fr * 1.2)[12], "−θ", "t", -4, 0, ORANGE)
+      .text(v, "z part as built", "s", 24, 84).text(m, "z part flipped", "s", 8, -10, ORANGE)
       .node(O, "a")
       .svg(420, 360);
   },
