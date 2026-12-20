@@ -56,7 +56,7 @@ Object.assign(PICS, {
       .text(O, "O", "t", -30, 8)
       .line(A, xa, "ax", "ax").text(xa, `x${sub_("a")}`, "s", 6, 6)
       .line(A, za, "ax", "ax").text(za, `z${sub_("a")}`, "s", -10, 24)
-      .line(A, ya, "pole").text(ya, `y${sub_("a")}, a's pole`, "s", 10, 0, GREEN)
+      .line(A, ya, "pole").text(ya, `a's pole, y${sub_("a")}`, "s", 10, 0, GREEN)
       .node(A, "a")
       .svg(540, 400);
   },
