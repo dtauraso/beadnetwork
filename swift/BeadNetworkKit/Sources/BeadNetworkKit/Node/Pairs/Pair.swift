@@ -72,7 +72,7 @@ public enum Pairs {
         }
 
         mutating func setS(_ v: Int) {
-            a.ref.s = v
+            a.ref.rescale(v)
             link.setS(v)
         }
     }

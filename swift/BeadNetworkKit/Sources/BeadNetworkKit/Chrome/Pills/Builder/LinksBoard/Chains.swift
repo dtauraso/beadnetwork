@@ -49,16 +49,13 @@ extension Builder.Model {
         guard let reload, let bp = polars[l.to] else {
             return
         }
-        let linkAt = holders[l.name] ?? steps.base
-        let why: String?
         if let to = tailTarget(l) {
-            why = Dispatch.addChainLink(scene.live, top: scene.top, linkAt: linkAt, link: chainLink(from: l, to: to))
-        } else {
-            let link = chainLink(from: l, to: nextID)
-            let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
-            why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: linkAt, link: link)
+            chainExisting(l, to)
+            return
         }
-        if let why {
+        let link = chainLink(from: l, to: nextID)
+        let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
+        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link) {
             refused = why
             return
         }
@@ -134,7 +131,7 @@ struct ChainTail: View {
         return VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Text("\(link.to) → \(end)").font(.system(size: 16, weight: .semibold))
-                Text(to == nil ? "new node, placed from \(link.to)" : "a new pair; \(end) is placed from \(link.to)")
+                Text(to == nil ? "new node, placed from \(link.to)" : model.links.contains { $0.from == end } ? "\(end) stays; \(link.to) turns to reach it" : "\(end) moves to where the link puts it")
                     .font(.system(size: 14)).foregroundStyle(Card.label2)
                 Spacer(minLength: 0)
             }

@@ -11,10 +11,21 @@ public enum Links {
             self.theta = theta
             self.s = s
         }
+
+        public var per: Int { max(1, s) }
+
+        public var ticks: Link.Angles { Link.Angles(phi: Double(phi) / Double(per), theta: Double(theta) / Double(per)) }
+
+        public mutating func rescale(_ to: Int) {
+            let from = per
+            let to = max(1, to)
+            self = Ref(phi: phi * to / from, theta: theta * to / from, s: to)
+        }
     }
 
     public static func refTurn(_ ref: Ref) -> Link.Turn {
-        Link.Turn(phi: Double(ref.phi) / Double(Link.turnTicks), theta: Double(ref.theta) / Double(Link.turnTicks))
+        let t = Double(Link.turnTicks * ref.per)
+        return Link.Turn(phi: Double(ref.phi) / t, theta: Double(ref.theta) / t)
     }
 
     public static func mustBeRefCount(_ id: String, _ ref: Ref) {

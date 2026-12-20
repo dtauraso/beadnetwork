@@ -56,7 +56,7 @@ public enum Builder {
             polars = scene.seed.polars
             for id in scene.ids {
                 var r = scene.seed.refs[id] ?? Links.Ref()
-                r.s = Link.shownS(scene.seed.s)
+                r.rescale(Link.shownS(scene.seed.s))
                 refs[id] = r
             }
             links = Pairs.sortLinks(scene.seed.links)

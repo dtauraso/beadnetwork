@@ -53,7 +53,7 @@ extension Builder.Model {
         }
         let s = Link.shownS(self.s)
         var r = ref(l.from)
-        r.s = s
+        r.rescale(s)
         let edits = scene.live.begin(top: scene.top, at: at)
         let p = Pairs.Pair(frame: scene.seed.frame, link: Link.normalized(l, s), a: Pairs.A(id: l.from, polar: ap, ref: r), b: Pairs.B(id: l.to, polar: bp))
         let (h, t) = Pairs.start(p, edits: edits, sceneCenter: scene.sceneCenter)
