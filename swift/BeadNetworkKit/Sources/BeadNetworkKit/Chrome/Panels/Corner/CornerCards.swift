@@ -14,7 +14,7 @@ struct CornerCards: View {
     @State private var pole = false
 
     static let treeSize = CGSize(width: 340, height: 470)
-    static let stepSize = CGSize(width: 400, height: 520)
+    static let stepSize = CGSize(width: 400, height: 720)
 
     var body: some View {
         HStack(alignment: .bottom) {
