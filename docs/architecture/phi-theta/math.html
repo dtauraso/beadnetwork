@@ -148,7 +148,7 @@ not b's ref, not b→c's Δφ, Δθ or r.</div></div>
 b→c's inbox. c stays, and b→c changes nothing but its copy of b: its arrow w, the same Δφ, Δθ, r and b's same ref,
 now starts at b₁ and need not end at c. b→c sends nothing on, so nodes after c never move. The dashed lines are a→b
 and b→c before.</div></div>
-<h2 data-tab="a pair before a pair">A pair before another pair must aim in whole ticks</h2>
+<h2 data-tab="a pair before a pair">A new pair before another pair must aim in whole ticks</h2>
 <p>When a→b ends where b→c starts, b stays where b→c has it, and a's ref stays as it is. <code>frame.aim</code> runs Steps 3
 and 4 backwards: it takes the gap <b>g</b> = B − A, undoes a's ref (turn 2, then turn 1), and reads the φ, θ the link
 would need, in ticks of the 12s turn.</p>
@@ -157,8 +157,8 @@ would need, in ticks of the 12s turn.</p>
 <div class="eq">Δφ = 12s · arccos(y / |<b>g</b>|) / 2π &nbsp;&nbsp; Δθ = 12s · atan2(z, x) / 2π &nbsp;&nbsp; r = s · |<b>g</b>| / ρ</div>
 <ul class="notes">
 <li><b>Whole ticks or no link.</b> Δφ and Δθ must each be within 10⁻⁶ of a whole tick. A new link that passes is saved with
-them and r rounded; one that fails is not made. An existing link is checked after every <code>refresh</code> and removed if it fails.
-Either way the card says what φ, θ it would need.</li>
+them and r rounded; one that fails is not made, and the card says what φ, θ it would need. Links that already exist are
+never checked or removed.</li>
 <li><b>Nothing is fitted.</b> a's ref is not turned and r is not stretched to make a link reach.</li>
 <li>α = 2π ref<sub>φ</sub> / 12s and β = 2π ref<sub>θ</sub> / 12s, as in Step 4: the ref is in 1/s ticks.</li>
 </ul>

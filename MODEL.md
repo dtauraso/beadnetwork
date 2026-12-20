@@ -107,11 +107,11 @@ a link was made. A next pair takes b₁ as its copy of its a and changes nothing
 its b, not a's ref, not its Δφ, Δθ or r (`Pair.follow`). It sends nothing on, so a press never
 runs along a chain and no node depends on the nodes beyond its next pairs.
 
-**A pair before another pair must aim in whole ticks.** For every link a→b where b starts a
-pair, new or existing, the φ, θ that point from a at b with a's ref as it stands
-(`frame.aim`) must be whole ticks of the 12s turn. A new link that fails is not made; an
-existing one that fails, checked each time the board reads its pairs, is removed. Either way
-the card says why. Nothing turns a's ref or changes r to make it fit.
+**A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
+that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a
+at b (`frame.aim`) must be whole ticks of the 12s turn; then the link is made with them and r
+set to the distance. If not, the link is not made and the card says why. Links that already
+exist are never checked or removed. Nothing turns a's ref or changes r to make a link fit.
 
 ## Drift rule
 

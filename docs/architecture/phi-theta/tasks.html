@@ -50,7 +50,7 @@ takes it as its copy of b and changes nothing else. It sends nothing on.</p>
 <ul class="notes">
 <li>When a pair moves b, its next pairs hear of it, by <code>.from</code>, and no one after them: a press moves one node.</li>
 <li>Next pairs come from the links' ends, not from <code>chainedFrom</code>. <code>chainedFrom</code> only groups links into a chain on the Links list.</li>
-<li>A next pair is not turned or stretched to keep reaching its b. After every <code>refresh</code>, <code>dropMisaimed</code> checks each link that ends where another pair starts: if the φ, θ that point from its a at its b (<code>frame.aim</code>) are not whole ticks of the 12s turn, the link is removed and the card says why.</li>
+<li>A next pair is not turned or stretched to keep reaching its b. Only a new link is checked for whole ticks, in <code>Builder.Model.chainExisting</code>; links that exist are never checked or removed.</li>
 <li>Each pair has its own output stream. <code>Builder.Model</code> keeps the newest drawing from each, and <code>SceneView</code> draws them.</li>
 <li>Two pairs into the same node each hold their own polar for it. The node is drawn where the pair whose name sorts last puts it.</li>
 </ul>
@@ -106,7 +106,6 @@ codeLinks("main code, #d text", {
   ".chain": at(RUN, "case .chain(let"), ".chain(h)": at(RUN, "case .chain(let"),
   ".from": at(RUN, "case .from(let"), ".from(b₁)": at(RUN, "case .from(let"), "chained": at(RUN, "func yieldB("),
   ".place": at(RUN, "case .place(let"), ".place(a)": at(RUN, "case .place(let"),
-  "dropMisaimed": at(K + "Chrome/Pills/Builder/LinksBoard/AimCheck.swift", "func dropMisaimed("), "refresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func refresh("),
   "Pair.follow": at(K + "Node/Pairs/Pair.swift", "func follow("), "frame.aim": at(K + "Node/Link/Fit.swift", "func aim("),
   "Builder.Model.chainExisting": at(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "func chainExisting("),
   "chainedFrom": at(K + "Node/Link/Link.swift", "chainedFrom"),
