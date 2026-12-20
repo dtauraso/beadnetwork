@@ -33,13 +33,13 @@ function dDiagram(id, boxes, arrows) {
 
 dDiagram("ddiff", [
   [0, 0, 1000, 150, "Builder.Model", "main actor · keeps each pair's newest drawing\n+ chain action: adds node c and link b→c, chained from a→b", "view"],
-  [720, -230, 280, 108, "SceneView", "draws the parts", "view"],
+  [600, 290, 300, 108, "SceneView", "draws the parts", "view"],
   [0, 520, 760, 270, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar\n+ chained: the inboxes of pairs chained from it\n+ on .from(p): a = p, b placed again", "task"],
   [0, 980, 1000, 108, "Package.Live", "edits · unbounded", "view"],
 ], [
   { p: [[60, 150], [60, 520]], t: "inbox\n.amount\n.setRef\n.setS\n.read\n+ .chain(inbox)", ly: -80 },
   { p: [[380, 520], [380, 150]], t: "out\nPairs.Part", ly: -20 },
-  { p: [[860, 0], [860, -122]], t: "parts", ly: 8 },
+  { p: [[750, 150], [750, 290]], t: "parts\nPairs.Part\nper pair", ly: -36 },
   { p: [[760, 600], [900, 600], [900, 720], [760, 720]], t: ".from(b₁)\ninto the next\npair's inbox", at: 1, ly: -30, add: true },
   { p: [[380, 790], [380, 980]], t: "saves\n.pair\n.at\n.ref\n+ .pair holds chainedFrom", ly: -60 },
 ]);
