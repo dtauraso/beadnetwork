@@ -3,12 +3,6 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
-        for u in pairs.values where u.to == h.from && u.name != h.name {
-            u.send(.chain(h))
-        }
-        for d in pairs.values where d.from == h.to && d.name != h.name {
-            h.send(.chain(d))
-        }
         Task {
             for await p in h.out where pairs[h.name] != nil {
                 parts[h.name] = p

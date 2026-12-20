@@ -101,11 +101,9 @@ straight to the pair it names. Each pair publishes its own
 drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
 reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
-**A press carries along the chain.** The pressed pair moves its b and sends `.from(b₁)` into
-the inbox of each **next pair**: every pair whose a is that b, found from the links' ends, never
-from how a link was made. A next pair takes b₁ as its a, puts its b at a plus its own vector,
-saves b, and sends its b on to its own next pairs, so each link keeps reaching its b. No ref
-and no Δφ, Δθ or r changes on the way.
+**A press moves one node.** The pressed pair moves its b and saves it. No pair tells any
+other pair anything: there is no chain of messages, so a ring of links cannot loop. The
+refresh after a press reads every pair and redraws the screen.
 
 **A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
 that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a

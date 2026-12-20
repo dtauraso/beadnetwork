@@ -10,8 +10,6 @@ extension Pairs {
         case setRef(Links.SetRef)
         case setS(Int)
         case read(CheckedContinuation<Read?, Never>)
-        case chain(Handle)
-        case from(Links.PolarCounts)
         case place(Links.PolarCounts)
     }
 
@@ -68,7 +66,6 @@ extension Pairs {
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Part>.Continuation
         var refused = ""
-        var chained: [Handle] = []
 
         func run() async {
             var r = self
@@ -86,13 +83,11 @@ extension Pairs {
                 if refused.isEmpty {
                     save(.pair(pair.link))
                     save(.at(pair.b.id, pair.b.polar))
-                    yieldB()
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
                 save(.at(pair.b.id, pair.b.polar))
-                yieldB()
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -101,14 +96,6 @@ extension Pairs {
                 c.resume(returning: Read(pair: pair, refused: refused))
                 refused = ""
                 return
-            case .chain(let h):
-                chained.removeAll { $0.name == h.name }
-                chained.append(h)
-                return
-            case .from(let p):
-                pair.from(p)
-                save(.at(pair.b.id, pair.b.polar))
-                yieldB()
             case .place(let p):
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
@@ -116,11 +103,6 @@ extension Pairs {
             let name = pair.name, b = pair.b.polar, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
-        }
-
-        mutating func yieldB() {
-            let b = pair.b.polar
-            chained = chained.filter { $0.send(.from(b)) }
         }
 
         func save(_ e: Package.Edit) {
