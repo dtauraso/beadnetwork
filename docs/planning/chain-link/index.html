@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Links list · chain a new link from a link's end</title>
-<link rel="stylesheet" href="mock.css?v=4">
+<link rel="stylesheet" href="mock.css?v=5">
 </head>
 <body>
 <h1>Links list · chain a new link from a link's end</h1>
@@ -46,6 +46,20 @@ centre 5 and "and link 5 → it" on.</p>
 <div class="row" id="cv"></div>
 </section>
 
-<script src="mock.js?v=4"></script>
+<section data-tab="D · architecture">
+<h2>D · how the architecture changes: a pair passes its b on</h2>
+<p class="lede">When a pair moves b, it sends b₁ to every pair that starts at b. That pair takes it as its copy of b in
+place of b₀, places its own end again, and passes that on. A move runs down the chain one inbox at a time, with no
+pair reading another's state.</p>
+<h3>A move</h3>
+<div class="row" id="d"></div>
+<h3>Saving and wiring</h3>
+<div class="row" id="dv"></div>
+<h3>The copies</h3>
+<div class="row" id="dt"></div>
+</section>
+
+<script src="mock.js?v=5"></script>
+<script src="arch.js?v=2"></script>
 </body>
 </html>

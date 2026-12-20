@@ -97,8 +97,7 @@ fields are in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneList/Scene
 **Exception: the φ, θ scene.** It has no beads and no node tasks, so the bead and node-task
 sections do not apply. Its task is the **pair** (`Pairs.Pair`, run by `Pairs.Runner`): one task
 per a→b, holding a's polar and ref, the a→b counts, and b's polar. A card sends its edit
-straight to the pair it names. Everything a press needs is inside that one pair, so nothing else
-is asked or told: when a pair moves b, no other pair hears of it. Each pair publishes its own
+straight to the pair it names. Each pair publishes its own
 drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
 reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
