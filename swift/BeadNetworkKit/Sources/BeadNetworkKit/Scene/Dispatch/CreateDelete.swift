@@ -47,6 +47,17 @@ enum Dispatch {
     }
 
     @MainActor
+    static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
+        if let why = refuseStructural(live.url, kind: nil) { return why }
+        live.edit { d in
+            d.editNodes(at: at) { nodes in
+                nodes[l.to]?.links[l.from]?.chainedFrom = up.from
+            }
+        }
+        return nil
+    }
+
+    @MainActor
     static func deleteNode(_ live: Package.Live, _ id: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in

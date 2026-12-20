@@ -42,6 +42,9 @@ struct LinkRows: View {
                         .foregroundStyle(Card.label2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14).padding(.top, 10)
+                    if let f = c.links.first {
+                        ChainTo(model: model, link: f)
+                    }
                     ForEach(c.links.map(model.row)) { r in
                         VStack(spacing: 0) {
                             row(r)
