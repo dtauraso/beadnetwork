@@ -42,8 +42,8 @@ is global. Each step is one formula.</div></div>
 Θ<sub>a</sub>. r<sub>a</sub> counts steps out from O, and c<sub>r</sub> is the length of one step, the same for every node: the line below is <b>A</b> laid straight, with r<sub>a</sub> = 3, so a is c<sub>r</sub> r<sub>a</sub> from O. It leans
 φ<sub>a</sub> from global y and faces θ<sub>a</sub> round it, from x towards z. The drop to the floor is the y part;
 the floor line splits into the x and z parts by θ<sub>a</sub>.</div></div>
-<div class="eq"><i>φ</i><sub>a</sub> = <span class="fr"><span>360° Φ<sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span>
-<span class="gap"></span><i>θ</i><sub>a</sub> = <span class="fr"><span>360° Θ<sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
+<div class="eq"><i>φ</i><sub>a</sub> = <span class="fr"><span>2π Φ<sub>a</sub></span><span><i>t</i><sub>φ</sub></span></span>
+<span class="gap"></span><i>θ</i><sub>a</sub> = <span class="fr"><span>2π Θ<sub>a</sub></span><span><i>t</i><sub>θ</sub></span></span></div>
 <div class="eq"><b>A</b> = <i>c</i><sub>r</sub> <i>r</i><sub>a</sub><span class="col">
 <span>sin <i>φ</i><sub>a</sub> cos <i>θ</i><sub>a</sub></span><span>cos <i>φ</i><sub>a</sub></span>
 <span>sin <i>φ</i><sub>a</sub> sin <i>θ</i><sub>a</sub></span></span></div>
@@ -54,8 +54,8 @@ turn, and s is at least 1. While the editor runs a link, s is the editor's one s
 counts are rescaled to it in whole numbers, rounded towards 0.</div></div>
 <div class="eq"><span class="col tall"><span><i>L</i></span><span><i>φ</i></span><span><i>θ</i></span></span>
 = <span class="col tall"><span><span class="fr"><span><i>ρ r</i></span><span><i>s</i></span></span></span>
-<span><span class="fr"><span>360° Δ<i>φ</i></span><span>12<i>s</i></span></span></span>
-<span><span class="fr"><span>360° Δ<i>θ</i></span><span>12<i>s</i></span></span></span></span></div>
+<span><span class="fr"><span>2π Δ<i>φ</i></span><span>12<i>s</i></span></span></span>
+<span><span class="fr"><span>2π Δ<i>θ</i></span><span>12<i>s</i></span></span></span></span></div>
 <div class="pic" data-pic="link"><div class="cap"><b>v</b> is L long, ρ being the length of one r of a link. It leans
 φ from y<sub>a</sub>, a's pole; θ is measured under <b>v</b>, round y<sub>a</sub> from x<sub>a</sub> towards
 z<sub>a</sub>.</div></div>
@@ -75,9 +75,9 @@ sign: the same as using −θ for θ.</div></div>
 <div class="pics">
 <div class="pic" data-pic="before"><div class="cap">Before: <b>v</b><sub>a</sub>, with y<sub>a</sub> along global y.
 When a's ref is zero, this is <b>v</b>.</div></div>
-<div class="pic" data-pic="turn1"><div class="cap">Turn 1 · β = 360° ref<sub>θ</sub> / 12 round global y, in the
+<div class="pic" data-pic="turn1"><div class="cap">Turn 1 · β = 2π ref<sub>θ</sub> / 12 round global y, in the
 x–z plane θ turns in: θ becomes θ + β.</div></div>
-<div class="pic" data-pic="after"><div class="cap">Turn 2 · α = 360° ref<sub>φ</sub> / 12 from global y towards x,
+<div class="pic" data-pic="after"><div class="cap">Turn 2 · α = 2π ref<sub>φ</sub> / 12 from global y towards x,
 in the x–y plane φ leans in. y<sub>a</sub> leans α, <b>v</b> turns with it and still leans φ from y<sub>a</sub>; z
 stays.</div></div>
 </div>
@@ -90,7 +90,7 @@ stays.</div></div>
 global y.</div></div>
 <div class="pic" data-pic="case1"><div class="cap">θ + β = 0: <b>v</b> lies in the x–y plane on the side α turns
 towards, and leans φ + α.</div></div>
-<div class="pic" data-pic="case2"><div class="cap">θ + β = 180°: <b>v</b> lies on the other side, and leans
+<div class="pic" data-pic="case2"><div class="cap">θ + β = π: <b>v</b> lies on the other side, and leans
 φ − α. Any other θ + β takes <b>v</b> out of that plane.</div></div>
 </div>
 
@@ -104,11 +104,11 @@ reads, measured from O along the global axes, and saved in b's file. The counts 
 polar gives <b>B</b> again.</div></div>
 <div class="eq"><span class="col tall"><span><i>r</i><sub>b</sub></span><span>Φ<sub>b</sub></span><span>Θ<sub>b</sub></span></span>
 = <span class="col tall"><span><span class="fr"><span>|<b>B</b>|</span><span><i>c</i><sub>r</sub></span></span></span>
-<span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>360°</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
-<span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>360°</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
+<span><span class="fr"><span><i>t</i><sub>φ</sub></span><span>2π</span></span> arccos(<i>B</i><sub>y</sub> / |<b>B</b>|)</span>
+<span><span class="fr"><span><i>t</i><sub>θ</sub></span><span>2π</span></span> atan2(<i>B</i><sub>z</sub>, <i>B</i><sub>x</sub>)</span></span></div>
 <div class="pics">
 <div class="pic" data-pic="wrap"><div class="cap">The arccos is φ<sub>b</sub> and the atan2 is θ<sub>b</sub>. atan2
-gives −180° to 180°; a negative angle has a full turn added, so Θ<sub>b</sub> lies from 0 up to
+gives −π to π; a negative angle has a full turn added, so Θ<sub>b</sub> lies from 0 up to
 t<sub>θ</sub>.</div></div>
 <div class="pic" data-pic="twoways"><div class="cap">A point off the y axis can be written two ways: lean
 φ<sub>b</sub> facing θ<sub>b</sub>, or lean the rest of the turn, past the bottom, facing the opposite way. b keeps
@@ -147,6 +147,6 @@ b→c b's new polar.</div></div>
 <script src="tabs.js?v=8"></script>
 <script src="pic3d.js?v=17"></script>
 <script src="math-pics.js?v=18"></script>
-<script src="math-pics2.js?v=23"></script>
+<script src="math-pics2.js?v=24"></script>
 </body>
 </html>

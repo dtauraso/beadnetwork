@@ -142,9 +142,9 @@ Object.assign(PICS, {
     return svg2(470, 410, [l2(cx, cy, cx + 160, cy, "ax", "ax"), t2(cx + 168, cy + 7, "x", "s"),
       l2(cx, cy, cx, cy - 160, "ax", "ax"), t2(cx - 6, cy - 168, "z", "s"),
       l2(cx, cy, ...at2(cx, cy, r - 6, -PI / 2), "vB", "bl"), `<circle cx="${cx}" cy="${cy + r}" r="6" fill="#1c1c1e"/>`,
-      p2(arc2(cx, cy, 52, 0, -PI / 2, 20), "arc"), t2(cx + 52, cy + 62, "atan2: −90°", "s"),
-      p2(arc2(cx, cy, 140, 0, 1.5 * PI, 60), "vA"), t2(cx - 216, cy - 150, "+ 360° → 270°", "s", GREY),
-      t2(cx, cy + r + 80, `Θ${sub_("b")} = t${sub_("θ")} · 270° / 360°`, "t", MID)].join(""));
+      p2(arc2(cx, cy, 52, 0, -PI / 2, 20), "arc"), t2(cx + 52, cy + 62, "atan2: −π/2", "s"),
+      p2(arc2(cx, cy, 140, 0, 1.5 * PI, 60), "vA"), t2(cx - 216, cy - 150, "+ 2π → 3π/2", "s", GREY),
+      t2(cx, cy + r + 80, `Θ${sub_("b")} = t${sub_("θ")} · (3π/2) / 2π`, "t", MID)].join(""));
   },
 
   twoways: () => {
@@ -155,7 +155,7 @@ Object.assign(PICS, {
       .line(O, B, "vB", "bl", [0, 18])
       .path(one, "arc").path(two, "vA")
       .text(one[24], `φ${sub_("b")}, facing θ${sub_("b")}`, "s", -150, -6)
-      .text(two[24], `360° − φ${sub_("b")}, facing θ${sub_("b")} + 180°`, "s", -260, 40, GREY)
+      .text(two[24], `2π − φ${sub_("b")}, facing θ${sub_("b")} + π`, "s", -260, 40, GREY)
       .node(B, "b")
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);
