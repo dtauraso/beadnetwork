@@ -101,6 +101,12 @@ straight to the pair it names. Each pair publishes its own
 drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
 reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
+**A press moves one node.** The pressed pair moves its b and sends `.from(b₁)` into the inbox
+of each **next pair**: every pair whose a is that b, found from the links' ends, never from how
+a link was made. A next pair keeps its own b where it is; it turns its a (the ref) and sets
+its r so the link still reaches b (`Pair.reach`). It sends nothing on, so a press never runs
+along a chain and no node depends on the nodes beyond its next pairs.
+
 ## Drift rule
 
 Traversal-timing or firing-rule logic outside the node tasks is drift: move it back into the
