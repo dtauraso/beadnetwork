@@ -103,9 +103,15 @@ reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
 **A press moves one node.** The pressed pair moves its b and sends `.from(b₁)` into the inbox
 of each **next pair**: every pair whose a is that b, found from the links' ends, never from how
-a link was made. A next pair keeps its own b where it is; it turns its a (the ref) and sets
-its r so the link still reaches b (`Pair.reach`). It sends nothing on, so a press never runs
-along a chain and no node depends on the nodes beyond its next pairs.
+a link was made. A next pair takes b₁ as its copy of its a and changes nothing else: not
+its b, not a's ref, not its Δφ, Δθ or r (`Pair.follow`). It sends nothing on, so a press never
+runs along a chain and no node depends on the nodes beyond its next pairs.
+
+**A pair before another pair must aim in whole ticks.** For every link a→b where b starts a
+pair, new or existing, the φ, θ that point from a at b with a's ref as it stands
+(`frame.aim`) must be whole ticks of the 12s turn. A new link that fails is not made; an
+existing one that fails, checked each time the board reads its pairs, is removed. Either way
+the card says why. Nothing turns a's ref or changes r to make it fit.
 
 ## Drift rule
 

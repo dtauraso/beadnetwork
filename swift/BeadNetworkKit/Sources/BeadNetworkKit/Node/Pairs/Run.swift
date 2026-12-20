@@ -106,9 +106,7 @@ extension Pairs {
                 chained.append(h)
                 return
             case .from(let p):
-                refused = pair.reach(from: p)
-                save(.pair(pair.link))
-                save(.ref(pair.a.id, pair.a.ref))
+                pair.follow(p)
             case .place(let p):
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))

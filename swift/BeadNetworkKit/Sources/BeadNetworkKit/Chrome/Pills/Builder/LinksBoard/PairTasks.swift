@@ -97,6 +97,7 @@ extension Builder.Model {
         }
         polars.merge(asB) { $1 }
         links = Pairs.sortLinks(ls)
+        dropMisaimed()
     }
 
     public var drawn: Pairs.Drawn {

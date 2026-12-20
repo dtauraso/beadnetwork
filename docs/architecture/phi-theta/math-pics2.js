@@ -177,24 +177,24 @@ Object.assign(PICS, {
   },
 
   copies: () =>
-    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["b→c's copy of b", "b₀", "b₁"], ["c", "c", "c"], ["b's ref", "ref₀", "ref₁"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r₀", "|c − b₁|"]]],
-      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "c", "c"], ["b's ref", "ref₁", "ref₁"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "|c − b₁|", "|c − b₁|"]]]]
+    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["b→c's copy of b", "b₀", "b₁"], ["c", "c", "c"], ["b's ref", "ref", "ref"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r", "r"]]],
+      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "c", "c"], ["b's ref", "ref", "ref"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r", "r"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
     const v0 = sub(B, A), v1 = tilt(v0, deg(-70)), b1 = add(A, v1), w = S(1.3, deg(50), deg(20));
-    const c0 = add(B, w);
+    const c0 = add(B, w), e1 = add(b1, w);
     return scene()
       .axes(O, 2)
       .path(arcPoints(A, v0, v1, 0.7), "arc")
       .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
-      .line(A, b1, "va", "or", [18, 18]).line(b1, c0, "va", "or", [18, 18])
+      .line(A, b1, "va", "or", [18, 18]).line(b1, e1, "va", "or", [18, 18])
       .node(A, "a").node(B, "b", "ghost").node(b1, "b").node(c0, "c")
       .text(B, "b₀, before", "s", 26, 6, GREY)
       .text(b1, "b₁, now", "s", -78, -24)
       .text(c0, "c stays", "s", 26, 6)
       .text(mid(B, c0), "w", "t", 16, 22, GREY)
-      .text(mid(b1, c0), "w′ = c − b₁", "t", -80, 32, ORANGE)
+      .text(e1, "w, from b₁", "t", 10, -10, ORANGE)
       .text(O, "O", "t", -30, 8)
       .svg(540, 400);
   },
