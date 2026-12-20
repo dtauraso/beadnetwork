@@ -20,7 +20,7 @@ arrows are sends that do not wait. Dashed arrows are the answers to a <code>read
 <li><b>Where node 2 stands</b>: the same task, which holds 2 as its b. It is node 1's polar plus the pair's vector, turned by node 1's
 reference, exactly where that vector ends: nothing rounds it to a grid point. <code>frame.gridNear</code> writes that point back as
 (φ, θ, r), choosing between its two spellings (straight, or over the pole with θ half a turn on) the one whose θ is nearer b's θ
-before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing is asked, and no other pair is told: the press moves node 2 alone.</li>
+before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing is asked. 1→2 sends <code>.moveCopy</code> with 2's new polar to the pairs that start at 2; each takes it as its copy of 2, so its arrow starts there, and moves, saves and sends nothing: the press moves node 2 alone.</li>
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its

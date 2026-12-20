@@ -21,8 +21,8 @@ and draws it. Every change is saved through the scene's one <code>Package.Live</
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>.</li>
 <li><b>Network, as tasks.</b> There is one <code>Pairs.Runner</code> task per pair. <code>Builder.Model</code> keeps each pair's
-inbox and sends a card's edit straight to the pair it names. The pairs share no memory. When a pair moves b, no other pair
-hears of it: a press moves one node.</li>
+inbox and sends a card's edit straight to the pair it names. The pairs share no memory. When a pair moves b, it sends
+<code>.moveCopy(b₁)</code> to the pairs that start at b, which take it as their copy of a and send nothing on: a press moves one node.</li>
 <li><b>Drawing.</b> Each pair publishes a <code>Pairs.Part</code> on its own stream: its two nodes and its arrow.
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest part from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
@@ -64,7 +64,7 @@ diagram("d", {
     { p: [[260, 108], [260, 178]], t: "Startup.load,\nthen SceneView", anchor: "start", lx: 14, ly: -6 },
     { p: [[260, 286], [260, 356]] },
     { p: [[720, 286], [720, 385], [520, 385]], t: "pulse", at: 1, ly: -10 },
-    { p: [[260, 464], [260, 534]], t: "Pairs.Msg: amount ·\nsetRef · setS · read · place", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 464], [260, 534]], t: "Pairs.Msg: amount ·\nsetRef · setS · read · place ·\ncopyTo · moveCopy", anchor: "start", lx: 14, ly: -6 },
     { p: [[520, 436], [680, 436], [680, 534]], t: "live.edit: steps,\namounts, Δt, s", at: 1, anchor: "start", lx: 14, ly: -2 },
     { p: [[520, 604], [640, 604]], t: ".pair\n.at\n.ref", ly: -62 },
     { p: [[260, 674], [260, 744]], t: "publish", anchor: "start", lx: 14, ly: 8 },

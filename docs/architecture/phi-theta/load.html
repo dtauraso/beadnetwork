@@ -42,7 +42,7 @@ const { boxes, arrows, ys } = column(0, 600, [
   ["live.begin(top)", "→ Package.Edits\nedits tagged with this run", "state"],
   ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b\nits inbox and its own stream", "state"],
   ["Pairs.Runner.run() × pairs", "each in its own Task\n→ Startup.Scene: the pairs'\nhandles and tasks", "task"],
-  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each pair's stream", "view"],
+  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each pair's stream and sends\n.copyTo to wire the copies", "view"],
 ], 0, 50);
 const [y3, h3] = ys[3];
 boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "the ring scene instead", "plain"];

@@ -10,6 +10,8 @@ extension Pairs {
         case setRef(Links.SetRef)
         case setS(Int)
         case read(CheckedContinuation<Read?, Never>)
+        case copyTo(Handle)
+        case moveCopy(Links.PolarCounts)
         case place(Links.PolarCounts)
     }
 
@@ -66,6 +68,7 @@ extension Pairs {
         let sceneCenter: Link.Vec3
         let out: AsyncStream<Part>.Continuation
         var refused = ""
+        var copyTo: [Handle] = []
 
         func run() async {
             var r = self
@@ -83,11 +86,13 @@ extension Pairs {
                 if refused.isEmpty {
                     save(.pair(pair.link))
                     save(.at(pair.b.id, pair.b.polar))
+                    sendCopy()
                 }
             case .setRef(let m):
                 pair.setRef(m)
                 save(.ref(pair.a.id, pair.a.ref))
                 save(.at(pair.b.id, pair.b.polar))
+                sendCopy()
             case .setS(let v):
                 pair.setS(v)
                 save(.pair(pair.link))
@@ -96,6 +101,12 @@ extension Pairs {
                 c.resume(returning: Read(pair: pair, refused: refused))
                 refused = ""
                 return
+            case .copyTo(let h):
+                copyTo.removeAll { $0.name == h.name }
+                copyTo.append(h)
+                return
+            case .moveCopy(let p):
+                pair.a.polar = p
             case .place(let p):
                 pair.from(p)
                 save(.at(pair.b.id, pair.b.polar))
@@ -103,6 +114,11 @@ extension Pairs {
             let name = pair.name, b = pair.b.polar, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
             publish()
+        }
+
+        mutating func sendCopy() {
+            let b = pair.b.polar
+            copyTo = copyTo.filter { $0.send(.moveCopy(b)) }
         }
 
         func save(_ e: Package.Edit) {
