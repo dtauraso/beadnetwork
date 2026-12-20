@@ -1,8 +1,8 @@
 const DK = { view: ["#e8f1ff", "#007aff"], task: ["#fff4e0", "#e08a00"], add: ["#e9f8ec", "#2f9e44"] };
 const ADD = "#2f9e44";
 const dEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const dLine = (x, y, l, anchor, size) => {
-  const add = l.startsWith("+");
+const dLine = (x, y, l, anchor, size, green) => {
+  const add = green || l.startsWith("+");
   return `<text x="${x}" y="${y}" style="font-size:${size}px;text-anchor:${anchor};fill:${add ? ADD : "#3a3a3c"};font-weight:${add ? 700 : 400}">${dEsc(l)}</text>`;
 };
 
@@ -15,10 +15,10 @@ function dBox([x, y, w, h, title, sub, kind]) {
     .map((l, i) => dLine(x + w / 2, top + 36 + 30 + i * 34, l, "middle", 26)).join("")}`;
 }
 
-function dArrow({ p, t, lx = 14, ly = 0, add }) {
-  const [[x1, y1], [x2, y2]] = p;
-  const lab = t.split("\n").map((l, j) => dLine((x1 + x2) / 2 + lx, (y1 + y2) / 2 + ly + j * 32, add && !l.startsWith("+") ? "+ " + l : l, "start", 26)).join("");
-  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${add ? ADD : "#3a3a3c"}" stroke-width="${add ? 3.5 : 2}" marker-end="url(#${add ? "dh-add" : "dh"})"/>${lab}`;
+function dArrow({ p, t, lx = 14, ly = 0, add, at = 0 }) {
+  const [[x1, y1], [x2, y2]] = [p[at], p[at + 1]];
+  const lab = t.split("\n").map((l, j) => dLine((x1 + x2) / 2 + lx, (y1 + y2) / 2 + ly + j * 32, add && j === 0 && !l.startsWith("+") ? "+ " + l : l, "start", 26, add)).join("");
+  return `<polyline points="${p.map((q) => q.join(",")).join(" ")}" fill="none" stroke="${add ? ADD : "#3a3a3c"}" stroke-width="${add ? 3.5 : 2}" marker-end="url(#${add ? "dh-add" : "dh"})"/>${lab}`;
 }
 
 function dDiagram(id, boxes, arrows) {
@@ -28,22 +28,19 @@ function dDiagram(id, boxes, arrows) {
 <defs>${head("dh", "#3a3a3c")}${head("dh-add", ADD)}</defs>${boxes.map(dBox).join("")}${arrows.map(dArrow).join("")}</svg>`;
   const s = el.querySelector("svg"), b = s.getBBox(), pad = 14;
   s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`);
-  s.style.maxWidth = `${Math.round((b.width + 2 * pad) )}px`;
+  s.style.maxWidth = `${Math.round(b.width + 2 * pad)}px`;
 }
 
 dDiagram("ddiff", [
-  [0, 0, 1080, 150, "Builder.Model", "main actor · keeps each pair's newest drawing\n+ chain action: adds node c and link b→c, chained from a→b", "view"],
-  [780, -230, 280, 108, "SceneView", "draws the parts", "view"],
-  [0, 520, 450, 230, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar\n+ chained: b→c's inbox", "task"],
-  [640, 520, 440, 230, "pair b→c", "b: polar · ref\nb→c: Δφ Δθ r s\nc: polar\n+ on .from: b = b₁, c placed again", "task"],
-  [0, 960, 1080, 108, "Package.Live", "edits · unbounded", "view"],
+  [0, 0, 1000, 150, "Builder.Model", "main actor · keeps each pair's newest drawing\n+ chain action: adds node c and link b→c, chained from a→b", "view"],
+  [720, -230, 280, 108, "SceneView", "draws the parts", "view"],
+  [0, 520, 760, 270, "pair a→b", "a: polar · ref\na→b: Δφ Δθ r s\nb: polar\n+ chained: the inboxes of pairs chained from it\n+ on .from(p): a = p, b placed again", "task"],
+  [0, 980, 1000, 108, "Package.Live", "edits · unbounded", "view"],
 ], [
-  { p: [[60, 150], [60, 520]], t: "inbox\n.amount\n.setRef\n.setS\n.read\n+ .chain(b→c)", ly: -80 },
-  { p: [[330, 520], [330, 150]], t: "out\nPairs.Part", ly: -20 },
-  { p: [[700, 150], [700, 520]], t: "inbox\n.amount …", ly: -20 },
-  { p: [[980, 520], [980, 150]], t: "out\nPairs.Part", ly: -20 },
-  { p: [[920, 0], [920, -122]], t: "parts", ly: 8 },
-  { p: [[450, 640], [640, 640]], t: ".from(b₁)", lx: -70, ly: -16, add: true },
-  { p: [[215, 750], [215, 960]], t: "saves\n.pair\n.at\n.ref", ly: -40 },
-  { p: [[860, 750], [860, 960]], t: "saves\n.pair\n.at\n.ref\n+ .pair holds chainedFrom", ly: -40 },
+  { p: [[60, 150], [60, 520]], t: "inbox\n.amount\n.setRef\n.setS\n.read\n+ .chain(inbox)", ly: -80 },
+  { p: [[380, 520], [380, 150]], t: "out\nPairs.Part", ly: -20 },
+  { p: [[860, 0], [860, -122]], t: "parts", ly: 8 },
+  { p: [[760, 600], [900, 600], [900, 720], [760, 720]], t: ".from(b₁)\ninto the next\npair's inbox", at: 1, ly: -30, add: true },
+  { p: [[380, 790], [380, 980]], t: "saves\n.pair\n.at\n.ref\n+ .pair holds chainedFrom", ly: -60 },
 ]);
+
