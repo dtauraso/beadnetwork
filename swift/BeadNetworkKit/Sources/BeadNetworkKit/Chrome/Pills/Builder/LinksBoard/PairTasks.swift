@@ -3,10 +3,10 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
-        if let up = h.upstream {
-            pairs[up]?.send(.chain(h))
+        for u in pairs.values where u.to == h.from && u.name != h.name {
+            u.send(.chain(h))
         }
-        for d in pairs.values where d.upstream == h.name {
+        for d in pairs.values where d.from == h.to && d.name != h.name {
             h.send(.chain(d))
         }
         Task {

@@ -34,7 +34,7 @@ extension Builder.Model {
             sendRef(l.to, Links.SetRef(k: Axis.phi, v: fit.phi))
             sendRef(l.to, Links.SetRef(k: Axis.theta, v: fit.theta))
         } else {
-            pairs[link.name]?.send(.from(ap))
+            pairs[link.name]?.send(.from(ap, round: ""))
             Task { await refresh() }
         }
     }
