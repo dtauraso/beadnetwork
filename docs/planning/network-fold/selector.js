@@ -121,9 +121,10 @@ document.getElementById("sel").innerHTML = [
 document.getElementById("dd").innerHTML = [
   state(`1 · nine nodes, more than ${FITS}: the item selector is a dropdown showing the pick`, card(big("nodes", "1", false))),
   state("2 · tap it: the list opens with the search field on top, empty and focused", card(big("nodes", "1", true))),
-  state("3 · pick 7: the list closes, node 7's steppers show and 7 is lit", card(big("nodes", "7", false))),
-  state("4 · in move, open it and type 7: only 6→7 and 7→8 are left", card(big("move a link", "1→2", true, "7"))),
-  state("5 · pick 7→8: the list closes and the search clears; 7→8 is lit", card(big("move a link", "7→8", false))),
+  state("3 · type 7: only node 7 is left, 1 of 9", card(big("nodes", "1", true, "7"))),
+  state("4 · pick 7: the list closes and the search clears; node 7's steppers show and 7 is lit", card(big("nodes", "7", false))),
+  state("5 · in move, open it and type 7: only 6→7 and 7→8 are left", card(big("move a link", "1→2", true, "7"))),
+  state("6 · pick 7→8: the list closes and the search clears; 7→8 is lit", card(big("move a link", "7→8", false))),
 ].join("");
 
 const PARTS = [
