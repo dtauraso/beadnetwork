@@ -100,15 +100,7 @@ struct ItemPicker: View {
     }
 
     var sorted: [String] { items.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
-    var shown: [String] {
-        if find.isEmpty {
-            return sorted
-        }
-        guard let n = Int(find) else {
-            return sorted.filter { $0.contains(find) }
-        }
-        return sorted.filter { $0.split { !$0.isNumber }.contains { Int($0) == n } }
-    }
+    var shown: [String] { find.isEmpty ? sorted : sorted.filter { $0.contains(find) } }
     var numeric: Bool { items.allSatisfy { Int($0) != nil } }
 
     var list: some View {
