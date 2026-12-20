@@ -183,22 +183,15 @@ Object.assign(PICS, {
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
-    const a = add(A, [0, -0.6, 0]), v0 = sub(B, A), w = S(1.3, deg(50), deg(20));
-    const pt = (v) => [acos(v[1] / Math.hypot(...v)), Math.atan2(v[2], v[0])];
-    const [p0, t0] = pt(v0), v1 = S(Math.hypot(...v0), p0 - deg(20), t0 - deg(80));
-    const [p1, t1] = pt(v1), r = 1.0, n = 16;
-    const b0 = add(a, v0), b1 = add(a, v1), c0 = add(b0, w), c1 = add(b1, w);
-    const dPhi = Array.from({ length: n + 1 }, (_, i) => add(a, S(r, p0 + ((p1 - p0) * i) / n, t0)));
-    const dTheta = Array.from({ length: n + 1 }, (_, i) => add(a, S(r, p1, t0 + ((t1 - t0) * i) / n)));
+    const v0 = sub(B, A), v1 = tilt(v0, deg(-70)), b1 = add(A, v1), w = S(1.3, deg(50), deg(20));
+    const c0 = add(B, w), c1 = add(b1, w);
     return scene()
       .axes(O, 2)
-      .path(dPhi.concat(dTheta), "arc")
-      .text(dPhi[n / 2], "Δφ", "t", 14, 4, ORANGE)
-      .text(dTheta[n / 2], "Δθ", "t", -22, -6, ORANGE)
-      .line(a, b0, "vA", "", [18, 18]).line(b0, c0, "vA", "", [18, 18])
-      .line(a, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
-      .node(a, "a").node(b0, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
-      .text(b0, "b₀, before", "s", 26, 6, GREY)
+      .path(arcPoints(A, v0, v1, 0.7), "arc").text(arcPoints(A, v0, v1, 1.0)[12], "Δφ, Δθ", "t", 4, -34, ORANGE)
+      .line(A, B, "vA", "", [18, 18]).line(B, c0, "vA", "", [18, 18])
+      .line(A, b1, "va", "or", [18, 18]).line(b1, c1, "va", "or", [18, 18])
+      .node(A, "a").node(B, "b", "ghost").node(c0, "c", "ghost").node(b1, "b").node(c1, "c")
+      .text(B, "b₀, before", "s", 26, 6, GREY)
       .text(c0, "c before", "s", 26, 6, GREY)
       .text(b1, "b₁, now", "s", 26, 6)
       .text(c1, "c = b₁ + w", "s", 26, 6)
