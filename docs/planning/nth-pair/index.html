@@ -117,10 +117,10 @@ each row carries its colour. Reads at a glance with a few steps; past about six 
 <div class="row" id="vF"></div>
 </section>
 
-<section data-tab="G · C+F" data-row="combo">
-<h2>G · C + F: a coloured line</h2>
-<p class="lede">No graph and one line a step: the swatch stands where the chevron would, and the pairs trail the name
-in the step's colour. The smallest list; long lines are cut as in C.</p>
+<section data-tab="G · E+C+F" data-row="combo">
+<h2>G · E + C + F: the graph, and a coloured line</h2>
+<p class="lede">E's graph lights the open step. Under it, one line a step: the swatch stands where the chevron would,
+and the pairs trail the name in the step's colour, the colour the graph lights them in. Long lines are cut as in C.</p>
 <div class="row" id="cG"></div>
 </section>
 
@@ -131,16 +131,17 @@ plan and the open step read off it. Rows are one line: swatch, name, count.</p>
 <div class="row" id="cH"></div>
 </section>
 
-<section data-tab="I · D+F" data-row="combo">
-<h2>I · D + F: the ladder folded into dots</h2>
-<p class="lede">The ladder's columns become a dot per chain at the row's end, filled in the step's colour where that
-step has the chain's pair. One line a step, the same width for any number of steps, and the diagonal still shows.</p>
+<section data-tab="I · E+B" data-row="combo">
+<h2>I · E + B: the graph, and a count that opens</h2>
+<p class="lede">E's graph lights the open step; each row is one line with a count, and its chevron opens the pairs as
+rows when their names are wanted. The quietest list: pair names cost space only when asked for.</p>
 <div class="row" id="cI"></div>
 </section>
 
-<section data-tab="J · E+I" data-row="combo">
-<h2>J · E + I: the graph says where, the dots say which</h2>
-<p class="lede">H's graph over I's rows. The open step lights on the graph and the dots carry every step at once,
+<section data-tab="J · E+D+F" data-row="combo">
+<h2>J · E + D + F: the graph says where, the dots say which</h2>
+<p class="lede">H's graph over D's ladder folded into dots: a dot per chain at the row's end, filled in the step's
+colour where that step has the chain's pair. The open step lights on the graph and the dots carry every step at once,
 with no line spent on names of pairs. The most shown per row of space.</p>
 <div class="row" id="cJ"></div>
 </section>
@@ -165,7 +166,7 @@ as the chosen variation does.</td></tr>
 
 <script src="mock.js?v=4"></script>
 <script src="vary.js?v=3"></script>
-<script src="combo.js?v=1"></script>
+<script src="combo.js?v=2"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");
