@@ -78,22 +78,22 @@ no longer ends at b, until it is pressed again.</li>
 <script>
 diagram("d", {
   boxes: {
-    bm: [0, 0, 760, 108, "Builder.Model", "main actor · keeps each node's newest\npolar and ref", "view"],
-    sv: [480, 300, 280, 108, "SceneView", "nodes, and arrows\nbetween them", "view"],
-    p: [0, 560, 340, 140, "pair a→b", "a→b: Δφ Δθ r s", "task"],
-    na: [0, 860, 340, 140, "node a", "polar · ref", "task"],
-    nb: [420, 860, 340, 140, "node b", "polar · ref", "task"],
-    live: [0, 1160, 760, 108, "Package.Live", "edits · unbounded", "view"],
+    bm: [0, 0, 700, 108, "Builder.Model", "main actor · keeps each node's newest\npolar and ref", "view"],
+    sv: [800, 0, 280, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    p: [0, 560, 300, 140, "pair a→b", "a→b: Δφ Δθ r s", "task"],
+    na: [0, 860, 220, 140, "node a", "polar · ref", "task"],
+    nb: [400, 860, 300, 140, "node b", "polar · ref", "task"],
+    live: [0, 1160, 700, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
     { p: [[70, 108], [70, 560]], t: "inbox\n.amount\n.setS\n.apply\n.read", anchor: "start", lx: 14, ly: -40 },
-    { p: [[400, 108], [400, 230], [800, 230], [800, 930], [760, 930]], at: 2, t: ".setRef\n.setS", anchor: "start", lx: 14 },
-    { p: [[120, 700], [120, 860]], t: ".read", anchor: "start", lx: 14, dash: true },
-    { p: [[300, 700], [300, 780], [560, 780], [560, 860]], at: 1, t: ".toward", ly: -10 },
-    { p: [[700, 860], [700, 640], [880, 640], [880, 60], [760, 60]], at: 2, t: "out\nPlaces.Place", anchor: "start", lx: 14 },
-    { p: [[620, 108], [620, 300]], t: "drawn", anchor: "start", lx: 14 },
-    { p: [[590, 1000], [590, 1160]], t: "saves\n.at · .ref", anchor: "start", lx: 14, ly: -12 },
-    { p: [[230, 700], [230, 760], [20, 760], [20, 1160]], at: 2, t: "saves .pair", anchor: "start", lx: 14 },
+    { p: [[440, 108], [440, 860]], t: ".setRef\n.setS", anchor: "start", lx: 14, ly: -40 },
+    { p: [[110, 700], [110, 860]], t: ".read", anchor: "start", lx: 14, dash: true },
+    { p: [[300, 640], [350, 640], [350, 930], [400, 930]], at: 1, t: ".toward", anchor: "start", lx: 10 },
+    { p: [[640, 860], [640, 108]], t: "out\nPlaces.Place", anchor: "start", lx: 14, ly: -40 },
+    { p: [[700, 54], [800, 54]], t: "drawn", ly: -10 },
+    { p: [[550, 1000], [550, 1160]], t: "saves\n.at · .ref", anchor: "start", lx: 14, ly: -12 },
+    { p: [[270, 700], [270, 1160]], t: "saves .pair", anchor: "end", lx: -14, ly: 200 },
   ],
 });
 legend("lg");
