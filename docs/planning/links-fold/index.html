@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Links tab · a selector for its sections</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="fold.css?v=1">
+<link rel="stylesheet" href="fold.css?v=2">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -48,6 +48,18 @@ it, and it is not saved with the scene. When the picked link or chain goes away,
 <div class="row" id="fold"></div>
 </section>
 
+<section data-tab="Stage">
+<h2>The stage lights the pick too</h2>
+<p class="lede">What the graph lights, the stage lights: the picked link's two nodes, or every node of the picked
+chain, get an orange ring and an orange label, and the picked links' arrows are drawn orange and thicker. So the link
+being pressed in the panel is the one standing out on the stage, which is where it moves. <b>step</b> picks no item
+and lights nothing. The Network tab lights the stage the same way from its own pick: a node, a node and the links
+out of it, or a link.</p>
+<p class="lede">The light is only drawn: it changes no node, no pair and no file, and it goes when the panel is
+closed.</p>
+<div class="row" id="stage"></div>
+</section>
+
 <section data-tab="Dropdown">
 <h2>The dropdown</h2>
 <p class="lede">It is the Network tab's item dropdown: one button showing the pick, with the count beside it, that
@@ -75,12 +87,18 @@ goes from 14 entries to 15, its ceiling.</td></tr>
 <tr><td><code>OpenStep.swift</code></td><td>Draws only the picked section: the step card for <b>step</b>.</td></tr>
 <tr><td><code>LinksBoard/Rows.swift</code></td><td><code>LinkRows</code> draws one link with its turn card open, or
 one chain closed. Opening by tapping, and <code>open</code>, go from the Links tab.</td></tr>
+<tr><td><code>Scene/SceneEntities.swift</code>, <code>SceneView.swift</code></td><td>Take the lit nodes and links
+(the picked tab's <code>netLit</code> or the Links tab's lit set) beside <code>selected</code>, and redraw when they
+change.</td></tr>
+<tr><td><code>Ring/</code> (<code>NodeShape.Nodes</code>), <code>ArrowEntities</code>, <code>LabelEntities</code></td><td>
+One more instanced kind each: an orange ring over the lit nodes, an orange arrow set for the lit links, an orange
+label fill. One entity per kind of mesh, not per lit node.</td></tr>
 <tr><td><code>LinksBoard/NetPick.swift</code></td><td><code>ItemPicker</code> brings up the number pad when every
 name is digits and arrows, not only digits.</td></tr>
 </table>
 </section>
 
-<script src="mock.js?v=1"></script>
+<script src="mock.js?v=2"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");

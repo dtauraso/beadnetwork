@@ -6,6 +6,8 @@ section[hidden] { display: none; }
 .below { opacity: .45; }
 .graph { background: #fff; border-radius: 14px; padding: 6px; }
 .graph svg { display: block; width: 100%; }
+.stage { background: #fafafa; border: 1px solid var(--sep); border-radius: 14px; }
+.stage svg { display: block; width: 100%; }
 .pick { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
 .pick .pill { font-weight: 600; }
 .pick .note { font-size: 13px; }
