@@ -1,37 +1,15 @@
 import Foundation
 
 public enum Pairs {
-    public struct A: Sendable, Hashable {
-        public var id: String
-        public var polar: Links.PolarCounts
-        public var ref: Links.Ref
-
-        public init(id: String, polar: Links.PolarCounts, ref: Links.Ref) {
-            self.id = id
-            self.polar = polar
-            self.ref = ref
-        }
-    }
-
-    public struct B: Sendable, Hashable {
-        public var id: String
-        public var polar: Links.PolarCounts
-
-        public init(id: String, polar: Links.PolarCounts) {
-            self.id = id
-            self.polar = polar
-        }
-    }
-
-    public struct Pair: Sendable, Hashable {
+    public struct Pair: Sendable {
         public let frame: Link.Frame
         public internal(set) var link: Link.Link
-        public internal(set) var a: A
-        public internal(set) var b: B
+        let a: Places.Handle
+        let b: Places.Handle
 
-        public init(frame: Link.Frame, link: Link.Link, a: A, b: B) {
+        public init(frame: Link.Frame, link: Link.Link, a: Places.Handle, b: Places.Handle) {
             if link.from != a.id || link.to != b.id {
-                preconditionFailure("Pairs.Pair.init: pair \(link.name) was made with ends \(a.id) and \(b.id) — the maker reads a from the link's from and b from its to, so the two disagree only when it reads the wrong node")
+                preconditionFailure("Pairs.Pair.init: pair \(link.name) was made with nodes \(a.id) and \(b.id) — the maker looks a up by the link's from and b by its to, so the two disagree only when it looks up the wrong node")
             }
             self.frame = frame
             self.link = link
@@ -41,12 +19,11 @@ public enum Pairs {
 
         public var name: String { link.name }
 
-        public func vec() -> Link.Vec3 {
-            frame.linkVec(link, Links.refTurn(a.ref))
-        }
-
-        mutating func polarB() {
-            b.polar = frame.gridNear(frame.at(a.polar).add(vec()), b.polar)
+        func apply(_ edits: Package.Edits?) async {
+            guard let p = await a.read() else {
+                return
+            }
+            b.send(.toward(Pairs.end(frame, link, p), edits))
         }
 
         mutating func amount(_ d: Axis.Ints) -> String {
@@ -57,23 +34,7 @@ public enum Pairs {
                 return "\(name) r: adding \(d.r >= 0 ? "+" : "")\(d.r) would take r below 0, so it stays at \(shown)"
             }
             link.delta = next
-            polarB()
             return ""
-        }
-
-        mutating func from(_ p: Links.PolarCounts) {
-            a.polar = p
-            polarB()
-        }
-
-        mutating func setRef(_ m: Links.SetRef) {
-            a.ref.set(m)
-            polarB()
-        }
-
-        mutating func setS(_ v: Int) {
-            a.ref.rescale(v)
-            link.setS(v)
         }
     }
 }

@@ -3,19 +3,20 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
-        starting[h.from, default: [:]][h.name] = h
-        ending[h.to, default: [:]][h.name] = h
-        for u in (ending[h.from] ?? [:]).values {
-            u.send(.copyTo(h))
-        }
-        for d in (starting[h.to] ?? [:]).values {
-            h.send(.copyTo(d))
-        }
+    }
+
+    func listen(_ h: Places.Handle) {
         Task {
-            for await p in h.out where pairs[h.name] != nil {
-                parts[h.name] = p
+            for await p in h.out {
+                places[p.id] = p
+                polars[p.id] = p.polar
+                refs[p.id] = p.ref
             }
         }
+    }
+
+    func refEdits(_ id: String) -> Package.Edits {
+        pairs.values.filter { $0.from == id }.map(\.name).sorted().first.flatMap { pairEdits[$0] } ?? scene.edits
     }
 
     public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
@@ -24,28 +25,15 @@ extension Builder.Model {
     }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
-        let out = pairs.values.filter { $0.from == id }
-        for h in out {
-            h.send(.setRef(m))
-        }
-        if out.isEmpty {
-            var r = ref(id)
-            r.set(m)
-            refs[id] = r
-            scene.edits.send(.ref(id, r))
-        }
-        Task { await refresh() }
+        scene.places[id]?.send(.setRef(m, refEdits(id)))
     }
 
     func sendS(_ v: Int) {
         for h in pairs.values {
             h.send(.setS(v))
         }
-        for id in nodes where !pairs.values.contains(where: { $0.from == id }) {
-            var r = ref(id)
-            r.rescale(v)
-            refs[id] = r
-            scene.edits.send(.ref(id, r))
+        for id in nodes {
+            scene.places[id]?.send(.setS(v, refEdits(id)))
         }
         Task { await refresh() }
     }
@@ -54,22 +42,19 @@ extension Builder.Model {
         if from == to || pairs[from + "→" + to] != nil {
             return
         }
-        guard let ap = polars[from], let bp = polars[to] else {
-            refused = "\(from)→\(to): one of the two has no polar, so the pair is not made"
+        guard let a = scene.places[from], let b = scene.places[to] else {
+            refused = "\(from)→\(to): one of the two has no node task, so the pair is not made"
             return
         }
-        let s = Link.shownS(self.s)
-        var r = ref(from)
-        r.rescale(s)
         var l = Link.Link(from: from, to: to)
-        l.setS(s)
-        let p = Pairs.Pair(frame: scene.seed.frame, link: l, a: Pairs.A(id: from, polar: ap, ref: r), b: Pairs.B(id: to, polar: bp))
-        let (h, t) = Pairs.start(p, edits: scene.edits, sceneCenter: scene.sceneCenter)
+        l.setS(Link.shownS(self.s))
+        let (h, t) = Pairs.start(Pairs.Pair(frame: scene.seed.frame, link: l, a: a, b: b), edits: scene.edits)
         scene.running.tasks.append(t)
         holders[l.name] = steps.base
         pairEdits[l.name] = scene.edits
         listen(h)
         scene.edits.send(.pair(l))
+        Task { await refresh() }
     }
 
     func stopPair(_ from: String, _ to: String) {
@@ -80,31 +65,24 @@ extension Builder.Model {
         let edits = pairEdits[name] ?? scene.edits
         quietStop(name)
         edits.send(.unpair(from: from, to: to))
+        Task { await refresh() }
     }
 
     public func refresh() async {
         var ls: [Link.Link] = []
-        var asB: [String: Links.PolarCounts] = [:]
         for h in pairs.values {
             guard let r = await h.read() else {
                 continue
             }
-            ls.append(r.pair.link)
-            polars[r.pair.a.id] = r.pair.a.polar
-            refs[r.pair.a.id] = r.pair.a.ref
-            asB[r.pair.b.id] = r.pair.b.polar
+            ls.append(r.link)
             if !r.refused.isEmpty {
                 refused = r.refused
             }
         }
-        polars.merge(asB) { $1 }
         links = Pairs.sortLinks(ls)
     }
 
     public var drawn: Pairs.Drawn {
-        let lone = nodes.compactMap { id in
-            polars[id].map { Pairs.drawn(Pairs.A(id: id, polar: $0, ref: ref(id)), scene.seed.frame, scene.sceneCenter) }
-        }
-        return Pairs.drawn(Array(parts.values), lone: lone, sceneCenter: scene.sceneCenter)
+        Pairs.drawn(nodes.compactMap { places[$0] }, links.filter { pairs[$0.name] != nil }, scene.seed.frame, scene.sceneCenter)
     }
 }

@@ -38,7 +38,7 @@ extension Builder.Model {
         tailTo = nil
         syncPairs()
         if !next {
-            pairs[link.name]?.send(.place(ap))
+            pairs[link.name]?.send(.apply)
         }
         Task { await refresh() }
     }

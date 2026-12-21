@@ -43,9 +43,7 @@ public enum Builder {
         public var play: Builder.Play?
         public var now: Int64 = 0
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
-        public internal(set) var parts: [String: Pairs.Part] = [:]
-        var starting: [String: [String: Pairs.Handle]] = [:]
-        var ending: [String: [String: Pairs.Handle]] = [:]
+        public internal(set) var places: [String: Places.Place] = [:]
         var listening = false
         var holders: [String: [Int]] = [:]
         var pairEdits: [String: Package.Edits] = [:]
@@ -72,6 +70,9 @@ public enum Builder {
                 return
             }
             listening = true
+            for h in scene.places.values {
+                listen(h)
+            }
             for h in scene.pairs {
                 holders[h.name] = steps.base
                 pairEdits[h.name] = scene.edits

@@ -177,8 +177,7 @@ Object.assign(PICS, {
   },
 
   copies: () =>
-    [["a→b changes", [["b's saved polar", "b₀", "b₁"], ["b→c's copy of b", "b₀", "b₁"], ["c", "c", "c"], ["b's ref", "ref", "ref"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r", "r"]]],
-      ["leave the step,\nthen open it again", [["b's saved polar", "b₁", "b₁"], ["b→c's copy of b", "b₁", "b₁"], ["c", "c", "c"], ["b's ref", "ref", "ref"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r", "r"]]]]
+    [["a→b is pressed", [["node b's polar", "b₀", "b₁"], ["node b's ref", "ref", "ref"], ["node c's polar", "c", "c"], ["b→c's Δφ, Δθ", "Δφ, Δθ", "Δφ, Δθ"], ["b→c's r", "r", "r"]]]]
       .map(([t, rows]) => grid(t, ["before", "after"], rows.map(([n, ...c]) => [n, c]))).join(""),
 
   follow: () => {
