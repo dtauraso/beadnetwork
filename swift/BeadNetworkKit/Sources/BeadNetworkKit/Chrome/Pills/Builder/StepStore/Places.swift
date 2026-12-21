@@ -31,6 +31,20 @@ extension Builder.Model {
         return Pairs.sortLinks((scene.live.byPlace[n] ?? []).filter { inLevel($0.at, top) }.compactMap(link))
     }
 
+    func pairCount(_ n: Int, _ level: [Int]? = nil) -> Int {
+        let top = full(level ?? steps.level)
+        return (scene.live.byPlace[n] ?? []).filter { inLevel($0.at, top) }.count
+    }
+
+    func mixed(_ step: Int) -> Bool {
+        let held = amts[StepStore.pathKey(stepPath(step))] ?? [:]
+        var ds = Set(held.values.map(\.d))
+        if held.count < pairCount(step) {
+            ds.insert(Builder.Amount().d)
+        }
+        return ds.count > 1
+    }
+
     func controls(_ step: Int, _ l: Link.Link) -> Bool { place(l) == step }
 
     func pairNote(_ l: Link.Link) -> String {

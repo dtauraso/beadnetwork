@@ -12,7 +12,7 @@ extension Builder.Model {
         if stepIsParent(step) {
             return "its inner steps turn the pairs"
         }
-        let n = pairsAt(step).count
+        let n = pairCount(step)
         return n == 0 ? "no pair: no chain has a pair \(step)" : "turns pair \(step) of each chain · \(n) pair\(n == 1 ? "" : "s")"
     }
 }
@@ -47,8 +47,8 @@ struct OpenStep: View {
                     .fixedSize()
             }
             .cardCell()
-            if !model.stepIsParent(step) && !model.pairsAt(step).isEmpty {
-                PairTable(model: model, step: step)
+            if !model.stepIsParent(step) && model.pairCount(step) > 0 {
+                PairTable.allHead(model, step)
             }
             ForEach(Builder.axes, id: \.k) { a in
                 HStack {
@@ -66,6 +66,9 @@ struct OpenStep: View {
                 CardStepper(value: "×\(st.playScale)") { model.scaleBy(step, $0) }
             }
             .cardCell()
+            if !model.stepIsParent(step) && model.pairCount(step) > 0 {
+                PairTable(model: model, step: step)
+            }
         }
     }
 }

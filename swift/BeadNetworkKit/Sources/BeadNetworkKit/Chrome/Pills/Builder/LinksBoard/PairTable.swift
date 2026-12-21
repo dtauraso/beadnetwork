@@ -43,17 +43,19 @@ struct PairTable: View {
                         .background(Card.lit)
                 }
             }
-            Divider()
-            HStack(spacing: 8) {
-                Text("all its pairs").font(.system(size: 16, weight: .semibold))
-                Text("sets every pair at once").font(.system(size: 13)).foregroundStyle(Card.label2)
-                Spacer(minLength: 0)
-                if Set(pairs.map { model.amount($0).d }).count > 1 {
-                    Text("mixed").font(.system(size: 14)).foregroundStyle(Card.label2)
-                }
-            }
-            .cardCell()
         }
+    }
+
+    static func allHead(_ model: Builder.Model, _ step: Int) -> some View {
+        HStack(spacing: 8) {
+            Text("all its pairs").font(.system(size: 16, weight: .semibold))
+            Text("sets every pair at once").font(.system(size: 13)).foregroundStyle(Card.label2)
+            Spacer(minLength: 0)
+            if model.mixed(step) {
+                Text("mixed").font(.system(size: 14)).foregroundStyle(Card.label2)
+            }
+        }
+        .cardCell()
     }
 
     func row(_ l: Link.Link) -> some View {
