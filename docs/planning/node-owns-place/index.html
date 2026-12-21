@@ -57,7 +57,7 @@ While 9→10's move is the last one, 10 sits where 9 put it; once 1→10 moves i
 </div>
 
 <h2>Today: each pair holds copies</h2>
-<p class="lead">A pair holds a copy of a's polar and a copy of b's polar. A press moves the pair's own copy of b, saves it as node 10's
+<p class="lead">A pair holds a copy of a's polar, a copy of a's ref and a copy of b's polar. A ref edit is sent to every pair that starts at the node, so those copies are kept in step; the polar copies are not. A press moves the pair's own copy of b, saves it as node 10's
 <code>at</code>, and draws the pair's arrow to that copy. 1→10 is not told when 9→10 moves 10, and 9→10 is not told when 1→10 does.
 The saved <code>at</code> is whichever pair wrote last; each drawn arrow is its own pair's copy.</p>
 <div class="fig"><div id="today"></div></div>
@@ -106,8 +106,8 @@ pair's numbers, and nothing makes it match.</li>
 diagram("today", {
   boxes: {
     m: [300, 0, 520, bh("the Links card"), "Builder.Model", "the Links card", "view"],
-    p9: [0, 200, 470, bh("copy of 9's polar · 9's ref\n9→10 counts\ncopy of 10's polar"), "pair 9→10", "copy of 9's polar · 9's ref\n9→10 counts\ncopy of 10's polar", "task"],
-    p1: [650, 200, 470, bh("copy of 1's polar · 1's ref\n1→10 counts\ncopy of 10's polar"), "pair 1→10", "copy of 1's polar · 1's ref\n1→10 counts\ncopy of 10's polar", "task"],
+    p9: [0, 200, 470, bh("copy of 9's polar · copy of 9's ref\n9→10 counts\ncopy of 10's polar"), "pair 9→10", "copy of 9's polar · copy of 9's ref\n9→10 counts\ncopy of 10's polar", "task"],
+    p1: [650, 200, 470, bh("copy of 1's polar · copy of 1's ref\n1→10 counts\ncopy of 10's polar"), "pair 1→10", "copy of 1's polar · copy of 1's ref\n1→10 counts\ncopy of 10's polar", "task"],
     f: [330, 480, 460, bh("at: whoever saved last"), "nodes/10 file", "at: whoever saved last", "file"],
     v: [330, 680, 460, bh("each arrow to its pair's copy"), "SceneView", "each arrow to its pair's copy", "view"],
   },
