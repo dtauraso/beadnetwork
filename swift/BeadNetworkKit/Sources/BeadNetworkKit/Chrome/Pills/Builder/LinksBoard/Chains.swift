@@ -21,8 +21,10 @@ extension Builder.Model {
         let later = Set(down.values.flatMap { $0.map(\.name) })
         var out: [Builder.Chain] = []
         var todo = links.filter { !later.contains($0.name) }
-        while !todo.isEmpty {
-            var l = todo.removeFirst()
+        var at = 0
+        while at < todo.count {
+            var l = todo[at]
+            at += 1
             var c = [l]
             while let next = down[l.name], let first = next.first, !c.contains(first) {
                 todo.append(contentsOf: next.dropFirst())
