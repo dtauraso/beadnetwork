@@ -20,44 +20,40 @@ extension Builder.Model {
 
 struct LinkRows: View {
     let model: Builder.Model
-
-    func toggle(_ id: String) {
-        if model.open.contains(id) {
-            model.open.remove(id)
-        } else {
-            model.open.insert(id)
-        }
-    }
+    let chain: Builder.Chain
+    let only: String?
 
     static let dialPx: CGFloat = 26
     static let dotPx: CGFloat = 9
+
+    var shown: [Link.Link] {
+        only.map { o in chain.links.filter { $0.name == o } } ?? chain.links
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             CardHeader(title: Builder.linksLabel, trailing: "φ  θ  r")
             CardGroup {
-                ForEach(model.chains()) { c in
-                    Text(c.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Card.label2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 14).padding(.top, 10)
-                    if let f = c.links.first {
-                        ChainTo(model: model, link: f)
-                    }
-                    ForEach(c.links.map(model.row)) { r in
-                        VStack(spacing: 0) {
-                            row(r)
-                            if model.open.contains(r.id) {
-                                TurnCard(model: model, link: r.link)
-                                    .padding(.horizontal, 4)
-                                    .padding(.bottom, 10)
-                            }
+                Text(chain.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Card.label2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14).padding(.top, 10)
+                if let f = chain.links.first, shown.contains(f) {
+                    ChainTo(model: model, link: f)
+                }
+                ForEach(shown.map(model.row)) { r in
+                    VStack(spacing: 0) {
+                        row(r)
+                        if only != nil {
+                            TurnCard(model: model, link: r.link)
+                                .padding(.horizontal, 4)
+                                .padding(.bottom, 10)
                         }
                     }
-                    if let l = c.last {
-                        ChainTail(model: model, link: l)
-                    }
+                }
+                if let l = chain.last, shown.contains(l) {
+                    ChainTail(model: model, link: l)
                 }
             }
         }
@@ -84,7 +80,7 @@ struct LinkRows: View {
         .cardCell()
         .contentShape(Rectangle())
         .onTapGesture {
-            toggle(r.id)
+            model.pickLink(r.id)
         }
     }
 }

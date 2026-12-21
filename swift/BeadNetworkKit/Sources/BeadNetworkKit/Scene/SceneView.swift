@@ -106,6 +106,8 @@ public struct SceneView: View {
                 e.root.addChild(e.center)
                 e.root.addChild(e.pairLines.root)
                 e.root.addChild(e.refArrows.root)
+                e.root.addChild(e.litLines.root)
+                e.root.addChild(e.litRings.entity)
                 e.root.addChild(e.ticks.root)
                 e.root.addChild(e.labels.root)
                 e.root.addChild(e.guides.root)
@@ -154,6 +156,9 @@ public struct SceneView: View {
         }
         .onAppear {
             links.listenToPairs()
+        }
+        .onChange(of: links.stageLit, initial: true) { _, l in
+            entities.lit = l
         }
         .onChange(of: links.drawn, initial: true) {
             entities.drawn = links.drawn

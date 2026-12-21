@@ -28,7 +28,9 @@ public enum Builder {
         public var leaves: [[Int]] = []
         public var tree: [StepStore.StepRow] = []
         public var treeFind = ""
-        public var open: Set<String> = []
+        public var linkPick = Builder.linkLinks
+        public var linkItem: [String: String] = [:]
+        public var panelShown = false
         public var framePop = false
         public var tab = Builder.tabLinks
         public var netPick = Builder.netLinks

@@ -21,7 +21,6 @@ struct OpenStep: View {
             } else {
                 presses(model.stepShown)
             }
-            LinkRows(model: model)
         }
     }
 

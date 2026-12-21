@@ -37,7 +37,6 @@ extension Builder.Model {
         let was = holders[l.name] ?? steps.base
         let moved = l.file
         removeEdges { $0.from == l.from && $0.to == l.to }
-        open.remove(l.name)
         quietStop(l.name)
         scene.live.edit { d in
             d.editNodes(at: was) { Package.apply(&$0, .unpair(from: l.from, to: l.to)) }

@@ -29,6 +29,9 @@ public struct LinksPanel: View {
                     if model.tab == Builder.tabNetwork && !model.nodes.isEmpty {
                         NetworkHead(model: model).padding(.bottom, 4)
                     }
+                    if model.tab == Builder.tabLinks && empty == nil {
+                        LinksHead(model: model).padding(.bottom, 4)
+                    }
                     if model.tab == Builder.tabNew {
                         NewNodeCard(model: model)
                     } else if model.tab == Builder.tabNetwork {
@@ -39,7 +42,7 @@ public struct LinksPanel: View {
                         Button("Open Network…") { model.tab = Builder.tabNetwork }
                             .buttonStyle(CardPill())
                     } else {
-                        OpenStep(model: model)
+                        LinkFold(model: model)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,6 +53,8 @@ public struct LinksPanel: View {
         }
         .padding(16)
         .cardSurface()
+        .onAppear { model.panelShown = true }
+        .onDisappear { model.panelShown = false }
     }
 
     var empty: (title: String, sub: String)? {

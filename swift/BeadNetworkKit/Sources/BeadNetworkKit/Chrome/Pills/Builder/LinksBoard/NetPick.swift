@@ -101,7 +101,7 @@ struct ItemPicker: View {
 
     var sorted: [String] { items.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
     var shown: [String] { find.isEmpty ? sorted : sorted.filter { $0.contains(find) } }
-    var numeric: Bool { items.allSatisfy { Int($0) != nil } }
+    var numeric: Bool { items.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isNumber || $0 == "→" } } }
 
     var list: some View {
         VStack(spacing: 0) {

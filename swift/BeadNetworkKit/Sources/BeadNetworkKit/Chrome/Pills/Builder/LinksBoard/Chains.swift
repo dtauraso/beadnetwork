@@ -7,6 +7,7 @@ extension Builder {
         public var id: String { links.first?.name ?? "" }
         public var last: Link.Link? { links.last }
         public var title: String { "chain " + ([links.first?.from ?? ""] + links.map(\.to)).joined(separator: " → ") }
+        public var name: String { ([links.first?.from ?? ""] + links.map(\.to)).joined(separator: "→") }
     }
 }
 
