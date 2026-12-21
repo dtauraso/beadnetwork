@@ -63,9 +63,10 @@ The saved <code>at</code> is whichever pair wrote last; each drawn arrow is its 
 <div class="fig"><div id="today"></div></div>
 <div class="legend" id="lg1"></div>
 
-<h2>The change: node 10 holds its polar, once</h2>
-<p class="lead">Each node's polar lives in that node, a task with its own inbox. No pair holds a copy of a or of b. A press reads a's
-polar from node a, works out b as a's polar plus the pair's vector, and writes it to node b. Node b's inbox takes one message at a time,
+<h2>The change: each node holds its polar and its ref, once</h2>
+<p class="lead">Each node's polar and ref live in that node, a task with its own inbox. No pair holds a copy of a or of b, of either
+one. A Δφ or Δθ edit goes to the node it names, whether or not any pair starts there. A change of s goes to every node, which rescales its ref, and to every pair, which rescales its counts. A press reads a's polar and ref from
+node a, works out b as a's polar plus the pair's vector turned by a's ref, and writes it to node b. Node b's inbox takes one message at a time,
 so 9→10's write and 1→10's write are applied one after the other, and the last one is where 10 is. Each arrow is drawn between its two
 nodes' polars as they are now.</p>
 <div class="fig"><div id="change"></div></div>
@@ -89,15 +90,16 @@ pair's numbers, and nothing makes it match.</li>
 <tr><td>Where node b's polar lives</td><td>a copy in every pair that ends at b, and the file's <code>at</code></td><td>node b, once</td></tr>
 <tr><td>Where node a's polar lives, for a pair</td><td>a copy in the pair, kept by <code>.moveCopy</code> from the pair that moved a</td><td>node a, read at the press</td></tr>
 <tr><td>A press on a→b</td><td>moves the pair's copy of b, saves <code>.at(b)</code>, sends <code>.moveCopy</code> to the pairs in <code>copyTo</code></td><td>reads node a, writes node b</td></tr>
+<tr><td>Where node a's ref lives</td><td>a copy in every pair that starts at a, plus <code>Builder.Model</code>'s <code>refs</code> for a node that starts none; a ref edit is sent to each</td><td>node a, once; a ref edit is sent to node a</td></tr>
+<tr><td>Who saves a's <code>ref</code></td><td>each pair that starts at a, or <code>Builder.Model</code></td><td>node a</td></tr>
 <tr><td>Who saves b's <code>at</code></td><td>each pair that ends at b</td><td>node b</td></tr>
 <tr><td>An arrow's two ends</td><td>the pair's copies of a and b</td><td>the two nodes' polars now</td></tr>
 <tr><td>Two pairs into one node</td><td>two copies that drift apart</td><td>turns on one polar; the last write shows</td></tr>
-<tr><td>Gone</td><td colspan="2"><code>copyTo</code>, <code>.moveCopy</code>, the pair's <code>a.polar</code> and <code>b.polar</code></td></tr>
+<tr><td>Gone</td><td colspan="2"><code>copyTo</code>, <code>.moveCopy</code>, the pair's <code>a</code> and <code>b</code> (polar and ref), the pair's <code>.setRef</code>, <code>Builder.Model</code>'s <code>refs</code></td></tr>
 </table>
 
 <h2>Not in this change</h2>
 <ul class="notes">
-<li>a's reference (Δφ, Δθ, s) stays in the pair, as today.</li>
 <li>The φ, θ architecture pages (<code>docs/architecture/phi-theta/</code>) still describe today's copies; they follow once this is built.</li>
 </ul>
 </main>
@@ -125,24 +127,26 @@ legend("lg1");
 diagram("change", {
   boxes: {
     m: [300, 0, 520, bh("the Links card"), "Builder.Model", "the Links card", "view"],
-    p9: [90, 200, 420, bh("9's ref\n9→10 counts"), "pair 9→10", "9's ref\n9→10 counts", "task"],
-    p1: [610, 200, 420, bh("1's ref\n1→10 counts"), "pair 1→10", "1's ref\n1→10 counts", "task"],
-    n9: [0, 480, 300, bh("9's polar"), "node 9", "9's polar", "task"],
-    n10: [410, 480, 300, bh("10's polar, once\none message at a time"), "node 10", "10's polar, once\none message at a time", "task"],
-    n1: [820, 480, 300, bh("1's polar"), "node 1", "1's polar", "task"],
+    p9: [90, 200, 420, bh("9→10 counts"), "pair 9→10", "9→10 counts", "task"],
+    p1: [610, 200, 420, bh("1→10 counts"), "pair 1→10", "1→10 counts", "task"],
+    n9: [0, 480, 300, bh("9's polar · 9's ref"), "node 9", "9's polar · 9's ref", "task"],
+    n10: [410, 480, 300, bh("10's polar · 10's ref\none message at a time"), "node 10", "10's polar · 10's ref\none message at a time", "task"],
+    n1: [820, 480, 300, bh("1's polar · 1's ref"), "node 1", "1's polar · 1's ref", "task"],
     f: [410, 760, 300, bh("at"), "nodes/10 file", "at", "file"],
     v: [800, 760, 330, bh("arrows between\nthe nodes' polars"), "SceneView", "arrows between\nthe nodes' polars", "view"],
   },
   arrows: [
+    { p: [[300, 54], [40, 54], [40, 480]], t: "Δφ, Δθ edit", at: 0, ly: -8 },
+    { p: [[820, 54], [1080, 54], [1080, 480]], t: "Δφ, Δθ edit", at: 0, ly: -8 },
     { p: [[460, 108], [460, 150], [300, 150], [300, 200]], t: ".amount", at: 1, ly: -8 },
     { p: [[660, 108], [660, 150], [820, 150], [820, 200]], t: ".amount", at: 1, ly: -8 },
-    { p: [[150, 340], [150, 480]], t: "read", anchor: "start", lx: 10, dash: true },
-    { p: [[440, 340], [440, 480]], t: "write", anchor: "end", lx: -10 },
-    { p: [[680, 340], [680, 480]], t: "write", anchor: "start", lx: 10 },
-    { p: [[970, 340], [970, 480]], t: "read", anchor: "end", lx: -10, dash: true },
+    { p: [[150, 308], [150, 480]], t: "read", anchor: "start", lx: 10, dash: true },
+    { p: [[440, 308], [440, 480]], t: "write", anchor: "end", lx: -10 },
+    { p: [[680, 308], [680, 480]], t: "write", anchor: "start", lx: 10 },
+    { p: [[970, 308], [970, 480]], t: "read", anchor: "end", lx: -10, dash: true },
     { p: [[560, 620], [560, 760]], t: "saves", anchor: "start", lx: 10 },
     { p: [[710, 560], [760, 560], [760, 860], [800, 860]], t: "its polar", at: 1, anchor: "end", lx: -10 },
-    { p: [[970, 620], [970, 760]], t: "its polar", anchor: "start", lx: 10 },
+    { p: [[970, 588], [970, 760]], t: "its polar", anchor: "start", lx: 10 },
   ],
 });
 legend("lg2");
@@ -155,10 +159,10 @@ diagram("seq", {
   lines: Object.values(X).map(x => [x, 76, x, 760]),
   arrows: [
     msg("p9", "n9", 150, "read"),
-    msg("n9", "p9", 210, "9's polar", true),
+    msg("n9", "p9", 210, "9's polar and ref", true),
     msg("p9", "n10", 290, "write 9 + 9→10"),
     msg("p1", "n1", 440, "read"),
-    msg("n1", "p1", 500, "1's polar", true),
+    msg("n1", "p1", 500, "1's polar and ref", true),
     msg("p1", "n10", 580, "write 1 + 1→10"),
   ],
   notes: [[600, 350, "10 is where 9→10 put it"], [600, 640, "10 is where 1→10 put it"], [600, 720, "a later press on 9→10 moves it back"]],
