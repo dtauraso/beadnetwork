@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The nth step controls the nth pair</title>
+<link rel="stylesheet" href="../chain-link/mock.css?v=10">
+<link rel="stylesheet" href="nth.css?v=1">
+<script>
+addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
+  `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
+</script>
+</head>
+<body>
+<h1>The nth step in a level controls the nth pair of every chain</h1>
+<p class="lede">Today every step holds an amount for every pair: open any step, and its card and its presses turn
+all of them. Nothing ties a step to a place in a chain, and the step list says nothing about what a step turns.</p>
+<p class="lede">The proposal: in a level, step <b>n</b> controls pair <b>n</b> of every chain, and only those
+pairs. Step 1 turns the first pair of each chain, step 2 the second, and so on. Playing a level runs its steps in
+order, so the turning goes down every chain together, one pair at a time. The step list shows, for each step, the pairs
+it controls; the variations below are ways of showing them.</p>
+<p class="lede">The example scene: nodes 1–8, the chains 1→2→3→5, 2→4 (a branch off 2) and 6→7→8, and a level of
+four steps, the third named <i>lift</i>.</p>
+
+<nav class="tabs" id="tabs"></nav>
+
+<section data-tab="Today">
+<h2>Today · a step turns every pair</h2>
+<div class="row" id="today"></div>
+</section>
+
+<section data-tab="Rule">
+<h2>The rule</h2>
+<ul class="lede">
+<li><b>A level</b> is the steps the step list draws side by side under one parent, or at the top. A step's
+<b>n</b> is its number in that level: step 3 is 3, inner step 3/2 is 2.</li>
+<li><b>Pair n of a chain</b> counts the chains as the Links tab lists them. A branch is a chain of its own, so 2→4 is
+pair 1 of chain 2→4, and step 1 controls it with 1→2 and 6→7.</li>
+<li><b>Only those pairs.</b> Step n's card and its presses turn its pairs and no others. On the Links tab, a pair the
+open step does not control shows which step does (<i>turned by step 1</i>) in place of its turn card, and tapping
+that opens step 1.</li>
+<li><b>A step past the longest chain</b> controls no pair. Step 4 here turns nothing until a chain gets a fourth
+pair.</li>
+<li><b>Adding a pair</b> to a chain's end (＋ from) makes it pair n+1 of that chain. If the level has no step n+1,
+nothing turns it, and its row on the Links tab says <i>no step 4 in this level</i>, until one is added.</li>
+<li><b>Moving a step</b> earlier or later changes its n, so it changes which pairs it controls. The amounts it holds
+are kept in its file as today, by pair; only the ones for its new pairs are used, and moving it back uses the old
+ones again.</li>
+<li><b>Files don't change.</b> A step file still keeps amounts by pair. A scene saved before this keeps every amount;
+a step's amounts for pairs it no longer controls are kept and not used.</li>
+</ul>
+<div class="row" id="rule"></div>
+<h3>Inner steps</h3>
+<p class="lede">A step that holds inner steps holds no amounts of its own, as today. Its inner steps are a level of
+their own: inner step 3/1 controls pair 1 of every chain and 3/2 pair 2, so playing step 3 runs the same wave down
+the chains again, inside step 3.</p>
+<div class="row" id="nest"></div>
+</section>
+
+<section data-tab="A · chips">
+<h2>A · the pairs as chips under each step <span class="rec">recommended</span></h2>
+<p class="lede">Each row keeps its name on its own line, and a line of chips under it names its pairs, in the step's
+colour. A step with no pair says so. Nothing has to be tapped to see what a step turns, and the chips wrap when a step
+controls many pairs. It costs a second line per step.</p>
+<div class="row" id="vA"></div>
+</section>
+
+<section data-tab="B · count">
+<h2>B · a count, opened by the chevron</h2>
+<p class="lede">The row says how many pairs the step controls. Its chevron, which today folds inner steps, opens the
+pairs as rows under it, each saying which chain it is pair n of. The list stays one line a step; seeing the pairs takes
+a tap.</p>
+<div class="row" id="vB"></div>
+</section>
+
+<section data-tab="C · trailing">
+<h2>C · the pairs trailing the name</h2>
+<p class="lede">The pairs follow the name on the same line, in grey, cut with … when they don't fit. Cheapest; with
+many chains only the first few show.</p>
+<div class="row" id="vC"></div>
+</section>
+
+<section data-tab="D · ladder">
+<h2>D · the step list as a ladder</h2>
+<p class="lede">A row per step, a column per chain, and each cell the pair that step controls in that chain. The rule
+is visible as the shape of the table: the diagonal falls away where chains end. It needs the panel's width, and many
+chains scroll sideways.</p>
+<div class="row" id="vD"></div>
+</section>
+
+<section data-tab="E · graph lights">
+<h2>E · a graph over the list lights the open step</h2>
+<p class="lede">The Network tab's graph sits above the step list. The open step's pairs are drawn in its colour and
+the rest grey, and the row carries only a count. Where the pairs are matters more than their names here; the stage
+could light them the same way.</p>
+<div class="row" id="vE"></div>
+</section>
+
+<section data-tab="F · colours">
+<h2>F · every step in its own colour</h2>
+<p class="lede">One graph shows all of it at once: each pair is drawn in the colour of the step that controls it, and
+each row carries its colour. Reads at a glance with a few steps; past about six colours they stop being told apart.</p>
+<div class="row" id="vF"></div>
+</section>
+
+<section data-tab="Code">
+<h2>What changes in the code</h2>
+<p class="lede">The chrome and the Builder model. No task, inbox or <code>Package</code> format changes.</p>
+<table class="grid">
+<tr><th>File</th><th>Change</th></tr>
+<tr><td><code>LinksBoard/Chains.swift</code></td><td>A pair's place in its chain, and the pairs at place n.</td></tr>
+<tr><td><code>StepAmounts.swift</code></td><td><code>amountOf</code> gives no amount for a pair the step doesn't
+control, so it can't be turned there.</td></tr>
+<tr><td><code>AmountEdits.swift</code></td><td>Refuses a turn of a pair the step doesn't control, naming the step that
+does.</td></tr>
+<tr><td><code>FolderPlay.swift</code></td><td>A step's presses and play use only its pairs.</td></tr>
+<tr><td><code>OpenStep.swift</code>, <code>LinksBoard/Rows.swift</code></td><td>The step card presses its pairs; a
+pair another step controls shows <i>turned by step n</i>.</td></tr>
+<tr><td><code>StepList.swift</code>, <code>StepStore/Tree.swift</code></td><td>A row carries its pairs and draws them
+as the chosen variation does.</td></tr>
+</table>
+</section>
+
+<script src="mock.js?v=1"></script>
+<script src="vary.js?v=1"></script>
+<script>
+const secs = [...document.querySelectorAll("section[data-tab]")];
+const nav = document.getElementById("tabs");
+nav.innerHTML = secs.map((s) => `<a href="#${encodeURIComponent(s.dataset.tab)}">${s.dataset.tab}</a>`).join("");
+function show() {
+  const want = decodeURIComponent(location.hash.slice(1)) || secs[0].dataset.tab;
+  secs.forEach((s) => (s.hidden = s.dataset.tab !== want));
+  [...nav.children].forEach((a, i) => a.classList.toggle("on", secs[i].dataset.tab === want));
+}
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
