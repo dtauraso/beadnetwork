@@ -59,4 +59,26 @@ extension Package.Doc {
             renumber(after: to, c, place: n + 1, world: p, seen.union([name]))
         }
     }
+
+    public mutating func dropped(_ from: String, _ to: String, world p: [Int]) {
+        if found(from, to, near: p) != nil {
+            return
+        }
+        var starts: Set<String> = []
+        for q in world(p) {
+            editNodes(at: q) { nodes in
+                for c in Array(nodes.keys) where nodes[c]?.links[to]?.chainedFrom == from {
+                    nodes[c]?.links[to]?.place = 1
+                    starts.insert(c)
+                }
+            }
+        }
+        for c in starts {
+            renumber(after: to, c, place: 1, world: p)
+        }
+    }
+
+    public func linksOut(_ id: String, world p: [Int]) -> Set<String> {
+        Set(world(p).flatMap { q in nodes(at: q).filter { $0.value.links[id] != nil }.map(\.key) })
+    }
 }

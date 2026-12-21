@@ -86,6 +86,9 @@ extension Package {
                 switch e {
                 case .pair, .unpair:
                     d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
+                    if case .unpair(let from, let to) = e {
+                        d.dropped(from, to, world: r.at)
+                    }
                 default:
                     d.editNodes(r.top) { nodes in Package.apply(&nodes, e) }
                 }

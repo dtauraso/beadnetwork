@@ -94,6 +94,8 @@ enum Dispatch {
     static func removeLinkNode(_ live: Package.Live, top: Int, _ id: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
+            let w = top == 0 ? [] : [top]
+            let out = d.linksOut(id, world: w)
             if top == 0 {
                 dropNode(&d.nodes, id)
                 for k in Array(d.steps.keys) {
@@ -101,6 +103,9 @@ enum Dispatch {
                 }
             } else {
                 d.steps[top]?.dropNode(id)
+            }
+            for c in out {
+                d.dropped(id, c, world: w)
             }
         }
         return nil
