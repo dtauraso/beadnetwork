@@ -20,6 +20,10 @@ extension Builder.Model {
 
 struct LinkRows: View {
     let model: Builder.Model
+    let chain: Builder.Chain
+
+    static let dialPx: CGFloat = 26
+    static let dotPx: CGFloat = 9
 
     func toggle(_ id: String) {
         if model.open.contains(id) {
@@ -29,35 +33,30 @@ struct LinkRows: View {
         }
     }
 
-    static let dialPx: CGFloat = 26
-    static let dotPx: CGFloat = 9
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             CardHeader(title: Builder.linksLabel, trailing: "φ  θ  r")
             CardGroup {
-                ForEach(model.chains()) { c in
-                    Text(c.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Card.label2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 14).padding(.top, 10)
-                    if let f = c.links.first {
-                        ChainTo(model: model, link: f)
-                    }
-                    ForEach(c.links.map(model.row)) { r in
-                        VStack(spacing: 0) {
-                            row(r)
-                            if model.open.contains(r.id) {
-                                TurnCard(model: model, link: r.link)
-                                    .padding(.horizontal, 4)
-                                    .padding(.bottom, 10)
-                            }
+                Text(chain.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Card.label2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14).padding(.top, 10)
+                if let f = chain.links.first {
+                    ChainTo(model: model, link: f)
+                }
+                ForEach(chain.links.map(model.row)) { r in
+                    VStack(spacing: 0) {
+                        row(r)
+                        if model.open.contains(r.id) {
+                            TurnCard(model: model, link: r.link)
+                                .padding(.horizontal, 4)
+                                .padding(.bottom, 10)
                         }
                     }
-                    if let l = c.last {
-                        ChainTail(model: model, link: l)
-                    }
+                }
+                if let l = chain.last {
+                    ChainTail(model: model, link: l)
                 }
             }
         }

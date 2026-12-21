@@ -16,6 +16,8 @@ final class SceneEntities {
     var update: EventSubscription?
     let pairLines = ArrowEntities(color: ArrowEntities.startVector)
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
+    let litLines = ArrowEntities(color: ArrowEntities.litVector)
+    let litRings = NodeShape.Instanced(mesh: (try? NodeShape.ringMesh(name: "lit-ring")) ?? .generateSphere(radius: 0), material: UnlitMaterial(color: ArrowEntities.litVector))
     let ticks = TickEntities()
     let labels = LabelEntities()
     let lights = SceneEnvironment.Lights()
@@ -25,8 +27,11 @@ final class SceneEntities {
     var shownFlags: OverlayFlags.State?
     var selected = ""
     var shownSelected = ""
+    var lit = Builder.Lit()
+    var shownLit: Builder.Lit?
 
     static let nodeRadius = Float(Geom.nodeRadius("PhiTheta"))
+    static let litWiden = 1.35
 
     init(viewpoint: Camera.Viewpoint, sphere: Startup.SceneSphere?) {
         self.viewpoint = viewpoint
@@ -52,17 +57,20 @@ final class SceneEntities {
     }
 
     func show() {
-        guard version != shown || shownFlags != flags || shownSelected != selected, let d = drawn else {
+        guard version != shown || shownFlags != flags || shownSelected != selected || shownLit != lit, let d = drawn else {
             return
         }
         shown = version
         shownFlags = flags
         shownSelected = selected
+        shownLit = lit
         center.position = SIMD3<Float>(d.sceneCenter)
-        pairLines.show(d.tiltArrows(.start, size: Double(Self.nodeRadius)))
+        let r = Double(Self.nodeRadius)
+        pairLines.show(d.tiltArrows(.start, size: r) { !lit.links.contains($0.link) })
+        litLines.show(d.tiltArrows(.start, size: r * Self.litWiden) { lit.links.contains($0.link) })
         refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
         ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)).filter { flags[$0.theta ? "thetaTicks" : "phiTicks"] })
-        labels.show(d, nodeRadius: Double(Self.nodeRadius))
+        labels.show(d, nodeRadius: Double(Self.nodeRadius), lit: lit.nodes)
         labels.root.isEnabled = flags["labelsGlobal"]
         labels.place(viewpoint)
         guides.show(sphere, nodeRadius: Double(Self.nodeRadius), flags: flags,
@@ -71,6 +79,10 @@ final class SceneEntities {
         nodes.showBody = flags["nodeBody"]
         nodes.showRing = flags["nodeRing"]
         nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius), kind: "PhiTheta")
+        let on = d.nodes.filter { lit.nodes.contains($0.id) }
+        let (phi, theta) = Ring.torusDefaultAxisAngles()
+        litRings.show(on.map { Ring.ringInstanceMatrix($0.center, r * Self.litWiden, phi, theta) },
+                      bounds: NodeShape.bounds(on.map(\.center), pad: r * 2))
     }
 }
 

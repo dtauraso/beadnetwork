@@ -42,12 +42,13 @@ final class ArrowEntities {
 }
 
 extension Pairs.Drawn {
-    func tiltArrows(_ kind: Pairs.ArrowKind, size: Double) -> [TiltVectors.TiltArrow] {
-        arrows.filter { $0.kind == kind }.compactMap { TiltVectors.arrowBetween($0.from, $0.to, size, kind) }
+    func tiltArrows(_ kind: Pairs.ArrowKind, size: Double, where keep: (Pairs.Arrow) -> Bool = { _ in true }) -> [TiltVectors.TiltArrow] {
+        arrows.filter { $0.kind == kind && keep($0) }.compactMap { TiltVectors.arrowBetween($0.from, $0.to, size, kind) }
     }
 }
 
 extension ArrowEntities {
     static let startVector = SimpleMaterial.Color(red: 0x9C / 255, green: 0x5C / 255, blue: 0xFF / 255, alpha: 1)
+    static let litVector = SimpleMaterial.Color(red: 0xE0 / 255, green: 0x8A / 255, blue: 0x1E / 255, alpha: 1)
     static let refVector = SimpleMaterial.Color(red: 0xFF / 255, green: 0xD2 / 255, blue: 0x3F / 255, alpha: 1)
 }
