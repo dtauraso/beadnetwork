@@ -53,6 +53,11 @@ pair 1 of chain 2→4, and step 1 controls it with 1→2 and 6→7.</li>
 <li><b>Only those pairs.</b> Step n's card and its presses turn its pairs and no others. On the Links tab, a pair the
 open step does not control shows which step does (<i>turned by step 1</i>) in place of its turn card, and tapping
 that opens step 1.</li>
+<li><b>Each pair its own turn.</b> Which pairs a step turns is the rule; how it turns each is the step's own. Every
+pair it controls carries its own φ, θ, r, so step 2 can turn 2→3 by +1r and 7→8 by +2θ. Tapping a pair on its card
+opens that pair's turn; <i>all its pairs</i> sets every one at once and reads <i>mixed</i> when they differ; ▶ play
+presses each by its own turn, times Repeat. Amounts are already kept per pair today; only <i>press all</i> evens
+them out.</li>
 <li><b>A step past the longest chain</b> controls no pair. Step 4 here turns nothing until a chain gets a fourth
 pair.</li>
 <li><b>Adding a pair</b> to a chain's end (＋ from) makes it pair n+1 of that chain. If the level has no step n+1,
@@ -145,19 +150,6 @@ colour. The open step lights on the graph and its row; the ladder names every st
 <div class="row" id="cJ"></div>
 </section>
 
-<section data-tab="Per pair">
-<h2>A step turns each of its pairs its own way</h2>
-<ul class="lede">
-<li><b>Which pairs</b> a step turns is the rule: pair n of every chain. <b>How</b> it turns each is the step's own:
-every pair it controls carries its own φ, θ, r, so step 2 can turn 2→3 by +1r and 7→8 by +2θ.</li>
-<li><b>The step card</b> lists its pairs, each with its turn. Tapping one opens its φ, θ, r. <i>all its pairs</i>
-sets every one at once, and reads <i>mixed</i> when they differ.</li>
-<li><b>▶ play</b> presses each pair by its own turn, times Repeat.</li>
-<li><b>What already holds this:</b> a step's amounts are kept per pair today (<code>StepStore.amounts</code>, keyed by
-edge). Only the step card's <i>press all</i> makes them the same; it becomes <i>all its pairs</i>.</li>
-</ul>
-<div class="row" id="perpair"></div>
-</section>
 
 <section data-tab="Code">
 <h2>What changes in the code</h2>
@@ -180,8 +172,7 @@ as the chosen variation does.</td></tr>
 <script src="mock.js?v=4"></script>
 <script src="vary.js?v=3"></script>
 <script src="combo.js?v=3"></script>
-<script src="card.js?v=2"></script>
-<script src="perpair.js?v=1"></script>
+<script src="card.js?v=3"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");

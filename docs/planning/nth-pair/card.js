@@ -1,34 +1,52 @@
 const S2 = STEPS[1];
+const P2 = pairsOf(2);
+const TURNS = { "1→2": "+2φ", "2→4": "+1θ", "6→7": "+2φ", "2→3": "+1r", "7→8": "+2θ", "3→5": "+3θ" };
+const AXES = { "+1r": ["0", "0", "+1"], "+2θ": ["0", "+2", "0"] };
+const amt = (p) => `<span class="note sm">${TURNS[p]}</span>`;
+const OPEN = "7→8";
+
 const oc = (g, inner) => `<div class="card"><div class="head"><b>Open step</b><span class="pill">Frame</span></div>
   <div class="seg"><span class="on">Links</span><span>Network</span><span>New</span></div>${g}
   <div class="seg"><span>chains</span><span class="on">step</span></div>${inner}</div>`;
-const pcard = (head, extra = "", sw = "") => `<div class="group"><div class="cell step"><b style="color:#1c1c1e">${sw}step 2</b>
-  <span>${head}</span></div>${extra}<div class="cell">Repeat ${stp("×1")}</div>
-  ${["φ", "θ", "r"].map((a) => `<div class="cell">${a} ${stp(a + "·")}</div>`).join("")}</div>`;
+const turnOf = (p) => `<div class="turn"><div class="cap"><span></span><span>step 2 turns ${p} by</span><span></span></div>
+  ${["φ", "θ", "r"].map((a, i) => `<div class="cell"><b style="width:20px">${a}</b>${stp(AXES[TURNS[p]][i])}</div>`).join("")}</div>`;
+const pcard = (extra = "", sw = "") => `<div class="group"><div class="cell step"><b style="color:#1c1c1e">${sw}step 2</b>
+  <span>presses its ${P2.length} pairs, each its own turn</span></div>${extra}${turnOf(OPEN)}
+  <div class="cell"><b>all its pairs</b><span class="sp"></span><span class="note">mixed</span></div>
+  ${["φ", "θ", "r"].map((a) => `<div class="cell">${a} ${stp(a + "·")}</div>`).join("")}<div class="cell">Repeat ${stp("×1")}</div></div>`;
 
-const n2 = pairsOf(2).length;
-const presses = `presses its ${n2} pairs`;
-const chipCell = `<div class="cell"><span class="chips2">${pairsOf(2).map((p) => chip(p, COL[1])).join(" ")}</span></div>`;
-const countCell = `<div class="cell"><span class="chev">⌄</span><span>${n2} pairs</span></div>${sub(S2)}`;
-const trailCell = `<div class="cell"><span class="trail">${pairsOf(2).join(" · ")}</span></div>`;
+function labelled(g) {
+  const labels = P2.map((p) => {
+    const [a, b] = ends(p).map((k) => AT[k]);
+    return `<text x="${(a[0] + b[0]) / 2}" y="${(a[1] + b[1]) / 2 - 8}" text-anchor="middle" font-size="12" font-weight="600"
+      fill="${COL[1]}">${TURNS[p]}</text>`;
+  }).join("");
+  return g.replace("</svg>", `${labels}</svg>`);
+}
+
+const chipCell = `<div class="cell"><span class="chips2">${P2.map((p) => `${chip(p, COL[1])}${amt(p)}`).join(" ")}</span></div>`;
+const rowsCell = `<div class="cell"><span class="chev">⌄</span><span>${P2.length} pairs</span></div>${P2.map((p) =>
+  `<div class="srow in" style="padding-left:34px">${chip(p, COL[1])}<span class="note sm">pair 2 of chain
+  ${chainName(CHAINS.find((c) => c.includes(p)))}</span><span class="sp"></span>${amt(p)}</div>`).join("")}`;
+const trailCell = `<div class="cell"><span class="trail">${P2.map((p) => `${p} ${TURNS[p]}`).join(" · ")}</span></div>`;
 const ladCell = `<table class="ladder"><tr>${CHAINS.map((c) => `<th>${chainName(c)}</th>`).join("")}</tr>
-  <tr>${CHAINS.map((c) => `<td>${c[1] ? chip(c[1], COL[1]) : "<span class=\"note\">—</span>"}</td>`).join("")}</tr></table>`;
+  <tr>${CHAINS.map((c) => `<td>${c[1] ? chip(c[1], COL[1]) + amt(c[1]) : "<span class=\"note\">—</span>"}</td>`).join("")}</tr></table>`;
 const swDot = `<span class="sw" style="background:${COL[1]};margin-right:8px"></span>`;
 const grey = () => graph(() => null);
-const lit = () => graph(onlyStep(2));
-const litAll = () => graph(onlyStep(2), byStep);
+const lit = () => labelled(graph(onlyStep(2)));
+const litAll = () => labelled(graph(onlyStep(2), byStep));
 
 const CARDS = {
-  vA: ["the graph as today; the pairs as chips under the card's head", grey(), pcard(presses, chipCell)],
-  vB: ["a count, opened: the pairs as rows, each naming its chain", grey(), pcard(presses, countCell)],
-  vC: ["the pairs trail on a line under the head", grey(), pcard(presses, trailCell)],
-  vD: ["step 2's row of the ladder: its pair in each chain", grey(), pcard(presses, ladCell)],
-  vE: ["the card's own graph lights step 2's pairs; the head gives the count", lit(), pcard(presses)],
-  vF: ["the graph in every step's colour; the head carries step 2's", graph(byStep), pcard(presses, "", swDot)],
-  cG: ["step 2 full, the others faint; its chips under the head", litAll(), pcard(presses, chipCell, swDot)],
-  cH: ["step 2 full, the others faint; the head gives the count", litAll(), pcard(presses, "", swDot)],
-  cI: ["step 2 lit; its count opened into rows", lit(), pcard(presses, countCell)],
-  cJ: ["step 2 full, the others faint; step 2's ladder row", litAll(), pcard(presses, ladCell, swDot)],
+  vA: ["each chip carries its pair's turn", grey(), pcard(chipCell)],
+  vB: ["the count opened: each pair's row ends in its turn", grey(), pcard(rowsCell)],
+  vC: ["each pair trails with its turn", grey(), pcard(trailCell)],
+  vD: ["step 2's ladder row, each cell with its turn", grey(), pcard(ladCell)],
+  vE: ["the card's graph lights step 2's pairs and writes each one's turn on it", lit(), pcard()],
+  vF: ["the graph in every step's colour, step 2's turns written on its pairs", labelled(graph(byStep)), pcard("", swDot)],
+  cG: ["step 2 full, the others faint, its turns on the graph; chips with turns", litAll(), pcard(chipCell, swDot)],
+  cH: ["step 2 full, the others faint, its turns on the graph", litAll(), pcard("", swDot)],
+  cI: ["step 2 lit with its turns; its count opened into rows with turns", lit(), pcard(rowsCell)],
+  cJ: ["step 2 full, the others faint, its turns on the graph; its ladder row with turns", litAll(), pcard(ladCell, swDot)],
 };
 Object.entries(CARDS).forEach(([id, [cap, g, inner]]) => document.getElementById(id).insertAdjacentHTML("beforeend",
-  state(`${id.slice(1)} · step card, step 2 open: ${cap}; φ, θ, r press only its pairs`, oc(g, inner))));
+  state(`${id.slice(1)} · step card, step 2 open, ${OPEN} tapped open: ${cap}`, oc(g, inner))));
