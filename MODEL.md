@@ -94,17 +94,11 @@ See [docs/model/editor-surface.md](docs/model/editor-surface.md).
 See [docs/model/scenes.md](docs/model/scenes.md) for what a scene is and how a tab switch works. The scene list and each scene's
 fields are in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneList/Scenes.swift`.
 
-**Exception: the φ, θ scene.** It has no beads and no node tasks, so the bead and node-task
-sections do not apply. Its task is the **pair** (`Pairs.Pair`, run by `Pairs.Runner`): one task
-per a→b, holding a's polar and ref, the a→b counts, and b's polar. A card sends its edit
+**Exception: the φ, θ scene.** It has no beads, so the bead sections do not apply. Its task
+is the **pair** (`Pairs.Pair`, run by `Pairs.Runner`): one task per a→b. A card sends its edit
 straight to the pair it names. Each pair publishes its own
 drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
 reaches it ([docs/model/entities.md](docs/model/entities.md)).
-
-**A press moves one node.** The pressed pair moves its b, saves it, and sends `.moveCopy(b₁)`
-to each pair in its `copyTo`: every pair whose a is that b, found from the links' ends. Such a
-pair takes b₁ as its copy of a, so its arrow starts there and its next press measures from
-there. It moves nothing, saves nothing and sends nothing on, so a ring of links cannot loop.
 
 **A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
 that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a
