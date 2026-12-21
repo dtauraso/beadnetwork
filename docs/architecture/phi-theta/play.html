@@ -21,7 +21,7 @@ slider changes <code>scaledMs</code> only, so it never changes how fast a φ, θ
 <li><b>Δt is the scene's own.</b> It is <code>scene.json</code>'s <code>tickMs</code>. The Frame popover writes it through
 <code>live.edit</code> and also sends <code>.setTickMs</code> to every node (<code>"*"</code>).</li>
 <li><b>A play is the same edit as a press.</b> Each press is one increment per axis until the step's <code>d</code> is spent, so a
-played step lands where pressing ▲ by hand would, and, as for a press, the pairs that start at its b take the new place as their copy of a. <code>playScale</code> (in <code>step.json</code>) spreads each press over that
+played step lands where pressing ▲ by hand would, writing its b through b's own task as a press does. <code>playScale</code> (in <code>step.json</code>) spreads each press over that
 many human ticks.</li>
 <li><b>Folder play</b> (▶ on a folder of steps) runs each leaf step under the open level in order. The next one starts when the
 current one has no presses left.</li>

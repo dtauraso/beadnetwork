@@ -7,16 +7,13 @@ extension Pairs {
 
     public enum Msg: Sendable {
         case amount(Axis.Ints)
-        case setRef(Links.SetRef)
         case setS(Int)
+        case apply
         case read(CheckedContinuation<Read?, Never>)
-        case copyTo(Handle)
-        case moveCopy(Links.PolarCounts)
-        case place(Links.PolarCounts)
     }
 
     public struct Read: Sendable {
-        public var pair: Pair
+        public var link: Link.Link
         public var refused: String
     }
 
@@ -25,7 +22,6 @@ extension Pairs {
         public let to: String
         public let upstream: String?
         let inbox: AsyncStream<Msg>.Continuation
-        public let out: AsyncStream<Part>
 
         public var name: String { from + "→" + to }
 
@@ -54,79 +50,45 @@ extension Pairs {
         public func stop() { inbox.finish() }
     }
 
-    public static func start(_ pair: Pair, edits: Package.Edits?, sceneCenter: Link.Vec3) -> (Handle, Task<Void, Never>) {
+    public static func start(_ pair: Pair, edits: Package.Edits?) -> (Handle, Task<Void, Never>) {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
-        let (parts, out) = AsyncStream<Part>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let r = Runner(pair: pair, inbox: inbox, edits: edits, sceneCenter: sceneCenter, out: out)
-        return (Handle(from: pair.a.id, to: pair.b.id, upstream: pair.link.upstream, inbox: cont, out: parts), Task { await r.run() })
+        let r = Runner(pair: pair, inbox: inbox, edits: edits)
+        return (Handle(from: pair.link.from, to: pair.link.to, upstream: pair.link.upstream, inbox: cont), Task { await r.run() })
     }
 
     struct Runner: Sendable {
         var pair: Pair
         let inbox: AsyncStream<Msg>
         let edits: Package.Edits?
-        let sceneCenter: Link.Vec3
-        let out: AsyncStream<Part>.Continuation
         var refused = ""
-        var copyTo: [Handle] = []
 
         func run() async {
             var r = self
-            r.publish()
             for await m in inbox {
-                r.take(m)
+                await r.take(m)
             }
-            out.finish()
         }
 
-        mutating func take(_ m: Msg) {
+        mutating func take(_ m: Msg) async {
             switch m {
             case .amount(let d):
                 refused = pair.amount(d)
                 if refused.isEmpty {
-                    save(.pair(pair.link))
-                    save(.at(pair.b.id, pair.b.polar))
-                    sendCopy()
+                    edits?.send(.pair(pair.link))
+                    await pair.apply(edits)
                 }
-            case .setRef(let m):
-                pair.setRef(m)
-                save(.ref(pair.a.id, pair.a.ref))
-                save(.at(pair.b.id, pair.b.polar))
-                sendCopy()
             case .setS(let v):
-                pair.setS(v)
-                save(.pair(pair.link))
-                save(.ref(pair.a.id, pair.a.ref))
+                pair.link.setS(v)
+                edits?.send(.pair(pair.link))
+            case .apply:
+                await pair.apply(edits)
             case .read(let c):
-                c.resume(returning: Read(pair: pair, refused: refused))
+                c.resume(returning: Read(link: pair.link, refused: refused))
                 refused = ""
                 return
-            case .copyTo(let h):
-                copyTo.removeAll { $0.name == h.name }
-                copyTo.append(h)
-                return
-            case .moveCopy(let p):
-                pair.a.polar = p
-            case .place(let p):
-                pair.from(p)
-                save(.at(pair.b.id, pair.b.polar))
             }
-            let name = pair.name, b = pair.b.polar, what = String(describing: m)
-            Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public): b at \(b.phi) \(b.theta) \(b.r)")
-            publish()
-        }
-
-        mutating func sendCopy() {
-            let b = pair.b.polar
-            copyTo = copyTo.filter { $0.send(.moveCopy(b)) }
-        }
-
-        func save(_ e: Package.Edit) {
-            edits?.send(e)
-        }
-
-        func publish() {
-            out.yield(pair.part(sceneCenter))
+            let name = pair.name, what = String(describing: m)
+            Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public)")
         }
     }
 }

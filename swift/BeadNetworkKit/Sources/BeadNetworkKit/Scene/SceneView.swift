@@ -155,7 +155,7 @@ public struct SceneView: View {
         .onAppear {
             links.listenToPairs()
         }
-        .onChange(of: links.parts, initial: true) {
+        .onChange(of: links.drawn, initial: true) {
             entities.drawn = links.drawn
             entities.version += 1
             Task { await links.refresh() }

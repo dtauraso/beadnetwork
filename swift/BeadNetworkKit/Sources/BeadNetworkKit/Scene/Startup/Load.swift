@@ -13,6 +13,7 @@ public enum Startup {
         public let ids: [String]
         public let edits: Package.Edits
         public let sceneCenter: Link.Vec3
+        public let places: [String: Places.Handle]
         public let pairs: [Pairs.Handle]
         public let running: Running
 
@@ -42,18 +43,23 @@ public enum Startup {
         let center = sphere(doc.scene)?.center ?? .zero
         let shownS = Link.shownS(seed.s)
         let running = Running()
+        var places: [String: Places.Handle] = [:]
+        for id in ids {
+            var ref = seed.refs[id] ?? Links.Ref()
+            ref.rescale(shownS)
+            let (h, t) = Places.start(Places.Place(id: id, polar: seed.polars[id]!, ref: ref), frame: seed.frame)
+            places[id] = h
+            running.tasks.append(t)
+        }
         var pairs: [Pairs.Handle] = []
         for l in seed.links {
-            guard let ap = seed.polars[l.from], let bp = seed.polars[l.to] else {
+            guard let a = places[l.from], let b = places[l.to] else {
                 continue
             }
-            var ref = seed.refs[l.from] ?? Links.Ref()
-            ref.rescale(shownS)
-            let p = Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: Pairs.A(id: l.from, polar: ap, ref: ref), b: Pairs.B(id: l.to, polar: bp))
-            let (h, t) = Pairs.start(p, edits: edits, sceneCenter: center)
+            let (h, t) = Pairs.start(Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: a, b: b), edits: edits)
             pairs.append(h)
             running.tasks.append(t)
         }
-        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, edits: edits, sceneCenter: center, pairs: pairs, running: running)
+        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, edits: edits, sceneCenter: center, places: places, pairs: pairs, running: running)
     }
 }

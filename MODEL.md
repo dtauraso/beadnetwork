@@ -94,11 +94,20 @@ See [docs/model/editor-surface.md](docs/model/editor-surface.md).
 See [docs/model/scenes.md](docs/model/scenes.md) for what a scene is and how a tab switch works. The scene list and each scene's
 fields are in `swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneList/Scenes.swift`.
 
-**Exception: the φ, θ scene.** It has no beads, so the bead sections do not apply. Its task
-is the **pair** (`Pairs.Pair`, run by `Pairs.Runner`): one task per a→b. A card sends its edit
-straight to the pair it names. Each pair publishes its own
-drawing and saves its own files. A pair blocks on its own inbox and does not run on the pulse; the speed slider never
-reaches it ([docs/model/entities.md](docs/model/entities.md)).
+**Exception: the φ, θ scene.** It has no beads, so the bead sections do not apply. It has two
+kinds of task, each blocking on its own inbox and not running on the pulse; the speed slider
+never reaches them ([docs/model/entities.md](docs/model/entities.md)).
+
+- **The node** (`Places.Runner`): one task per node, holding that node's polar and ref, once.
+  It saves its own `at` and `ref` and publishes them. A Δφ or Δθ edit goes to the node it names.
+- **The pair** (`Pairs.Runner`): one task per a→b, holding the a→b counts and nothing of a or
+  b. A press reads a's polar and ref from node a, and sends node b the point a's polar plus the
+  pair's vector, turned by a's ref. Node b takes it as its polar and saves it.
+
+**Pairs into one node take turns.** Several pairs may end at one node. Each press writes that
+node's one polar through its inbox, one message at a time, so the last write is where the node
+is: 9→10 moves 10, then 1→10 moves it again. A pair's counts are what it applies when pressed;
+afterwards its arrow is the line between its two nodes as they are now, and need not match them.
 
 **A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
 that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a

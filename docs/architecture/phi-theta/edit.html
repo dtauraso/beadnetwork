@@ -17,16 +17,17 @@ arrows are sends that do not wait. Dashed arrows are the answers to a <code>read
 <h2>Who owns which part of the result</h2>
 <ul class="notes">
 <li><b>The pair's numbers</b> (Δφ, Δθ, r, s): the pair 1→2's own task.</li>
-<li><b>Where node 2 stands</b>: the same task, which holds 2 as its b. It is node 1's polar plus the pair's vector, turned by node 1's
-reference, exactly where that vector ends: nothing rounds it to a grid point. <code>frame.gridNear</code> writes that point back as
-(φ, θ, r), choosing between its two spellings (straight, or over the pole with θ half a turn on) the one whose θ is nearer b's θ
-before, so b does not jump to the other spelling; on the pole, where θ means nothing, b keeps its θ. Nothing is asked. 1→2 sends <code>.moveCopy</code> with 2's new polar to the pairs that start at 2; each takes it as its copy of 2, so its arrow starts there, and moves, saves and sends nothing: the press moves node 2 alone.</li>
+<li><b>Where node 2 stands</b>: node 2's own task. 1→2 reads node 1's polar and reference from node 1's task and sends node 2
+the point node 1's polar plus the pair's vector, turned by node 1's reference, exactly where that vector ends: nothing rounds it to a
+grid point. Node 2 writes that point back as (φ, θ, r) with <code>frame.gridNear</code>, choosing between its two spellings (straight,
+or over the pole with θ half a turn on) the one whose θ is nearer its θ before, so it does not jump to the other spelling; on the pole,
+where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
+and one that also ends at 2 writes it in its turn.</li>
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
-<li><b>What is drawn</b>: each pair's <code>Pairs.Part</code>, with its two nodes' centres, reference arrows and tick counts and its
-own arrow, on that pair's own stream. <code>Builder.Model</code> keeps the newest part from each pair. b comes without reference arrows,
-since the pair holds no ref for b: they come from the pair that holds the node as a, or from <code>Builder.Model</code>, moved to b's
-polar. <code>SceneEntities</code> computes no polar itself.</li>
+<li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
+<code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
+link's arrow from its a to its b as they are now. <code>SceneEntities</code> computes no polar itself.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
@@ -35,8 +36,8 @@ polar. <code>SceneEntities</code> computes no polar itself.</li>
 diagram("d", {
   boxes: {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
-    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nb = polar of 1 + pair vector,\nnot rounded", "task"],
-    parts: [0, 432, 560, 108, "Builder.Model.parts", "parts[1→2] = part", "state"],
+    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nreads node 1 · point = its polar\n+ pair vector, not rounded", "task"],
+    parts: [0, 432, 560, 140, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves .at · publishes", "task"],
     sv: [0, 610, 560, 140, "SceneView", "entities.drawn = links.drawn\nversion += 1", "view"],
     ent: [0, 820, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],
     read: [680, 180, 310, 108, "Builder.Model", "refresh", "view"],
@@ -49,9 +50,10 @@ diagram("d", {
     { p: [[560, 54], [1030, 54], [1030, 474], [990, 474]], t: "live.edit · amounts", at: 0, ly: -10 },
     { p: [[680, 215], [560, 215]], t: ".read", ly: -10 },
     { p: [[560, 262], [680, 262]], t: "Pairs.Read", ly: 30, dash: true },
-    { p: [[560, 320], [610, 320], [610, 474], [680, 474]], t: "saves", at: 2, ly: -10 },
-    { p: [[280, 352], [280, 432]], t: "Pairs.Part on\n1→2's own stream", anchor: "start", lx: 14, ly: -6 },
-    { p: [[280, 540], [280, 610]], t: "parts changed", anchor: "start", lx: 14, ly: 8 },
+    { p: [[560, 320], [610, 320], [610, 450], [680, 450]], t: "saves .pair", at: 2, ly: -10 },
+    { p: [[560, 510], [680, 510]], t: "saves .at", ly: 30 },
+    { p: [[280, 352], [280, 432]], t: ".toward(point),\nto node 2's inbox", anchor: "start", lx: 14, ly: -6 },
+    { p: [[280, 572], [280, 610]], t: "Places.Place → places", anchor: "start", lx: 14, ly: 4 },
     { p: [[280, 750], [280, 820]] },
     { p: [[835, 528], [835, 598]], t: "doc", anchor: "start", lx: 14, ly: 8 },
     { p: [[835, 738], [835, 808]] },

@@ -9,9 +9,9 @@
 <div id="tabs"></div>
 <main>
 <h1>Overview</h1>
-<p class="lead">The φ, θ tab is a card scene, not a bead network. Its tasks are its pairs: one <code>Pairs.Runner</code> per a→b,
-holding a, a→b and b. No task runs a node, there are no beads, and nothing runs on the pulse. The view reads each pair's part
-and draws it. Every change is saved through the scene's one <code>Package.Live</code>.</p>
+<p class="lead">The φ, θ tab is a card scene, not a bead network. Its tasks are its nodes and its pairs: one <code>Places.Runner</code> per node,
+holding its polar and ref, and one <code>Pairs.Runner</code> per a→b, holding the a→b counts. There are no beads, and nothing runs on
+the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow between its two nodes. Every change is saved through the scene's one <code>Package.Live</code>.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>The layers, top to bottom</h2>
@@ -20,25 +20,25 @@ and draws it. Every change is saved through the scene's one <code>Package.Live</
 <code>reload()</code> cancels the scene's tasks and loads it again.</li>
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>.</li>
-<li><b>Network, as tasks.</b> There is one <code>Pairs.Runner</code> task per pair. <code>Builder.Model</code> keeps each pair's
-inbox and sends a card's edit straight to the pair it names. The pairs share no memory. When a pair moves b, it sends
-<code>.moveCopy(b₁)</code> to the pairs that start at b, which take it as their copy of a and send nothing on: a press moves one node.</li>
-<li><b>Drawing.</b> Each pair publishes a <code>Pairs.Part</code> on its own stream: its two nodes and its arrow.
-<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest part from each.
+<li><b>Network, as tasks.</b> There is one <code>Places.Runner</code> task per node and one <code>Pairs.Runner</code> task per
+pair. <code>Builder.Model</code> keeps their inboxes and sends a card's edit straight to the task it names: counts to a pair, a ref
+to a node. A press reads node a and writes node b through their inboxes; pairs into one node take turns, and the last write shows.</li>
+<li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
+<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
-<code>SceneView</code> hands the parts to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
-<li><b>Saving</b> (the right column). Pairs send <code>Package.Edit</code>s to <code>Package.Live</code>, which applies them to its one
+<code>SceneView</code> hands the nodes and the arrows between them to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
+<li><b>Saving</b> (the right column). Nodes and pairs send <code>Package.Edit</code>s to <code>Package.Live</code>, which applies them to its one
 <code>Doc</code>. The <code>Saver</code> then writes the changed files into the <code>.scene</code> folder in the background.</li>
 </ol>
 <h2>What differs from the ring scene</h2>
 <table>
 <tr><th></th><th>Ring (network scene)</th><th>φ, θ (card scene)</th></tr>
 <tr><td>Loader</td><td><code>Startup.loadNetwork</code></td><td><code>Startup.load</code></td></tr>
-<tr><td>Tasks</td><td>three per node: kind, animation, geometry</td><td>one per pair: <code>Pairs.Runner</code></td></tr>
-<tr><td>Who places a node</td><td>its own geometry task</td><td>a pair into it, which holds it as b</td></tr>
+<tr><td>Tasks</td><td>three per node: kind, animation, geometry</td><td>one per node: <code>Places.Runner</code>; one per pair: <code>Pairs.Runner</code></td></tr>
+<tr><td>Who places a node</td><td>its own geometry task</td><td>its own task, written by the pairs into it, in turn</td></tr>
 <tr><td>Beads</td><td>yes, stepped by the source's animation task</td><td>none</td></tr>
 <tr><td>Pulse</td><td>paces the kind and animation tasks</td><td>reaches only <code>Builder.Model</code>, for play</td></tr>
-<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code></td>each pair's newest <code>Pairs.Part</code>, kept in <code>Builder.Model</code></td></tr>
+<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code><td>each node's newest <code>Places.Place</code>, kept in <code>Builder.Model</code></td></tr>
 <tr><td>Chrome</td><td><code>RingCards</code></td><td><code>CornerCards</code></td></tr>
 </table>
 </main>
@@ -51,12 +51,12 @@ diagram("d", {
     cc: [0, 178, 520, 108, "CornerCards", "toolbar · step tree · open step", "view"],
     src: [640, 178, 380, 108, "clock.Source", "CADisplayLink", "clock"],
     bm: [0, 356, 520, 108, "Builder.Model", "@Observable · main actor", "view"],
-    nodes: [0, 534, 520, 140, "Pairs.Runner × pairs", "one task per a→b\nholds a, a→b, b", "task"],
+    nodes: [0, 534, 520, 140, "Places × nodes, Pairs × pairs", "a node holds its polar, ref\na pair holds a→b", "task"],
     live: [640, 534, 380, 108, "Package.Live", "the one Doc · main actor", "view"],
-    pairs: [0, 744, 520, 140, "AsyncStream × pairs", "each pair's own stream\nof Pairs.Part", "state"],
+    pairs: [0, 744, 520, 140, "AsyncStream × nodes", "each node's own stream\nof Places.Place", "state"],
     saver: [640, 712, 380, 108, "Saver", "detached task", "task"],
     disk: [640, 890, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
-    drawn: [0, 954, 520, 108, "Builder.Model.parts", "the newest part from each pair", "state"],
+    drawn: [0, 954, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
     sv: [0, 1132, 520, 108, "SceneView", "RealityView stage · main actor", "view"],
     ent: [0, 1310, 520, 108, "SceneEntities", "rebuilt when the version moves", "view"],
   },
@@ -64,7 +64,7 @@ diagram("d", {
     { p: [[260, 108], [260, 178]], t: "Startup.load,\nthen SceneView", anchor: "start", lx: 14, ly: -6 },
     { p: [[260, 286], [260, 356]] },
     { p: [[720, 286], [720, 385], [520, 385]], t: "pulse", at: 1, ly: -10 },
-    { p: [[260, 464], [260, 534]], t: "Pairs.Msg: amount ·\nsetRef · setS · read · place ·\ncopyTo · moveCopy", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 464], [260, 534]], t: "Pairs.Msg: amount · setS ·\napply · read · Places.Msg:\nsetRef · setS", anchor: "start", lx: 14, ly: -6 },
     { p: [[520, 436], [680, 436], [680, 534]], t: "live.edit: steps,\namounts, Δt, s", at: 1, anchor: "start", lx: 14, ly: -2 },
     { p: [[520, 604], [640, 604]], t: ".pair\n.at\n.ref", ly: -62 },
     { p: [[260, 674], [260, 744]], t: "publish", anchor: "start", lx: 14, ly: 8 },

@@ -23,11 +23,6 @@ extension Builder.Model {
     func quietStop(_ name: String) {
         let h = pairs[name]
         pairs[name] = nil
-        if let h {
-            starting[h.from]?[name] = nil
-            ending[h.to]?[name] = nil
-        }
-        parts[name] = nil
         holders[name] = nil
         pairEdits[name] = nil
         h?.stop()
@@ -52,15 +47,12 @@ extension Builder.Model {
     }
 
     func runPair(_ l: Link.Link, at: [Int]) {
-        guard let ap = polars[l.from], let bp = polars[l.to] else {
+        guard let a = scene.places[l.from], let b = scene.places[l.to] else {
             return
         }
-        let s = Link.shownS(self.s)
-        var r = ref(l.from)
-        r.rescale(s)
         let edits = scene.live.begin(top: scene.top, at: at)
-        let p = Pairs.Pair(frame: scene.seed.frame, link: Link.normalized(l, s), a: Pairs.A(id: l.from, polar: ap, ref: r), b: Pairs.B(id: l.to, polar: bp))
-        let (h, t) = Pairs.start(p, edits: edits, sceneCenter: scene.sceneCenter)
+        let p = Pairs.Pair(frame: scene.seed.frame, link: Link.normalized(l, Link.shownS(self.s)), a: a, b: b)
+        let (h, t) = Pairs.start(p, edits: edits)
         scene.running.tasks.append(t)
         holders[l.name] = at
         pairEdits[l.name] = edits
