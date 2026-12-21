@@ -96,7 +96,9 @@ extension Package {
     static func apply(_ nodes: inout [String: Node], _ e: Edit) {
         switch e {
         case .pair(let l):
-            nodes[l.to]?.links[l.from] = l.file
+            var f = l.file
+            f.place = f.place ?? nodes[l.to]?.links[l.from]?.place
+            nodes[l.to]?.links[l.from] = f
         case .unpair(let from, let to):
             nodes[to]?.links[from] = nil
             if nodes[to]?.file.selected == from {

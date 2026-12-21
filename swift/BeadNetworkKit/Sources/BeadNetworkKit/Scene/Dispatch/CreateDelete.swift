@@ -66,10 +66,13 @@ enum Dispatch {
     @MainActor
     static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
+        let n = (up.place ?? 1) + 1
         live.edit { d in
             d.editNodes(at: at) { nodes in
                 nodes[l.to]?.links[l.from]?.chainedFrom = up.from
+                nodes[l.to]?.links[l.from]?.place = n
             }
+            d.renumber(after: l.from, l.to, place: n, world: at)
         }
         return nil
     }

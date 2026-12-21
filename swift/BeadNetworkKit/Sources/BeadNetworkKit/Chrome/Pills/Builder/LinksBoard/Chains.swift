@@ -43,7 +43,7 @@ extension Builder.Model {
         let s = Link.shownS(self.s)
         let at = newNode.at
         func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
-        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), chainedFrom: l.from)
+        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), chainedFrom: l.from, place: l.place.map { $0 + 1 })
     }
 
     public func chain(from l: Link.Link) {

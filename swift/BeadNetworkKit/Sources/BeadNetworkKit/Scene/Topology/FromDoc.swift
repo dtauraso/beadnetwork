@@ -56,7 +56,7 @@ extension Topology {
             let ref = f.ref.map { Links.Ref(phi: $0.phi, theta: $0.theta, s: $0.s) } ?? Links.Ref()
             spec.nodes.append(Node(id: id, type: f.kind, at: at, ref: ref))
             for (from, l) in nodes[id]!.links.sorted(by: { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }) {
-                let link = Link.Link(from: from, to: id, delta: Link.Sum(phi: l.phi, theta: l.theta, r: l.r, s: l.s), chainedFrom: l.chainedFrom)
+                let link = Link.Link(from: from, to: id, delta: Link.Sum(phi: l.phi, theta: l.theta, r: l.r, s: l.s), chainedFrom: l.chainedFrom, place: l.place)
                 spec.links.append(link)
                 if f.selected == from {
                     spec.selected[id] = link.name

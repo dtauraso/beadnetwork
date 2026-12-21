@@ -28,40 +28,20 @@ extension Builder.Model {
     func levelPairs(_ level: [Int]? = nil) -> Builder.LevelPairs {
         let top = full(level ?? steps.level)
         let holders = (steps.base.count...top.count).map { Array(top.prefix($0)) } + below(top)
-        var ups: [String: Set<String>] = [:]
-        var starts: Set<String> = []
         var byName: [String: Link.Link] = [:]
+        var out = Builder.LevelPairs()
         for at in holders {
             for (to, n) in doc.nodes(at: at) {
                 for (from, f) in n.links {
-                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), chainedFrom: f.chainedFrom)
+                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), chainedFrom: f.chainedFrom, place: f.place)
                     byName[l.name] = byName[l.name] ?? l
-                    if let u = l.upstream {
-                        ups[l.name, default: []].insert(u)
-                    } else {
-                        starts.insert(l.name)
+                    if let k = l.place {
+                        out.places[l.name, default: []].insert(k)
                     }
                 }
             }
         }
-        func places(_ name: String, _ seen: Set<String>) -> Set<Int> {
-            var out: Set<Int> = []
-            if starts.contains(name) {
-                out.insert(1)
-            }
-            for u in ups[name] ?? [] where !seen.contains(u) {
-                if byName[u] == nil {
-                    out.insert(1)
-                } else {
-                    out.formUnion(places(u, seen.union([u])).map { $0 + 1 })
-                }
-            }
-            return out
-        }
-        var out = Builder.LevelPairs(links: Pairs.sortLinks(Array(byName.values)))
-        for name in byName.keys {
-            out.places[name] = places(name, [name])
-        }
+        out.links = Pairs.sortLinks(Array(byName.values))
         return out
     }
 

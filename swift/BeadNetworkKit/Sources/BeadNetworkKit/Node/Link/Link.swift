@@ -53,18 +53,20 @@ extension Link {
         public var to: String
         public var delta: Sum
         public var chainedFrom: String?
+        public var place: Int?
 
-        public init(from: String, to: String, delta: Sum, chainedFrom: String? = nil) {
+        public init(from: String, to: String, delta: Sum, chainedFrom: String? = nil, place: Int? = nil) {
             self.from = from
             self.to = to
             self.delta = delta
             self.chainedFrom = chainedFrom
+            self.place = place ?? (chainedFrom == nil ? 1 : nil)
         }
 
         public var upstream: String? { chainedFrom.map { $0 + "→" + from } }
 
         public var file: Package.InFile {
-            Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s, chainedFrom: chainedFrom)
+            Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s, chainedFrom: chainedFrom, place: place)
         }
 
         public init(from: String, to: String) {

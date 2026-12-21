@@ -4,6 +4,9 @@ extension Builder.Model {
     func stepPath(_ step: Int) -> [Int] { steps.level + [step] }
 
     public func readAmounts() {
+        if doc.placesMissing {
+            scene.live.edit { $0.fillPlaces() }
+        }
         amts = [:]
         let base = steps.base
         leaves = StepStore.leaves(doc, base).map { Array($0.dropFirst(base.count)) }

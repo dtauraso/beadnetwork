@@ -75,6 +75,7 @@ public enum Package {
         public var r = 0
         public var s = 0
         public var chainedFrom: String?
+        public var place: Int?
     }
 
     public struct StepFile: Codable, Sendable, Hashable {
