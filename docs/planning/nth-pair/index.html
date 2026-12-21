@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>The nth step controls the nth pair</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="nth.css?v=3">
+<link rel="stylesheet" href="nth.css?v=4">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -117,6 +117,34 @@ each row carries its colour. Reads at a glance with a few steps; past about six 
 <div class="row" id="vF"></div>
 </section>
 
+<section data-tab="G · C+F" data-row="combo">
+<h2>G · C + F: a coloured line</h2>
+<p class="lede">No graph and one line a step: the swatch stands where the chevron would, and the pairs trail the name
+in the step's colour. The smallest list; long lines are cut as in C.</p>
+<div class="row" id="cG"></div>
+</section>
+
+<section data-tab="H · E+F" data-row="combo">
+<h2>H · E + F: one graph, the open step full</h2>
+<p class="lede">One graph shows every step's pairs faint in its colour and the open step's full, so both the whole
+plan and the open step read off it. Rows are one line: swatch, name, count.</p>
+<div class="row" id="cH"></div>
+</section>
+
+<section data-tab="I · D+F" data-row="combo">
+<h2>I · D + F: the ladder folded into dots</h2>
+<p class="lede">The ladder's columns become a dot per chain at the row's end, filled in the step's colour where that
+step has the chain's pair. One line a step, the same width for any number of steps, and the diagonal still shows.</p>
+<div class="row" id="cI"></div>
+</section>
+
+<section data-tab="J · E+I" data-row="combo">
+<h2>J · E + I: the graph says where, the dots say which</h2>
+<p class="lede">H's graph over I's rows. The open step lights on the graph and the dots carry every step at once,
+with no line spent on names of pairs. The most shown per row of space.</p>
+<div class="row" id="cJ"></div>
+</section>
+
 <section data-tab="Code">
 <h2>What changes in the code</h2>
 <p class="lede">The chrome and the Builder model. No task, inbox or <code>Package</code> format changes.</p>
@@ -135,15 +163,18 @@ as the chosen variation does.</td></tr>
 </table>
 </section>
 
-<script src="mock.js?v=3"></script>
+<script src="mock.js?v=4"></script>
 <script src="vary.js?v=3"></script>
+<script src="combo.js?v=1"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");
 const link = (s) => `<a href="#${encodeURIComponent(s.dataset.tab)}">${s.dataset.tab}</a>`;
-const vary = (s) => s.dataset.tab.includes("·");
-nav.innerHTML = `<div class="trow"><span class="tcap">the proposal</span>${secs.filter((s) => !vary(s)).map(link).join("")}</div>
-  <div class="trow"><span class="tcap">how a row shows its pairs</span>${secs.filter(vary).map(link).join("")}</div>`;
+const vary = (s) => s.dataset.tab.includes("·") && !s.dataset.row;
+const combo = (s) => s.dataset.row === "combo";
+nav.innerHTML = `<div class="trow"><span class="tcap">the proposal</span>${secs.filter((s) => !vary(s) && !combo(s)).map(link).join("")}</div>
+  <div class="trow"><span class="tcap">how a row shows its pairs</span>${secs.filter(vary).map(link).join("")}</div>
+  <div class="trow"><span class="tcap">combined, one line a step</span>${secs.filter(combo).map(link).join("")}</div>`;
 function show() {
   const want = decodeURIComponent(location.hash.slice(1)) || secs[0].dataset.tab;
   secs.forEach((s) => (s.hidden = s.dataset.tab !== want));

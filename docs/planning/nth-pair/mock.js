@@ -15,15 +15,15 @@ const put = (id, html) => (document.getElementById(id).innerHTML = html);
 const state = (cap, inner, cls = "") => `<div class="state ${cls}"><p class="cap">${cap}</p>${inner}</div>`;
 
 let G = 0;
-function graph(colour) {
+function graph(colour, faint = () => null) {
   const g = ++G;
   const marks = [...COL, GREY].map((c, i) => `<marker id="g${g}m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5"
     markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join("");
   const arrows = PAIRS.map((p) => {
-    const c = colour(p), [a, b] = ends(p).map((n) => AT[n]);
-    const dx = b[0] - a[0], dy = b[1] - a[1], k = 15 / Math.hypot(dx, dy), i = c ? COL.indexOf(c) : 4;
+    const c = colour(p), f = !c && faint(p), [a, b] = ends(p).map((n) => AT[n]);
+    const dx = b[0] - a[0], dy = b[1] - a[1], k = 15 / Math.hypot(dx, dy), i = c ? COL.indexOf(c) : f ? COL.indexOf(f) : 4;
     return `<line x1="${a[0] + dx * k}" y1="${a[1] + dy * k}" x2="${b[0] - dx * k}" y2="${b[1] - dy * k}"
-      stroke="${c || GREY}" stroke-width="${c ? 3 : 1.4}" marker-end="url(#g${g}m${i})"/>`;
+      stroke="${c || f || GREY}" stroke-opacity="${f ? 0.35 : 1}" stroke-width="${c ? 3 : 1.4}" marker-end="url(#g${g}m${i})"/>`;
   }).join("");
   const lit = new Set(PAIRS.filter(colour).flatMap(ends));
   const nodes = Object.entries(AT).map(([n, [x, y]]) => `<circle cx="${x}" cy="${y}" r="12" fill="#fff"
@@ -43,9 +43,9 @@ function list(rowFor, open = 2, rows = STEPS) {
     <div class="group">${rows.map(rowFor).join("")}</div></div>`;
 }
 const indent = (s) => `style="padding-left:${8 + (s.d || 0) * 24}px"`;
-const srow = (s, { lit = s.n === 2 && !s.d, inline = "", below = "", chev = s.kids ? "⌄" : "" } = {}) =>
+const srow = (s, { lit = s.n === 2 && !s.d, inline = "", below = "", chev = s.kids ? "⌄" : "", tail = "" } = {}) =>
   `<div class="srow ${lit ? "lit" : ""}" ${indent(s)}><span class="chev">${chev}</span><span class="lbl">${label(s)}</span>
-  ${s.kids ? `<span class="note sm">${s.kids}</span>` : ""}${inline}<span class="sp"></span>
+  ${s.kids ? `<span class="note sm">${s.kids}</span>` : ""}${inline}<span class="sp"></span>${tail}
   <span class="ic">☷</span><span class="ic">⋯</span></div>${below.replace('class="under"', `class="under" style="padding-left:${32 + (s.d || 0) * 24}px"`)}`;
 const pairsAt = (s) => (s.kids ? [] : pairsOf(s.n));
 const parentNote = (s) => `<span class="note">holds no pair: its ${s.kids} inner steps do</span>`;
