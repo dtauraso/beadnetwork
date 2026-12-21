@@ -35,18 +35,37 @@ const onlyStep = (n) => (p) => (stepOf(p) === n ? COL[n - 1] : null);
 const chip = (p, c) => `<span class="pc" style="border-color:${c}"><i style="background:${c}"></i>${p.replace("→", " → ")}</span>`;
 const none = (n) => `<span class="note">no pair: no chain has a pair ${n}</span>`;
 
-function list(rowFor, title = "Steps") {
-  return `<div class="card"><b class="ttl">${title}</b><div class="find">⌕ find a step…</div>
-    <div class="crumb">showing scene · the top level, 4 steps</div><div class="group">${STEPS.map(rowFor).join("")}</div></div>`;
+function list(rowFor, open = 2) {
+  return `<div class="card"><b class="ttl">Steps</b><div class="find">⌕ find a step…</div>
+    <div class="crumb2"><span>showing step ${open}</span><span class="pill">▶ play</span></div>
+    <div class="group">${STEPS.map(rowFor).join("")}</div></div>`;
 }
-const srow = (s, { lit = false, inline = "", below = "", chev = "" } = {}) =>
+const srow = (s, { lit = s.n === 2, inline = "", below = "", chev = "" } = {}) =>
   `<div class="srow ${lit ? "lit" : ""}"><span class="chev">${chev}</span><span class="lbl">${label(s)}</span>${inline}<span class="sp"></span>
   <span class="ic">☷</span><span class="ic">⋯</span></div>${below}`;
 
-put("today", state("the step list today: a row names its step and nothing else", list((s) => srow(s))) +
-  state("each step's card presses every pair", `<div class="card"><b class="ttl">Open step · step 2</b>
-    <div class="group">${PAIRS.map((p) => `<div class="cell">${chip(p, GREY)}<span class="note" style="margin-left:auto">this step turns it</span></div>`).join("")}</div></div>`) +
-  state("the graph", graph(() => null)));
+const stp = (v) => `<span class="stp"><i>−</i><em>${v}</em><i>+</i></span>`;
+const ocard = (seg, inner) => `<div class="card"><div class="head"><b>Open step</b><span class="pill">Frame</span></div>
+  <div class="seg"><span class="on">Links</span><span>Network</span><span>New</span></div>${graph(() => null)}
+  <div class="seg">${["chains", "step"].map((x) => `<span class="${x === seg ? "on" : ""}">${x}</span>`).join("")}</div>${inner}</div>`;
+const stepCard = `<div class="group"><div class="cell step"><b style="color:#1c1c1e">step 2</b><span>press all ${PAIRS.length} links</span></div>
+  <div class="cell">Repeat ${stp("×1")}</div>${["φ", "θ", "r"].map((a) => `<div class="cell">${a} ${stp(a + "·")}</div>`).join("")}</div>`;
+const prow = (p, sum, nums) => `<div class="cell"><span class="dot"></span><span class="name">${p.replace("→", " → ")}</span>
+  <span class="note">${sum}</span><span class="dial"></span><span class="num">${nums}</span></div>`;
+const turn = (d) => `<div class="turn"><div class="cap"><span></span><span>this step turns</span><span>one press</span></div>
+  ${["φ", "θ", "r"].map((a, i) => `<div class="cell"><b style="width:20px">${a}</b>${stp(d[i])}${stp("1")}</div>`).join("")}</div>`;
+const chainCard = `<div class="pick"><span class="pill">1→2→3→5 ⌄</span><span class="note">3 items</span></div>
+  <div class="hd"><span>LINKS</span><span>φ θ r</span></div><div class="group"><div class="chain">chain 1 → 2 → 3 → 5</div>
+  ${prow("1→2", "+1r", "0 0 3")}${prow("2→3", "+1r", "0 0 4")}${turn(["0", "0", "+1"])}${prow("3→5", "+1r", "0 0 2")}
+  <div class="cell"><span class="tail name" style="font-size:16px">＋ from 5</span></div></div>`;
+const HOLDS = { 1: { "1→2": "+2φ", "2→3": "+2φ", "6→7": "+1θ" }, 2: Object.fromEntries(PAIRS.map((p) => [p, "+1r"])),
+  3: { "3→5": "+3θ", "7→8": "+3θ" }, 4: {} };
+const holds = `<table class="ladder"><tr><th></th>${PAIRS.map((p) => `<th>${p}</th>`).join("")}</tr>
+  ${STEPS.map((s) => `<tr><th>${label(s)}</th>${PAIRS.map((p) => `<td>${HOLDS[s.n][p] || "<span class=\"note\">—</span>"}</td>`).join("")}</tr>`).join("")}</table>`;
+put("today", state("the step list: a row is a step's number and name, and says nothing about pairs", list((s) => srow(s))) +
+  state("Open step → Links → step: φ, θ, r press every link of the scene", ocard("step", stepCard)) +
+  state("Open step → Links → chains: 2→3 tapped open shows what step 2 turns it by", ocard("chains", chainCard)));
+put("holds", state("what each step holds: any step, any pair; — moves nothing", `<div class="card">${holds}</div>`, "wide3"));
 
 const ladder = `<table class="ladder"><tr><th></th>${CHAINS.map((c) => `<th>chain ${chainName(c)}</th>`).join("")}</tr>
   ${STEPS.map((s) => `<tr><th style="color:${COL[s.n - 1]}">${label(s)}</th>${CHAINS.map((c) => `<td>${c[s.n - 1] ? chip(c[s.n - 1], COL[s.n - 1]) : "<span class=\"note\">—</span>"}</td>`).join("")}</tr>`).join("")}</table>`;

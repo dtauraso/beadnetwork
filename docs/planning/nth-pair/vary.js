@@ -2,8 +2,8 @@ const chipsOf = (s) => pairsOf(s.n).map((p) => chip(p, COL[s.n - 1])).join("") |
 
 put("vA", state("A · every step, its pairs under its name", list((s) =>
   srow(s, { below: `<div class="under">${chipsOf(s)}</div>` }))) +
-  state("A · with step 2 open", list((s) =>
-  srow(s, { lit: s.n === 2, below: `<div class="under">${chipsOf(s)}</div>` }))));
+  state("A · with step 3 open", list((s) =>
+  srow(s, { lit: s.n === 3, below: `<div class="under">${chipsOf(s)}</div>` }), 3)));
 
 const count = (s) => `<span class="note sm">${pairsOf(s.n).length} pair${pairsOf(s.n).length === 1 ? "" : "s"}</span>`;
 const sub = (s) => pairsOf(s.n).map((p) => `<div class="srow in"><span class="chev"></span>${chip(p, COL[s.n - 1])}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>The nth step controls the nth pair</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="nth.css?v=1">
+<link rel="stylesheet" href="nth.css?v=3">
 <script>
 addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
   `<p style="color:#ff3b30;font-weight:600">The mockups failed to draw: ${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})</p>`));
@@ -12,8 +12,9 @@ addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
 </head>
 <body>
 <h1>The nth step in a level controls the nth pair of every chain</h1>
-<p class="lede">Today every step holds an amount for every pair: open any step, and its card and its presses turn
-all of them. Nothing ties a step to a place in a chain, and the step list says nothing about what a step turns.</p>
+<p class="lede">Today any step can turn any pair: open a step, and its card presses every link of the scene, and
+every pair's turn card sets what that step turns it by. Nothing ties a step to a place in a chain, and the step list
+says nothing about what a step turns.</p>
 <p class="lede">The proposal: in a level, step <b>n</b> controls pair <b>n</b> of every chain, and only those
 pairs. Step 1 turns the first pair of each chain, step 2 the second, and so on. Playing a level runs its steps in
 order, so the turning goes down every chain together, one pair at a time. The step list shows, for each step, the pairs
@@ -24,8 +25,22 @@ four steps, the third named <i>lift</i>.</p>
 <nav class="tabs" id="tabs"></nav>
 
 <section data-tab="Today">
-<h2>Today · a step turns every pair</h2>
+<h2>Today · any step turns any pair</h2>
+<ul class="lede">
+<li><b>The step list</b> draws a row per step of the level: a chevron when it holds inner steps, its number and name, how
+many inner steps, the order button and the ⋯ menu. The open step's row is lit, and the line above the rows says
+<i>showing step 2</i> beside <b>▶ play</b>. Nothing on a row says which pairs the step turns.</li>
+<li><b>Open step → Links → step</b> is the step card: <i>press all 6 links</i>, Repeat, and a φ, θ, r stepper that
+presses every link of the scene by its one-press amount, for the open step.</li>
+<li><b>Open step → Links → chains</b>: tapping a pair opens its turn card. <i>this step turns</i> is what the open step
+turns that pair by; <i>one press</i> is how much each press moves it.</li>
+<li><b>What a step holds</b> is an amount for each pair that was turned while it was open, and nothing for the others.
+Any step can hold any pair, so two steps can both turn 1→2.</li>
+<li><b>▶ play</b> runs the level's steps in order. Each step presses every pair it holds an amount for until the amount
+is used up, times Repeat; a pair it holds nothing for doesn't move.</li>
+</ul>
 <div class="row" id="today"></div>
+<div class="row" id="holds" style="margin-top:20px"></div>
 </section>
 
 <section data-tab="Rule">
@@ -120,16 +135,19 @@ as the chosen variation does.</td></tr>
 </table>
 </section>
 
-<script src="mock.js?v=1"></script>
-<script src="vary.js?v=1"></script>
+<script src="mock.js?v=2"></script>
+<script src="vary.js?v=2"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");
-nav.innerHTML = secs.map((s) => `<a href="#${encodeURIComponent(s.dataset.tab)}">${s.dataset.tab}</a>`).join("");
+const link = (s) => `<a href="#${encodeURIComponent(s.dataset.tab)}">${s.dataset.tab}</a>`;
+const vary = (s) => s.dataset.tab.includes("·");
+nav.innerHTML = `<div class="trow"><span class="tcap">the proposal</span>${secs.filter((s) => !vary(s)).map(link).join("")}</div>
+  <div class="trow"><span class="tcap">how a row shows its pairs</span>${secs.filter(vary).map(link).join("")}</div>`;
 function show() {
   const want = decodeURIComponent(location.hash.slice(1)) || secs[0].dataset.tab;
   secs.forEach((s) => (s.hidden = s.dataset.tab !== want));
-  [...nav.children].forEach((a, i) => a.classList.toggle("on", secs[i].dataset.tab === want));
+  nav.querySelectorAll("a").forEach((a) => a.classList.toggle("on", decodeURIComponent(a.hash.slice(1)) === want));
 }
 addEventListener("hashchange", show);
 show();
