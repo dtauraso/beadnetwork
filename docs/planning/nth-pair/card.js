@@ -1,7 +1,7 @@
 const S2 = STEPS[1];
 const P2 = pairsOf(2);
 const TURNS = { "1→2": "+2φ", "2→4": "+1θ", "6→7": "+2φ", "2→3": "+1r", "7→8": "+2θ", "3→5": "+3θ" };
-const AXES = { "+1r": ["0", "0", "+1"], "+2θ": ["0", "+2", "0"] };
+const AXES = { "+1r": ["0", "0", "+1"], "+2θ": ["0", "+2", "0"], "+1θ": ["0", "+1", "0"] };
 const OPEN = "7→8";
 
 const oc = (g, inner) => `<div class="card"><div class="head"><b>Open step</b><span class="pill">Frame</span></div>

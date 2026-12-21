@@ -19,7 +19,7 @@ says nothing about what a step turns.</p>
 pairs. Step 1 turns the first pair of each chain, step 2 the second, and so on. Playing a level runs its steps in
 order, so the turning goes down every chain together, one pair at a time. The step list shows, for each step, the pairs
 it controls; the variations below are ways of showing them.</p>
-<p class="lede">The example scene: nodes 1–8, the chains 1→2→3→5, 2→4 (a branch off 2) and 6→7→8, and a level of
+<p class="lede">The example scene: nodes 1–8, the chains 1→2→3→5, 1→2→4 (branching at 2) and 6→7→8, and a level of
 four steps, the third named <i>lift</i>.</p>
 
 <nav class="tabs" id="tabs"></nav>
@@ -48,8 +48,9 @@ is used up, times Repeat; a pair it holds nothing for doesn't move.</li>
 <ul class="lede">
 <li><b>A level</b> is the steps the step list draws side by side under one parent, or at the top. A step's
 <b>n</b> is its number in that level: step 3 is 3, inner step 3/2 is 2.</li>
-<li><b>Pair n of a chain</b> counts the chains as the Links tab lists them. A branch is a chain of its own, so 2→4 is
-pair 1 of chain 2→4, and step 1 controls it with 1→2 and 6→7.</li>
+<li><b>Pair n of a chain</b> is the nth pair along it from where it starts. A branch carries on the chain it leaves:
+1→2→3→5 and 1→2→4 share 1→2, so 2→4 is pair 2, and step 2 turns it with 2→3 and 7→8. A step never turns two pairs
+of one chain.</li>
 <li><b>Only those pairs.</b> Step n's card and its presses turn its pairs and no others. On the Links tab, a pair the
 open step does not control shows which step does (<i>turned by step 1</i>) in place of its turn card, and tapping
 that opens step 1.</li>
@@ -156,7 +157,7 @@ colour. The open step lights on the graph and its row; the ladder names every st
 <p class="lede">The chrome and the Builder model. No task, inbox or <code>Package</code> format changes.</p>
 <table class="grid">
 <tr><th>File</th><th>Change</th></tr>
-<tr><td><code>LinksBoard/Chains.swift</code></td><td>A pair's place in its chain, and the pairs at place n.</td></tr>
+<tr><td><code>LinksBoard/Chains.swift</code></td><td>A pair's place: its count from where its chain starts, a branch carrying on the chain it leaves (the Links tab's <code>chains()</code> splits a branch off; this count does not); and the pairs at place n.</td></tr>
 <tr><td><code>StepAmounts.swift</code></td><td><code>amountOf</code> gives no amount for a pair the step doesn't
 control, so it can't be turned there.</td></tr>
 <tr><td><code>AmountEdits.swift</code></td><td>Refuses a turn of a pair the step doesn't control, naming the step that
@@ -169,10 +170,10 @@ as the chosen variation does.</td></tr>
 </table>
 </section>
 
-<script src="mock.js?v=4"></script>
-<script src="vary.js?v=3"></script>
-<script src="combo.js?v=3"></script>
-<script src="card.js?v=6"></script>
+<script src="mock.js?v=5"></script>
+<script src="vary.js?v=4"></script>
+<script src="combo.js?v=4"></script>
+<script src="card.js?v=7"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");

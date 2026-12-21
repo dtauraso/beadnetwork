@@ -1,11 +1,11 @@
 const AT = { 1: [34, 46], 2: [130, 86], 3: [226, 50], 5: [318, 96], 4: [196, 156], 6: [34, 226], 7: [160, 226], 8: [290, 226] };
-const CHAINS = [["1→2", "2→3", "3→5"], ["2→4"], ["6→7", "7→8"]];
-const PAIRS = CHAINS.flat();
+const CHAINS = [["1→2", "2→3", "3→5"], ["1→2", "2→4"], ["6→7", "7→8"]];
+const PAIRS = [...new Set(CHAINS.flat())];
 const STEPS = [{ n: 1, name: "" }, { n: 2, name: "" }, { n: 3, name: "lift" }, { n: 4, name: "" }];
 const COL = ["#007aff", "#e08a1e", "#34c759", "#af52de"];
 const GREY = "#8e8e93";
 const ends = (p) => p.split("→");
-const pairsOf = (n) => CHAINS.map((c) => c[n - 1]).filter(Boolean);
+const pairsOf = (n) => [...new Set(CHAINS.map((c) => c[n - 1]).filter(Boolean))];
 const stepOf = (p) => CHAINS.find((c) => c.includes(p)).indexOf(p) + 1;
 const chainName = (c) => [ends(c[0])[0], ...c.map((p) => ends(p)[1])].join("→");
 const label = (s) => `step ${s.n}${s.name ? " · " + s.name : ""}`;
