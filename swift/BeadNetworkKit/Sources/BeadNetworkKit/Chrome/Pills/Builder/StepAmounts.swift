@@ -35,12 +35,25 @@ extension Builder.Model {
     }
 
     func setAmount(_ p: [Int], _ e: StepStore.Edge, _ a: Builder.Amount) {
-        amts[StepStore.pathKey(p), default: [:]][e] = a
+        setAmounts(p, [(e, a)])
+    }
+
+    func setAmounts(_ p: [Int], _ all: [(StepStore.Edge, Builder.Amount)]) {
+        let key = StepStore.pathKey(p)
+        for (e, a) in all {
+            amts[key, default: [:]][e] = a
+        }
         if !leaves.contains(p) {
             leaves.append(p)
             leaves.sort { $0.lexicographicallyPrecedes($1) }
         }
-        scene.live.edit { $0.edit(full(p)) { $0.amounts[StepStore.name(e)] = StepStore.file(e, a) } }
+        scene.live.edit { d in
+            d.edit(full(p)) { s in
+                for (e, a) in all {
+                    s.amounts[StepStore.name(e)] = StepStore.file(e, a)
+                }
+            }
+        }
     }
 
     public func removeEdges(_ drop: (StepStore.Edge) -> Bool) {

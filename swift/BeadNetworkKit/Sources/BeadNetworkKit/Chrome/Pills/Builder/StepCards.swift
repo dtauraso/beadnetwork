@@ -60,9 +60,25 @@ extension Builder.Model {
             editHead(step) { $0.lockAll[k] = sign }
         }
         steps.shown = step
+        steps.closed = false
+        var set: [(StepStore.Edge, Builder.Amount)] = []
+        var sends: [(String, Axis.Ints)] = []
         for l in pairsAt(step) {
-            press(l, k, sign)
+            guard var a = amountOf(step, l) else { continue }
+            a.step(k, sign)
+            set.append((StepStore.Edge(from: l.from, to: l.to), a))
+            let n = sign * a.inc[k]
+            if n != 0 {
+                var d = Axis.Ints()
+                d[k] = n
+                sends.append((l.name, d))
+            }
         }
+        setAmounts(stepPath(step), set)
+        for (name, d) in sends {
+            pairs[name]?.send(.amount(d))
+        }
+        requestRefresh()
     }
 
     public func scaleBy(_ step: Int, _ sign: Int) {
