@@ -43,9 +43,9 @@ function list(rowFor, open = 2, rows = STEPS) {
     <div class="group">${rows.map(rowFor).join("")}</div></div>`;
 }
 const indent = (s) => `style="padding-left:${8 + (s.d || 0) * 24}px"`;
-const srow = (s, { lit = s.n === 2 && !s.d, inline = "", below = "", chev = s.kids ? "⌄" : "", tail = "" } = {}) =>
+const srow = (s, { lit = s.n === 2 && !s.d, inline = "", below = "", chev = s.kids ? "⌄" : "" } = {}) =>
   `<div class="srow ${lit ? "lit" : ""}" ${indent(s)}><span class="chev">${chev}</span><span class="lbl">${label(s)}</span>
-  ${s.kids ? `<span class="note sm">${s.kids}</span>` : ""}${inline}<span class="sp"></span>${tail}
+  ${s.kids ? `<span class="note sm">${s.kids}</span>` : ""}${inline}<span class="sp"></span>
   <span class="ic">☷</span><span class="ic">⋯</span></div>${below.replace('class="under"', `class="under" style="padding-left:${32 + (s.d || 0) * 24}px"`)}`;
 const pairsAt = (s) => (s.kids ? [] : pairsOf(s.n));
 const parentNote = (s) => `<span class="note">holds no pair: its ${s.kids} inner steps do</span>`;

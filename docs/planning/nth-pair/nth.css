@@ -33,13 +33,6 @@ nav.tabs { display: flex; flex-direction: column; gap: 8px; background: none; pa
   width: fit-content; }
 .tcap { font-size: 12px; color: var(--g2); width: 150px; padding-left: 10px; }
 .trow a { padding: 6px 12px; white-space: nowrap; }
-.trail.cl b { font-weight: 600; margin-right: 8px; }
-.dots { display: inline-flex; }
-.dots i { width: 34px; display: flex; justify-content: center; font-style: normal; font-size: 10px; color: var(--g2); }
-.dots i.on, .dots i.off { width: 10px; height: 10px; border-radius: 5px; margin: 0 12px; }
-.dots i.off { border: 1.5px solid #d1d1d6; width: 7px; height: 7px; margin: 0 12.5px; }
-.srow.dh { min-height: 22px; padding-top: 4px; padding-bottom: 0; }
-.srow.dh .ic { visibility: hidden; }
 .graph { background: #fff; border-radius: 14px; padding: 6px; }
 .graph svg { display: block; width: 100%; }
 .pick { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
