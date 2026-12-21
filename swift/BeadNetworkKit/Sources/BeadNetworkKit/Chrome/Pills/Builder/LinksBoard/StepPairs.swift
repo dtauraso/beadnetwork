@@ -43,7 +43,7 @@ extension Builder.Model {
         for (name, w) in want where pairs[name] == nil {
             runPair(w.link, at: w.at)
         }
-        Task { await refresh() }
+        requestRefresh()
     }
 
     func runPair(_ l: Link.Link, at: [Int]) {

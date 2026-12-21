@@ -3,7 +3,7 @@ import SwiftUI
 extension Builder.Model {
     public func connect(_ from: String, _ to: String) {
         startPair(from, to)
-        Task { await refresh() }
+        requestRefresh()
     }
 
     public func unlink(_ from: String, _ to: String) {
@@ -12,7 +12,7 @@ extension Builder.Model {
             open.remove(l.name)
         }
         stopPair(from, to)
-        Task { await refresh() }
+        requestRefresh()
     }
 
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {

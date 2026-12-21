@@ -21,7 +21,7 @@ extension Builder.Model {
 
     public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
         pairs[l.name]?.send(.amount(d))
-        Task { await refresh() }
+        requestRefresh()
     }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
@@ -35,7 +35,7 @@ extension Builder.Model {
         for id in nodes {
             scene.places[id]?.send(.setS(v, refEdits(id)))
         }
-        Task { await refresh() }
+        requestRefresh()
     }
 
     func startPair(_ from: String, _ to: String) {
@@ -58,7 +58,7 @@ extension Builder.Model {
         pairEdits[l.name] = scene.edits
         listen(h)
         scene.edits.send(.pair(l))
-        Task { await refresh() }
+        requestRefresh()
     }
 
     func stopPair(_ from: String, _ to: String) {
@@ -69,7 +69,22 @@ extension Builder.Model {
         let edits = pairEdits[name] ?? scene.edits
         quietStop(name)
         edits.send(.unpair(from: from, to: to))
-        Task { await refresh() }
+        requestRefresh()
+    }
+
+    public func requestRefresh() {
+        if refreshing {
+            refreshAgain = true
+            return
+        }
+        refreshing = true
+        Task {
+            repeat {
+                refreshAgain = false
+                await refresh()
+            } while refreshAgain
+            refreshing = false
+        }
     }
 
     public func refresh() async {

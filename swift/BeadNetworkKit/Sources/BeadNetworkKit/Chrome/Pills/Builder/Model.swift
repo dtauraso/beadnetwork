@@ -50,6 +50,8 @@ public enum Builder {
         var listening = false
         var holders: [String: [Int]] = [:]
         var pairEdits: [String: Package.Edits] = [:]
+        @ObservationIgnored var refreshing = false
+        @ObservationIgnored var refreshAgain = false
 
         public init(scene: Startup.Scene) {
             self.scene = scene

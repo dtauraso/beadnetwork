@@ -40,7 +40,7 @@ extension Builder.Model {
         if !next {
             pairs[link.name]?.send(.apply)
         }
-        Task { await refresh() }
+        requestRefresh()
     }
 }
 
