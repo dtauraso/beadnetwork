@@ -40,4 +40,17 @@ nav.tabs { display: flex; flex-direction: column; gap: 8px; background: none; pa
 .turn { margin: 0 8px 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--sep); border-radius: 6px; }
 .turn .cell { min-height: 38px; border: 0; padding: 0; }
 .turn .cap { font-size: 12px; color: var(--g2); display: flex; justify-content: space-between; }
+.pp { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pp th { font-size: 11px; font-weight: 500; color: var(--g2); padding: 8px 4px 4px; width: 38px; }
+.pp th:first-child { text-align: left; padding-left: 12px; width: auto; }
+.pp td { border-top: 1px solid var(--sep); padding: 7px 4px; text-align: center; }
+.pp td:first-child { text-align: left; padding-left: 8px; }
+.pp td:first-child > * { vertical-align: middle; }
+.pp td .note.sm { display: block; margin: 0 0 2px 22px; }
+.pp .chev { display: inline-block; width: 18px; }
+.pp .z { color: #c7c7cc; }
+.pp tr.on td { background: #eaf2ff; }
+.pp tr.opened td { background: #eaf2ff; border-top: 0; padding: 0 8px 8px 26px; text-align: left; }
+.pp tr.opened .cap { font-size: 11px; color: var(--g2); margin: 0 0 2px; }
+.pp tr.opened .cell { min-height: 34px; padding: 0; border-top: 1px solid #d6e4fb; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 5px; }
