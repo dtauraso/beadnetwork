@@ -134,9 +134,9 @@ once per edit.</div></div>
 <h2 data-tab="7 · Draw a and b">Step 7 · Draw a and b</h2>
 <div class="eq">(<b>D</b><sub>a</sub>, <b>D</b><sub>b</sub>) = (<b>C</b> + <b>A</b>, <b>C</b> + <b>B</b>)</div>
 <div class="pic" data-pic="draw"><div class="cap">Every point is measured from O, and O is drawn at <b>C</b>, the
-scene's centre. The arrow is drawn between the two nodes as they are now: from <b>D</b><sub>a</sub> to
-<b>D</b><sub>b</sub>. That is <b>D</b><sub>a</sub> + <b>v</b> while b is where a→b last put it, and need not be once another
-pair has written b or a has moved.</div></div>
+scene's centre. The arrow is the link's own vector: it starts at <b>D</b><sub>a</sub> and ends at
+<b>D</b><sub>a</sub> + <b>v</b>, which is <b>D</b><sub>b</sub> while a→b was b's last writer. Once another pair writes b, or
+a moves, it no longer ends at b, until a→b is pressed again.</div></div>
 
 <h2 data-tab="b→c, the next link">The next link</h2>
 <div class="pic" data-pic="next"><div class="cap">b→c is the same seven steps started from b. <b>B</b>, where a→b
@@ -144,9 +144,9 @@ ends, is where b→c starts, and b→c leans φ from b's pole, y<sub>b</sub>. b'
 <div class="pic" data-pic="copies"><div class="cap">Each node holds its own polar and ref, once; a link holds only its
 Δφ, Δθ, r. When a→b is pressed it writes b's polar, b₀ to b₁, through b's inbox. b→c is not told and holds nothing of b, so nothing of
 it changes; when b→c is next pressed it reads b₁ from b.</div></div>
-<div class="pic" data-pic="follow"><div class="cap">A press moves one node. a→b moves b from b₀ to b₁. c stays, so b→c's arrow
-is now the line from b₁ to c. Pressing b→c next would read b₁ and b's ref and put c at b₁ + w, the dashed orange arrow. The dashed
-lines are a→b and b→c before.</div></div>
+<div class="pic" data-pic="follow"><div class="cap">A press moves one node. a→b moves b from b₀ to b₁. c stays. b→c's arrow is its
+own vector w, the same Δφ, Δθ, r from b's same ref, so it now starts at b₁ and ends at b₁ + w, not at c. Pressing b→c would put
+c there. The dashed lines are a→b and b→c before.</div></div>
 <h2 data-tab="a pair before a pair">A new pair before another pair must aim in whole ticks</h2>
 <p>When a→b ends where b→c starts, b stays where b→c has it, and a's ref stays as it is. <code>frame.aim</code> runs Steps 3
 and 4 backwards: it takes the gap <b>g</b> = B − A, undoes a's ref (turn 2, then turn 1), and reads the φ, θ the link

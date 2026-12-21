@@ -106,8 +106,10 @@ never reaches them ([docs/model/entities.md](docs/model/entities.md)).
 
 **Pairs into one node take turns.** Several pairs may end at one node. Each press writes that
 node's one polar through its inbox, one message at a time, so the last write is where the node
-is: 9→10 moves 10, then 1→10 moves it again. A pair's counts are what it applies when pressed;
-afterwards its arrow is the line between its two nodes as they are now, and need not match them.
+is: 9→10 moves 10, then 1→10 moves it again. A pair's arrow is always its own vector: from a as a
+is now, along the pair's counts turned by a's ref, ending where a press would put b. So it touches b
+only while that pair was b's last writer: after 1→10 moves 10, 9→10's arrow ends where 9→10 put
+10, not at 10, until 9→10 is pressed again and takes 10 back.
 
 **A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
 that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a

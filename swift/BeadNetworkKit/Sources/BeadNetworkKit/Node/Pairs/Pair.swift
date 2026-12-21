@@ -23,8 +23,7 @@ public enum Pairs {
             guard let p = await a.read() else {
                 return
             }
-            let at = frame.at(p.polar).add(frame.linkVec(link, Links.refTurn(p.ref)))
-            b.send(.toward(at, edits))
+            b.send(.toward(Pairs.end(frame, link, p), edits))
         }
 
         mutating func amount(_ d: Axis.Ints) -> String {

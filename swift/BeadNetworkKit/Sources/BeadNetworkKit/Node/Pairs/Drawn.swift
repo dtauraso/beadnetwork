@@ -31,14 +31,20 @@ extension Pairs {
 
     public static func drawn(_ places: [Places.Place], _ links: [Link.Link], _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> Drawn {
         let nodes = places.sorted { byBytes($0.id, $1.id) }.map { drawn($0, frame, sceneCenter) }
-        let at = Dictionary(nodes.map { ($0.id, $0.center) }) { a, _ in a }
+        let byId = Dictionary(places.map { ($0.id, $0) }) { a, _ in a }
         var arrows = sortLinks(links).compactMap { l in
-            at[l.from].flatMap { a in at[l.to].flatMap { arrow(a, $0, .start) } }
+            byId[l.from].flatMap { a in
+                arrow(sceneCenter.add(frame.at(a.polar)), sceneCenter.add(end(frame, l, a)), .start)
+            }
         }
         for n in nodes {
             arrows += n.refs
         }
         return Drawn(sceneCenter: sceneCenter, nodes: nodes, arrows: arrows)
+    }
+
+    static func end(_ frame: Link.Frame, _ link: Link.Link, _ a: Places.Place) -> Link.Vec3 {
+        frame.at(a.polar).add(frame.linkVec(link, Links.refTurn(a.ref)))
     }
 
     static func arrow(_ from: Link.Vec3, _ to: Link.Vec3, _ kind: ArrowKind) -> Arrow? {

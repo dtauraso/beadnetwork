@@ -11,7 +11,7 @@
 <h1>Overview</h1>
 <p class="lead">The φ, θ tab is a card scene, not a bead network. Its tasks are its nodes and its pairs: one <code>Places.Runner</code> per node,
 holding its polar and ref, and one <code>Pairs.Runner</code> per a→b, holding the a→b counts. There are no beads, and nothing runs on
-the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow between its two nodes. Every change is saved through the scene's one <code>Package.Live</code>.</p>
+the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow as its own vector from its a. Every change is saved through the scene's one <code>Package.Live</code>.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>The layers, top to bottom</h2>
@@ -26,7 +26,7 @@ to a node. A press reads node a and writes node b through their inboxes; pairs i
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
-<code>SceneView</code> hands the nodes and the arrows between them to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
+<code>SceneView</code> hands the nodes and the links' arrows to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
 <li><b>Saving</b> (the right column). Nodes and pairs send <code>Package.Edit</code>s to <code>Package.Live</code>, which applies them to its one
 <code>Doc</code>. The <code>Saver</code> then writes the changed files into the <code>.scene</code> folder in the background.</li>
 </ol>

@@ -27,7 +27,7 @@ and one that also ends at 2 writes it in its turn.</li>
 Play replays it (see Play and time).</li>
 <li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
 <code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
-link's arrow from its a to its b as they are now. <code>SceneEntities</code> computes no polar itself.</li>
+link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. <code>SceneEntities</code> computes no polar itself.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>

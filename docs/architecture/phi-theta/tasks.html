@@ -15,8 +15,8 @@ Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</c
 nothing of their polars or refs. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
 give; node b takes it as its polar and saves it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
-ref on its own stream to <code>Builder.Model</code>, and <code>SceneView</code> draws the nodes there and each link's arrow between its
-two nodes as they are now.</p>
+ref on its own stream to <code>Builder.Model</code>, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
+vector from a, turned by a's ref: it ends at b only while that link was b's last writer.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What each task holds</h2>
@@ -54,8 +54,8 @@ two nodes as they are now.</p>
 <h2>What is not told</h2>
 <ul class="notes">
 <li>When a pair moves b, nothing else hears of it. A pair that starts at b reads b when it is next pressed.</li>
-<li>A ref edit moves no node. A pair's counts are what it applies when pressed; after that its arrow is the line between its two
-nodes as they are now, and need not match the counts.</li>
+<li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
+no longer ends at b, until it is pressed again.</li>
 <li><code>chainedFrom</code> only groups links into a chain on the Links list.</li>
 <li>Only a new link is checked for whole ticks, in <code>Builder.Model.chainExisting</code>; links that exist are never checked or removed.</li>
 </ul>
