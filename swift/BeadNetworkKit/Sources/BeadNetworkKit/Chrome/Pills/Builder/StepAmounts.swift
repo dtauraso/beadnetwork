@@ -24,7 +24,7 @@ extension Builder.Model {
 
     public func amountOf(_ step: Int, _ l: Link.Link) -> Builder.Amount? {
         let p = stepPath(step)
-        if isParent(p) {
+        if isParent(p) || !controls(step, l) {
             return nil
         }
         return amountAt(p, StepStore.Edge(from: l.from, to: l.to))

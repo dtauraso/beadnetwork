@@ -5,10 +5,18 @@ struct StepList: View {
     @State var renaming: [Int]?
     @State var draft = ""
     @State var graphsAt: [Int]?
+    @State var wide: CGFloat = 300
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Steps").font(.system(size: Card.title, weight: .bold))
+            if !model.links.isEmpty {
+                CardGroup {
+                    let g = NetGraph(model: model, paint: model.stepPaint())
+                    g.frame(height: min(150, NetGraph.height(g.pts, wide - 12))).padding(6)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }
+            }
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Card.label2)
                 TextField("find a step…", text: $model.treeFind)
@@ -72,16 +80,23 @@ struct StepList: View {
             Button {
                 model.treeOpen(r.path)
             } label: {
-                HStack(spacing: 6) {
-                    Text(r.label)
-                        .font(.system(size: 15, weight: r.here ? .semibold : .regular))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    if r.kids > 0 {
-                        Text("\(r.kids)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Circle().fill(Builder.stepColour(r.path.last ?? 1)).frame(width: 9, height: 9)
+                        Text(r.label)
+                            .font(.system(size: 15, weight: r.here ? .semibold : .regular))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        if r.kids > 0 {
+                            Text("\(r.kids)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    if r.kids == 0 {
+                        pairs(r.path.last ?? 1)
+                    }
                 }
+                .padding(.vertical, 6)
                 .frame(minHeight: 40)
                 .contentShape(Rectangle())
             }
@@ -92,6 +107,18 @@ struct StepList: View {
         .padding(.leading, 4 + CGFloat(r.depth) * 22)
         .padding(.trailing, 4)
         .background(r.shown ? Card.lit : Color.clear)
+    }
+
+    @ViewBuilder
+    func pairs(_ n: Int) -> some View {
+        let ps = model.pairsAt(n)
+        if ps.isEmpty {
+            Text("no pair: no chain has a pair \(n)").font(.system(size: 13)).foregroundStyle(Card.label2)
+        } else {
+            Flow(spacing: 6) {
+                ForEach(ps, id: \.name) { PairChip(link: $0, colour: Builder.stepColour(n)) }
+            }
+        }
     }
 
     func order(_ r: StepStore.StepRow) -> some View {

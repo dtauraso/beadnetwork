@@ -14,7 +14,7 @@ extension Builder {
 
 extension Builder.Model {
     func row(_ l: Link.Link) -> Builder.Row {
-        Builder.Row(link: l, dir: l.dir(), sum: Builder.sum(amount(l).d))
+        Builder.Row(link: l, dir: l.dir(), sum: stepIsParent(stepShown) || controls(stepShown, l) ? Builder.sum(amount(l).d) : pairNote(l))
     }
 }
 
@@ -26,6 +26,10 @@ struct LinkRows: View {
     static let dotPx: CGFloat = 9
 
     func toggle(_ id: String) {
+        if let l = chain.links.first(where: { $0.name == id }), !model.stepIsParent(model.stepShown), !model.controls(model.stepShown, l) {
+            model.openStepN(model.place(l))
+            return
+        }
         if model.open.contains(id) {
             model.open.remove(id)
         } else {

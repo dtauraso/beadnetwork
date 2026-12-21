@@ -6,7 +6,7 @@ extension Builder {
     static let linkSections = [linkChains, linkStep]
 
     static func linkSub(_ sec: String) -> String {
-        sec == linkChains ? "one chain: its pairs in order · tap a pair to open or close it" : "press every link at once"
+        sec == linkChains ? "one chain: its pairs in order · tap a pair to open or close it" : "step n turns pair n of every chain · tap a pair to set its turn"
     }
 
     public struct Lit: Sendable, Hashable {
@@ -29,7 +29,7 @@ extension Builder.Model {
     }
 
     var linkLit: (nodes: Set<String>, links: Set<String>) {
-        let ls = chainChosen?.links ?? []
+        let ls = linkPick == Builder.linkStep ? shownOrNil.map(pairsAt) ?? [] : chainChosen?.links ?? []
         return (Set(ls.flatMap { [$0.from, $0.to] }), Set(ls.map(\.name)))
     }
 
@@ -49,7 +49,8 @@ struct LinksHead: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             CardGroup {
-                let g = NetGraph(model: model, lit: model.linkLit)
+                let step = model.linkPick == Builder.linkStep
+                let g = NetGraph(model: model, lit: step ? ([], []) : model.linkLit, paint: step ? model.stepPaint() : [:], turns: step ? model.stepTurns() : [:])
                 g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
             }
             Picker("", selection: $model.linkPick) {

@@ -7,6 +7,14 @@ extension Builder.Model {
             StepStore.label(doc.step(Array(p.prefix(i + 1))), p[i])
         }.joined(separator: " / ")
     }
+
+    func stepHead(_ step: Int) -> String {
+        if stepIsParent(step) {
+            return "its inner steps turn the pairs"
+        }
+        let n = pairsAt(step).count
+        return n == 0 ? "no pair: no chain has a pair \(step)" : "turns pair \(step) of each chain · \(n) pair\(n == 1 ? "" : "s")"
+    }
 }
 
 struct OpenStep: View {
@@ -33,18 +41,15 @@ struct OpenStep: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
-                Text("press all \(model.links.count) links")
+                Text(model.stepHead(step))
                     .font(.system(size: 14))
                     .foregroundStyle(Card.label2)
                     .fixedSize()
             }
             .cardCell()
-            HStack {
-                Text("Repeat").font(.system(size: 16))
-                Spacer()
-                CardStepper(value: "×\(st.playScale)") { model.scaleBy(step, $0) }
+            if !model.stepIsParent(step) && !model.pairsAt(step).isEmpty {
+                PairTable(model: model, step: step)
             }
-            .cardCell()
             ForEach(Builder.axes, id: \.k) { a in
                 HStack {
                     Text(a.label).font(.system(size: 16))
@@ -55,6 +60,12 @@ struct OpenStep: View {
                 }
                 .cardCell()
             }
+            HStack {
+                Text("Repeat").font(.system(size: 16))
+                Spacer()
+                CardStepper(value: "×\(st.playScale)") { model.scaleBy(step, $0) }
+            }
+            .cardCell()
         }
     }
 }

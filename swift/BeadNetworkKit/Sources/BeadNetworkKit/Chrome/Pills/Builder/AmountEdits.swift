@@ -50,7 +50,7 @@ extension Builder.Model {
         stopPlay()
         let step = stepShown
         guard var a = amountOf(step, l) else {
-            refused = refuseStep(step)
+            refused = stepIsParent(step) ? refuseStep(step) : refusePair(step, l)
             return nil
         }
         let r = change(&a, "step \(step) \(l.name)")

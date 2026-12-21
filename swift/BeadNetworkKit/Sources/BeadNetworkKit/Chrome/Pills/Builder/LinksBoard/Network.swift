@@ -104,6 +104,8 @@ struct NetworkCard: View {
 struct NetGraph: View {
     let model: Builder.Model
     var lit: (nodes: Set<String>, links: Set<String>) = ([], [])
+    var paint: [String: Builder.Paint] = [:]
+    var turns: [String: String] = [:]
 
     static let rad: CGFloat = 13
     static let hot = Color(red: 0.88, green: 0.54, blue: 0.12)
@@ -124,7 +126,7 @@ struct NetGraph: View {
             let at = Self.spots(pts, size)
             for (i, from) in ids.enumerated() {
                 for (j, to) in ids.enumerated() where model.link(from, to) != nil {
-                    arrow(&ctx, at[i], at[j], model.link(to, from) != nil, lit.links.contains(from + "→" + to))
+                    arrow(&ctx, at[i], at[j], model.link(to, from) != nil, lit.links.contains(from + "→" + to), paint[from + "→" + to], turns[from + "→" + to])
                 }
             }
             for (i, id) in ids.enumerated() {
@@ -138,7 +140,7 @@ struct NetGraph: View {
         }
     }
 
-    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool) {
+    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0
         let dx = q.x - p.x, dy = q.y - p.y
         let d = hypot(dx, dy)
@@ -160,6 +162,11 @@ struct NetGraph: View {
             path.move(to: b)
             path.addLine(to: CGPoint(x: b.x - (ux * c - uy * s) * Self.head, y: b.y - (ux * s + uy * c) * Self.head))
         }
-        ctx.stroke(path, with: .color(on ? Self.hot : .accentColor), lineWidth: on ? 4 : 2)
+        let hot = on || pt?.full == true
+        let c = pt.map { $0.full ? $0.colour : $0.colour.opacity(0.35) } ?? (on ? Self.hot : .accentColor)
+        ctx.stroke(path, with: .color(c), lineWidth: hot ? 4 : 2)
+        if let turn, let pt {
+            ctx.draw(Text(turn).font(.system(size: 12, weight: .bold)).foregroundStyle(pt.colour), at: CGPoint(x: (a.x + b.x) / 2 + uy * 16, y: (a.y + b.y) / 2 - ux * 16))
+        }
     }
 }

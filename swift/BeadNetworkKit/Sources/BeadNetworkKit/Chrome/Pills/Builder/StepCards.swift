@@ -60,7 +60,7 @@ extension Builder.Model {
             editHead(step) { $0.lockAll[k] = sign }
         }
         steps.shown = step
-        for l in links {
+        for l in pairsAt(step) {
             press(l, k, sign)
         }
     }
