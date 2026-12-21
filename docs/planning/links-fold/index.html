@@ -16,8 +16,9 @@ addEventListener("error", (e) => document.body.insertAdjacentHTML("afterbegin",
 link) over every link of every chain. Tapping a link opens its turn card in place, so each open link adds four rows,
 the list grows with every link, and the link being worked on scrolls away from the step card and from the stage.</p>
 <p class="lede">The proposal does what the Network tab now does. The graph stays on top, and under it a selector,
-<b>links · chains · step</b>, shows one section at a time. A dropdown with a search field under it picks one link or
-one chain, so only that item's rows are drawn and the graph lights it.</p>
+<b>chains · step</b>, shows one section at a time. Under <b>chains</b> a dropdown with a search field picks one
+chain, so only that chain's pairs are drawn, each opening its turn card when tapped as today, and the graph lights the
+chain.</p>
 
 <nav class="tabs" id="tabs"></nav>
 
@@ -30,30 +31,30 @@ chain under the panel's edge; two open ones push the step card off the top once 
 
 <section data-tab="Selector">
 <h2>Selector · the graph on top, one section under it</h2>
-<p class="lede">The graph is the Network tab's graph, the same nodes and links, so a link pressed below can be found
+<p class="lede">The graph is the Network tab's graph, the same nodes and links, so a pair pressed below can be found
 on it at once. Under it a segmented selector picks a section, and only that section is drawn:</p>
 <ul class="lede">
-<li><b>links</b> (picked when the tab first opens): the dropdown lists every link. The picked link's row is drawn
-with its turn card already open, under its chain's title, so there is nothing to tap to open it. If it ends its
-chain, the <b>＋ from</b> row follows, and if it can be chained to another link, its <b>chain to</b> chips. The
-graph lights the link and its two nodes.</li>
-<li><b>chains</b>: the dropdown lists the chains, named by their nodes (1→2→3). The picked chain's rows are drawn
-closed, with its <b>＋ from</b> row. Tapping a row switches to <b>links</b> with that link picked. The graph lights
-the chain.</li>
+<li><b>chains</b> (picked when the tab first opens): each chain is its own item. The dropdown lists the chains, named
+by their nodes (1→2→3, 11→12→16→18). The picked chain is drawn as today's Links list draws a chain: its title, its
+<b>chain to</b> chips, every pair of the chain in order, and its <b>＋ from</b> row. Tapping a pair opens its turn
+card under it, and tapping it again closes it, as today. The graph lights the chain: all its nodes and all its
+pairs.</li>
 <li><b>step</b>: the step card as it is today, with Repeat and the φ, θ, r presses for every link. There is no
 dropdown: a step has one card.</li>
 </ul>
-<p class="lede">Each section keeps its own pick while the scene is open, in the same model that keeps the Network
-tab's pick: hiding Open step and showing it again, or switching Links · Network · New and back, comes back to the same
-pick. It is not saved with the scene, so a scene opens with each section's first item. When the picked link or chain goes away, the pick goes to the first.</p>
+<p class="lede">Which pairs are open is kept as today, by pair: a pair opened in one chain is still open when its
+chain is picked again. The pick and the open pairs are kept while the scene is open, in the same model that keeps the
+Network tab's pick: hiding Open step and showing it again, or switching Links · Network · New and back, comes back to
+the same chain with the same pairs open. Neither is saved with the scene, so a scene opens with its first chain, all
+closed. When the picked chain goes away, the pick goes to the first.</p>
 <div class="row" id="fold"></div>
 </section>
 
 <section data-tab="Stage">
 <h2>The stage lights the pick too</h2>
-<p class="lede">What the graph lights, the stage lights: the picked link's two nodes, or every node of the picked
-chain, get an orange ring and an orange label, and the picked links' arrows are drawn orange and thicker. So the link
-being pressed in the panel is the one standing out on the stage, which is where it moves. <b>step</b> picks no item
+<p class="lede">What the graph lights, the stage lights: every node of the picked chain gets an orange ring and an
+orange label, and every pair of the chain is drawn orange and thicker. So the chain being pressed in the panel is the
+one standing out on the stage, which is where it moves. <b>step</b> picks no item
 and lights nothing. The Network tab lights the stage the same way from its own pick: a node, a node and the links
 out of it, or a link.</p>
 <p class="lede">The light is only drawn: it changes no node, no pair and no file. It shows while Open step is
@@ -66,8 +67,8 @@ shown. Hiding Open step takes the light off the stage but keeps the pick, so sho
 <p class="lede">It is the Network tab's item dropdown: one button showing the pick, with the count beside it, that
 opens the full list with the pick ticked. The list starts with a focused search field. Typing keeps the items whose
 name contains what is typed and says how many are left. Picking, or closing the list, clears it.</p>
-<p class="lede">Link and chain names are digits and arrows, so the search field brings up the number pad, as it does
-for node names: <b>4</b> leaves 2→4, and with fourteen nodes <b>13</b> leaves 12→13 and 13→14. The arrow is never
+<p class="lede">Chain names are digits and arrows, so the search field brings up the number pad, as it does
+for node names: <b>4</b> leaves 2→4, and with eighteen nodes <b>16</b> leaves 11→12→16→18 and 14→16. The arrow is never
 typed. Past the panel's height the list scrolls under the search field.</p>
 <div class="row" id="dd"></div>
 </section>
@@ -80,14 +81,14 @@ typed. Past the panel's height the list scrolls under the search field.</p>
 <tr><th>File</th><th>Change</th></tr>
 <tr><td><code>LinksPanel.swift</code></td><td>On the Links tab, the graph and the selectors go above the scroll, as
 <code>NetworkHead</code> does on the Network tab.</td></tr>
-<tr><td><code>LinksBoard/LinkPick.swift</code> (new)</td><td>The sections <code>links · chains · step</code>, each
-section's list, its pick and what the graph lights, beside <code>NetPick.swift</code>. <code>LinksBoard/</code>
+<tr><td><code>LinksBoard/LinkPick.swift</code> (new)</td><td>The sections <code>chains · step</code>, the chain
+list, its pick and what the graph lights, beside <code>NetPick.swift</code>. <code>LinksBoard/</code>
 goes from 13 entries to 14.</td></tr>
 <tr><td><code>Model.swift</code></td><td><code>linkPick</code> and <code>linkItem</code>, beside
 <code>netPick</code> and <code>netItem</code>.</td></tr>
-<tr><td><code>OpenStep.swift</code></td><td>Draws only the picked section: the step card for <b>step</b>.</td></tr>
-<tr><td><code>LinksBoard/Rows.swift</code></td><td><code>LinkRows</code> draws one link with its turn card open, or
-one chain closed. Opening by tapping, and <code>open</code>, go from the Links tab.</td></tr>
+<tr><td><code>OpenStep.swift</code></td><td>Draws only the step card, for <b>step</b>.</td></tr>
+<tr><td><code>LinksBoard/Rows.swift</code></td><td><code>LinkRows</code> draws one chain, the picked one, instead of
+every chain. Tapping a pair still opens and closes it, kept in <code>open</code>.</td></tr>
 <tr><td><code>Scene/SceneEntities.swift</code>, <code>SceneView.swift</code></td><td>Take the lit nodes and links
 (the picked tab's <code>netLit</code> or the Links tab's lit set) beside <code>selected</code>, and redraw when they
 change.</td></tr>
@@ -99,7 +100,7 @@ name is digits and arrows, not only digits.</td></tr>
 </table>
 </section>
 
-<script src="mock.js?v=2"></script>
+<script src="mock.js?v=3"></script>
 <script>
 const secs = [...document.querySelectorAll("section[data-tab]")];
 const nav = document.getElementById("tabs");

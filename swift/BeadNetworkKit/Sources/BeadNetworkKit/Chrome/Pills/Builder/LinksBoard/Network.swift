@@ -7,8 +7,9 @@ extension Builder.Model {
     }
 
     public func unlink(_ from: String, _ to: String) {
-        if link(from, to) != nil {
+        if let l = link(from, to) {
             removeEdges { $0.from == from && $0.to == to }
+            open.remove(l.name)
         }
         stopPair(from, to)
         Task { await refresh() }

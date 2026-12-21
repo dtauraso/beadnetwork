@@ -21,13 +21,16 @@ extension Builder.Model {
 struct LinkRows: View {
     let model: Builder.Model
     let chain: Builder.Chain
-    let only: String?
 
     static let dialPx: CGFloat = 26
     static let dotPx: CGFloat = 9
 
-    var shown: [Link.Link] {
-        only.map { o in chain.links.filter { $0.name == o } } ?? chain.links
+    func toggle(_ id: String) {
+        if model.open.contains(id) {
+            model.open.remove(id)
+        } else {
+            model.open.insert(id)
+        }
     }
 
     var body: some View {
@@ -39,20 +42,20 @@ struct LinkRows: View {
                     .foregroundStyle(Card.label2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 14).padding(.top, 10)
-                if let f = chain.links.first, shown.contains(f) {
+                if let f = chain.links.first {
                     ChainTo(model: model, link: f)
                 }
-                ForEach(shown.map(model.row)) { r in
+                ForEach(chain.links.map(model.row)) { r in
                     VStack(spacing: 0) {
                         row(r)
-                        if only != nil {
+                        if model.open.contains(r.id) {
                             TurnCard(model: model, link: r.link)
                                 .padding(.horizontal, 4)
                                 .padding(.bottom, 10)
                         }
                     }
                 }
-                if let l = chain.last, shown.contains(l) {
+                if let l = chain.last {
                     ChainTail(model: model, link: l)
                 }
             }
@@ -80,7 +83,7 @@ struct LinkRows: View {
         .cardCell()
         .contentShape(Rectangle())
         .onTapGesture {
-            model.pickLink(r.id)
+            toggle(r.id)
         }
     }
 }

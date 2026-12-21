@@ -49,21 +49,17 @@ function graph(litN, litL) {
     </defs>${arrows}${nodes}</svg></div>`;
 }
 
-const head = (sec, item, count, sub, litN, litL) => graph(litN, litL) + seg(["links", "chains", "step"], sec) +
+const head = (sec, item, count, sub, litN, litL) => graph(litN, litL) + seg(["chains", "step"], sec) +
   (item ? `<div class="pick"><span class="pill">${item} ⌄</span><span class="note">${count} items</span></div>` : "") +
   `<div class="subnote">${sub}</div>`;
 
 const SUB = {
-  links: "one link: its row, and what this step turns it by",
-  chains: "one chain: its links in order · tap a link to open it under links",
+  chains: "one chain: its pairs in order · tap a pair to open or close it",
   step: "this step: press every link at once, and how many times",
 };
 
-const linkPane = (n) => {
-  const l = by(n), c = CHAINS.find((c) => c.includes(n));
-  return `<div class="group">${chainTitle(c)}${row(l, true)}${turn(l)}${c.at(-1) === n ? tail(l.t) : ""}</div>`;
-};
-const chainPane = (c) => `<div class="group">${chainTitle(c)}${c.map((n) => row(by(n), true)).join("")}${tail(by(c.at(-1)).t)}</div>`;
+const chainPane = (c, open) => `<div class="hd"><span>LINKS</span><span>φ θ r</span></div><div class="group">${chainTitle(c)}
+  ${c.map((n) => row(by(n), true) + (open.includes(n) ? turn(by(n)) : "")).join("")}${tail(by(c.at(-1)).t)}</div>`;
 
 const state = (cap, html) => `<div class="state"><div class="cap">${cap}</div>${html}</div>`;
 const put = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
@@ -74,9 +70,9 @@ put("today", state("Today · 1→2 open: the step card, then every link", card(s
 
 const chainName = (c) => [by(c[0]).f, ...c.map((n) => by(n).t)].join("→");
 put("fold",
-  state("links · 1→2 picked (opens here)", card(head("links", "1→2", 3, SUB.links, ["1", "2"], ["1→2"]) + linkPane("1→2"))) +
-  state("links · 2→4 picked", card(head("links", "2→4", 3, SUB.links, ["2", "4"], ["2→4"]) + linkPane("2→4"))) +
-  state("chains · 1→2→3 picked", card(head("chains", chainName(CHAINS[0]), 2, SUB.chains, ["1", "2", "3"], CHAINS[0]) + chainPane(CHAINS[0]))) +
+  state("chain 1→2→3 picked (opens here), all closed", card(head("chains", chainName(CHAINS[0]), 2, SUB.chains, ["1", "2", "3"], CHAINS[0]) + chainPane(CHAINS[0], []))) +
+  state("chain 1→2→3 · 2→3 tapped open", card(head("chains", chainName(CHAINS[0]), 2, SUB.chains, ["1", "2", "3"], CHAINS[0]) + chainPane(CHAINS[0], ["2→3"]))) +
+  state("chain 2→4 picked · 2→4 open", card(head("chains", chainName(CHAINS[1]), 2, SUB.chains, ["2", "4"], CHAINS[1]) + chainPane(CHAINS[1], ["2→4"]))) +
   state("step · no item to pick", card(head("step", null, 0, SUB.step, [], []) + stepCard())));
 
 const SP = { 1: [70, 150], 2: [190, 190], 3: [330, 110], 4: [290, 260] };
@@ -99,16 +95,13 @@ function stage(litN, litL) {
   return `<div class="stage"><svg viewBox="0 0 400 320"><defs>${hd("sp", "#8b5cf6")}${hd("so", "#e08a1e")}</defs>${arrows}${nodes}</svg></div>`;
 }
 put("stage",
-  state("links · 1→2 picked", stage(["1", "2"], ["1→2"])) +
-  state("links · 2→4 picked", stage(["2", "4"], ["2→4"])) +
-  state("chains · 1→2→3 picked", stage(["1", "2", "3"], CHAINS[0])) +
+  state("chain 1→2→3 picked", stage(["1", "2", "3"], CHAINS[0])) +
+  state("chain 2→4 picked", stage(["2", "4"], CHAINS[1])) +
   state("step · nothing lit", stage([], [])));
 
 const dd = (typed, items, pick, total) => `<div class="dd"><div class="find">${typed ? `<b>${typed}</b><span>${items.length} of ${total}</span>` : "🔍 Search"}</div>
   ${items.map((x) => `<div class="it ${x === pick ? "on" : ""}">${x === pick ? "✓ " : "&nbsp;&nbsp;&nbsp;"}${x}</div>`).join("")}</div>`;
-const many = Array.from({ length: 13 }, (_, i) => `${i + 1}→${i + 2}`);
 put("dd",
-  state("links · the list open, nothing typed", dd("", L.map((l) => l.n), "1→2", 3)) +
-  state("links · 4 typed: only 2→4 is left", dd("4", ["2→4"], "1→2", 3)) +
-  state("fourteen nodes · 13 typed", dd("13", ["12→13", "13→14"], "1→2", 13)) +
-  state("chains · 3 typed", dd("3", ["1→2→3"], "1→2→3", 2)));
+  state("the list open, nothing typed", dd("", ["1→2→3", "2→4"], "1→2→3", 2)) +
+  state("4 typed: only 2→4 is left", dd("4", ["2→4"], "1→2→3", 2)) +
+  state("eighteen nodes · 16 typed", dd("16", ["11→12→16→18", "14→16"], "11→12→16→18", 7)));
