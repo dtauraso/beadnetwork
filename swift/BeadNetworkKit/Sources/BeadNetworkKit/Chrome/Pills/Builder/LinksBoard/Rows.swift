@@ -27,7 +27,7 @@ struct LinkRows: View {
 
     func toggle(_ id: String) {
         if let l = chain.links.first(where: { $0.name == id }), !model.stepIsParent(model.stepShown), !model.controls(model.stepShown, l) {
-            model.openStepN(model.place(l))
+            model.openStepN(model.places(l))
             return
         }
         if model.open.contains(id) {

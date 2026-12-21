@@ -10,9 +10,9 @@ struct StepList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Steps").font(.system(size: Card.title, weight: .bold))
-            if !model.links.isEmpty {
+            if !model.levelPairs().links.isEmpty {
                 CardGroup {
-                    let g = NetGraph(model: model, paint: model.stepPaint())
+                    let g = NetGraph(model: model, paint: model.stepPaint(), names: Set(model.levelPairs().links.map(\.name)))
                     g.frame(height: min(150, NetGraph.height(g.pts, wide - 12))).padding(6)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }
@@ -93,7 +93,7 @@ struct StepList: View {
                         Spacer(minLength: 0)
                     }
                     if r.kids == 0 {
-                        pairs(r.path.last ?? 1)
+                        pairs(r.path)
                     }
                 }
                 .padding(.vertical, 6)
@@ -110,8 +110,9 @@ struct StepList: View {
     }
 
     @ViewBuilder
-    func pairs(_ n: Int) -> some View {
-        let ps = model.pairsAt(n)
+    func pairs(_ path: [Int]) -> some View {
+        let n = path.last ?? 1
+        let ps = model.pairsAt(n, Array(path.dropFirst(model.steps.base.count).dropLast()))
         if ps.isEmpty {
             Text("no pair: no chain has a pair \(n)").font(.system(size: 13)).foregroundStyle(Card.label2)
         } else {

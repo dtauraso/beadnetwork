@@ -106,6 +106,7 @@ struct NetGraph: View {
     var lit: (nodes: Set<String>, links: Set<String>) = ([], [])
     var paint: [String: Builder.Paint] = [:]
     var turns: [String: String] = [:]
+    var names: Set<String>?
 
     static let rad: CGFloat = 13
     static let hot = Color(red: 0.88, green: 0.54, blue: 0.12)
@@ -125,8 +126,8 @@ struct NetGraph: View {
             let ids = model.nodes
             let at = Self.spots(pts, size)
             for (i, from) in ids.enumerated() {
-                for (j, to) in ids.enumerated() where model.link(from, to) != nil {
-                    arrow(&ctx, at[i], at[j], model.link(to, from) != nil, lit.links.contains(from + "→" + to), paint[from + "→" + to], turns[from + "→" + to])
+                for (j, to) in ids.enumerated() where has(from, to) {
+                    arrow(&ctx, at[i], at[j], has(to, from), lit.links.contains(from + "→" + to), paint[from + "→" + to], turns[from + "→" + to])
                 }
             }
             for (i, id) in ids.enumerated() {
@@ -139,6 +140,8 @@ struct NetGraph: View {
             }
         }
     }
+
+    func has(_ a: String, _ b: String) -> Bool { names.map { $0.contains(a + "→" + b) } ?? (model.link(a, b) != nil) }
 
     func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0

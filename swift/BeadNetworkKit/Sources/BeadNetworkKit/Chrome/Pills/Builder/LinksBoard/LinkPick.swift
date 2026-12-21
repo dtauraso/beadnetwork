@@ -29,7 +29,7 @@ extension Builder.Model {
     }
 
     var linkLit: (nodes: Set<String>, links: Set<String>) {
-        let ls = linkPick == Builder.linkStep ? shownOrNil.map(pairsAt) ?? [] : chainChosen?.links ?? []
+        let ls = linkPick == Builder.linkStep ? shownOrNil.map { pairsAt($0) } ?? [] : chainChosen?.links ?? []
         return (Set(ls.flatMap { [$0.from, $0.to] }), Set(ls.map(\.name)))
     }
 

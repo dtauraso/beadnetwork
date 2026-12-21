@@ -35,7 +35,7 @@ extension Builder.Model {
     }
 
     func presses(_ p: [Int]) -> Int {
-        pairsAt(p.last ?? 0).map { amountAt(p, StepStore.Edge(from: $0.from, to: $0.to)).presses }.max() ?? 0
+        pairsAt(p.last ?? 0, Array(p.dropLast())).map { amountAt(p, StepStore.Edge(from: $0.from, to: $0.to)).presses }.max() ?? 0
     }
 
     func scaleAt(_ p: [Int]) -> Int {
@@ -91,7 +91,7 @@ extension Builder.Model {
     }
 
     func sendPress(_ p: [Int], _ j: Int) {
-        for l in pairsAt(p.last ?? 0) {
+        for l in pairsAt(p.last ?? 0, Array(p.dropLast())) {
             let a = amountAt(p, StepStore.Edge(from: l.from, to: l.to))
             var d = Axis.Ints()
             var any = false
