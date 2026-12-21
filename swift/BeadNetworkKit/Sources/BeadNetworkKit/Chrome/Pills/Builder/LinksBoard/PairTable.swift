@@ -23,7 +23,7 @@ struct PairTable: View {
 
     var body: some View {
         let pairs = model.pairsAt(step)
-        VStack(spacing: 0) {
+        LazyVStack(spacing: 0) {
             HStack(spacing: 0) {
                 Text("each pair · tap to set")
                 Spacer(minLength: 0)

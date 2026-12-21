@@ -11,11 +11,25 @@ struct FlowChips: View {
     let chips: [Chip]
 
     var body: some View {
-        Flow(spacing: 6) {
+        ChipGrid(count: chips.count) {
             ForEach(chips) { c in
                 Button(c.label, action: c.act)
                     .buttonStyle(CardPill(lit: c.lit))
             }
+        }
+    }
+}
+
+struct ChipGrid<Content: View>: View {
+    static var lazyAbove: Int { 200 }
+    let count: Int
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if count > Self.lazyAbove {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 6, alignment: .leading)], alignment: .leading, spacing: 6) { content() }
+        } else {
+            Flow(spacing: 6) { content() }
         }
     }
 }

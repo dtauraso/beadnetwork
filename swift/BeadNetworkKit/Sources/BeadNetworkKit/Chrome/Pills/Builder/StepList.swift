@@ -117,7 +117,7 @@ struct StepList: View {
         if ps.isEmpty {
             Text("no pair: no chain has a pair \(n)").font(.system(size: 13)).foregroundStyle(Card.label2)
         } else {
-            Flow(spacing: 6) {
+            ChipGrid(count: ps.count) {
                 ForEach(ps, id: \.name) { PairChip(link: $0, colour: Builder.stepColour(n)) }
             }
         }
