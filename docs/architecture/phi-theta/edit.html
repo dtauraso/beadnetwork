@@ -25,6 +25,12 @@ where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told:
 and one that also ends at 2 writes it in its turn.</li>
 <li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
 Play replays it (see Play and time).</li>
+<li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
+of each of the step's pairs in one <code>live.edit</code>, then send each pair its own <code>.amount</code>. Each pair applies its
+turn on its own task, as for one press.</li>
+<li><b>Reading the pairs back</b>: a send asks for a refresh (<code>Builder.Model.requestRefresh</code>). One refresh runs at a
+time and reads every pair once; asks that come while it runs only mark it to run once more. A press on 50,000 pairs makes one or
+two reads of each pair, not 50,000, so no pair's inbox fills.</li>
 <li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
 <code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
 link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. <code>SceneEntities</code> computes no polar itself.</li>

@@ -13,6 +13,11 @@
 one <code>Doc</code>. After that nothing reads it back while the scene runs: every change edits the <code>Doc</code>, and the
 <code>Saver</code> writes the files that differ from what it last wrote. A top-level step is what runs: only its <code>nodes/</code>
 become tasks.</p>
+<p>Every <code>live.edit</code> that changes the <code>Doc</code> rebuilds its place → links index and hands the whole <code>Doc</code>
+to the <code>Saver</code>, so one edit costs the size of the scene. A change that touches many links is therefore one edit, not
+one per link: pressing every pair of a step sets all their amounts in one <code>live.edit</code>. The <code>Saver</code> writes the
+holder files (<code>scene.json</code>, <code>node.json</code>, <code>step.json</code>) before the rest, checking each path once and
+sorting each group by name.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>The folder</h2>
@@ -25,7 +30,7 @@ become tasks.</p>
         │   └── 2/
         │       ├── node.json     kind "PhiTheta", at {φ, θ, r}, ref {φ, θ, s}
         │       └── in/
-        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s, saved by its task; chainedFrom
+        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s, saved by its task; next, place
         └── steps/
             └── 1/                an inner step
                 ├── step.json
@@ -43,7 +48,7 @@ Network card's "move a link" dropdown lists every step.</p>
 <table>
 <tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>
 <tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task; <code>Builder.Model</code> when it makes or removes the pair</td><td><code>.pair</code>, <code>.unpair</code></td></tr>
-<tr><td><code>in/&lt;from&gt;.json</code></td><td><code>chainedFrom</code></td><td>the Links list's ＋ from and chain to (<code>Builder.Model</code>)</td><td><code>Dispatch</code>, then <code>reload()</code></td></tr>
+<tr><td><code>in/&lt;from&gt;.json</code></td><td><code>next</code>, <code>place</code></td><td>the Links list's ＋ from and chain to (<code>Builder.Model</code>)</td><td><code>Dispatch</code>, then <code>reload()</code></td></tr>
 <tr><td><code>node.json</code></td><td><code>at</code></td><td>a pair into the node, when it moves it</td><td><code>.at</code></td></tr>
 <tr><td><code>node.json</code></td><td><code>ref</code></td><td>the pairs that start at the node, or <code>Builder.Model</code> for a node that starts none</td><td><code>.ref</code></td></tr>
 <tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Model</code>)</td><td><code>live.edit</code></td></tr>

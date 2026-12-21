@@ -39,7 +39,7 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), saves <code>.pair</code>, then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref</td></tr>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, saves <code>.pair</code></td></tr>
 <tr><td><code>.apply</code></td><td><code>Builder.Model.chainExisting</code>, once, for a new link onto a node that feeds nothing</td><td>applies, as after an amount</td></tr>
-<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code></td><td>answers its counts and its last refusal</td></tr>
+<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code>, one at a time through <code>Builder.Model.requestRefresh</code>: asks that come during a refresh merge into one more</td><td>answers its counts and its last refusal</td></tr>
 </table>
 <h2>What is saved, and by whom</h2>
 <table>
@@ -121,6 +121,7 @@ codeLinks("main code, #d text", {
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),
   "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
   "Builder.Model.chainTo": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chainTo("),
+  "Builder.Model.requestRefresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func requestRefresh("),
   "Builder.Model.refresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func refresh("),
   ".pair": at(LIVE, "case pair("), ".unpair": at(LIVE, "case unpair("), ".at": at(LIVE, "case at("),
   ".ref": at(LIVE, "case ref("),
