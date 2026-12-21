@@ -15,9 +15,16 @@
 .l1 { stroke: #e08a00; stroke-width: 3; fill: none; }
 .cap { fill: #6e6e73; font-style: italic; }
 .bad { fill: #e03131; }
+#tabs { margin: 8px 0 4px; }
+.tab { text-decoration: none; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a3a3c"/></marker>
+  <marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fde"/></marker>
+  <marker id="ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08a00"/></marker>
+</defs></svg>
 <main>
 <h1>Proposal: a node owns its polar, and pairs take turns writing it</h1>
 <p class="lead">Two links can end at one node: 9→10 and 1→10. Today each pair keeps its own copy of node 10's polar, so after 1→10
@@ -25,6 +32,9 @@ moves 10, 9→10 still draws to where it last put 10, and it looks as if one lin
 polar in one place. Each pair goes to that place when it is pressed, one after another: 9→10 moves 10, then 1→10 moves 10 again.
 While 9→10's move is the last one, 10 sits where 9 put it; once 1→10 moves it, 10 sits where 1 put it.</p>
 
+<div class="trow" id="tabs"></div>
+
+<section data-tab="What you see">
 <h2>What you see</h2>
 <p class="lead">9→10 was pressed, then 1→10. Node 10 is drawn once, where 1→10 put it last.</p>
 <div class="pics">
@@ -56,6 +66,9 @@ While 9→10's move is the last one, 10 sits where 9 put it; once 1→10 moves i
   </div>
 </div>
 
+</section>
+
+<section data-tab="Today">
 <h2>Today: each pair holds copies</h2>
 <p class="lead">A pair holds a copy of a's polar, a copy of a's ref and a copy of b's polar. A ref edit is sent to every pair that starts at the node, so those copies are kept in step; the polar copies are not. A press moves the pair's own copy of b, saves it as node 10's
 <code>at</code>, and draws the pair's arrow to that copy. 1→10 is not told when 9→10 moves 10, and 9→10 is not told when 1→10 does.
@@ -63,6 +76,9 @@ The saved <code>at</code> is whichever pair wrote last; each drawn arrow is its 
 <div class="fig"><div id="today"></div></div>
 <div class="legend" id="lg1"></div>
 
+</section>
+
+<section data-tab="The change">
 <h2>The change: each node holds its polar and its ref, once</h2>
 <p class="lead">Each node's polar and ref live in that node, a task with its own inbox. No pair holds a copy of a or of b, of either
 one. A Δφ or Δθ edit goes to the node it names, whether or not any pair starts there. A change of s goes to every node, which rescales its ref, and to every pair, which rescales its counts. A press reads a's polar and ref from
@@ -72,10 +88,16 @@ nodes' polars as they are now.</p>
 <div class="fig"><div id="change"></div></div>
 <div class="legend" id="lg2"></div>
 
+</section>
+
+<section data-tab="In time">
 <h2>The change, in time: 9→10 is pressed, then 1→10</h2>
 <p class="lead">Time runs down. Solid arrows are sends that do not wait; dashed arrows are answers to a read.</p>
 <div class="fig"><div id="seq"></div></div>
 
+</section>
+
+<section data-tab="A pair's numbers">
 <h2>What a pair's numbers mean</h2>
 <ul class="notes">
 <li>A pair's Δφ, Δθ, r, s are what it applies when pressed: it puts b at a's polar plus that vector, at that moment.</li>
@@ -84,6 +106,9 @@ pair's numbers, and nothing makes it match.</li>
 <li>"A new pair before an existing pair must aim in whole ticks" stays as it is: it is about the numbers a link is made with.</li>
 </ul>
 
+</section>
+
+<section data-tab="What changes">
 <h2>What changes</h2>
 <table>
 <tr><th>Part</th><th>Today</th><th>The change</th></tr>
@@ -102,6 +127,7 @@ pair's numbers, and nothing makes it match.</li>
 <ul class="notes">
 <li>The φ, θ architecture pages (<code>docs/architecture/phi-theta/</code>) still describe today's copies; they follow once this is built.</li>
 </ul>
+</section>
 </main>
 <script src="../../architecture/phi-theta/diagram.js?v=3"></script>
 <script>
@@ -167,6 +193,17 @@ diagram("seq", {
   ],
   notes: [[600, 350, "10 is where 9→10 put it"], [600, 640, "10 is where 1→10 put it"], [600, 720, "a later press on 9→10 moves it back"]],
 });
+
+const sections = [...document.querySelectorAll("section[data-tab]")];
+const ids = sections.map(s => s.dataset.tab.toLowerCase().replace(/[^a-z]+/g, "-"));
+document.getElementById("tabs").innerHTML = sections.map((s, j) => `<a class="tab" href="#${ids[j]}">${s.dataset.tab}</a>`).join("");
+function show() {
+  const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
+  sections.forEach((s, j) => s.hidden = j !== i);
+  document.querySelectorAll("#tabs .tab").forEach((t, j) => t.classList.toggle("on", j === i));
+}
+addEventListener("hashchange", show);
+show();
 </script>
 </body>
 </html>
