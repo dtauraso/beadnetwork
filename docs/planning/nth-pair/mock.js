@@ -9,6 +9,8 @@ const pairsOf = (n) => CHAINS.map((c) => c[n - 1]).filter(Boolean);
 const stepOf = (p) => CHAINS.find((c) => c.includes(p)).indexOf(p) + 1;
 const chainName = (c) => [ends(c[0])[0], ...c.map((p) => ends(p)[1])].join("→");
 const label = (s) => `step ${s.n}${s.name ? " · " + s.name : ""}`;
+const NEST = [STEPS[0], STEPS[1], { ...STEPS[2], kids: 2 }, { n: 1, d: 1 }, { n: 2, d: 1 }, STEPS[3]];
+const INNER = "step 3 · lift / step 2";
 const put = (id, html) => (document.getElementById(id).innerHTML = html);
 const state = (cap, inner, cls = "") => `<div class="state ${cls}"><p class="cap">${cap}</p>${inner}</div>`;
 
@@ -35,14 +37,18 @@ const onlyStep = (n) => (p) => (stepOf(p) === n ? COL[n - 1] : null);
 const chip = (p, c) => `<span class="pc" style="border-color:${c}"><i style="background:${c}"></i>${p.replace("→", " → ")}</span>`;
 const none = (n) => `<span class="note">no pair: no chain has a pair ${n}</span>`;
 
-function list(rowFor, open = 2) {
+function list(rowFor, open = 2, rows = STEPS) {
   return `<div class="card"><b class="ttl">Steps</b><div class="find">⌕ find a step…</div>
-    <div class="crumb2"><span>showing step ${open}</span><span class="pill">▶ play</span></div>
-    <div class="group">${STEPS.map(rowFor).join("")}</div></div>`;
+    <div class="crumb2"><span>showing ${typeof open === "number" ? "step " + open : open}</span><span class="pill">▶ play</span></div>
+    <div class="group">${rows.map(rowFor).join("")}</div></div>`;
 }
-const srow = (s, { lit = s.n === 2, inline = "", below = "", chev = "" } = {}) =>
-  `<div class="srow ${lit ? "lit" : ""}"><span class="chev">${chev}</span><span class="lbl">${label(s)}</span>${inline}<span class="sp"></span>
-  <span class="ic">☷</span><span class="ic">⋯</span></div>${below}`;
+const indent = (s) => `style="padding-left:${8 + (s.d || 0) * 24}px"`;
+const srow = (s, { lit = s.n === 2 && !s.d, inline = "", below = "", chev = s.kids ? "⌄" : "" } = {}) =>
+  `<div class="srow ${lit ? "lit" : ""}" ${indent(s)}><span class="chev">${chev}</span><span class="lbl">${label(s)}</span>
+  ${s.kids ? `<span class="note sm">${s.kids}</span>` : ""}${inline}<span class="sp"></span>
+  <span class="ic">☷</span><span class="ic">⋯</span></div>${below.replace('class="under"', `class="under" style="padding-left:${32 + (s.d || 0) * 24}px"`)}`;
+const pairsAt = (s) => (s.kids ? [] : pairsOf(s.n));
+const parentNote = (s) => `<span class="note">holds no pair: its ${s.kids} inner steps do</span>`;
 
 const stp = (v) => `<span class="stp"><i>−</i><em>${v}</em><i>+</i></span>`;
 const ocard = (seg, inner) => `<div class="card"><div class="head"><b>Open step</b><span class="pill">Frame</span></div>
@@ -72,8 +78,6 @@ const ladder = `<table class="ladder"><tr><th></th>${CHAINS.map((c) => `<th>chai
 put("rule", state("each pair in the colour of the step that controls it", graph(byStep)) +
   state("step n · pair n of every chain", `<div class="card">${ladder}</div>`, "wide2"));
 
-put("nest", state("step 3 holds inner steps 3/1 and 3/2: a level of their own", list((s) => s.n === 3 ?
-  srow(s, { chev: "⌄", inline: `<span class="note sm">2</span>` }) +
-  [1, 2].map((k) => `<div class="srow in"><span class="lbl">step 3/${k}</span><span class="sp"></span><span class="ic">⋯</span></div>
-    <div class="under" style="padding-left:58px">${pairsOf(k).map((p) => chip(p, COL[k - 1])).join("")}</div>`).join("")
-  : srow(s, { below: `<div class="under">${pairsOf(s.n).map((p) => chip(p, COL[s.n - 1])).join("") || none(s.n)}</div>` }))));
+put("nest", state("step 3 holds inner steps 3/1 and 3/2, drawn as today: step 1 and step 2 under it", list((s) =>
+  srow(s, { lit: s.d === 1 && s.n === 2, below: `<div class="under">${s.kids ? parentNote(s) :
+    pairsOf(s.n).map((p) => chip(p, COL[s.n - 1])).join("") || none(s.n)}</div>` }), INNER, NEST)));
