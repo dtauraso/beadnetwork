@@ -20,7 +20,6 @@ extension Pairs {
     public struct Handle: Sendable {
         public let from: String
         public let to: String
-        public let upstream: String?
         let inbox: AsyncStream<Msg>.Continuation
 
         public var name: String { from + "→" + to }
@@ -53,7 +52,7 @@ extension Pairs {
     public static func start(_ pair: Pair, edits: Package.Edits?) -> (Handle, Task<Void, Never>) {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
         let r = Runner(pair: pair, inbox: inbox, edits: edits)
-        return (Handle(from: pair.link.from, to: pair.link.to, upstream: pair.link.upstream, inbox: cont), Task { await r.run() })
+        return (Handle(from: pair.link.from, to: pair.link.to, inbox: cont), Task { await r.run() })
     }
 
     struct Runner: Sendable {

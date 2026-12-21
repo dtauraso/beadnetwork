@@ -33,11 +33,9 @@ extension Builder.Model {
         for at in holders {
             for (to, n) in doc.nodes(at: at) {
                 for (from, f) in n.links {
-                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), chainedFrom: f.chainedFrom, place: f.place)
+                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place ?? 1)
                     byName[l.name] = byName[l.name] ?? l
-                    if let k = l.place {
-                        out.places[l.name, default: []].insert(k)
-                    }
+                    out.places[l.name, default: []].insert(l.place)
                 }
             }
         }

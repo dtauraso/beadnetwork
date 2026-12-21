@@ -30,7 +30,7 @@ extension Builder.Model {
             link.delta.theta = Int(m.theta.rounded()) % n
             link.delta.r = Int(m.r.rounded())
         }
-        if let why = Dispatch.addChainLink(scene.live, top: scene.top, linkAt: holders[l.name] ?? steps.base, link: link) {
+        if let why = Dispatch.addChainLink(scene.live, top: scene.top, linkAt: holders[l.name] ?? steps.base, link: link, after: l.from) {
             refused = why
             return
         }

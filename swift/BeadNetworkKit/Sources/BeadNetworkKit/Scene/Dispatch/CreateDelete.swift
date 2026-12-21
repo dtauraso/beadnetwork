@@ -29,7 +29,7 @@ enum Dispatch {
     }
 
     @MainActor
-    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, linkAt: [Int], link: Link.Link) -> String? {
+    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, linkAt: [Int], link: Link.Link, after u: String) -> String? {
         if let why = refuseStructural(live.url, kind: kindPhiTheta) { return why }
         live.edit { d in
             let id = newNodeID(d.nodes(at: top == 0 ? [] : [top]))
@@ -42,23 +42,25 @@ enum Dispatch {
             d.editNodes(at: linkAt) { nodes in
                 nodes[id, default: Package.Node()].links[link.from] = link.file
             }
+            d.editLink(u, link.from, near: linkAt) { $0.next = ($0.next ?? []) + [id] }
         }
         return nil
     }
 
     @MainActor
-    static func addChainLink(_ live: Package.Live, top: Int, linkAt: [Int], link: Link.Link) -> String? {
+    static func addChainLink(_ live: Package.Live, top: Int, linkAt: [Int], link: Link.Link, after u: String) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         if live.doc.nodes(top)[link.to] == nil {
             return "\(link.name): there is no node \(link.to), so the link is not made"
         }
-        if live.doc.nodes(at: linkAt)[link.to]?.links[link.from] != nil {
-            return "\(link.name) is already there, so a second one is not made"
+        if let why = live.doc.held(link.from, link.to, near: linkAt) {
+            return why
         }
         live.edit { d in
             d.editNodes(at: linkAt) { nodes in
                 nodes[link.to, default: Package.Node()].links[link.from] = link.file
             }
+            d.editLink(u, link.from, near: linkAt) { $0.next = ($0.next ?? []) + [link.to] }
         }
         return nil
     }
@@ -66,13 +68,8 @@ enum Dispatch {
     @MainActor
     static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
-        let n = (up.place ?? 1) + 1
         live.edit { d in
-            d.editNodes(at: at) { nodes in
-                nodes[l.to]?.links[l.from]?.chainedFrom = up.from
-                nodes[l.to]?.links[l.from]?.place = n
-            }
-            d.renumber(after: l.from, l.to, place: n, world: at)
+            d.chain(l.from, l.to, after: up.from, near: at)
         }
         return nil
     }
@@ -95,7 +92,9 @@ enum Dispatch {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
             let w = top == 0 ? [] : [top]
-            let out = d.linksOut(id, world: w)
+            for (from, to) in d.linksTouching(id, near: w) {
+                d.unlink(from, to, near: w)
+            }
             if top == 0 {
                 dropNode(&d.nodes, id)
                 for k in Array(d.steps.keys) {
@@ -103,9 +102,6 @@ enum Dispatch {
                 }
             } else {
                 d.steps[top]?.dropNode(id)
-            }
-            for c in out {
-                d.dropped(id, c, world: w)
             }
         }
         return nil

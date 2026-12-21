@@ -4,7 +4,7 @@ extension Builder.Model {
     func stepPath(_ step: Int) -> [Int] { steps.level + [step] }
 
     public func readAmounts() {
-        if doc.placesMissing {
+        if doc.needsFill {
             scene.live.edit { $0.fillPlaces() }
         }
         amts = [:]

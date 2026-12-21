@@ -42,6 +42,10 @@ extension Builder.Model {
         if from == to || pairs[from + "→" + to] != nil {
             return
         }
+        if let why = scene.live.doc.held(from, to, near: steps.base) {
+            refused = why
+            return
+        }
         guard let a = scene.places[from], let b = scene.places[to] else {
             refused = "\(from)→\(to): one of the two has no node task, so the pair is not made"
             return

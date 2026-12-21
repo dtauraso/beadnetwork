@@ -13,19 +13,18 @@ extension Builder {
 
 extension Builder.Model {
     public func chains() -> [Builder.Chain] {
-        let names = Set(links.map(\.name))
+        let byName = Dictionary(links.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
         var down: [String: [Link.Link]] = [:]
         for l in links {
-            if let up = l.upstream, names.contains(up) {
-                down[up, default: []].append(l)
-            }
+            down[l.name] = l.nextNames.compactMap { byName[$0] }
         }
+        let later = Set(down.values.flatMap { $0.map(\.name) })
         var out: [Builder.Chain] = []
-        var todo = links.filter { $0.upstream.map { !names.contains($0) } ?? true }
+        var todo = links.filter { !later.contains($0.name) }
         while !todo.isEmpty {
             var l = todo.removeFirst()
             var c = [l]
-            while let next = down[l.name], let first = next.first {
+            while let next = down[l.name], let first = next.first, !c.contains(first) {
                 todo.append(contentsOf: next.dropFirst())
                 l = first
                 c.append(l)
@@ -43,7 +42,7 @@ extension Builder.Model {
         let s = Link.shownS(self.s)
         let at = newNode.at
         func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
-        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), chainedFrom: l.from, place: l.place.map { $0 + 1 })
+        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), place: l.place + 1)
     }
 
     public func chain(from l: Link.Link) {
@@ -56,7 +55,7 @@ extension Builder.Model {
         }
         let link = chainLink(from: l, to: nextID)
         let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
-        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link) {
+        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link, after: l.from) {
             refused = why
             return
         }
@@ -67,15 +66,19 @@ extension Builder.Model {
 
     public func chainCandidates(_ l: Link.Link) -> [Link.Link] {
         links.filter { u in
-            u.to == l.from && u.name != l.name && l.upstream != u.name && !upstreamOf(u).contains(l.name)
+            u.to == l.from && u.name != l.name && !u.next.contains(l.to) && !after(l).contains(u.name)
         }
     }
 
-    func upstreamOf(_ u: Link.Link) -> [String] {
-        var out = [u.name], at = u
-        while let up = at.upstream, !out.contains(up), let next = links.first(where: { $0.name == up }) {
-            out.append(up)
-            at = next
+    func after(_ l: Link.Link) -> Set<String> {
+        var out: Set<String> = [l.name], todo = [l]
+        while let at = todo.popLast() {
+            for n in at.nextNames where !out.contains(n) {
+                out.insert(n)
+                if let next = links.first(where: { $0.name == n }) {
+                    todo.append(next)
+                }
+            }
         }
         return out
     }

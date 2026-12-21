@@ -85,9 +85,10 @@ extension Package {
             edit { d in
                 switch e {
                 case .pair, .unpair:
-                    d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
                     if case .unpair(let from, let to) = e {
-                        d.dropped(from, to, world: r.at)
+                        d.unlink(from, to, near: r.at)
+                    } else {
+                        d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
                     }
                 default:
                     d.editNodes(r.top) { nodes in Package.apply(&nodes, e) }
@@ -100,7 +101,10 @@ extension Package {
         switch e {
         case .pair(let l):
             var f = l.file
-            f.place = f.place ?? nodes[l.to]?.links[l.from]?.place
+            if let was = nodes[l.to]?.links[l.from] {
+                f.next = was.next
+                f.place = was.place
+            }
             nodes[l.to]?.links[l.from] = f
         case .unpair(let from, let to):
             nodes[to]?.links[from] = nil
