@@ -1,5 +1,13 @@
 import Foundation
 
+extension Package {
+    public struct Placed: Sendable, Hashable {
+        public var at: [Int]
+        public var from: String
+        public var to: String
+    }
+}
+
 extension Package.Doc {
     func pathsBelow(_ p: [Int]) -> [[Int]] {
         numbers(p).flatMap { n in [p + [n]] + pathsBelow(p + [n]) }
@@ -32,66 +40,6 @@ extension Package.Doc {
             if var l = nodes[to]?.links[from] {
                 f(&l)
                 nodes[to]?.links[from] = l
-            }
-        }
-    }
-
-    func before(_ from: String, _ to: String, near p: [Int]) -> String? {
-        let up = (0...p.count).reversed().map { Array(p.prefix($0)) }
-        for q in up + world(p) {
-            if let x = nodes(at: q)[from]?.links.first(where: { $0.value.next?.contains(to) == true }) {
-                return x.key
-            }
-        }
-        return nil
-    }
-
-    func counted(_ from: String, _ to: String, near p: [Int], _ seen: Set<String>) -> Int {
-        if let n = link(from, to, near: p)?.place {
-            return n
-        }
-        guard let u = before(from, to, near: p), !seen.contains(u + "→" + from) else {
-            return 1
-        }
-        return counted(u, from, near: p, seen.union([from + "→" + to])) + 1
-    }
-
-    public var needsFill: Bool {
-        world([]).contains { p in nodes(at: p).values.contains { $0.links.values.contains { $0.place == nil || $0.chainedFrom != nil } } }
-    }
-
-    public mutating func fillPlaces() {
-        for p in world([]) {
-            for (to, n) in nodes(at: p) {
-                for (from, f) in n.links {
-                    if let u = f.chainedFrom {
-                        editLink(u, from, near: p) { l in
-                            if l.next?.contains(to) != true {
-                                l.next = (l.next ?? []) + [to]
-                            }
-                        }
-                    }
-                }
-            }
-            editNodes(at: p) { nodes in
-                for to in Array(nodes.keys) {
-                    for from in nodes[to].map({ Array($0.links.keys) }) ?? [] {
-                        nodes[to]?.links[from]?.chainedFrom = nil
-                    }
-                }
-            }
-        }
-        for p in world([]) {
-            var put: [(String, String, Int)] = []
-            for (to, n) in nodes(at: p) {
-                for (from, f) in n.links where f.place == nil {
-                    put.append((from, to, counted(from, to, near: p, [])))
-                }
-            }
-            editNodes(at: p) { nodes in
-                for (from, to, k) in put {
-                    nodes[to]?.links[from]?.place = k
-                }
             }
         }
     }
@@ -135,7 +83,7 @@ extension Package.Doc {
     public mutating func chain(_ from: String, _ to: String, after u: String, near p: [Int]) {
         unhook(from, to, near: p)
         editLink(u, from, near: p) { $0.next = ($0.next ?? []) + [to] }
-        let n = (link(u, from, near: p)?.place ?? 1) + 1
+        let n = (link(u, from, near: p)?.place ?? 0) + 1
         editLink(from, to, near: p) { $0.place = n }
         renumber(after: from, to, place: n, near: p)
     }
@@ -147,6 +95,18 @@ extension Package.Doc {
             for (to, n) in nodes(at: q) {
                 for from in n.links.keys where from == id || to == id {
                     out.append((from, to))
+                }
+            }
+        }
+        return out
+    }
+
+    public var byPlace: [Int: [Package.Placed]] {
+        var out: [Int: [Package.Placed]] = [:]
+        for p in world([]) {
+            for (to, n) in nodes(at: p) {
+                for (from, f) in n.links {
+                    out[f.place, default: []].append(Package.Placed(at: p, from: from, to: to))
                 }
             }
         }

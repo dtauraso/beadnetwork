@@ -12,7 +12,7 @@ extension Builder.Model {
         for at in linkHolders {
             for (to, n) in doc.nodes(at: at) {
                 for (from, f) in n.links {
-                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place ?? 1)
+                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place)
                     out[l.name] = (l, at)
                 }
             }

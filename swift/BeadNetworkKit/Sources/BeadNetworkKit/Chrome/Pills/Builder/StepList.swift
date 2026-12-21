@@ -10,9 +10,10 @@ struct StepList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Steps").font(.system(size: Card.title, weight: .bold))
-            if !model.levelPairs().links.isEmpty {
+            let paint = model.stepPaint()
+            if !paint.isEmpty {
                 CardGroup {
-                    let g = NetGraph(model: model, paint: model.stepPaint(), names: Set(model.levelPairs().links.map(\.name)))
+                    let g = NetGraph(model: model, paint: paint, names: Set(paint.keys))
                     g.frame(height: min(150, NetGraph.height(g.pts, wide - 12))).padding(6)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }

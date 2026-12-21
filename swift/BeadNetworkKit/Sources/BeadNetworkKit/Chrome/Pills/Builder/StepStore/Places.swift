@@ -9,63 +9,45 @@ extension Builder {
         var colour: Color
         var full: Bool
     }
-
-    struct LevelPairs {
-        var links: [Link.Link] = []
-        var places: [String: Set<Int>] = [:]
-
-        func at(_ n: Int) -> [Link.Link] { links.filter { places[$0.name]?.contains(n) == true } }
-    }
-
-    static func list(_ ns: [Int]) -> String { ns.map(String.init).joined(separator: ", ") }
 }
 
 extension Builder.Model {
-    func below(_ p: [Int]) -> [[Int]] {
-        doc.numbers(p).flatMap { n in [p + [n]] + below(p + [n]) }
+    func inLevel(_ p: [Int], _ top: [Int]) -> Bool {
+        p.starts(with: top) || (top.starts(with: p) && p.count >= steps.base.count)
     }
 
-    func levelPairs(_ level: [Int]? = nil) -> Builder.LevelPairs {
-        let top = full(level ?? steps.level)
-        let holders = (steps.base.count...top.count).map { Array(top.prefix($0)) } + below(top)
-        var byName: [String: Link.Link] = [:]
-        var out = Builder.LevelPairs()
-        for at in holders {
-            for (to, n) in doc.nodes(at: at) {
-                for (from, f) in n.links {
-                    let l = Link.Link(from: from, to: to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place ?? 1)
-                    byName[l.name] = byName[l.name] ?? l
-                    out.places[l.name, default: []].insert(l.place)
-                }
-            }
+    func link(_ p: Package.Placed) -> Link.Link? {
+        doc.nodes(at: p.at)[p.to]?.links[p.from].map { f in
+            Link.Link(from: p.from, to: p.to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place)
         }
-        out.links = Pairs.sortLinks(Array(byName.values))
-        return out
     }
 
-    func places(_ l: Link.Link) -> [Int] { (levelPairs().places[l.name] ?? []).sorted() }
+    func place(_ l: Link.Link) -> Int {
+        doc.link(l.from, l.to, near: full(steps.level))?.place ?? l.place
+    }
 
-    func pairsAt(_ n: Int, _ level: [Int]? = nil) -> [Link.Link] { levelPairs(level).at(n) }
+    func pairsAt(_ n: Int, _ level: [Int]? = nil) -> [Link.Link] {
+        let top = full(level ?? steps.level)
+        return Pairs.sortLinks((scene.live.byPlace[n] ?? []).filter { inLevel($0.at, top) }.compactMap(link))
+    }
 
-    func controls(_ step: Int, _ l: Link.Link) -> Bool { places(l).contains(step) }
+    func controls(_ step: Int, _ l: Link.Link) -> Bool { place(l) == step }
 
     func pairNote(_ l: Link.Link) -> String {
-        let ns = places(l), have = ns.filter(numbers.contains)
-        if have.isEmpty {
-            return ns.isEmpty ? "in no chain of this level" : "no step \(Builder.list(ns)) in this level"
-        }
-        return "turned by step\(have.count > 1 ? "s" : "") \(Builder.list(have))"
+        let n = place(l)
+        return numbers.contains(n) ? "turned by step \(n)" : "no step \(n) in this level"
     }
 
     func refusePair(_ step: Int, _ l: Link.Link) -> String {
-        let ns = places(l), have = ns.filter(numbers.contains)
-        let who = have.isEmpty ? "this level has no step \(Builder.list(ns)) to turn it" : "step\(have.count > 1 ? "s" : "") \(Builder.list(have)) turn\(have.count > 1 ? "" : "s") it"
-        return "\(l.from) → \(l.to) is pair \(Builder.list(ns)) of its chains: step \(step) turns only pair \(step) of each chain, and \(who)"
+        let n = place(l)
+        let who = numbers.contains(n) ? "step \(n) turns it" : "this level has no step \(n) to turn it"
+        return "\(l.from) → \(l.to) is pair \(n) of its chain: step \(step) turns only pair \(step) of each chain, and \(who)"
     }
 
-    func openStepN(_ ns: [Int]) {
-        guard let n = ns.first(where: numbers.contains) else { return }
-        treeOpen(full(steps.level + [n]))
+    func openStepN(_ n: Int) {
+        if numbers.contains(n) {
+            treeOpen(full(steps.level + [n]))
+        }
     }
 
     var shownOrNil: Int? { steps.closed ? nil : stepShown }
@@ -73,13 +55,17 @@ extension Builder.Model {
     func stepPaint() -> [String: Builder.Paint] {
         let have = Set(numbers), shown = shownOrNil
         var out: [String: Builder.Paint] = [:]
-        for (name, ns) in levelPairs().places {
-            if let s = shown, ns.contains(s) {
-                out[name] = Builder.Paint(colour: Builder.stepColour(s), full: true)
-            } else if let n = ns.filter(have.contains).min() {
-                out[name] = Builder.Paint(colour: Builder.stepColour(n), full: false)
-            } else {
-                out[name] = Builder.Paint(colour: Card.faint, full: false)
+        let top = full(steps.level)
+        for (n, ps) in scene.live.byPlace {
+            for p in ps where inLevel(p.at, top) {
+                let name = p.from + "→" + p.to
+                if n == shown {
+                    out[name] = Builder.Paint(colour: Builder.stepColour(n), full: true)
+                } else if have.contains(n) {
+                    out[name] = Builder.Paint(colour: Builder.stepColour(n), full: false)
+                } else {
+                    out[name] = Builder.Paint(colour: Card.faint, full: false)
+                }
             }
         }
         return out

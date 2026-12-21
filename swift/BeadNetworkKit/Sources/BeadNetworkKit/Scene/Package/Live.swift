@@ -29,6 +29,7 @@ extension Package {
     public final class Live {
         public let url: URL
         public private(set) var doc: Doc
+        public private(set) var byPlace: [Int: [Placed]]
         @ObservationIgnored let saver: Saver
         @ObservationIgnored let inbox: AsyncStream<(Int, Edit)>.Continuation
         @ObservationIgnored var runs: [Int: Run] = [:]
@@ -37,6 +38,7 @@ extension Package {
         public init(url: URL, doc: Doc) {
             self.url = url
             self.doc = doc
+            byPlace = doc.byPlace
             saver = Saver(url)
             let (edits, inbox) = AsyncStream<(Int, Edit)>.makeStream(bufferingPolicy: .unbounded)
             self.inbox = inbox
@@ -60,6 +62,7 @@ extension Package {
             let was = doc
             change(&doc)
             if doc != was {
+                byPlace = doc.byPlace
                 saver.send(doc)
             }
         }
