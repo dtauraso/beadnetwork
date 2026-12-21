@@ -36,13 +36,23 @@ extension Package {
         [fileScene, fileNode, fileStep].contains((path as NSString).lastPathComponent)
     }
 
-    static func holdersFirst(_ a: String, _ b: String) -> Bool {
-        holder(a) != holder(b) ? holder(a) : a < b
+    static func holdersFirst(_ paths: [String]) -> [String] {
+        var held: [String] = []
+        var rest: [String] = []
+        for p in paths {
+            if holder(p) {
+                held.append(p)
+            } else {
+                rest.append(p)
+            }
+        }
+        return held.sorted() + rest.sorted()
     }
 
     public static func save(_ scene: URL, _ files: FileMap, was: FileMap?) throws -> FileMap {
         let fm = FileManager.default
-        for (path, data) in files.sorted(by: { holdersFirst($0.key, $1.key) }) {
+        for path in holdersFirst(Array(files.keys)) {
+            guard let data = files[path] else { continue }
             let url = scene.appending(path: path)
             if let was {
                 if was[path] == data {
@@ -55,7 +65,7 @@ extension Package {
             try data.write(to: url, options: .atomic)
         }
         let gone = was.map { Array($0.keys) } ?? onDisk(scene)
-        for path in gone.sorted(by: holdersFirst).reversed() where files[path] == nil {
+        for path in holdersFirst(gone).reversed() where files[path] == nil {
             let url = scene.appending(path: path)
             if fm.fileExists(atPath: url.path) {
                 try fm.removeItem(at: url)
