@@ -113,6 +113,11 @@ struct NetGraph: View {
     static let head: CGFloat = 6
     static let turn = 0.45
     static let twin: CGFloat = 3
+    static let most = 10
+
+    static func shows(_ model: Builder.Model) -> Bool {
+        model.nodes.count <= most
+    }
 
     var pts: [(Double, Double)] {
         model.nodes.map { id in

@@ -48,10 +48,12 @@ struct LinksHead: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            CardGroup {
-                let step = model.linkPick == Builder.linkStep
-                let g = NetGraph(model: model, lit: step ? ([], []) : model.linkLit, paint: step ? model.stepPaint() : [:], turns: step ? model.stepTurns() : [:])
-                g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
+            if NetGraph.shows(model) {
+                CardGroup {
+                    let step = model.linkPick == Builder.linkStep
+                    let g = NetGraph(model: model, lit: step ? ([], []) : model.linkLit, paint: step ? model.stepPaint() : [:], turns: step ? model.stepTurns() : [:])
+                    g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
+                }
             }
             Picker("", selection: $model.linkPick) {
                 ForEach(Builder.linkSections, id: \.self) { Text($0).tag($0) }

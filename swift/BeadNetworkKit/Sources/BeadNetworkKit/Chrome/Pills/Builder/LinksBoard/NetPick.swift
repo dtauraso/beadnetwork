@@ -55,9 +55,11 @@ struct NetworkHead: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            CardGroup {
-                let g = NetGraph(model: model, lit: model.netLit)
-                g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
+            if NetGraph.shows(model) {
+                CardGroup {
+                    let g = NetGraph(model: model, lit: model.netLit)
+                    g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
+                }
             }
             Picker("", selection: $model.netPick) {
                 ForEach(Builder.netSections, id: \.self) { Text($0).tag($0) }
