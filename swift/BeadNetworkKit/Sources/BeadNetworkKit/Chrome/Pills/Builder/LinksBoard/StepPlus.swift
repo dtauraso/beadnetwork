@@ -38,6 +38,7 @@ struct StepPlus: View {
             }
             .frame(width: 380)
             .frame(minHeight: 160, maxHeight: 560)
+            .presentationBackground(Card.back)
         }
     }
 }
