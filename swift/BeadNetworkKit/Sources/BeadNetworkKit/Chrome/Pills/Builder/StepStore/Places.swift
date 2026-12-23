@@ -47,21 +47,10 @@ extension Builder.Model {
 
     func controls(_ step: Int, _ l: Link.Link) -> Bool { place(l) == step }
 
-    func pairNote(_ l: Link.Link) -> String {
-        let n = place(l)
-        return numbers.contains(n) ? "turned by step \(n)" : "no step \(n) in this level"
-    }
-
     func refusePair(_ step: Int, _ l: Link.Link) -> String {
         let n = place(l)
         let who = numbers.contains(n) ? "step \(n) turns it" : "this level has no step \(n) to turn it"
         return "\(l.from) → \(l.to) is pair \(n) of its chain: step \(step) turns only pair \(step) of each chain, and \(who)"
-    }
-
-    func openStepN(_ n: Int) {
-        if numbers.contains(n) {
-            treeOpen(full(steps.level + [n]))
-        }
     }
 
     var shownOrNil: Int? { steps.closed ? nil : stepShown }

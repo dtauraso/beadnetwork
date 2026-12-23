@@ -1,41 +1,6 @@
 import SwiftUI
 
-extension Builder {
-    public struct Chain: Sendable, Hashable, Identifiable {
-        public var links: [Link.Link]
-
-        public var id: String { links.first?.name ?? "" }
-        public var last: Link.Link? { links.last }
-        public var title: String { "chain " + ([links.first?.from ?? ""] + links.map(\.to)).joined(separator: " → ") }
-        public var name: String { ([links.first?.from ?? ""] + links.map(\.to)).joined(separator: "→") }
-    }
-}
-
 extension Builder.Model {
-    public func chains() -> [Builder.Chain] {
-        let byName = Dictionary(links.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
-        var down: [String: [Link.Link]] = [:]
-        for l in links {
-            down[l.name] = l.nextNames.compactMap { byName[$0] }
-        }
-        let later = Set(down.values.flatMap { $0.map(\.name) })
-        var out: [Builder.Chain] = []
-        var todo = links.filter { !later.contains($0.name) }
-        var at = 0
-        while at < todo.count {
-            var l = todo[at]
-            at += 1
-            var c = [l]
-            while let next = down[l.name], let first = next.first, !c.contains(first) {
-                todo.append(contentsOf: next.dropFirst())
-                l = first
-                c.append(l)
-            }
-            out.append(Builder.Chain(links: c))
-        }
-        return out
-    }
-
     public var nextID: String {
         String((nodes.compactMap { Int($0) }.max() ?? 0) + 1)
     }

@@ -28,8 +28,6 @@ public enum Builder {
         public var leaves: [[Int]] = []
         public var tree: [StepStore.StepRow] = []
         public var treeFind = ""
-        public var linkPick = Builder.linkChains
-        public var chainItem = ""
         public var open: Set<String> = []
         public var panelShown = false
         public var framePop = false

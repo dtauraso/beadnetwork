@@ -37,7 +37,11 @@ struct PairTable: View {
                 Divider()
                 row(l)
                 if model.open.contains(l.name) {
-                    TurnCard(model: model, link: l)
+                    VStack(spacing: 0) {
+                        TurnCard(model: model, link: l)
+                        ChainTo(model: model, link: l)
+                        ChainTail(model: model, link: l)
+                    }
                         .padding(.horizontal, 10)
                         .padding(.bottom, 10)
                         .background(Card.lit)
