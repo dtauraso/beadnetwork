@@ -36,7 +36,6 @@ public enum Builder {
         public var netItem: [String: String] = [:]
         public var newNode = Builder.NewNode()
         public var tail: String?
-        public var tailTo: String?
         public var steps: Builder.Steps
         public var frameDraft: [String: Double] = [:]
         public var reload: (@MainActor () -> Void)?

@@ -39,7 +39,6 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
 <tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), saves <code>.pair</code>, then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref</td></tr>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, saves <code>.pair</code></td></tr>
-<tr><td><code>.apply</code></td><td><code>Builder.Model.chainExisting</code>, once, for a new link onto a node that feeds nothing</td><td>applies, as after an amount</td></tr>
 <tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code>, one at a time through <code>Builder.Model.requestRefresh</code>: asks that come during a refresh merge into one more</td><td>answers its counts and its last refusal</td></tr>
 </table>
 <h2>What is saved, and by whom</h2>
@@ -58,14 +57,13 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
 no longer ends at b, until it is pressed again.</li>
 <li><code>next</code>, the nodes a link continues to, groups links into chains and carries each link's place along them; a link is held in one step only.</li>
-<li>Only a new link is checked for whole ticks, in <code>Builder.Model.chainExisting</code>; links that exist are never checked or removed.</li>
+<li>A new link between two nodes moves neither: b moves when the link is first pressed.</li>
 </ul>
 <h2>Who starts and stops a task</h2>
 <table>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
 <tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node, then a pair for each a→b in the step with the two nodes' handles; the scene keeps their handles and tasks</td></tr>
 <tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into <code>places</code>, and keeps each pair's <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
-<tr><td>chain to an existing node, under a step's + in the Steps card</td><td><code>Builder.Model.chainExisting</code></td><td>first, if the node feeds another pair, finds with <code>frame.aim</code> the φ, θ that point from the source at it, the source's ref as it stands; unless they are whole ticks of the 12s turn the link is not made and the card says why. Otherwise it saves the link with those φ, θ and r the distance, starts its pair without a reload, and, if the node feeds nothing, sends <code>.apply</code></td></tr>
 <tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>saves a new node c and the link b→c, adds c to a→b's <code>next</code>, then reloads, which starts c and the pair</td></tr>
 <tr><td>chain to, under a step's + in the Steps card</td><td><code>Builder.Model.chainTo</code></td><td>moves a link that starts where another ends into that link's <code>next</code>, renumbers the links after it, then reloads</td></tr>
 <tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair with the two nodes' handles, adds its task to the scene's, saves <code>.pair</code></td></tr>
@@ -88,14 +86,14 @@ diagram("d", {
     live: [0, 2140, 1000, 108, "Package.Live", "edits · unbounded", "view"],
   },
   sections: [
-    [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"], ["ChainTargets"]]],
+    [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"]]],
     [420, 104, 160, 236, "to nodes", [["PairTasks"]]],
     [580, 104, 160, 236, "to SceneView", [["PairTasks"]]],
-    [740, 104, 260, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["ChainTargets", "Chains"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps", "NewNode"], ["FramePopover"]]],
+    [740, 104, 260, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["Chains", "NewNode"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
   ],
   arrows: [
     { p: [[660, 340], [660, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
-    { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\npairs[link.name]?.send(.apply)\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
+    { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
     { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
     { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -380 },
     { p: [[480, 1740], [480, 340]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -360 },
@@ -121,7 +119,6 @@ codeLinks("main code, #d text", {
   "Builder.Model": at(PT, "extension Builder.Model"),
   "PairTasks": at(PT, "extension Builder.Model"),
   "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Builder.Model"),
-  "ChainTargets": at(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "extension Builder.Model"),
   "MoveLink": at(K + "Chrome/Pills/Builder/LinksBoard/MoveLink.swift", "extension Builder.Model"),
   "Chains": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "extension Builder.Model"),
   "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Model"),
@@ -134,14 +131,11 @@ codeLinks("main code, #d text", {
   "Package.Live": at(LIVE, "final class Live"),
   "preconditionFailure": at(RUN, "case .dropped"),
   ".amount": at(RUN, "case .amount(let"), ".amount(d)": at(RUN, "case .amount(let"),
-  ".apply": at(RUN, "case .apply:"),
   ".read": at(RUN, "case .read(let"), ".read(continuation)": at(RUN, "case .read(let"),
   ".toward": at(PL, "case .toward(let"), ".toward(point, edits)": at(PL, "case .toward(let"),
   ".setRef": at(PL, "case .setRef(let"), ".setRef(k, v, edits)": at(PL, "case .setRef(let"),
   ".setS": at(RUN, "case .setS(let"), ".setS(v)": at(RUN, "case .setS(let"), ".setS(v, edits)": at(PL, "case .setS(let"),
   "frame.gridNear": at(K + "Node/Link/Frame.swift", "func gridNear("),
-  "frame.aim": at(K + "Node/Link/Fit.swift", "func aim("),
-  "Builder.Model.chainExisting": at(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "func chainExisting("),
   "next": at(K + "Node/Link/Link.swift", "public var next"),
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),
   "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),

@@ -57,7 +57,6 @@ const CODE = (() => {
       "places[p.id] = p", "scene.places[id]?.send(.setRef(m, refEdits(id)))", "scene.places[id]?.send(.setS(v, refEdits(id)))",
       "scene.edits.send(.pair(l))", "edits.send(.unpair(from: from, to: to))", "requestRefresh()"),
     ...line(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),
-    ...line(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "pairs[link.name]?.send(.apply)"),
     ...line(K + "Chrome/Pills/Builder/StepAmounts.swift", "scene.live.edit { d in"),
     ...line(K + "Chrome/Pills/Builder/AmountEdits.swift", "sendAmount(l, d)"),
     ...line(RUN, "edits?.send(.pair(pair.link))", "await pair.apply(edits)"),

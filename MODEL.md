@@ -111,11 +111,9 @@ is now, along the pair's counts turned by a's ref, ending where a press would pu
 only while that pair was b's last writer: after 1→10 moves 10, 9→10's arrow ends where 9→10 put
 10, not at 10, until 9→10 is pressed again and takes 10 back.
 
-**A new pair before an existing pair must aim in whole ticks.** Chaining a→b onto a node b
-that already starts a pair keeps b and a's ref where they are. The φ, θ that point from a
-at b (`frame.aim`) must be whole ticks of the 12s turn; then the link is made with them and r
-set to the distance. If not, the link is not made and the card says why. Links that already
-exist are never checked or removed. Nothing turns a's ref or changes r to make a link fit.
+**Adding a link between two nodes moves neither.** A link's φ, θ, r say where a press puts b,
+not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
+b moves when a→b is first pressed.
 
 ## Drift rule
 

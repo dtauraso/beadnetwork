@@ -8,7 +8,6 @@ extension Pairs {
     public enum Msg: Sendable {
         case amount(Axis.Ints)
         case setS(Int)
-        case apply
         case read(CheckedContinuation<Read?, Never>)
     }
 
@@ -79,8 +78,6 @@ extension Pairs {
             case .setS(let v):
                 pair.link.setS(v)
                 edits?.send(.pair(pair.link))
-            case .apply:
-                await pair.apply(edits)
             case .read(let c):
                 c.resume(returning: Read(link: pair.link, refused: refused))
                 refused = ""

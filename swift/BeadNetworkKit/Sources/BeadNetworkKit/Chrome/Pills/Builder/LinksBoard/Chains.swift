@@ -16,10 +16,6 @@ extension Builder.Model {
         guard let reload, let bp = polars[l.to] else {
             return
         }
-        if let to = tailTarget(l) {
-            chainExisting(l, to)
-            return
-        }
         let link = chainLink(from: l, to: nextID)
         let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
         if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link, after: l.from) {
@@ -27,7 +23,6 @@ extension Builder.Model {
             return
         }
         tail = nil
-        tailTo = nil
         reload()
     }
 
@@ -87,7 +82,7 @@ struct ChainTail: View {
         } else {
             HStack(spacing: 10) {
                 Text("＋ from \(link.to)").font(.system(size: 16, weight: .semibold)).foregroundStyle(Card.blue)
-                Text("a new or existing node after \(link.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                Text("a new node after \(link.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
                 Spacer(minLength: 0)
             }
             .cardCell()
@@ -97,27 +92,21 @@ struct ChainTail: View {
     }
 
     var draft: some View {
-        let to = model.tailTarget(link)
-        let end = to ?? model.nextID
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text("\(link.to) → \(end)").font(.system(size: 16, weight: .semibold))
-                Text(to == nil ? "new node, placed from \(link.to)" : model.links.contains { $0.from == end } ? "\(end) stays; \(link.to) turns to reach it" : "\(end) moves to where the link puts it")
+                Text("\(link.to) → \(model.nextID)").font(.system(size: 16, weight: .semibold))
+                Text("new node, placed from \(link.to)")
                     .font(.system(size: 14)).foregroundStyle(Card.label2)
                 Spacer(minLength: 0)
             }
             .cardCell()
-            ChainTargets(model: model, link: link)
             step("φ", Axis.phi, model.newNode.at.phi)
             step("θ", Axis.theta, model.newNode.at.theta)
             step("r", Axis.r, model.newNode.at.r)
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
-                Button("Cancel") {
-                    model.tail = nil
-                    model.tailTo = nil
-                }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(end)") { model.chain(from: link) }.buttonStyle(CardPill(lit: true))
+                Button("Cancel") { model.tail = nil }.buttonStyle(CardPill(lit: false))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }
