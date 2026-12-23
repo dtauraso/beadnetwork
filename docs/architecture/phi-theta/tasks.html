@@ -88,13 +88,13 @@ diagram("d", {
     live: [0, 2140, 1000, 108, "Package.Live", "edits · unbounded", "view"],
   },
   sections: [
-    [0, 104, 270, 236, "to pairs", [["PairTasks"], ["StepCards"], ["ChainTargets"]]],
-    [270, 104, 265, 236, "to nodes", [["PairTasks"]]],
-    [535, 104, 165, 236, "to SceneView", [["PairTasks"]]],
-    [700, 104, 300, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["ChainTargets", "Chains"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps", "NewNode"], ["FramePopover"]]],
+    [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"], ["ChainTargets"]]],
+    [420, 104, 160, 236, "to nodes", [["PairTasks"]]],
+    [580, 104, 160, 236, "to SceneView", [["PairTasks"]]],
+    [740, 104, 260, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["ChainTargets", "Chains"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps", "NewNode"], ["FramePopover"]]],
   ],
   arrows: [
-    { p: [[620, 340], [620, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
+    { p: [[660, 340], [660, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
     { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\npairs[link.name]?.send(.apply)\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
     { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
     { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -380 },
