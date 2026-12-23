@@ -4,7 +4,6 @@ struct StepList: View {
     @Bindable var model: Builder.Model
     @State var renaming: [Int]?
     @State var draft = ""
-    @State var graphsAt: [Int]?
     @State var wide: CGFloat = 300
 
     var body: some View {
@@ -102,7 +101,7 @@ struct StepList: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            order(r)
+            StepPlus(model: model, path: r.path)
             menu(r)
         }
         .padding(.leading, 4 + CGFloat(r.depth) * 22)
@@ -118,26 +117,7 @@ struct StepList: View {
             Text("no pair: no chain has a pair \(n)").font(.system(size: 13)).foregroundStyle(Card.label2)
         } else {
             ChipGrid(count: ps.count) {
-                ForEach(ps, id: \.name) { StepPairChip(model: model, link: $0, colour: Builder.stepColour(n)) }
-            }
-        }
-    }
-
-    func order(_ r: StepStore.StepRow) -> some View {
-        Button {
-            graphsAt = r.path
-        } label: {
-            Image(systemName: "list.number")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Card.label2)
-                .frame(width: Card.touch, height: 40)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .popover(isPresented: Binding(get: { graphsAt == r.path }, set: { if !$0 { graphsAt = nil } })) {
-            StepGraphs(graphs: StepStore.graphs(model.doc, r.path)) { p in
-                graphsAt = nil
-                model.treeOpen(p)
+                ForEach(ps, id: \.name) { PairChip(link: $0, colour: Builder.stepColour(n)) }
             }
         }
     }
