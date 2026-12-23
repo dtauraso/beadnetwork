@@ -25,14 +25,22 @@ function glabel([x, y, , , label]) {
   return `<text x="${x + 16}" y="${y + 30}" class="glabel">${esc(label)}</text>`;
 }
 
-function box([x, y, w, h, title, sub, kind]) {
+function box([x, y, w, h, title, sub, kind, head]) {
   const [fill, stroke] = KINDS[kind || "plain"];
   const lines = (sub || "").split("\n").filter(Boolean);
-  const top = y + (h - TITLE - LINE * lines.length) / 2;
+  const top = y + ((head || h) - TITLE - LINE * lines.length) / 2;
   const subs = lines.map((l, i) =>
     `<text x="${x + w / 2}" y="${top + TITLE + 25 + i * LINE}" class="bsub">${esc(l)}</text>`).join("");
   return `<g data-w="${w}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
     <text x="${x + w / 2}" y="${top + 28}" class="btitle">${esc(title)}</text>${subs}</g>`;
+}
+
+function section([x, y, w, h, title, rows], i) {
+  const names = rows.map((row, r) => row.map((n, c) =>
+    `<text x="${x + w * (2 * c + 1) / (2 * row.length)}" y="${y + 66 + r * 30}" class="sname">${esc(n)}</text>`).join("")).join("");
+  return `<line x1="${x}" y1="${y}" x2="${x + w}" y2="${y}" class="divide"/>
+    ${i ? `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + h}" class="divide"/>` : ""}
+    <text x="${x + w / 2}" y="${y + 32}" class="stitle">${esc(title)}</text>${names}`;
 }
 
 function arrow(a) {
@@ -54,6 +62,7 @@ function diagram(id, spec) {
     ${(spec.groups || []).map(group).join("")}
     ${(spec.lines || []).map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="life"/>`).join("")}
     ${Object.values(spec.boxes || {}).map(box).join("")}
+    ${(spec.sections || []).map(section).join("")}
     ${(spec.arrows || []).map(arrow).join("")}
     ${(spec.groups || []).map(glabel).join("")}
     ${(spec.notes || []).map(note).join("")}

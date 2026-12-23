@@ -50,6 +50,9 @@ th { background: #f7f7fa; font-size: 14px; text-transform: uppercase; letter-spa
 svg text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
 .btitle { font-size: 30px; font-weight: 600; text-anchor: middle; fill: #1c1c1e; }
 .bsub { font-size: 26px; text-anchor: middle; fill: #48484a; }
+.stitle { font-size: 24px; font-weight: 600; text-anchor: middle; fill: #1c1c1e; }
+.sname { font-size: 20px; text-anchor: middle; fill: #48484a; }
+.divide { stroke: #007aff; stroke-width: 1.6; }
 .grp { fill: #fafafc; stroke: #c7c7cc; stroke-dasharray: 5 4; }
 .glabel { font-size: 22px; font-weight: 600; fill: #8e8e93; paint-order: stroke; stroke: #fafafc; stroke-width: 6px; stroke-linejoin: round; letter-spacing: 0.04em; text-transform: uppercase; }
 .arr { fill: none; stroke: #3a3a3c; stroke-width: 2.4; }

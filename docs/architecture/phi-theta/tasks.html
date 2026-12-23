@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="tabs"></div>
@@ -74,21 +74,27 @@ no longer ends at b, until it is pressed again.</li>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
-<script src="diagram.js"></script>
+<script src="diagram.js?v=2"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
 <script src="code.js?v=2"></script>
 <script>
 diagram("d", {
   boxes: {
     sv: [600, 470, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    bm: [0, 200, 1000, 140, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view"],
+    bm: [0, -40, 1000, 380, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 140],
     p: [0, 900, 360, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
     na: [0, 1340, 260, 140, "node a", "polar · ref", "task"],
     nb: [460, 1740, 540, 140, "node b", "polar · ref", "task"],
     live: [0, 2140, 1000, 108, "Package.Live", "edits · unbounded", "view"],
   },
+  sections: [
+    [0, 104, 270, 236, "to pairs", [["PairTasks"], ["StepCards"], ["ChainTargets"]]],
+    [270, 104, 265, 236, "to nodes", [["PairTasks"]]],
+    [535, 104, 165, 236, "to SceneView", [["PairTasks"]]],
+    [700, 104, 300, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["ChainTargets", "Chains"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps", "NewNode"], ["FramePopover"]]],
+  ],
   arrows: [
-    { p: [[820, 340], [820, 470]], t: "entities.drawn = links.drawn", anchor: "end", lx: -12, ly: 6 },
+    { p: [[620, 340], [620, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
     { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\npairs[link.name]?.send(.apply)\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
     { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
     { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -380 },
@@ -113,6 +119,17 @@ codeLinks("main code, #d text", {
   "Places.Place": at(PL, "struct Place:"),
   "Pairs.Pair": at(K + "Node/Pairs/Pair.swift", "struct Pair:"),
   "Builder.Model": at(PT, "extension Builder.Model"),
+  "PairTasks": at(PT, "extension Builder.Model"),
+  "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Builder.Model"),
+  "ChainTargets": at(K + "Chrome/Pills/Builder/LinksBoard/ChainTargets.swift", "extension Builder.Model"),
+  "MoveLink": at(K + "Chrome/Pills/Builder/LinksBoard/MoveLink.swift", "extension Builder.Model"),
+  "Chains": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "extension Builder.Model"),
+  "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Model"),
+  "StepTree": at(K + "Chrome/Pills/Builder/StepTree.swift", "extension Builder.Model"),
+  "StepTreeOps": at(K + "Chrome/Pills/Builder/StepTreeOps.swift", "extension Builder.Model"),
+  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Model"),
+  "NewNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "extension Builder.Model"),
+  "FramePopover": at(K + "Chrome/Pills/Builder/FramePopover.swift", "extension Builder.Model"),
   "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),
   "Package.Live": at(LIVE, "final class Live"),
   "preconditionFailure": at(RUN, "case .dropped"),
