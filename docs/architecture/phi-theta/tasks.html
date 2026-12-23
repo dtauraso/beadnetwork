@@ -80,7 +80,7 @@ no longer ends at b, until it is pressed again.</li>
 <script>
 diagram("d", {
   boxes: {
-    sv: [600, 0, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    sv: [600, 470, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
     bm: [0, 200, 1000, 140, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view"],
     p: [0, 900, 360, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
     na: [0, 1340, 260, 140, "node a", "polar · ref", "task"],
@@ -88,10 +88,10 @@ diagram("d", {
     live: [0, 2140, 1000, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[820, 200], [820, 108]], t: "entities.drawn = links.drawn", anchor: "end", lx: -12, ly: 6 },
+    { p: [[820, 340], [820, 470]], t: "entities.drawn = links.drawn", anchor: "end", lx: -12, ly: 6 },
     { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\npairs[link.name]?.send(.apply)\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
     { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
-    { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -630 },
+    { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -380 },
     { p: [[480, 1740], [480, 340]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -360 },
     { p: [[60, 1040], [60, 1340]], t: "await a.read()", anchor: "start", lx: 60, ly: -90 },
     { p: [[110, 1340], [110, 1040]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 60, dash: true },
@@ -112,7 +112,7 @@ codeLinks("main code, #d text", {
   "Places.Runner": at(PL, "struct Runner"), "node a": at(PL, "struct Runner"), "node b": at(PL, "struct Runner"),
   "Places.Place": at(PL, "struct Place:"),
   "Pairs.Pair": at(K + "Node/Pairs/Pair.swift", "struct Pair:"),
-  "Builder.Model": at(K + "Chrome/Pills/Builder/Model.swift", "final class Model"),
+  "Builder.Model": at(PT, "extension Builder.Model"),
   "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),
   "Package.Live": at(LIVE, "final class Live"),
   "preconditionFailure": at(RUN, "case .dropped"),
