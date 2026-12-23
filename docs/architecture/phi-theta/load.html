@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Loading</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -29,26 +29,30 @@ then reloads.</li>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
-  ["Scenes.list()", "the .scene folders in Documents,\nin Scenes.all order", "view"],
-  ["Scenes.selectedIndex", "the persisted selection → tab", "view"],
-  ["Package.Live.open(url)", "reads the whole .scene folder\ninto one Doc", "view"],
-  ["Startup.isNetwork(doc)?", "no: a φ, θ scene", "plain"],
-  ["Scenes.openTopStep", "which top-level step's nodes to run", "view"],
-  ["Topology.spec(doc, top)", "nodes, links\nrefuses any kind but PhiTheta", "view"],
-  ["Topology.linkSeed", "Links.Seed: frame, polars,\nrefs, links, s, Δt", "state"],
-  ["a polar for each node", "else a LoadError", "plain"],
-  ["live.begin(top)", "→ Package.Edits\nedits tagged with this run", "state"],
-  ["Places.start(place, …) × nodes", "one Places.Place per node: polar, ref\nits inbox and its own stream", "task"],
-  ["Pairs.start(pair, …) × pairs", "one Pairs.Pair per a→b: its counts\nand the handles of nodes a and b", "task"],
-  ["SceneView(scene)", "Builder.Model(scene) · on appear,\nreads each node's stream", "view"],
+  ["Scenes.list", "entries = Scenes.list()\nthe .scene folders in Documents,\nin Scenes.all order", "view"],
+  ["Scenes.selectedIndex", "loaded = Scenes.selectedIndex(entries)\nthe persisted selection → tab", "view"],
+  ["Package.Live.open", "live = try Package.Live.open(entry.url)\nreads the whole .scene folder\ninto one Doc", "view"],
+  ["Startup.isNetwork?", "if Startup.isNetwork(live.doc) {\nno: a φ, θ scene", "plain"],
+  ["Startup.load", "scene = try Startup.load(live,\ntop: Scenes.openTopStep(\nentry.url, live.doc))\nScenes.openTopStep: which top-level\nstep's nodes to run", "view"],
+  ["Topology.spec", "let spec = try Topology.spec(doc, top: top)\nnodes, links", "view"],
+  ["only PhiTheta nodes", "for n in spec.nodes where n.type\n!= \"PhiTheta\" {\nelse a LoadError", "plain"],
+  ["Topology.linkSeed", "let seed = try Topology.linkSeed(spec, s: s,\ntickMs: tickMs(doc.scene))\nLinks.Seed: frame, polars,\nrefs, links, s, Δt", "state"],
+  ["a polar for each node", "for n in spec.nodes where\nseed.polars[n.id] == nil {\nelse a LoadError", "plain"],
+  ["live.begin", "let edits = live.begin(top: top)\n→ Package.Edits\nedits tagged with this run", "state"],
+  ["Places.start × nodes", "let (h, t) = Places.start(\nPlaces.Place(id: id,\npolar: seed.polars[id]!, ref: ref),\nframe: seed.frame)\none per node: its inbox and its own stream", "task"],
+  ["Pairs.start × pairs", "let (h, t) = Pairs.start(\nPairs.Pair(frame: seed.frame,\nlink: Link.normalized(l, shownS),\na: a, b: b), edits: edits)\none per a→b: its counts and\nthe handles of nodes a and b", "task"],
+  ["SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\non appear, links.listenToPairs()\nreads each node's stream", "view"],
 ], 0, 50);
 const [y3, h3] = ys[3];
-boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "the ring scene instead", "plain"];
+boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "network = try\nStartup.loadNetwork(live)\nthe ring scene instead", "plain"];
 arrows.push({ p: [[600, y3 + h3 / 2], [680, y3 + h3 / 2]], t: "yes", ly: -10 });
 diagram("d", { boxes, arrows });
 legend("lg");
+codeLinks("main code, #d text", CODE);
 </script>
 </body>
 </html>

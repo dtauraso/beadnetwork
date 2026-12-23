@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Play and time</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -29,28 +29,31 @@ current one has no presses left.</li>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
   ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
   ["clock.Pulse", "frame · ms · scaledMs · speed", "state"],
-  ["SceneView .task", "for await p in pulses → links.pulse(p)", "view"],
-  ["Builder.Model.pulse", "now = p.humanTick(Δt) = ms ÷ Δt", "view"],
-  ["folder or play running?", "no → nothing happens", "plain"],
-  ["playTick(now)", "once per human tick · k += 1", "view"],
-  ["sendPress(path, k ÷ playScale)", "on every playScale-th tick", "view"],
-  [".amount(pair, next increment)", "to each pair's receiving node", "task"],
+  ["SceneView .task", "for await p in pulses {\nlinks.pulse(p)", "view"],
+  ["Builder.Model.pulse", "let t = p.humanTick(tickMs)\nthe human tick: ms ÷ tickMs", "view"],
+  ["folder or play running?", "if folder != nil || play != nil {\nno → nothing happens", "plain"],
+  ["playTick", "_ = nextFolderStep(now) || playTick(now)\nonce per human tick:\np.k += 1", "view"],
+  ["sendPress", "if p.k % max(1, p.scale) == 0 {\nsendPress(p.path, p.k / max(1, p.scale))", "view"],
+  ["sendAmount, for each pair", "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))\nto each pair's task", "task"],
   ["the same path as a press", "see An edit, end to end", "plain"],
 ], 0, 70);
 Object.assign(arrows[4], { t: "yes", anchor: "start", lx: 14, ly: 8 });
 Object.assign(arrows[6], { t: "for each pair", anchor: "start", lx: 14, ly: 8 });
 const [y3, h3] = ys[3], [y4, h4] = ys[4], [y5, h5] = ys[5];
-boxes.btn = [700, y3, 330, h3, "▶ in the step tree", "startRun / startFolder", "view"];
-boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done", "view"];
+boxes.btn = [700, y3, 330, h3, "▶ play in StepList", "model.folderPlay()\nstartFolder(now)", "view"];
+boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.paths[f.i], now)", "view"];
 arrows.push({ p: [[760, y3 + h3], [760, y4 + 30], [600, y4 + 30]], t: "sets play", anchor: "start", lx: 14, ly: 8 });
 arrows.push({ p: [[600, y4 + h4 - 28], [960, y4 + h4 - 28], [960, y5]], t: "folder, no play", ly: -10 });
 arrows.push({ p: [[865, y5 + h5], [865, y5 + h5 + 35], [650, y5 + h5 + 35], [650, y5 + 60], [600, y5 + 60]], t: "next leaf", at: 1, ly: 30 });
 diagram("d", { boxes, arrows });
 legend("lg");
+codeLinks("main code, #d text", { ...CODE, "sendAmount(l, d)": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/FolderPlay.swift", "sendAmount(l, d)"] });
 </script>
 </body>
 </html>

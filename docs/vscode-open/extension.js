@@ -6,10 +6,13 @@ const vscode = require("vscode");
 const PORT = 47213;
 const LOCAL = /^(null|https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 
-function lineOf(abs, needle) {
+function spotOf(abs, needle, name) {
   const lines = fs.readFileSync(abs, "utf8").split("\n");
   const i = needle ? lines.findIndex((l) => l.includes(needle)) : -1;
-  return i < 0 ? 0 : i;
+  if (i < 0) return { line: 0, from: 0, to: 0 };
+  const at = lines[i].indexOf(needle);
+  const n = name ? lines[i].indexOf(name, at) : -1;
+  return n < 0 ? { line: i, from: at, to: at + needle.length } : { line: i, from: n, to: n + name.length };
 }
 
 function activate(context) {
@@ -49,9 +52,9 @@ function activate(context) {
       );
       return;
     }
-    const line = lineOf(abs, url.searchParams.get("find") ?? "");
-    log.appendLine(`open ${rel}:${line + 1}`);
-    const at = new vscode.Range(line, 0, line, 0);
+    const s = spotOf(abs, url.searchParams.get("find") ?? "", url.searchParams.get("name") ?? "");
+    log.appendLine(`open ${rel}:${s.line + 1}:${s.from + 1}`);
+    const at = new vscode.Range(s.line, s.from, s.line, s.to);
     vscode.window.showTextDocument(vscode.Uri.file(abs), { preview: false, selection: at }).then(
       (ed) => ed.revealRange(at, vscode.TextEditorRevealType.InCenter),
       (e) => log.appendLine(`failed ${e}`),

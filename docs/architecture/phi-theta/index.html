@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Overview</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -45,38 +45,41 @@ SwiftUI can make <code>SceneView</code>'s model more than once and keeps only th
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 diagram("d", {
   boxes: {
     app: [0, 0, 520, 108, "ContentView", "TabView: ring · φ, θ", "view"],
-    cc: [0, 178, 520, 108, "CornerCards", "toolbar · step tree · open step", "view"],
-    src: [640, 178, 380, 108, "clock.Source", "CADisplayLink", "clock"],
-    bm: [0, 356, 520, 108, "Builder.Model", "@Observable · main actor", "view"],
-    nodes: [0, 534, 520, 140, "Places × nodes, Pairs × pairs", "a node holds its polar, ref\na pair holds a→b", "task"],
-    live: [640, 534, 380, 108, "Package.Live", "the one Doc · main actor", "view"],
-    pairs: [0, 744, 520, 140, "AsyncStream × nodes", "each node's own stream\nof Places.Place", "state"],
-    saver: [640, 712, 380, 108, "Saver", "detached task", "task"],
-    disk: [640, 890, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
-    drawn: [0, 954, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
-    sv: [0, 1132, 520, 108, "SceneView", "RealityView stage · main actor", "view"],
-    ent: [0, 1310, 520, 108, "SceneEntities", "rebuilt when the version moves", "view"],
+    cc: [0, 248, 520, 108, "CornerCards", "toolbar · step tree · open step", "view"],
+    src: [640, 248, 380, 108, "clock.Source", "CADisplayLink", "clock"],
+    bm: [0, 426, 520, 108, "Builder.Model", "@Observable · main actor", "view"],
+    nodes: [0, 724, 520, 140, "Places × nodes, Pairs × pairs", "a node holds its polar, ref\na pair holds a→b", "task"],
+    live: [640, 1000, 380, 108, "Package.Live", "the one Doc · main actor", "view"],
+    pairs: [0, 934, 520, 140, "AsyncStream × nodes", "each node's own stream\nof Places.Place", "state"],
+    saver: [640, 1178, 380, 108, "Saver", "detached task", "task"],
+    disk: [640, 1386, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
+    drawn: [0, 1174, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
+    sv: [0, 1382, 520, 108, "SceneView", "RealityView stage · main actor", "view"],
+    ent: [0, 1560, 520, 108, "SceneEntities", "rebuilt when the version moves", "view"],
   },
   arrows: [
-    { p: [[260, 108], [260, 178]], t: "Startup.load,\nthen SceneView", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 286], [260, 356]] },
-    { p: [[720, 286], [720, 385], [520, 385]], t: "pulse", at: 1, ly: -10 },
-    { p: [[260, 464], [260, 534]], t: "Pairs.Msg,\nPlaces.Msg", anchor: "start", lx: 14, ly: -6 },
-    { p: [[520, 436], [680, 436], [680, 534]], t: "live.edit: steps,\namounts, Δt, s", at: 1, anchor: "start", lx: 14, ly: -2 },
-    { p: [[520, 604], [640, 604]], t: "saves .pair,\n.at, .ref", ly: -30 },
-    { p: [[260, 674], [260, 744]], t: "publish", anchor: "start", lx: 14, ly: 8 },
-    { p: [[830, 642], [830, 712]], t: "doc", anchor: "start", lx: 14, ly: 8 },
-    { p: [[830, 820], [830, 890]], t: "writes the\nchanged files", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 884], [260, 954]], t: "for await,\none loop per node", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 1062], [260, 1132]], t: "onChange →\nentities.drawn", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 1240], [260, 1310]] },
+    { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(live,\ntop: Scenes.openTopStep(\nentry.url, live.doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },
+    { p: [[260, 356], [260, 426]] },
+    { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses {\nlinks.pulse(p)", anchor: "end", lx: -14, ly: 8 },
+    { p: [[260, 534], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(\n.setRef(m, refEdits(id)))\nscene.places[id]?.send(\n.setS(v, refEdits(id)))", anchor: "start", lx: 14, ly: -59 },
+    { p: [[520, 516], [1000, 516], [1000, 1000]], t: "scene.live.edit { d in", ly: -10 },
+    { p: [[520, 794], [700, 794], [700, 1000]], t: "edits?.send(.pair(\npair.link))\nedits?.send(.at(\nplace.id, place.polar))\nedits?.send(.ref(\nplace.id, place.ref))", at: 1, anchor: "start", lx: 14, ly: -59 },
+    { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[700, 1108], [700, 1178]], t: "saver.send(doc)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[700, 1286], [700, 1386]], t: "was = try save(scene,\nfiles(doc), was: was)", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 1282], [260, 1382]], t: "entities.drawn = links.drawn\nentities.version += 1", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 1490], [260, 1560]] },
   ],
 });
 legend("lg");
+codeLinks("main code, #d text", CODE);
 </script>
 </body>
 </html>

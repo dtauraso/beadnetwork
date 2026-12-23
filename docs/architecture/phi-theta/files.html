@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Files</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -61,25 +61,28 @@ Network card's "move a link" dropdown lists every step.</p>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 const X = 100, W = 560;
 const { boxes, arrows, ys } = column(X, W, [
   ["topology-phi-theta.scene/", "on disk", "file"],
   ["Package.Live · doc", "the one Doc, on the main actor", "view"],
-  ["live.edit { change }", "skips a change that changes nothing", "view"],
-  ["Saver", "detached · keeps only the newest Doc", "task"],
-  ["Package.save(files(doc), was:)", "writes the changed files\nremoves the gone ones", "task"],
+  ["live.edit { change }", "let was = doc\nchange(&doc)\nif doc != was {\nskips a change that changes nothing", "view"],
+  ["Saver", "Task.detached(priority: .utility) {\nbufferingNewest(1)\nkeeps only the newest Doc", "task"],
+  ["Package.save", "was = try save(scene,\nfiles(doc), was: was)\nwrites the changed files\nremoves the gone ones", "task"],
 ], 0, 66);
-Object.assign(arrows[0], { t: "Live.open · read once", anchor: "start", lx: 14, ly: 8 });
+Object.assign(arrows[0], { t: "Live(url: url, doc: try read(url))", anchor: "start", lx: 14, ly: 8 });
 Object.assign(arrows[2], { t: "saver.send(doc)", anchor: "start", lx: 14, ly: 8 });
-const [[y0, h0], [y1, h1], [y2, h2], [y3], [y4, h4]] = ys;
+const [[y0, h0], [y1, h1], [y2, h2], [y3, h3], [y4, h4]] = ys;
 boxes.cards = [740, y1, 280, h1, "the cards", "Builder.Model", "view"];
-boxes.tasks = [740, y3, 280, h1, "Package.Edits", "from the pairs", "state"];
-arrows.push({ p: [[800, y1 + h1], [800, y2 + 30], [X + W, y2 + 30]] });
-arrows.push({ p: [[800, y3], [800, y2 + h2 - 28], [X + W, y2 + h2 - 28]], t: "take", at: 1, ly: -10 });
+boxes.tasks = [740, y3, 280, h3, "Package.Edits", "from the pairs\nfor await (run, e)\nin edits {", "state"];
+arrows.push({ p: [[800, y1 + h1], [800, y2 + 40], [X + W, y2 + 40]], t: "scene.live.edit { d in", at: 1, anchor: "start", lx: 14, ly: 30 });
+arrows.push({ p: [[800, y3], [800, y2 + h2 - 28], [X + W, y2 + h2 - 28]], t: "self?.take(run, e)", at: 1, anchor: "start", lx: 14, ly: -10 });
 arrows.push({ p: [[X, y4 + h4 / 2], [40, y4 + h4 / 2], [40, y0 + h0 / 2], [X, y0 + h0 / 2]], t: "the\ndiff", at: 1, anchor: "end", lx: -12 });
 diagram("d", { boxes, arrows });
 legend("lg");
+codeLinks("main code, #d text", CODE);
 </script>
 </body>
 </html>

@@ -28,6 +28,7 @@ def value(expr, consts, page):
     return out
 
 pages = [p for p in sorted(pathlib.Path("docs").rglob("*.html")) if "vscode-open/open.js" in p.read_text()]
+pages += sorted(pathlib.Path("docs").rglob("code.js"))
 links, bad = 0, []
 for page in pages:
     text = page.read_text()
@@ -37,14 +38,18 @@ for page in pages:
             consts[name] = value(expr, consts, page)
         except KeyError:
             pass
-    for expr, find in re.findall(rf'\bat\(\s*({EXPR})\s*,\s*({STR})\s*\)', text):
+    found = re.findall(rf'\bat\(\s*({EXPR})\s*,\s*({STR})\s*\)', text)
+    found += re.findall(rf'\bwrapped\(\s*({EXPR})\s*,\s*({STR})\s*,', text)
+    for expr, finds in re.findall(rf'\bline\(\s*({EXPR})\s*,\s*((?:{STR}\s*,?\s*)+)\)', text):
+        found += [(expr, f) for f in re.findall(STR, finds)]
+    for expr, find in found:
         links += 1
         try:
             rel = value(expr, consts, page)
         except KeyError as e:
             bad.append(str(e))
             continue
-        needle = find[1:-1]
+        needle = re.sub(r'\\(.)', r'\1', find[1:-1])
         f = pathlib.Path(rel)
         if not f.is_file():
             bad.append(f"{page}: {rel} does not exist")

@@ -63,3 +63,5 @@ svg text.over { fill: #e03131; }
 .tag.l { background: #fff3d6; color: #8a5a00; }
 h3 { font-size: 19px; margin: 24px 0 4px; }
 h2 + h3 { margin-top: 8px; }
+a.code code { color: var(--blue); text-decoration: underline dotted; }
+a.code text, a.code tspan { fill: var(--blue); text-decoration: underline; }

@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
-<link rel="stylesheet" href="style.css?v=5">
-<style>a.code code { color: var(--blue); text-decoration: underline dotted; } a.code text { fill: var(--blue); text-decoration: underline; }</style>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -76,48 +75,39 @@ no longer ends at b, until it is pressed again.</li>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
-<script src="../../vscode-open/open.js?v=2"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 diagram("d", {
   boxes: {
-    bm: [0, 0, 700, 108, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces · polars · refs: each node's newest", "view"],
-    sv: [840, 0, 280, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    p: [0, 560, 300, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
-    na: [0, 860, 220, 140, "node a", "polar · ref", "task"],
-    nb: [400, 860, 300, 140, "node b", "polar · ref", "task"],
-    live: [0, 1160, 700, 108, "Package.Live", "edits · unbounded", "view"],
+    sv: [600, 0, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    bm: [0, 200, 1000, 140, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view"],
+    p: [0, 900, 360, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
+    na: [0, 1340, 260, 140, "node a", "polar · ref", "task"],
+    nb: [460, 1740, 540, 140, "node b", "polar · ref", "task"],
+    live: [0, 2140, 1000, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[24, 108], [24, 560]], t: "pairs[a→b].send\n.amount · .setS · .apply\nawait pairs[a→b].read()", anchor: "start", lx: 10, ly: -60 },
-    { p: [[284, 560], [284, 108]], t: "Pairs.Read", anchor: "start", lx: 10, ly: 60, dash: true },
-    { p: [[440, 108], [440, 860]], t: "scene.places[id].send\n.setRef · .setS\nto every node", anchor: "start", lx: 12, ly: -150 },
-    { p: [[60, 700], [60, 860]] },
-    { p: [[110, 860], [110, 700]], t: "await a.read()\nPlaces.Place", anchor: "start", lx: 10, dash: true },
-    { p: [[300, 640], [350, 640], [350, 930], [400, 930]], at: 1, t: "b.send(.toward)", anchor: "start", lx: 10 },
-    { p: [[680, 860], [680, 108]], t: "every node's out\nPlaces.Place\nlisten → places", anchor: "end", lx: -12, ly: 120 },
-    { p: [[700, 54], [840, 54]], t: "links.drawn", ly: -10 },
-    { p: [[550, 1000], [550, 1160]], t: "edits.send\n.at · .ref", anchor: "start", lx: 14, ly: -12 },
-    { p: [[270, 700], [270, 1160]], t: "edits.send(.pair)", anchor: "end", lx: -14, ly: 200 },
-    { p: [[700, 90], [750, 90], [750, 1214], [700, 1214]], at: 1, t: "scene.edits.send\n.pair · .unpair\nlive.edit", anchor: "start", lx: 10 },
+    { p: [[820, 200], [820, 108]], t: "entities.drawn = links.drawn", anchor: "end", lx: -12, ly: 6 },
+    { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\npairs[link.name]?.send(.apply)\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
+    { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
+    { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m, refEdits(id)))\nscene.places[id]?.send(.setS(v, refEdits(id)))\nto every node, a as well", anchor: "start", lx: 12, ly: -630 },
+    { p: [[480, 1740], [480, 340]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -360 },
+    { p: [[60, 1040], [60, 1340]], t: "await a.read()", anchor: "start", lx: 60, ly: -90 },
+    { p: [[110, 1340], [110, 1040]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 60, dash: true },
+    { p: [[360, 970], [420, 970], [420, 1810], [460, 1810]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p),\nedits))", anchor: "end", lx: -12, ly: 160 },
+    { p: [[740, 1880], [740, 2140]], t: "edits?.send(.at(place.id, place.polar))\nedits?.send(.ref(place.id, place.ref))", anchor: "end", lx: -12, ly: -12 },
+    { p: [[0, 1000], [-40, 1000], [-40, 2194], [0, 2194]], at: 1, t: "edits?.send(.pair(pair.link))", anchor: "start", lx: 12, ly: 350 },
+    { p: [[1000, 260], [1040, 260], [1040, 2194], [1000, 2194]], at: 1, t: "scene.edits.send(.pair(l))\nedits.send(.unpair(from: from, to: to))\nscene.live.edit { d in", anchor: "end", lx: -12, ly: -130 },
   ],
 });
 legend("lg");
 const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", RUN = K + "Node/Pairs/Run.swift", PL = K + "Node/Places/Place.swift", LIVE = K + "Scene/Package/Live.swift";
+const PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", PAIR = K + "Node/Pairs/Pair.swift";
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
-  "Pairs.Handle": at(RUN, "public struct Handle"), "Places.Handle": at(PL, "struct Handle"),
-  "a's and b's Places.Handle": at(K + "Node/Pairs/Pair.swift", "let a: Places.Handle"),
-  "pairs[a→b].send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "pairs[l.name]?.send"),
-  "await pairs[a→b].read()": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "await h.read()"),
-  "Pairs.Read": at(RUN, "struct Read"),
-  "scene.places[id].send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "scene.places[id]?.send"),
-  "await a.read()": at(K + "Node/Pairs/Pair.swift", "await a.read()"),
-  "b.send(.toward)": at(K + "Node/Pairs/Pair.swift", "b.send(.toward"),
-  "listen → places": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "for await p in h.out"),
-  "links.drawn": at(K + "Scene/SceneView.swift", "links.drawn"),
-  "edits.send(.pair)": at(RUN, "edits?.send(.pair"),
-  "scene.edits.send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "scene.edits.send"),
-  "live.edit": at(LIVE, "func edit("),
+  ...CODE,
+  "a's and b's Places.Handle": at(PAIR, "let a: Places.Handle"),
   "Pairs.Runner": at(RUN, "struct Runner"), "pair a→b": at(RUN, "struct Runner"),
   "Places.Runner": at(PL, "struct Runner"), "node a": at(PL, "struct Runner"), "node b": at(PL, "struct Runner"),
   "Places.Place": at(PL, "struct Place:"),

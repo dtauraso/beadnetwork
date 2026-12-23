@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · An edit, end to end</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
@@ -38,34 +38,42 @@ link's arrow as its own vector from its a, turned by a's reference: it ends at b
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
+<script src="../../vscode-open/open.js?v=3"></script>
+<script src="code.js?v=2"></script>
 <script>
 diagram("d", {
   boxes: {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
-    pair: [0, 180, 560, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
-    parts: [0, 432, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves .at · publishes", "task"],
-    sv: [0, 610, 560, 140, "SceneView", "entities.drawn = links.drawn\nversion += 1", "view"],
-    ent: [0, 820, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],
-    read: [680, 180, 310, 108, "Builder.Model", "refresh", "view"],
-    live: [680, 420, 310, 108, "Package.Live", "apply to Doc", "view"],
-    saver: [680, 598, 310, 140, "Saver", "writes only\nchanged files", "task"],
-    disk: [680, 808, 310, 140, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
+    read: [720, 0, 310, 108, "Builder.Model", "refresh()", "view"],
+    pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
+    parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves .at · publishes", "task"],
+    live: [720, 650, 310, 108, "Package.Live", "apply to Doc", "view"],
+    sv: [0, 950, 560, 140, "SceneView", "entities.drawn = links.drawn\nentities.version += 1", "view"],
+    saver: [720, 950, 310, 140, "Saver", "writes only\nchanged files", "task"],
+    ent: [0, 1220, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],
+    disk: [720, 1220, 310, 140, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
   },
   arrows: [
-    { p: [[280, 108], [280, 180]], t: "pairs[\"1→2\"]\n.send(.amount(d))", anchor: "start", lx: 14, ly: -6 },
-    { p: [[560, 54], [1030, 54], [1030, 474], [990, 474]], t: "live.edit · amounts", at: 0, ly: -10 },
-    { p: [[680, 215], [560, 215]], t: ".read()", ly: -10 },
-    { p: [[560, 262], [680, 262]], t: "Pairs.Read", ly: 30, dash: true },
-    { p: [[560, 320], [610, 320], [610, 450], [680, 450]], t: "edits.send(.pair)", at: 1, anchor: "end", lx: -10, ly: 40 },
-    { p: [[560, 510], [680, 510]], t: ".send(.at)", ly: 30 },
-    { p: [[280, 352], [280, 432]], t: "b.send(.toward)", anchor: "start", lx: 14, ly: -6 },
-    { p: [[280, 552], [280, 610]], t: "out → Builder.Model.places", anchor: "start", lx: 14, ly: 4 },
-    { p: [[280, 750], [280, 820]] },
-    { p: [[835, 528], [835, 598]], t: "doc", anchor: "start", lx: 14, ly: 8 },
-    { p: [[835, 738], [835, 808]] },
+    { p: [[280, 108], [280, 290]], t: "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
+    { p: [[400, 0], [400, -60], [1070, -60], [1070, 704], [1030, 704]], t: "scene.live.edit { d in", at: 1, ly: -10 },
+    { p: [[980, 108], [980, 290]], t: "await h.read()", anchor: "end", lx: -12, ly: -60 },
+    { p: [[760, 290], [760, 108]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "end", lx: -12, ly: 20, dash: true },
+    { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p),\nedits))", anchor: "start", lx: 14, ly: -40 },
+    { p: [[875, 462], [875, 650]], t: "edits?.send(.pair(pair.link))", anchor: "end", lx: -12, ly: -20 },
+    { p: [[520, 770], [520, 830], [875, 830], [875, 758]], t: "edits?.send(.at(place.id, place.polar))", at: 1, ly: 30 },
+    { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -60 },
+    { p: [[960, 758], [960, 950]], t: "saver.send(doc)", anchor: "end", lx: -12, ly: 40 },
+    { p: [[280, 1090], [280, 1220]] },
+    { p: [[875, 1090], [875, 1220]], t: "was = try save(scene,\nfiles(doc), was: was)", anchor: "end", lx: -12, ly: -4 },
   ],
 });
 legend("lg");
+codeLinks("main code, #d text", {
+  ...CODE,
+  "SceneEntities": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneEntities.swift", "final class SceneEntities"],
+  "SceneView": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneView.swift", "struct SceneView"],
+  "Saver": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/Package/Saver.swift", "struct Saver"],
+});
 </script>
 </body>
 </html>
