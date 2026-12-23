@@ -21,8 +21,9 @@ the pulse. The view reads each node's polar and ref and draws the nodes, and eac
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>.</li>
 <li><b>Network, as tasks.</b> There is one <code>Places.Runner</code> task per node and one <code>Pairs.Runner</code> task per
-pair. <code>Builder.Model</code> keeps their inboxes and sends a card's edit straight to the task it names: counts to a pair, a ref
-to a node. A press reads node a and writes node b through their inboxes; pairs into one node take turns, and the last write shows.</li>
+pair. <code>Builder.Model</code> keeps one handle per task (<code>pairs</code>, <code>scene.places</code>) and calls its <code>send</code>
+with a card's edit: counts to a pair, a ref to a node. Only a handle's <code>send</code> puts a message in that task's inbox, and it
+never waits. A press reads node a (<code>a.read()</code>) and writes node b (<code>b.send(.toward)</code>); pairs into one node take turns, and the last write shows.</li>
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.

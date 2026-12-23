@@ -11,8 +11,10 @@
 <main>
 <h1>Tasks and inboxes</h1>
 <p class="lead">There are two kinds of task. Each node is one <code>Places.Runner</code> task holding that node's polar and ref, once.
-Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: the a→b counts and the inboxes of nodes a and b,
-nothing of their polars or refs. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
+Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: the a→b counts and the handles of nodes a and b,
+nothing of their polars or refs. A handle (<code>Pairs.Handle</code>, <code>Places.Handle</code>) holds the sending end of its task's
+inbox privately: <code>send</code> and <code>read()</code> are the only calls, and <code>Builder.Model</code> keeps the handles in
+<code>pairs</code> and <code>scene.places</code>. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
 give; node b takes it as its polar and saves it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
 ref on its own stream to <code>Builder.Model</code>, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
@@ -23,7 +25,7 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <table>
 <tr><th>Task</th><th>Fields</th><th>Changed by</th></tr>
 <tr><td>node</td><td>polar · ref (Δφ, Δθ in 1/s ticks, 12s a turn)</td><td><code>.toward</code> (the polar) · <code>.setRef</code> · <code>.setS</code> (the ref)</td></tr>
-<tr><td>pair a→b</td><td>Δφ · Δθ · r · s · node a's inbox · node b's inbox</td><td><code>.amount</code> · <code>.setS</code></td></tr>
+<tr><td>pair a→b</td><td>Δφ · Δθ · r · s · node a's handle · node b's handle</td><td><code>.amount</code> · <code>.setS</code></td></tr>
 </table>
 <h2>Places.Msg, a node's inbox</h2>
 <table>
@@ -62,13 +64,13 @@ no longer ends at b, until it is pressed again.</li>
 <h2>Who starts and stops a task</h2>
 <table>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
-<tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node, then a pair for each a→b in the step with the two nodes' inboxes; the scene keeps their inboxes and tasks</td></tr>
-<tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into <code>places</code>, and keeps each pair's inbox</td></tr>
+<tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node, then a pair for each a→b in the step with the two nodes' handles; the scene keeps their handles and tasks</td></tr>
+<tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into <code>places</code>, and keeps each pair's <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
 <tr><td>chain to an existing node, under a step's + in the Steps card</td><td><code>Builder.Model.chainExisting</code></td><td>first, if the node feeds another pair, finds with <code>frame.aim</code> the φ, θ that point from the source at it, the source's ref as it stands; unless they are whole ticks of the 12s turn the link is not made and the card says why. Otherwise it saves the link with those φ, θ and r the distance, starts its pair without a reload, and, if the node feeds nothing, sends <code>.apply</code></td></tr>
 <tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>saves a new node c and the link b→c, adds c to a→b's <code>next</code>, then reloads, which starts c and the pair</td></tr>
 <tr><td>chain to, under a step's + in the Steps card</td><td><code>Builder.Model.chainTo</code></td><td>moves a link that starts where another ends into that link's <code>next</code>, renumbers the links after it, then reloads</td></tr>
-<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair with the two nodes' inboxes, adds its task to the scene's, saves <code>.pair</code></td></tr>
-<tr><td>unlink on the Network card</td><td><code>Builder.Model</code></td><td>ends the pair's inbox, so its task stops; saves <code>.unpair</code></td></tr>
+<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair with the two nodes' handles, adds its task to the scene's, saves <code>.pair</code></td></tr>
+<tr><td>unlink on the Network card</td><td><code>Builder.Model</code></td><td>calls the pair's <code>stop()</code>, which ends its inbox, so its task stops; saves <code>.unpair</code></td></tr>
 <tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>cancels every node and pair task the scene holds</td></tr>
 </table>
 </main>
@@ -78,28 +80,44 @@ no longer ends at b, until it is pressed again.</li>
 <script>
 diagram("d", {
   boxes: {
-    bm: [0, 0, 700, 108, "Builder.Model", "main actor · keeps each node's newest\npolar and ref", "view"],
-    sv: [800, 0, 280, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    p: [0, 560, 300, 140, "pair a→b", "a→b: Δφ Δθ r s", "task"],
+    bm: [0, 0, 700, 108, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces · polars · refs: each node's newest", "view"],
+    sv: [840, 0, 280, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    p: [0, 560, 300, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
     na: [0, 860, 220, 140, "node a", "polar · ref", "task"],
     nb: [400, 860, 300, 140, "node b", "polar · ref", "task"],
     live: [0, 1160, 700, 108, "Package.Live", "edits · unbounded", "view"],
   },
   arrows: [
-    { p: [[70, 108], [70, 560]], t: "inbox\n.amount\n.setS\n.apply\n.read", anchor: "start", lx: 14, ly: -40 },
-    { p: [[440, 108], [440, 860]], t: ".setRef\n.setS", anchor: "start", lx: 14, ly: -40 },
-    { p: [[110, 700], [110, 860]], t: ".read", anchor: "start", lx: 14, dash: true },
-    { p: [[300, 640], [350, 640], [350, 930], [400, 930]], at: 1, t: ".toward", anchor: "start", lx: 10 },
-    { p: [[640, 860], [640, 108]], t: "out\nPlaces.Place", anchor: "start", lx: 14, ly: -40 },
-    { p: [[700, 54], [800, 54]], t: "drawn", ly: -10 },
-    { p: [[550, 1000], [550, 1160]], t: "saves\n.at · .ref", anchor: "start", lx: 14, ly: -12 },
-    { p: [[270, 700], [270, 1160]], t: "saves .pair", anchor: "end", lx: -14, ly: 200 },
+    { p: [[24, 108], [24, 560]], t: "pairs[a→b].send\n.amount · .setS · .apply\nawait pairs[a→b].read()", anchor: "start", lx: 10, ly: -60 },
+    { p: [[284, 560], [284, 108]], t: "Pairs.Read", anchor: "start", lx: 10, ly: 60, dash: true },
+    { p: [[440, 108], [440, 860]], t: "scene.places[id].send\n.setRef · .setS\nto every node", anchor: "start", lx: 12, ly: -150 },
+    { p: [[60, 700], [60, 860]] },
+    { p: [[110, 860], [110, 700]], t: "await a.read()\nPlaces.Place", anchor: "start", lx: 10, dash: true },
+    { p: [[300, 640], [350, 640], [350, 930], [400, 930]], at: 1, t: "b.send(.toward)", anchor: "start", lx: 10 },
+    { p: [[680, 860], [680, 108]], t: "every node's out\nPlaces.Place\nlisten → places", anchor: "end", lx: -12, ly: 120 },
+    { p: [[700, 54], [840, 54]], t: "links.drawn", ly: -10 },
+    { p: [[550, 1000], [550, 1160]], t: "edits.send\n.at · .ref", anchor: "start", lx: 14, ly: -12 },
+    { p: [[270, 700], [270, 1160]], t: "edits.send(.pair)", anchor: "end", lx: -14, ly: 200 },
+    { p: [[700, 90], [750, 90], [750, 1214], [700, 1214]], at: 1, t: "scene.edits.send\n.pair · .unpair\nlive.edit", anchor: "start", lx: 10 },
   ],
 });
 legend("lg");
 const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", RUN = K + "Node/Pairs/Run.swift", PL = K + "Node/Places/Place.swift", LIVE = K + "Scene/Package/Live.swift";
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
+  "Pairs.Handle": at(RUN, "public struct Handle"), "Places.Handle": at(PL, "struct Handle"),
+  "a's and b's Places.Handle": at(K + "Node/Pairs/Pair.swift", "let a: Places.Handle"),
+  "pairs[a→b].send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "pairs[l.name]?.send"),
+  "await pairs[a→b].read()": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "await h.read()"),
+  "Pairs.Read": at(RUN, "struct Read"),
+  "scene.places[id].send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "scene.places[id]?.send"),
+  "await a.read()": at(K + "Node/Pairs/Pair.swift", "await a.read()"),
+  "b.send(.toward)": at(K + "Node/Pairs/Pair.swift", "b.send(.toward"),
+  "listen → places": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "for await p in h.out"),
+  "links.drawn": at(K + "Scene/SceneView.swift", "links.drawn"),
+  "edits.send(.pair)": at(RUN, "edits?.send(.pair"),
+  "scene.edits.send": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "scene.edits.send"),
+  "live.edit": at(LIVE, "func edit("),
   "Pairs.Runner": at(RUN, "struct Runner"), "pair a→b": at(RUN, "struct Runner"),
   "Places.Runner": at(PL, "struct Runner"), "node a": at(PL, "struct Runner"), "node b": at(PL, "struct Runner"),
   "Places.Place": at(PL, "struct Place:"),
