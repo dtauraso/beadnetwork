@@ -29,7 +29,8 @@ never waits. A press reads node a (<code>a.read()</code>) and writes node b (<co
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
-<code>SceneView</code> hands the nodes and the links' arrows to <code>SceneEntities</code>, which on its next frame changes only the RealityKit entities whose numbers changed.</li>
+Each message is passed on to <code>SceneEntities</code>: <code>moved</code> redraws that one node and the arrows that start at it, <code>turned</code> redraws that one pair's arrow.
+It goes through everything only when the links shown, the selection, the highlight or the overlays change.</li>
 <li><b>Saving</b> (the right column). Each node and pair has its own <code>Saver</code>, which writes that one file in the background.
 <code>Builder.Steps</code> holds the steps and writes a step's files itself.</li>
 </ol>
@@ -48,7 +49,7 @@ SwiftUI can make <code>SceneView</code>'s model more than once and keeps only th
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=5"></script>
+<script src="code.js?v=6"></script>
 <script>
 diagram("d", {
   boxes: {
@@ -61,8 +62,7 @@ diagram("d", {
     saver: [560, 1080, 300, 108, "Saver", "one per node or pair", "task"],
     disk: [640, 1386, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
     drawn: [0, 1174, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
-    sv: [0, 1382, 520, 108, "SceneView", "RealityView stage · main actor", "view"],
-    ent: [0, 1560, 520, 108, "SceneEntities", "redraws only what changed", "view"],
+    ent: [0, 1382, 520, 108, "SceneEntities", "redraws that node and its arrows", "view"],
   },
   arrows: [
     { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },
@@ -74,8 +74,7 @@ diagram("d", {
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
     { p: [[700, 1188], [700, 1386]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },
     { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 1282], [260, 1382]], t: "entities.drawn = links.drawn\nentities.version += 1", anchor: "start", lx: 14, ly: -6 },
-    { p: [[260, 1490], [260, 1560]] },
+    { p: [[260, 1282], [260, 1382]], t: "stage?.moved(p.id)", anchor: "start", lx: 14, ly: 8 },
   ],
 });
 legend("lg");

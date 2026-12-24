@@ -58,6 +58,12 @@ final class PoleEntities {
         }
     }
 
+    func move(_ id: String, _ center: Vec3) {
+        for (shape, b) in built where shape.tag == "(\(id))" {
+            b.frame.position = SIMD3<Float>(center)
+        }
+    }
+
     func place(_ turn: simd_quatf) {
         for l in built.values.flatMap(\.labels) {
             l.orientation = turn

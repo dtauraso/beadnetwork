@@ -8,6 +8,7 @@ extension Builder.Model {
                 if all[c.name] != nil && all[c.name]?.delta != c.delta {
                     all[c.name]?.delta = c.delta
                 }
+                stage?.turned(c.name)
                 if !c.refused.isEmpty {
                     steps.refused = c.refused
                 }
@@ -19,6 +20,7 @@ extension Builder.Model {
         Task {
             for await p in h.out {
                 places[p.id] = p
+                stage?.moved(p.id)
             }
         }
     }
@@ -51,7 +53,15 @@ extension Builder.Model {
         }
     }
 
-    public var drawn: Pairs.Drawn {
-        Pairs.drawn(nodes.compactMap { places[$0] }, links.filter { pairs[$0.name] != nil }, scene.seed.frame, scene.sceneCenter)
+    var drawn: Pairs.Drawn {
+        Pairs.drawn(nodes.compactMap { places[$0] }, shownLinks.compactMap { all[$0] }, scene.seed.frame, scene.sceneCenter)
+    }
+
+    func drawnNode(_ id: String) -> Pairs.DrawnNode? {
+        places[id].map { Pairs.drawn($0, scene.seed.frame, scene.sceneCenter) }
+    }
+
+    func drawnArrow(_ name: String) -> Pairs.Arrow? {
+        all[name].flatMap { l in places[l.from].map { Pairs.drawn(l, $0, scene.seed.frame, scene.sceneCenter) } }
     }
 }

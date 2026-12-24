@@ -14,7 +14,6 @@ extension SceneView {
                 return
             }
             if two == nil {
-                let targets = (entities.drawn?.nodes ?? []).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
                 let node = NodeGrab.hit(entities.viewpoint, view, c.x, c.y, targets)
                 two = Orbit.TwoTouch(Orbit.Pinch(press?.camera ?? entities.viewpoint, centers, toward: node?.center), at: c)
                 press = nil

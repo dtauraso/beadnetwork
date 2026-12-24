@@ -7,33 +7,40 @@ final class ArrowEntities {
     let headMesh = MeshResource.generateCone(height: 1, radius: 1)
     let material: UnlitMaterial
     var arrows: [(ModelEntity, ModelEntity)] = []
-    var shown: [TiltVectors.TiltArrow] = []
+    var shown: [TiltVectors.TiltArrow?] = []
 
     init(color: SimpleMaterial.Color) {
         material = UnlitMaterial(color: color)
     }
 
-    func show(_ list: [TiltVectors.TiltArrow]) {
+    func show(_ list: [TiltVectors.TiltArrow?]) {
         while arrows.count < list.count {
             let shaft = ModelEntity(mesh: shaftMesh, materials: [material])
             let head = ModelEntity(mesh: headMesh, materials: [material])
-            root.addChild(shaft)
-            root.addChild(head)
+            for e in [shaft, head] {
+                e.isEnabled = false
+                root.addChild(e)
+            }
             arrows.append((shaft, head))
+            shown.append(nil)
         }
-        for (i, (shaft, head)) in arrows.enumerated() {
-            let now = i < list.count ? list[i] : nil
-            if now == (i < shown.count ? shown[i] : nil) {
-                continue
-            }
-            shaft.isEnabled = now != nil
-            head.isEnabled = now != nil
-            if let now {
-                shaft.transform = Transform(matrix: Self.matrix(now.shaft))
-                head.transform = Transform(matrix: Self.matrix(now.head))
-            }
+        for i in arrows.indices {
+            set(i, i < list.count ? list[i] : nil)
         }
-        shown = list
+    }
+
+    func set(_ i: Int, _ now: TiltVectors.TiltArrow?) {
+        if shown[i] == now {
+            return
+        }
+        shown[i] = now
+        let (shaft, head) = arrows[i]
+        shaft.isEnabled = now != nil
+        head.isEnabled = now != nil
+        if let now {
+            shaft.transform = Transform(matrix: Self.matrix(now.shaft))
+            head.transform = Transform(matrix: Self.matrix(now.head))
+        }
     }
 
     static func matrix(_ m: [Float]) -> simd_float4x4 {
@@ -46,9 +53,9 @@ final class ArrowEntities {
     }
 }
 
-extension Pairs.Drawn {
-    func tiltArrows(_ kind: Pairs.ArrowKind, size: Double, where keep: (Pairs.Arrow) -> Bool = { _ in true }) -> [TiltVectors.TiltArrow] {
-        arrows.filter { $0.kind == kind && keep($0) }.compactMap { TiltVectors.arrowBetween($0.from, $0.to, size, kind) }
+extension Pairs.Arrow {
+    func tilt(_ size: Double) -> TiltVectors.TiltArrow? {
+        TiltVectors.arrowBetween(from, to, size, kind)
     }
 }
 

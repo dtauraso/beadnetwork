@@ -33,13 +33,13 @@ reason if it refused the press. <code>Builder.Model</code> keeps the newest from
 were pressed send anything, and a stream holds only the newest, so presses do not pile up.</li>
 <li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
 <code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
-link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. <code>SceneEntities</code> computes no polar itself.</li>
+link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. The pair's own message redraws that pair's arrow (<code>stage?.turned</code>). <code>SceneEntities</code> computes no polar itself.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=5"></script>
+<script src="code.js?v=6"></script>
 <script>
 diagram("d", {
   boxes: {
@@ -47,8 +47,7 @@ diagram("d", {
     read: [720, 0, 310, 108, "Builder.Model", "the card's numbers", "view"],
     pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
     parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves itself · publishes", "task"],
-    sv: [0, 950, 560, 140, "SceneView", "entities.drawn = links.drawn\nentities.version += 1", "view"],
-    ent: [0, 1220, 560, 172, "SceneEntities", "next RealityKit update:\nshow() changes only the arrows,\nticks, labels, nodes that differ", "view"],
+    ent: [0, 950, 560, 172, "SceneEntities", "redraws node 2 and the\narrows that start at it", "view"],
     disk: [720, 950, 310, 172, "the files", "1To2.json: the amount\nin/1.json: the pair\nnode.json: node 2", "file"],
   },
   arrows: [
@@ -58,8 +57,8 @@ diagram("d", {
     { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
     { p: [[875, 462], [875, 950]], t: "saver.send([url: pair.link.file])", anchor: "end", lx: -12, ly: -170 },
     { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "saver.send([url: file])", at: 1, ly: -10 },
-    { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -60 },
-    { p: [[280, 1090], [280, 1220]] },  ],
+    { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nplaces[p.id] = p\nstage?.moved(p.id)", anchor: "start", lx: 14, ly: -60 },
+  ],
 });
 legend("lg");
 codeLinks("main code, #d text", {

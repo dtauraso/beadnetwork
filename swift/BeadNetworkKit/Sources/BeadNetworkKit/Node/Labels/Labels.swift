@@ -62,7 +62,7 @@ final class LabelEntities {
     func show(_ drawn: Pairs.Drawn, nodeRadius: Double, lit: Set<String> = []) {
         anchors = [:]
         for n in drawn.nodes {
-            anchors[n.id] = n.center.add(Vectors.Vec3(0, nodeRadius, 0))
+            anchor(n, nodeRadius: nodeRadius)
             let on = lit.contains(n.id)
             if labels[n.id]?.text == n.id && labels[n.id]?.lit == on {
                 continue
@@ -86,6 +86,10 @@ final class LabelEntities {
             l.entity.removeFromParent()
             labels[id] = nil
         }
+    }
+
+    func anchor(_ n: Pairs.DrawnNode, nodeRadius: Double) {
+        anchors[n.id] = n.center.add(Vectors.Vec3(0, nodeRadius, 0))
     }
 
     func place(_ v: Camera.Viewpoint) {

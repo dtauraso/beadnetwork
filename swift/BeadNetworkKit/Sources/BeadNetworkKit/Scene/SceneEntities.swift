@@ -3,9 +3,13 @@ import RealityKit
 
 @MainActor
 final class SceneEntities {
-    var drawn: Pairs.Drawn?
+    var model: Builder.Model?
     var version = 0
     var shown = -1
+    var nodeAt: [String: Int] = [:]
+    var arrowAt: [String: Int] = [:]
+    var arrowsFrom: [String: [String]] = [:]
+    var litAt: [String: Int] = [:]
     var viewpoint: Camera.Viewpoint
     var heightPx = 0.0
     var size = CGSize.zero
@@ -57,7 +61,7 @@ final class SceneEntities {
     }
 
     func show() {
-        guard version != shown || shownFlags != flags || shownSelected != selected || shownLit != lit, let d = drawn else {
+        guard version != shown || shownFlags != flags || shownSelected != selected || shownLit != lit, let d = model?.drawn else {
             return
         }
         shown = version
@@ -66,9 +70,12 @@ final class SceneEntities {
         shownLit = lit
         center.position = SIMD3<Float>(d.sceneCenter)
         let r = Double(Self.nodeRadius)
-        pairLines.show(d.tiltArrows(.start, size: r) { !lit.links.contains($0.link) })
-        litLines.show(d.tiltArrows(.start, size: r * Self.litWiden) { lit.links.contains($0.link) })
-        refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
+        nodeAt = Dictionary(uniqueKeysWithValues: d.nodes.enumerated().map { ($1.id, $0) })
+        arrowAt = Dictionary(uniqueKeysWithValues: d.arrows.enumerated().map { ($1.link, $0) })
+        arrowsFrom = Dictionary(grouping: d.arrows, by: \.a).mapValues { $0.map(\.link) }
+        pairLines.show(d.arrows.map { lit.links.contains($0.link) ? nil : $0.tilt(r) })
+        litLines.show(d.arrows.map { lit.links.contains($0.link) ? $0.tilt(r * Self.litWiden) : nil })
+        refArrows.show(d.nodes.flatMap { $0.refs.map { $0.tilt(r) } })
         ticks.show(d.nodes, nodeRadius: r, flags: flags)
         labels.show(d, nodeRadius: Double(Self.nodeRadius), lit: lit.nodes)
         labels.root.isEnabled = flags["labelsGlobal"]
@@ -80,9 +87,44 @@ final class SceneEntities {
         nodes.showRing = flags["nodeRing"]
         nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius), kind: "PhiTheta")
         let on = d.nodes.filter { lit.nodes.contains($0.id) }
+        litAt = Dictionary(uniqueKeysWithValues: on.enumerated().map { ($1.id, $0) })
+        litRings.show(on.map { Self.litRing($0.center) }, bounds: NodeShape.bounds(on.map(\.center), pad: r * 2))
+    }
+
+    static func litRing(_ center: Vectors.Vec3) -> simd_float4x4 {
         let (phi, theta) = Ring.torusDefaultAxisAngles()
-        litRings.show(on.map { Ring.ringInstanceMatrix($0.center, r * Self.litWiden, phi, theta) },
-                      bounds: NodeShape.bounds(on.map(\.center), pad: r * 2))
+        return Ring.ringInstanceMatrix(center, Double(nodeRadius) * litWiden, phi, theta)
+    }
+
+    func moved(_ id: String) {
+        guard version == shown, let i = nodeAt[id], let n = model?.drawnNode(id) else {
+            return
+        }
+        let r = Double(Self.nodeRadius)
+        if !ticks.set(n, nodeRadius: r) {
+            version += 1
+            return
+        }
+        nodes.set(i, n.center, radius: r, kind: "PhiTheta")
+        for (k, a) in n.refs.enumerated() {
+            refArrows.set(n.refs.count * i + k, a.tilt(r))
+        }
+        labels.anchor(n, nodeRadius: r)
+        if let l = litAt[id] {
+            litRings.set(l, Self.litRing(n.center), pad: r * 2)
+        }
+        guides.poles.move(id, n.center)
+        for name in arrowsFrom[id] ?? [] {
+            turned(name)
+        }
+    }
+
+    func turned(_ name: String) {
+        guard version == shown, let i = arrowAt[name], let a = model?.drawnArrow(name) else {
+            return
+        }
+        let on = shownLit?.links.contains(name) == true, r = Double(Self.nodeRadius)
+        (on ? litLines : pairLines).set(i, a.tilt(on ? r * Self.litWiden : r))
     }
 }
 

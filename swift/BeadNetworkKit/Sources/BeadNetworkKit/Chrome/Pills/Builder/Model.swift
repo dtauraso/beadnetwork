@@ -24,6 +24,7 @@ public enum Builder {
         var all: [String: Link.Link] = [:]
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var places: [String: Places.Place] = [:]
+        @ObservationIgnored weak var stage: SceneEntities?
         var listening = false
 
         public init(scene: Startup.Scene) {

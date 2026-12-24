@@ -41,6 +41,7 @@ final class TickEntities {
     static let color = SimpleMaterial.Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255, alpha: 1)
     let root = Entity()
     var shapes: [Shape: NodeShape.Instanced] = [:]
+    var slots: [String: (count: Int, i: Int)] = [:]
 
     func show(_ nodes: [Pairs.DrawnNode], nodeRadius: Double, flags: OverlayFlags.State) {
         for count in Set(nodes.map(\.ticks)) where count > 0 {
@@ -56,8 +57,28 @@ final class TickEntities {
         }
         for (shape, s) in shapes {
             let at = flags[shape.theta ? "thetaTicks" : "phiTicks"] ? nodes.filter { $0.ticks == shape.count }.map(\.center) : []
-            s.show(at.map { Transform(translation: SIMD3<Float>($0)).matrix }, bounds: NodeShape.bounds(at, pad: nodeRadius))
+            s.show(at.map(Self.matrix), bounds: NodeShape.bounds(at, pad: nodeRadius))
         }
+        slots = [:]
+        for same in Dictionary(grouping: nodes, by: \.ticks).values {
+            for (i, n) in same.enumerated() {
+                slots[n.id] = (n.ticks, i)
+            }
+        }
+    }
+
+    func set(_ n: Pairs.DrawnNode, nodeRadius: Double) -> Bool {
+        guard let slot = slots[n.id], slot.count == n.ticks else {
+            return false
+        }
+        for theta in [false, true] {
+            shapes[Shape(count: slot.count, theta: theta)]?.set(slot.i, Self.matrix(n.center), pad: nodeRadius)
+        }
+        return true
+    }
+
+    static func matrix(_ at: Vectors.Vec3) -> simd_float4x4 {
+        Transform(translation: SIMD3<Float>(at)).matrix
     }
 
     static func lines(_ ticks: [TickMarks.Tick]) throws -> MeshResource {

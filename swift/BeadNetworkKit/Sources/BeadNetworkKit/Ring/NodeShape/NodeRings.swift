@@ -42,7 +42,8 @@ public enum NodeShape {
     final class Instanced {
         let entity: ModelEntity
         var data: LowLevelInstanceData?
-        var shown: (transforms: [simd_float4x4], bounds: BoundingBox)?
+        var shown: [simd_float4x4] = []
+        var box: BoundingBox?
 
         init(mesh: MeshResource, material: any Material) {
             entity = ModelEntity(mesh: mesh, materials: [material])
@@ -51,12 +52,12 @@ public enum NodeShape {
         func show(_ transforms: [simd_float4x4], bounds: BoundingBox) {
             if data == nil || data!.instanceCapacity < transforms.count {
                 data = try? LowLevelInstanceData(instanceCount: transforms.count, instanceCapacity: max(16, transforms.count * 2))
-                shown = nil
+                shown = []
+                box = nil
             }
             guard let data else { return }
-            let was = shown?.transforms ?? []
-            let changed = transforms.indices.filter { $0 >= was.count || transforms[$0] != was[$0] }
-            let resized = shown == nil || was.count != transforms.count
+            let changed = transforms.indices.filter { $0 >= shown.count || transforms[$0] != shown[$0] }
+            let resized = shown.count != transforms.count
             if resized {
                 data.instanceCount = transforms.count
             }
@@ -67,13 +68,31 @@ public enum NodeShape {
                     }
                 }
             }
-            if resized || shown?.bounds != bounds {
-                var c = MeshInstancesComponent()
-                c[partIndex: 0] = MeshInstancesComponent.Part(data: data, bounds: bounds)
-                entity.components.set(c)
-                entity.isEnabled = !transforms.isEmpty
+            shown = transforms
+            if resized || box != bounds {
+                fit(data, bounds)
             }
-            shown = (transforms, bounds)
+        }
+
+        func set(_ i: Int, _ m: simd_float4x4, pad: Double) {
+            guard let data, let box, i < shown.count, shown[i] != m else {
+                return
+            }
+            shown[i] = m
+            data.withMutableTransforms { $0[i] = m }
+            let at = SIMD3(m.columns.3.x, m.columns.3.y, m.columns.3.z), p = SIMD3<Float>(repeating: Float(pad))
+            let grown = box.union(BoundingBox(min: at - p, max: at + p))
+            if grown != box {
+                fit(data, grown)
+            }
+        }
+
+        func fit(_ data: LowLevelInstanceData, _ bounds: BoundingBox) {
+            box = bounds
+            var c = MeshInstancesComponent()
+            c[partIndex: 0] = MeshInstancesComponent.Part(data: data, bounds: bounds)
+            entity.components.set(c)
+            entity.isEnabled = !shown.isEmpty
         }
     }
 
@@ -104,6 +123,13 @@ public enum NodeShape {
 
         func show(_ centers: [Vectors.Vec3], radius: Double, kind: String) {
             show(centers.map { (center: $0, radius: radius, kind: kind) })
+        }
+
+        func set(_ i: Int, _ center: Vectors.Vec3, radius: Double, kind: String) {
+            let (phi, theta) = Ring.torusDefaultAxisAngles()
+            let k = shapes(kind), pad = radius * (1 + ringTubeRatio)
+            k.body.set(i, Ring.bodyInstanceMatrix(center, radius), pad: pad)
+            k.ring.set(i, Ring.ringInstanceMatrix(center, radius, phi, theta), pad: pad)
         }
 
         func show(_ nodes: [(center: Vectors.Vec3, radius: Double, kind: String)]) {

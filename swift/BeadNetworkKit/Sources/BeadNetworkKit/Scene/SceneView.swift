@@ -35,10 +35,11 @@ public struct SceneView: View {
         Camera.persistViewpoint(scene.path, v)
     }
 
-
-    var centers: [Vectors.Vec3] {
-        entities.drawn?.nodes.map(\.center) ?? []
+    var targets: [NodeGrab.Target] {
+        links.nodes.compactMap(links.drawnNode).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
     }
+
+    var centers: [Vectors.Vec3] { targets.map(\.center) }
 
     func orbit(_ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 1)
@@ -97,7 +98,6 @@ public struct SceneView: View {
         SpatialTapGesture()
             .onEnded { e in
                 let view = Orbit.View(width: size.width, height: size.height)
-                let targets = (entities.drawn?.nodes ?? []).map { NodeGrab.Target(id: $0.id, center: $0.center, radius: Double(SceneEntities.nodeRadius)) }
                 entities.selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, targets)?.id ?? ""
             }
     }
@@ -161,15 +161,14 @@ public struct SceneView: View {
             }
         }
         .onAppear {
+            entities.model = links
+            links.stage = entities
             links.listenToPairs()
         }
         .onChange(of: cards.stageLit, initial: true) { _, l in
             entities.lit = l
         }
-        .onChange(of: links.all.count) { cards.closeGone() }
-        .onChange(of: links.drawn, initial: true) {
-            entities.drawn = links.drawn
-            entities.version += 1
-        }
+        .onChange(of: links.pairs.count) { cards.closeGone() }
+        .onChange(of: links.shownLinks) { entities.version += 1 }
     }
 }
