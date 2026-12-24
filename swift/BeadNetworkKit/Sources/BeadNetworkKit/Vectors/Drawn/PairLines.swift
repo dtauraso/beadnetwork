@@ -14,7 +14,13 @@ final class ArrowEntities {
     }
 
     func show(_ list: [TiltVectors.TiltArrow?]) {
-        while arrows.count < list.count {
+        for i in 0..<max(arrows.count, list.count) {
+            set(i, i < list.count ? list[i] : nil)
+        }
+    }
+
+    func set(_ i: Int, _ now: TiltVectors.TiltArrow?) {
+        while arrows.count <= i {
             let shaft = ModelEntity(mesh: shaftMesh, materials: [material])
             let head = ModelEntity(mesh: headMesh, materials: [material])
             for e in [shaft, head] {
@@ -24,12 +30,6 @@ final class ArrowEntities {
             arrows.append((shaft, head))
             shown.append(nil)
         }
-        for i in arrows.indices {
-            set(i, i < list.count ? list[i] : nil)
-        }
-    }
-
-    func set(_ i: Int, _ now: TiltVectors.TiltArrow?) {
         if shown[i] == now {
             return
         }

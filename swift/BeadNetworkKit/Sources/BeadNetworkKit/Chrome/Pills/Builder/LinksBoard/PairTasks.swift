@@ -53,10 +53,6 @@ extension Builder.Model {
         }
     }
 
-    var drawn: Pairs.Drawn {
-        Pairs.drawn(nodes.compactMap { places[$0] }, shownLinks.compactMap { all[$0] }, scene.seed.frame, scene.sceneCenter)
-    }
-
     func drawnNode(_ id: String) -> Pairs.DrawnNode? {
         places[id].map { Pairs.drawn($0, scene.seed.frame, scene.sceneCenter) }
     }

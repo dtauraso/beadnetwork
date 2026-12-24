@@ -10,7 +10,6 @@ extension Pairs {
         public var from: Link.Vec3
         public var to: Link.Vec3
         public var kind: ArrowKind
-        public var link = ""
         public var a = ""
     }
 
@@ -21,21 +20,8 @@ extension Pairs {
         public var refs: [Arrow] = []
     }
 
-    public struct Drawn: Sendable, Hashable {
-        public var sceneCenter: Link.Vec3
-        public var nodes: [DrawnNode]
-        public var arrows: [Arrow]
-    }
-
-    public static func drawn(_ places: [Places.Place], _ links: [Link.Link], _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> Drawn {
-        let nodes = places.sorted { byBytes($0.id, $1.id) }.map { drawn($0, frame, sceneCenter) }
-        let byId = Dictionary(places.map { ($0.id, $0) }) { a, _ in a }
-        let arrows = sortLinks(links).compactMap { l in byId[l.from].map { drawn(l, $0, frame, sceneCenter) } }
-        return Drawn(sceneCenter: sceneCenter, nodes: nodes, arrows: arrows)
-    }
-
     static func drawn(_ l: Link.Link, _ a: Places.Place, _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> Arrow {
-        Arrow(from: sceneCenter.add(frame.at(a.polar)), to: sceneCenter.add(end(frame, l, a)), kind: .start, link: l.name, a: a.id)
+        Arrow(from: sceneCenter.add(frame.at(a.polar)), to: sceneCenter.add(end(frame, l, a)), kind: .start, a: a.id)
     }
 
     static func end(_ frame: Link.Frame, _ link: Link.Link, _ a: Places.Place) -> Link.Vec3 {

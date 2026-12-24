@@ -4,20 +4,20 @@ import RealityKit
 @MainActor
 final class SceneEntities {
     var model: Builder.Model?
-    var version = 0
-    var shown = -1
     var nodeAt: [String: Int] = [:]
     var arrowAt: [String: Int] = [:]
     var arrowsFrom: [String: [String]] = [:]
-    var litAt: [String: Int] = [:]
-    var viewpoint: Camera.Viewpoint
-    var heightPx = 0.0
+    var viewpoint: Camera.Viewpoint {
+        didSet { placeCamera() }
+    }
+    var heightPx = 0.0 {
+        didSet { placeCamera() }
+    }
     var size = CGSize.zero
     let root = Entity()
     let camera = Entity()
     let center = ModelEntity(mesh: .generateSphere(radius: 3), materials: [UnlitMaterial(color: .gray)])
     let nodes = NodeShape.Nodes()
-    var update: EventSubscription?
     let pairLines = ArrowEntities(color: ArrowEntities.startVector)
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
     let litLines = ArrowEntities(color: ArrowEntities.litVector)
@@ -28,23 +28,32 @@ final class SceneEntities {
     let guides = GuideEntities()
     let sphere: Startup.SceneSphere?
     var flags = OverlayFlags.defaults()
-    var shownFlags: OverlayFlags.State?
     var selected = ""
-    var shownSelected = ""
     var lit = Builder.Lit()
-    var shownLit: Builder.Lit?
 
     static let nodeRadius = Float(Geom.nodeRadius("PhiTheta"))
     static let litWiden = 1.35
+    let r = Double(nodeRadius)
 
     init(viewpoint: Camera.Viewpoint, sphere: Startup.SceneSphere?) {
         self.viewpoint = viewpoint
         self.sphere = sphere
     }
 
-    func frame() {
+    func open(_ m: Builder.Model, _ f: OverlayFlags.State) {
+        model = m
+        flags = f
+        center.position = SIMD3<Float>(m.scene.sceneCenter)
+        nodeAt = Dictionary(uniqueKeysWithValues: m.nodes.enumerated().map { ($1, $0) })
+        let at = m.nodes.compactMap { m.drawnNode($0)?.center }
+        nodes.show(at, radius: r, kind: "PhiTheta")
+        litRings.show(at.map { litRing($0, false) }, bounds: NodeShape.bounds(at, pad: r * 2))
+        for id in m.nodes {
+            labels.chip(id, lit: lit.nodes.contains(id))
+            moved(id)
+        }
+        OverlayFlags.names.forEach(overlay)
         placeCamera()
-        show()
     }
 
     func placeCamera() {
@@ -56,75 +65,90 @@ final class SceneEntities {
             fieldOfViewInDegrees: Float(Camera.fovDegForHeight(heightPx)),
             fieldOfViewOrientation: .vertical
         ))
-        labels.place(v)
+        labels.place(v, Array(labels.labels.keys))
         guides.place(v)
     }
 
-    func show() {
-        guard version != shown || shownFlags != flags || shownSelected != selected || shownLit != lit, let d = model?.drawn else {
-            return
-        }
-        shown = version
-        shownFlags = flags
-        shownSelected = selected
-        shownLit = lit
-        center.position = SIMD3<Float>(d.sceneCenter)
-        let r = Double(Self.nodeRadius)
-        nodeAt = Dictionary(uniqueKeysWithValues: d.nodes.enumerated().map { ($1.id, $0) })
-        arrowAt = Dictionary(uniqueKeysWithValues: d.arrows.enumerated().map { ($1.link, $0) })
-        arrowsFrom = Dictionary(grouping: d.arrows, by: \.a).mapValues { $0.map(\.link) }
-        pairLines.show(d.arrows.map { lit.links.contains($0.link) ? nil : $0.tilt(r) })
-        litLines.show(d.arrows.map { lit.links.contains($0.link) ? $0.tilt(r * Self.litWiden) : nil })
-        refArrows.show(d.nodes.flatMap { $0.refs.map { $0.tilt(r) } })
-        ticks.show(d.nodes, nodeRadius: r, flags: flags)
-        labels.show(d, nodeRadius: Double(Self.nodeRadius), lit: lit.nodes)
-        labels.root.isEnabled = flags["labelsGlobal"]
-        labels.place(viewpoint)
-        guides.show(sphere, nodeRadius: Double(Self.nodeRadius), flags: flags,
-                    nodes: d.nodes.map { PoleEntities.Node(id: $0.id, center: $0.center, radius: Double(Self.nodeRadius), selected: $0.id == selected) })
-        guides.place(viewpoint)
-        nodes.showBody = flags["nodeBody"]
-        nodes.showRing = flags["nodeRing"]
-        nodes.show(d.nodes.map(\.center), radius: Double(Self.nodeRadius), kind: "PhiTheta")
-        let on = d.nodes.filter { lit.nodes.contains($0.id) }
-        litAt = Dictionary(uniqueKeysWithValues: on.enumerated().map { ($1.id, $0) })
-        litRings.show(on.map { Self.litRing($0.center) }, bounds: NodeShape.bounds(on.map(\.center), pad: r * 2))
+    func litRing(_ center: Vectors.Vec3, _ on: Bool) -> simd_float4x4 {
+        let (phi, theta) = Ring.torusDefaultAxisAngles()
+        return Ring.ringInstanceMatrix(center, on ? r * Self.litWiden : 0, phi, theta)
     }
 
-    static func litRing(_ center: Vectors.Vec3) -> simd_float4x4 {
-        let (phi, theta) = Ring.torusDefaultAxisAngles()
-        return Ring.ringInstanceMatrix(center, Double(nodeRadius) * litWiden, phi, theta)
+    func switched(_ now: OverlayFlags.State) {
+        let was = flags
+        flags = now
+        OverlayFlags.names.filter { was[$0] != now[$0] }.forEach(overlay)
+    }
+
+    func overlay(_ name: String) {
+        switch name {
+        case "labelsGlobal": labels.root.isEnabled = flags[name]
+        case "nodeBody": nodes.showBody = flags[name]
+        case "nodeRing": nodes.showRing = flags[name]
+        case "phiTicks": ticks.phi.isEnabled = flags[name]
+        case "thetaTicks": ticks.theta.isEnabled = flags[name]
+        case "edgeVectors": break
+        default:
+            guides.show(sphere, nodeRadius: r, flags: flags, nodes: nodeAt.keys.compactMap { id in
+                model?.drawnNode(id).map { PoleEntities.Node(id: id, center: $0.center, radius: r, selected: id == selected) }
+            })
+            guides.place(viewpoint)
+        }
+    }
+
+    func select(_ id: String) {
+        let was = selected
+        selected = id
+        guard was != id, flags["overlays"], flags["nodePoleSphere"], !flags["allPoleSpheres"] else {
+            return
+        }
+        guides.poles.sphere(was, at: nil)
+        guides.poles.sphere(id, at: model?.drawnNode(id)?.center)
+        guides.place(viewpoint)
+    }
+
+    func light(_ now: Builder.Lit) {
+        let was = lit
+        lit = now
+        for id in was.nodes.symmetricDifference(now.nodes) {
+            guard let i = nodeAt[id], let n = model?.drawnNode(id) else {
+                continue
+            }
+            litRings.set(i, litRing(n.center, now.nodes.contains(id)), pad: r * 2)
+            labels.chip(id, lit: now.nodes.contains(id))
+            labels.place(viewpoint, [id])
+        }
+        was.links.symmetricDifference(now.links).forEach(turned)
     }
 
     func moved(_ id: String) {
-        guard version == shown, let i = nodeAt[id], let n = model?.drawnNode(id) else {
-            return
-        }
-        let r = Double(Self.nodeRadius)
-        if !ticks.set(n, nodeRadius: r) {
-            version += 1
+        guard let i = nodeAt[id], let n = model?.drawnNode(id) else {
             return
         }
         nodes.set(i, n.center, radius: r, kind: "PhiTheta")
+        ticks.set(i, n, of: nodeAt.count, nodeRadius: r)
         for (k, a) in n.refs.enumerated() {
             refArrows.set(n.refs.count * i + k, a.tilt(r))
         }
-        labels.anchor(n, nodeRadius: r)
-        if let l = litAt[id] {
-            litRings.set(l, Self.litRing(n.center), pad: r * 2)
-        }
+        labels.anchors[id] = n.center.add(Vectors.Vec3(0, r, 0))
+        labels.place(viewpoint, [id])
+        litRings.set(i, litRing(n.center, lit.nodes.contains(id)), pad: r * 2)
         guides.poles.move(id, n.center)
-        for name in arrowsFrom[id] ?? [] {
-            turned(name)
-        }
+        arrowsFrom[id]?.forEach(turned)
     }
 
     func turned(_ name: String) {
-        guard version == shown, let i = arrowAt[name], let a = model?.drawnArrow(name) else {
+        let a = model?.shows(name) == true ? model?.drawnArrow(name) : nil
+        if arrowAt[name] == nil, let a {
+            arrowAt[name] = arrowAt.count
+            arrowsFrom[a.a, default: []].append(name)
+        }
+        guard let i = arrowAt[name] else {
             return
         }
-        let on = shownLit?.links.contains(name) == true, r = Double(Self.nodeRadius)
-        (on ? litLines : pairLines).set(i, a.tilt(on ? r * Self.litWiden : r))
+        let on = lit.links.contains(name)
+        pairLines.set(i, on ? nil : a?.tilt(r))
+        litLines.set(i, on ? a?.tilt(r * Self.litWiden) : nil)
     }
 }
 

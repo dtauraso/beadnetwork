@@ -49,9 +49,6 @@ enum LabelChip {
 final class LabelEntities {
     struct Label {
         let entity: ModelEntity
-        let text: String
-        let lit: Bool
-        let width: Double
         let height: Double
     }
 
@@ -59,45 +56,28 @@ final class LabelEntities {
     var labels: [String: Label] = [:]
     var anchors: [String: Vectors.Vec3] = [:]
 
-    func show(_ drawn: Pairs.Drawn, nodeRadius: Double, lit: Set<String> = []) {
-        anchors = [:]
-        for n in drawn.nodes {
-            anchor(n, nodeRadius: nodeRadius)
-            let on = lit.contains(n.id)
-            if labels[n.id]?.text == n.id && labels[n.id]?.lit == on {
-                continue
-            }
-            labels[n.id]?.entity.removeFromParent()
-            guard let chip = LabelChip.image(n.id, lit: on),
-                  let texture = try? TextureResource(image: chip.image, options: .init(semantic: .color)) else {
-                labels[n.id] = nil
-                continue
-            }
-            var material = UnlitMaterial(texture: texture)
-            material.blending = .transparent(opacity: .init(floatLiteral: 1))
-            material.readsDepth = false
-            material.writesDepth = false
-            let e = ModelEntity(mesh: .generatePlane(width: Float(chip.width), height: Float(chip.height)), materials: [material])
-            e.components.set(ModelSortGroupComponent(group: Self.overlay, order: 0))
-            root.addChild(e)
-            labels[n.id] = Label(entity: e, text: n.id, lit: on, width: chip.width, height: chip.height)
+    func chip(_ id: String, lit: Bool) {
+        labels.removeValue(forKey: id)?.entity.removeFromParent()
+        guard let chip = LabelChip.image(id, lit: lit),
+              let texture = try? TextureResource(image: chip.image, options: .init(semantic: .color)) else {
+            return
         }
-        for (id, l) in labels where anchors[id] == nil {
-            l.entity.removeFromParent()
-            labels[id] = nil
-        }
+        var material = UnlitMaterial(texture: texture)
+        material.blending = .transparent(opacity: .init(floatLiteral: 1))
+        material.readsDepth = false
+        material.writesDepth = false
+        let e = ModelEntity(mesh: .generatePlane(width: Float(chip.width), height: Float(chip.height)), materials: [material])
+        e.components.set(ModelSortGroupComponent(group: Self.overlay, order: 0))
+        root.addChild(e)
+        labels[id] = Label(entity: e, height: chip.height)
     }
 
-    func anchor(_ n: Pairs.DrawnNode, nodeRadius: Double) {
-        anchors[n.id] = n.center.add(Vectors.Vec3(0, nodeRadius, 0))
-    }
-
-    func place(_ v: Camera.Viewpoint) {
+    func place(_ v: Camera.Viewpoint, _ ids: [String]) {
         let b = Camera.basisFromViewpoint(v.pos, v.up)
         let eye = Camera.eyeOf(v)
         let turn = simd_quatf(simd_float3x3(SIMD3<Float>(b.refX), SIMD3<Float>(b.refY), SIMD3<Float>(b.pole)))
-        for (id, l) in labels {
-            guard let at = anchors[id] else {
+        for id in ids {
+            guard let l = labels[id], let at = anchors[id] else {
                 continue
             }
             let depth = at.sub(eye).dot(b.pole.scale(-1))

@@ -18,9 +18,10 @@ extension Builder.Model {
         return Pairs.sortLinks(all.values.filter { on.contains(steps.holders[$0.name] ?? steps.base) || turned.contains($0.ref) })
     }
 
-    var shownLinks: Set<String> {
-        let on = steps.linkHolders, turned = Set(steps.doc.turns(steps.openPath).map(\.name))
-        return Set(pairs.keys.filter { on.contains(steps.holders[$0] ?? steps.base) || turned.contains($0) })
+    var shownLinks: Set<String> { Set(pairs.keys.filter(shows)) }
+
+    func shows(_ name: String) -> Bool {
+        pairs[name] != nil && (steps.linkHolders.contains(steps.holders[name] ?? steps.base) || steps.doc.turns(steps.openPath).contains { $0.name == name })
     }
 
     func followers(_ ref: Package.LinkRef) -> [Package.LinkRef] { all[ref.name]?.followers ?? [] }

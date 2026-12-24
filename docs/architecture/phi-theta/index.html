@@ -30,7 +30,8 @@ never waits. A press reads node a (<code>a.read()</code>) and writes node b (<co
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
 Each message is passed on to <code>SceneEntities</code>: <code>moved</code> redraws that one node and the arrows that start at it, <code>turned</code> redraws that one pair's arrow.
-It goes through everything only when the links shown, the selection, the highlight or the overlays change.</li>
+A selection, a highlight, an overlay switch or a link shown or hidden redraws only the items it names, and the camera and labels move only when the view does.
+Everything is drawn once, when the scene opens.</li>
 <li><b>Saving</b> (the right column). Each node and pair has its own <code>Saver</code>, which writes that one file in the background.
 <code>Builder.Steps</code> holds the steps and writes a step's files itself.</li>
 </ol>

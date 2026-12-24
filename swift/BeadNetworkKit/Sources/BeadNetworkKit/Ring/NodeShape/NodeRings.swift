@@ -44,6 +44,9 @@ public enum NodeShape {
         var data: LowLevelInstanceData?
         var shown: [simd_float4x4] = []
         var box: BoundingBox?
+        var on = true {
+            didSet { entity.isEnabled = on && !shown.isEmpty }
+        }
 
         init(mesh: MeshResource, material: any Material) {
             entity = ModelEntity(mesh: mesh, materials: [material])
@@ -92,7 +95,7 @@ public enum NodeShape {
             var c = MeshInstancesComponent()
             c[partIndex: 0] = MeshInstancesComponent.Part(data: data, bounds: bounds)
             entity.components.set(c)
-            entity.isEnabled = !shown.isEmpty
+            entity.isEnabled = on && !shown.isEmpty
         }
     }
 
@@ -100,8 +103,12 @@ public enum NodeShape {
     final class Nodes {
         let root = Entity()
         var kinds: [String: (body: Instanced, ring: Instanced)] = [:]
-        var showBody = true
-        var showRing = true
+        var showBody = true {
+            didSet { kinds.values.forEach { $0.body.on = showBody } }
+        }
+        var showRing = true {
+            didSet { kinds.values.forEach { $0.ring.on = showRing } }
+        }
         var bodySort: ModelSortGroupComponent?
         let sphere = MeshResource.generateSphere(radius: 1)
         let ringShape = (try? ringMesh()) ?? .generateSphere(radius: 0)
@@ -115,6 +122,8 @@ public enum NodeShape {
             if let bodySort {
                 k.body.entity.components.set(bodySort)
             }
+            k.body.on = showBody
+            k.ring.on = showRing
             root.addChild(k.body.entity)
             root.addChild(k.ring.entity)
             kinds[kind] = k
@@ -138,8 +147,8 @@ public enum NodeShape {
             for kind in Set(nodes.map(\.kind)).union(kinds.keys) {
                 let k = shapes(kind)
                 let mine = nodes.filter { $0.kind == kind }
-                k.body.show(showBody ? mine.map { Ring.bodyInstanceMatrix($0.center, $0.radius) } : [], bounds: box)
-                k.ring.show(showRing ? mine.map { Ring.ringInstanceMatrix($0.center, $0.radius, phi, theta) } : [], bounds: box)
+                k.body.show(mine.map { Ring.bodyInstanceMatrix($0.center, $0.radius) }, bounds: box)
+                k.ring.show(mine.map { Ring.ringInstanceMatrix($0.center, $0.radius, phi, theta) }, bounds: box)
             }
         }
     }

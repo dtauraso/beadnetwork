@@ -98,7 +98,7 @@ public struct SceneView: View {
         SpatialTapGesture()
             .onEnded { e in
                 let view = Orbit.View(width: size.width, height: size.height)
-                entities.selected = NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, targets)?.id ?? ""
+                entities.select(NodeGrab.hit(entities.viewpoint, view, e.location.x, e.location.y, targets)?.id ?? "")
             }
     }
 
@@ -120,9 +120,6 @@ public struct SceneView: View {
                 e.root.addChild(e.lights.root)
                 e.lights.light(e.root)
                 content.add(e.root)
-                e.update = content.subscribe(to: SceneEvents.Update.self) { _ in
-                    MainActor.assumeIsolated { e.frame() }
-                }
             }
             .onChange(of: geo.size, initial: true) { _, s in
                 entities.size = s
@@ -148,8 +145,8 @@ public struct SceneView: View {
 
     public var body: some View {
         stage
-            .onChange(of: flags, initial: true) { _, f in
-                entities.flags = f
+            .onChange(of: flags) { _, f in
+                entities.switched(f)
             }
         .task {
             let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)
@@ -161,18 +158,16 @@ public struct SceneView: View {
             }
         }
         .onAppear {
-            entities.model = links
+            entities.open(links, flags)
             links.stage = entities
             links.listenToPairs()
         }
-        .onDisappear {
-            entities.update?.cancel()
-            entities.update = nil
-        }
         .onChange(of: cards.stageLit, initial: true) { _, l in
-            entities.lit = l
+            entities.light(l)
         }
         .onChange(of: links.pairs.count) { cards.closeGone() }
-        .onChange(of: links.shownLinks) { entities.version += 1 }
+        .onChange(of: links.shownLinks) { was, now in
+            was.symmetricDifference(now).forEach(entities.turned)
+        }
     }
 }

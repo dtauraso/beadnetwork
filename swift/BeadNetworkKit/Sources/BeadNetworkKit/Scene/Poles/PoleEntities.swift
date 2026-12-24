@@ -17,10 +17,11 @@ final class PoleEntities {
         var scale: Double
         var tag: String?
         var octants: Bool
+
+        var shape: Frame { Frame(center: .zero, scale: scale, tag: tag, octants: octants) }
     }
 
     let root = Entity()
-    var shown: [Frame]?
     var built: [Frame: (frame: Entity, labels: [ModelEntity])] = [:]
 
     static var poleRingR: Double { 6 * lattice.beadStepR }
@@ -37,24 +38,28 @@ final class PoleEntities {
             frames += nodes.filter { flags["allPoleSpheres"] || $0.selected }
                 .map { Frame(center: $0.center, scale: Self.poleRingR, tag: "(\($0.id))", octants: true) }
         }
-        guard frames != shown else {
-            return
+        let keep = Set(frames.map(\.shape))
+        for shape in built.keys where !keep.contains(shape) {
+            built.removeValue(forKey: shape)?.frame.removeFromParent()
         }
-        shown = frames
-        var old = built
-        built = [:]
-        for f in frames {
-            var shape = f
-            shape.center = Vec3(0, 0, 0)
-            let b = old.removeValue(forKey: shape) ?? build(shape)
-            b.frame.position = SIMD3<Float>(f.center)
-            if b.frame.parent == nil {
-                root.addChild(b.frame)
-            }
-            built[shape] = b
+        frames.forEach(put)
+    }
+
+    func put(_ f: Frame) {
+        let b = built[f.shape] ?? build(f.shape)
+        b.frame.position = SIMD3<Float>(f.center)
+        if b.frame.parent == nil {
+            root.addChild(b.frame)
         }
-        for b in old.values {
-            b.frame.removeFromParent()
+        built[f.shape] = b
+    }
+
+    func sphere(_ id: String, at center: Vec3?) {
+        let f = Frame(center: center ?? .zero, scale: Self.poleRingR, tag: "(\(id))", octants: true)
+        if center != nil {
+            put(f)
+        } else {
+            built.removeValue(forKey: f.shape)?.frame.removeFromParent()
         }
     }
 
