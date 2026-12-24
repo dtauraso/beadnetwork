@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="tabs"></div>
@@ -74,42 +74,43 @@ no longer ends at b, until it is pressed again.</li>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
-<script src="diagram.js?v=2"></script>
+<script src="diagram.js?v=3"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
 <script src="code.js?v=2"></script>
 <script>
 diagram("d", {
+  text: 1.4,
   boxes: {
-    sv: [600, 470, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    bm: [0, -40, 1480, 380, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 140],
-    p: [0, 900, 360, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
-    na: [0, 1340, 260, 140, "node a", "polar · ref", "task"],
-    nb: [460, 1740, 540, 140, "node b", "polar · ref", "task"],
-    fp: [0, 2180, 360, 140, "a pair", "in/<from>.json", "file"],
-    fn: [420, 2180, 360, 140, "a node", "node.json", "file"],
-    fs: [840, 2180, 320, 140, "the scene", "scene.json", "file"],
-    ft: [1200, 2180, 280, 140, "a step", "step.json\namounts/*.json", "file"],
+    sv: [620, 680, 430, 220, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    bm: [0, -40, 1560, 560, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 230],
+    p: [0, 1200, 440, 240, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
+    na: [0, 1760, 440, 220, "node a", "polar · ref", "task"],
+    nb: [520, 2180, 530, 220, "node b", "polar · ref", "task"],
+    fp: [0, 2740, 400, 240, "a pair", "in/<from>.json", "file"],
+    fn: [430, 2740, 420, 240, "a node", "node.json", "file"],
+    fs: [880, 2740, 370, 240, "the scene", "scene.json", "file"],
+    ft: [1280, 2740, 280, 240, "a step", "step.json\namounts/*.json", "file"],
   },
-  groups: [[-20, 2110, 1520, 230, "the scene's files"]],
+  groups: [[-20, 2660, 1600, 340, "the scene's files"]],
   sections: [
-    [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"]]],
-    [420, 104, 160, 236, "to nodes", [["PairTasks"]]],
-    [580, 104, 440, 236, "to SceneView", [["PairTasks"]]],
-    [1020, 104, 460, 236, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
+    [0, 190, 440, 330, "to pairs", [["PairTasks"], ["StepCards"]]],
+    [440, 190, 180, 330, "to nodes", [["PairTasks"]]],
+    [620, 190, 430, 330, "to SceneView", [["PairTasks"]]],
+    [1050, 190, 510, 330, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
   ],
   arrows: [
-    { p: [[660, 340], [660, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
-    { p: [[20, 340], [20, 900]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -220 },
-    { p: [[60, 900], [60, 340]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 160, dash: true },
-    { p: [[520, 340], [520, 1740]], t: "scene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))\nto every node, a as well", anchor: "start", lx: 12, ly: -380 },
-    { p: [[480, 1740], [480, 340]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -360 },
-    { p: [[60, 1040], [60, 1340]], t: "await a.read()", anchor: "start", lx: 60, ly: -90 },
-    { p: [[110, 1340], [110, 1040]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 60, dash: true },
-    { p: [[360, 970], [420, 970], [420, 1810], [460, 1810]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "end", lx: -12, ly: 160 },
-    { p: [[600, 1880], [600, 2180]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -60 },
-    { p: [[0, 1000], [-40, 1000], [-40, 2250], [0, 2250]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 350 },
-    { p: [[1060, 340], [1060, 2180]], t: "Package.editScene", anchor: "start", lx: 12, ly: 560 },
-    { p: [[1340, 340], [1340, 2180]], t: "changeSteps { d in", anchor: "end", lx: -12, ly: 730 },
+    { p: [[660, 520], [660, 680]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 16 },
+    { p: [[20, 520], [20, 1200]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -269 },
+    { p: [[60, 1200], [60, 520]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 186, dash: true },
+    { p: [[590, 520], [590, 2180]], t: "scene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))\nto every node, a as well", anchor: "start", lx: 12, ly: -354 },
+    { p: [[540, 2180], [540, 520]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -554 },
+    { p: [[60, 1440], [60, 1760]], t: "await a.read()", anchor: "start", lx: 60, ly: -89 },
+    { p: [[110, 1760], [110, 1440]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 66, dash: true },
+    { p: [[440, 1320], [490, 1320], [490, 2290], [520, 2290]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "end", lx: -12, ly: 261 },
+    { p: [[640, 2400], [640, 2740]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -44 },
+    { p: [[0, 1390], [-40, 1390], [-40, 2860], [0, 2860]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 401 },
+    { p: [[1080, 520], [1080, 2740]], t: "Package.editScene", anchor: "start", lx: 12, ly: 666 },
+    { p: [[1420, 520], [1420, 2740]], t: "changeSteps { d in", anchor: "end", lx: -12, ly: 896 },
   ],
 });
 legend("lg");
