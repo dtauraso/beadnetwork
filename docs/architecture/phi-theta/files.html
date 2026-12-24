@@ -30,7 +30,7 @@ sorting each group by name.</p>
         │   └── 2/
         │       ├── node.json     kind "PhiTheta", at {φ, θ, r}, ref {φ, θ, s}
         │       └── in/
-        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s, saved by its task
+        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s, saved by its task; followers, the links after it
         └── steps/
             └── 1/                an inner step
                 ├── step.json     also turns: the links it turns, each {from, to}
@@ -41,13 +41,13 @@ sorting each group by name.</p>
                 └── amounts/
                     └── 2To3.json from, to, d {φ, θ, r}, inc {φ, θ, r}</pre>
 <p>An inner step holds only links, never a node: its <code>nodes/&lt;b&gt;/</code> has no <code>node.json</code>. The pairs that run
-are the top-level step's links plus those of each step on the path to the open one. A pair saves <code>.pair</code> and
-<code>.unpair</code> to the step that holds it, and <code>.at</code> and <code>.ref</code> to the top-level step's nodes. The
+are the top-level step's links plus those of each step on the path to the open one. A pair saves <code>.pair</code>
+to the step that holds it, and <code>.at</code> and <code>.ref</code> to the top-level step's nodes. The
 Network card's "move a link" dropdown lists every step.</p>
 <h2>Who writes what</h2>
 <table>
 <tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>
-<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task; <code>Builder.Model</code> when it makes or removes the pair</td><td><code>.pair</code>, <code>.unpair</code></td></tr>
+<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task; <code>Builder.Model</code> when it makes or removes the pair</td><td><code>.pair</code>; making or removing it: <code>live.edit</code></td></tr>
 <tr><td><code>step.json</code></td><td><code>turns</code></td><td>＋ from b and the link chips under a step's + in the Steps card (<code>Builder.Model</code>)</td><td>＋ from b: <code>Dispatch</code>, then <code>reload()</code>; the chips: <code>live.edit</code></td></tr>
 <tr><td><code>node.json</code></td><td><code>at</code></td><td>a pair into the node, when it moves it</td><td><code>.at</code></td></tr>
 <tr><td><code>node.json</code></td><td><code>ref</code></td><td>the pairs that start at the node, or <code>Builder.Model</code> for a node that starts none</td><td><code>.ref</code></td></tr>

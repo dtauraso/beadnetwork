@@ -18,7 +18,7 @@ extension Builder.Model {
         }
         let link = chainLink(from: l, to: nextID)
         let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
-        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, link: link, in: step) {
+        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, link: link, after: l, in: step) {
             refused = why
             return
         }
@@ -62,7 +62,7 @@ struct ChainTail: View {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { model.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, in: model.doc.stepAfter(path)) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, in: model.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }

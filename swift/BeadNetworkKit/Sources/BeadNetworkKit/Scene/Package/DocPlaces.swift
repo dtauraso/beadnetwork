@@ -17,18 +17,20 @@ extension Package.Doc {
         holders(near: p).first { nodes(at: $0)[to]?.links[from] != nil }
     }
 
-    func held(_ from: String, _ to: String, near p: [Int]) -> String? {
-        found(from, to, near: p).map { q in
-            from + "→" + to + " is already in " + (q.isEmpty ? "the scene" : "step " + q.map(String.init).joined(separator: "/")) + ", so a second one is not made"
-        }
-    }
-
     public mutating func unlink(_ from: String, _ to: String, near p: [Int]) {
         guard let q = found(from, to, near: p) else {
             return
         }
-        editNodes(at: q) { nodes in Package.apply(&nodes, .unpair(from: from, to: to)) }
-        drop(Package.LinkRef(from: from, to: to), from: world(p))
+        let ref = Package.LinkRef(from: from, to: to), next = followers(ref, near: p), later = chain(after: ref, near: p)
+        let steps = world(p).filter { turns($0).contains(ref) }
+        for level in Set(steps.map { Array($0.dropLast()) }) {
+            shift(later, by: -1, in: level)
+        }
+        for s in steps {
+            edit(s) { $0.file.turns?.removeAll { $0 == ref } }
+        }
+        unhook(ref, for: next, near: p)
+        editNodes(at: q) { Package.unpair(&$0, from, to) }
     }
 
     public func linksTouching(_ id: String, near p: [Int]) -> [(String, String)] {

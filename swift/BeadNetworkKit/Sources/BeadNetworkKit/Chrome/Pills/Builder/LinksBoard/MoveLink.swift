@@ -40,7 +40,7 @@ extension Builder.Model {
         open.remove(l.name)
         quietStop(l.name)
         scene.live.edit { d in
-            d.editNodes(at: was) { Package.apply(&$0, .unpair(from: l.from, to: l.to)) }
+            d.editNodes(at: was) { Package.unpair(&$0, l.from, l.to) }
             d.editNodes(at: p) { $0[l.to, default: Package.Node()].links[l.from] = moved }
         }
         syncPairs()

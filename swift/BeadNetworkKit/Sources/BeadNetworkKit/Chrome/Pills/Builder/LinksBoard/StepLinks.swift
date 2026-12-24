@@ -1,29 +1,33 @@
 import SwiftUI
 
 extension Builder.Model {
-    public func connect(_ from: String, _ to: String, in step: [Int]) {
-        if doc.found(from, to, near: step) == nil {
-            startPair(from, to)
-        }
-        scene.live.edit { $0.turn(Package.LinkRef(from: from, to: to), in: step) }
+    func connect(_ from: String, _ to: String, after up: Package.LinkRef?, in step: [Int]) {
+        var l = Link.Link(from: from, to: to)
+        l.setS(Link.shownS(self.s))
+        scene.live.edit { $0.link(l, after: up, in: step, base: steps.base) }
         rereadSteps()
     }
 
     public func unlink(_ from: String, _ to: String) {
         removeEdges { $0.from == from && $0.to == to }
         open.remove(from + "→" + to)
-        if pairs[from + "→" + to] == nil {
-            scene.live.edit { $0.unlink(from, to, near: full(steps.level)) }
-        }
-        stopPair(from, to)
+        quietStop(from + "→" + to)
+        scene.live.edit { $0.unlink(from, to, near: full(steps.level)) }
+        rereadSteps()
     }
 
-    func chips(_ a: String, in step: [Int]) -> [Chip] {
-        let on = doc.turns(step)
-        return nodes.filter { $0 != a }.map { b in
-            on.contains(Package.LinkRef(from: a, to: b))
-                ? Chip(label: b, lit: true) { self.unlink(a, b) }
-                : Chip(label: "＋" + b, lit: false) { self.connect(a, b, in: step) }
+    func chips(_ a: String, after l: Link.Link? = nil, in step: [Int]) -> [Chip] {
+        let up = l.map { Package.LinkRef(from: $0.from, to: $0.to) }
+        let on = up.map { doc.followers($0, near: step) } ?? doc.turns(step)
+        return nodes.filter { $0 != a }.compactMap { b in
+            let ref = Package.LinkRef(from: a, to: b)
+            if on.contains(ref) {
+                return Chip(label: b, lit: true) { self.unlink(a, b) }
+            }
+            if let up, doc.chain(after: ref, near: step).contains(up) {
+                return nil
+            }
+            return Chip(label: "＋" + b, lit: false) { self.connect(a, b, after: up, in: step) }
         }
     }
 }

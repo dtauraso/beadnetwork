@@ -115,8 +115,10 @@ only while that pair was b's last writer: after 1→10 moves 10, 9→10's arrow 
 not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
 b moves when a→b is first pressed.
 
-**A step turns the links it refers to.** Its `turns` list holds them. Linking adds a reference and
-unlinking removes it; no other link changes step.
+**A step turns the links it refers to.** Its `turns` list holds them. Links form a linked list:
+each link's `followers` are the links after it. Unlinking joins the link before to the links after,
+and every link after moves one step earlier. Linking into the middle moves them one step later. A
+moved reference takes its turn amount with it.
 
 ## Drift rule
 

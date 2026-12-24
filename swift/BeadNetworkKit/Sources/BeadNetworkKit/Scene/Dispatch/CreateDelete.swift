@@ -29,7 +29,7 @@ enum Dispatch {
     }
 
     @MainActor
-    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, link: Link.Link, in step: [Int]) -> String? {
+    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, link: Link.Link, after up: Link.Link, in step: [Int]) -> String? {
         if let why = refuseStructural(live.url, kind: kindPhiTheta) { return why }
         live.edit { d in
             let id = newNodeID(d.nodes(at: top == 0 ? [] : [top]))
@@ -37,10 +37,9 @@ enum Dispatch {
                 var n = Package.Node()
                 n.file.kind = kindPhiTheta
                 n.file.at = Package.At(phi: at.phi, theta: at.theta, r: at.r)
-                n.links[link.from] = link.file
                 nodes[id] = n
             }
-            d.turn(Package.LinkRef(from: link.from, to: id), in: step)
+            d.link(link, after: Package.LinkRef(from: up.from, to: up.to), in: step, base: top == 0 ? [] : [top])
         }
         return nil
     }

@@ -75,6 +75,8 @@ public enum Package {
         public var r = 0
         public var s = 0
         public var place: Int?
+        public var next: [String]?
+        public var followers: [LinkRef]? = []
     }
 
     public struct LinkRef: Codable, Sendable, Hashable {

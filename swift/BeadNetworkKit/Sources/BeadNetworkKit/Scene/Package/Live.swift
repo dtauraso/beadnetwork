@@ -4,7 +4,6 @@ import Observation
 extension Package {
     public enum Edit: Sendable {
         case pair(Link.Link)
-        case unpair(from: String, to: String)
         case at(String, Links.PolarCounts)
         case ref(String, Links.Ref)
         case kindNode(id: String, index: polarindex.Index, offsets: [String: polarindex.Offset])
@@ -37,7 +36,7 @@ extension Package {
         public init(url: URL, doc: Doc) {
             self.url = url
             var doc = doc
-            doc.fillTurns()
+            doc.convertOld()
             self.doc = doc
             saver = Saver(url)
             let (edits, inbox) = AsyncStream<(Int, Edit)>.makeStream(bufferingPolicy: .unbounded)
@@ -86,12 +85,8 @@ extension Package {
             }
             edit { d in
                 switch e {
-                case .pair, .unpair:
-                    if case .unpair(let from, let to) = e {
-                        d.unlink(from, to, near: r.at)
-                    } else {
-                        d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
-                    }
+                case .pair:
+                    d.editNodes(at: r.at) { nodes in Package.apply(&nodes, e) }
                 default:
                     d.editNodes(r.top) { nodes in Package.apply(&nodes, e) }
                 }
@@ -99,15 +94,20 @@ extension Package {
         }
     }
 
+    static func unpair(_ nodes: inout [String: Node], _ from: String, _ to: String) {
+        nodes[to]?.links[from] = nil
+        if nodes[to]?.file.selected == from {
+            nodes[to]?.file.selected = nil
+        }
+    }
+
     static func apply(_ nodes: inout [String: Node], _ e: Edit) {
         switch e {
         case .pair(let l):
-            nodes[l.to]?.links[l.from] = l.file
-        case .unpair(let from, let to):
-            nodes[to]?.links[from] = nil
-            if nodes[to]?.file.selected == from {
-                nodes[to]?.file.selected = nil
-            }
+            guard let was = nodes[l.to]?.links[l.from] else { return }
+            var f = l.file
+            f.followers = was.followers
+            nodes[l.to]?.links[l.from] = f
         case .at(let id, let p):
             nodes[id]?.file.at = At(phi: p.phi, theta: p.theta, r: p.r)
         case .ref(let id, let r):
