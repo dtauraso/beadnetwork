@@ -64,6 +64,11 @@ public enum Builder {
                 all[h.link.name] = h.link
                 holders[h.link.name] = h.at
             }
+            for l in all.values {
+                for f in l.followers {
+                    all[f.name]?.before = l.ref
+                }
+            }
             rereadSteps()
         }
 

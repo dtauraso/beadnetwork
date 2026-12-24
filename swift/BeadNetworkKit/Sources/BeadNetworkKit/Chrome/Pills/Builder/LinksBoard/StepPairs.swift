@@ -28,15 +28,50 @@ extension Builder.Model {
     }
 
     func setFollowers(_ ref: Package.LinkRef, _ f: [Package.LinkRef]) {
-        if followers(ref) != f {
+        let was = followers(ref)
+        if was != f {
             all[ref.name]?.followers = f
+            for l in was where all[l.name]?.before == ref {
+                all[l.name]?.before = nil
+            }
+            for l in f {
+                all[l.name]?.before = ref
+            }
             pairs[ref.name]?.send(.followers(f))
         }
     }
 
     func unhook(_ ref: Package.LinkRef, for new: [Package.LinkRef]) {
-        for l in all.values where l.followers.contains(ref) {
-            setFollowers(l.ref, l.followers.flatMap { $0 == ref ? new : [$0] })
+        if let up = all[ref.name]?.before {
+            setFollowers(up, followers(up).flatMap { $0 == ref ? new : [$0] })
+        }
+    }
+
+    static let nodeCap = 10
+
+    func overCap(_ ref: Package.LinkRef, in step: [Int]) -> Bool {
+        let count = Set((doc.turns(step) + [ref]).flatMap { [$0.from, $0.to] }).count
+        if count > Self.nodeCap {
+            refused = "\(ref.name): \(pathLabel(step)) would have \(count) nodes, and a step holds at most \(Self.nodeCap)"
+            return true
+        }
+        return false
+    }
+
+    func refuses(_ ref: Package.LinkRef, after ups: [Package.LinkRef], in step: [Int]) -> Bool {
+        if doc.turns(step).contains(where: { $0.to == ref.from || $0.from == ref.to }) {
+            return true
+        }
+        let reverse = Package.LinkRef(from: ref.to, to: ref.from)
+        return ups.contains { up in
+            var at: Package.LinkRef? = up, seen: Set<Package.LinkRef> = []
+            while let l = at, seen.insert(l).inserted {
+                if l == reverse {
+                    return true
+                }
+                at = all[l.name]?.before
+            }
+            return false
         }
     }
 

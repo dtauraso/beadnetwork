@@ -4,6 +4,9 @@ extension Builder.Model {
     func connect(_ from: String, _ to: String, after up: Package.LinkRef?, in step: [Int]) {
         var l = Link.Link(from: from, to: to)
         l.setS(Link.shownS(self.s))
+        if overCap(l.ref, in: step) {
+            return
+        }
         link(l, after: up, in: step)
         rereadSteps()
     }
@@ -29,6 +32,9 @@ extension Builder.Model {
                 return Chip(label: b, lit: true) { self.unlink(a, b) }
             }
             if let up, chain(after: ref).contains(up) {
+                return nil
+            }
+            if refuses(ref, after: up.map { [$0] } ?? on, in: step) {
                 return nil
             }
             return Chip(label: "＋" + b, lit: false) { self.connect(a, b, after: up, in: step) }

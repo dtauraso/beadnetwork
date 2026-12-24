@@ -16,6 +16,14 @@ extension Builder.Model {
         guard let reload, let node = scene.places[l.to] else {
             return
         }
+        let ref = Package.LinkRef(from: l.to, to: nextID)
+        if overCap(ref, in: step) {
+            return
+        }
+        if refuses(ref, after: [l.ref], in: step) {
+            refused = "\(ref.name): \(pathLabel(step)) already has a link that ends at \(l.to), and two links in a row cannot share a step"
+            return
+        }
         Task {
             guard let b = await node.read() else {
                 return

@@ -58,6 +58,7 @@ in the top-level step.</p>
 <li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
 no longer ends at b, until it is pressed again.</li>
 <li>A step turns the links it refers to (<code>turns</code> in its <code>step.json</code>). Each link's <code>followers</code> are the links after it: unlinking moves those one step earlier, linking into the middle moves them one step later, and each takes its turn amount with it.</li>
+<li>In memory each link also knows the link <code>before</code> it. A link chip is not offered if its reverse is that link or any before it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
 <li>A new link between two nodes moves neither: b moves when the link is first pressed.</li>
 </ul>
 <h2>Who starts and stops a task</h2>

@@ -53,6 +53,7 @@ extension Link {
         public var to: String
         public var delta: Sum
         public var followers: [Package.LinkRef]
+        public var before: Package.LinkRef?
 
         public init(from: String, to: String, delta: Sum, followers: [Package.LinkRef] = []) {
             self.from = from
