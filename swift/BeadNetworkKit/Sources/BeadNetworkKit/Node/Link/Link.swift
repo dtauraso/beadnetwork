@@ -63,8 +63,6 @@ extension Link {
             self.place = place
         }
 
-        public var nextNames: [String] { next.map { to + "→" + $0 } }
-
         public var file: Package.InFile {
             Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s, next: next.isEmpty ? nil : next, place: place)
         }

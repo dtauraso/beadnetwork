@@ -35,7 +35,7 @@ extension Builder.Model {
             return
         }
         let was = holders[l.name] ?? steps.base
-        let moved = l.file
+        let moved = doc.nodes(at: was)[l.to]?.links[l.from] ?? l.file
         removeEdges { $0.from == l.from && $0.to == l.to }
         open.remove(l.name)
         quietStop(l.name)

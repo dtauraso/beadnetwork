@@ -39,7 +39,11 @@ struct StepList: View {
                     .buttonStyle(CardPill(lit: model.folder != nil))
             }
             if model.tree.isEmpty && model.treeFind.isEmpty {
-                Text("one step — its links are in the open step").font(.system(size: 14)).foregroundStyle(Card.label2)
+                HStack(spacing: 4) {
+                    Text("one step — its links are in the open step").font(.system(size: 14)).foregroundStyle(Card.label2)
+                    Spacer(minLength: 0)
+                    StepPlus(model: model, path: [])
+                }
             } else if model.tree.isEmpty {
                 Text("no step name contains \"\(model.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
             }

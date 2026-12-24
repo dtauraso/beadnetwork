@@ -18,7 +18,9 @@ struct StepPlus: View {
         .buttonStyle(.plain)
         .popover(isPresented: $shown) {
             let n = path.last ?? 1
-            let ps = model.pairsAt(n, Array(path.dropFirst(model.steps.base.count).dropLast()))
+            let ps = path.isEmpty
+                ? model.scene.live.byPlace.keys.sorted().flatMap { model.pairsAt($0, []) }
+                : model.pairsAt(n, Array(path.dropFirst(model.steps.base.count).dropLast()))
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if ps.isEmpty {
@@ -26,12 +28,15 @@ struct StepPlus: View {
                     }
                     ForEach(ps, id: \.name) { l in
                         VStack(alignment: .leading, spacing: 6) {
-                            PairChip(link: l, colour: Builder.stepColour(n))
+                            PairChip(link: l, colour: Builder.stepColour(l.place))
                             CardGroup {
-                                ChainTo(model: model, link: l)
+                                LinkRow(label: l.to + " →", chips: model.nextChips(l))
                                 ChainTail(model: model, link: l)
                             }
                         }
+                    }
+                    if model.startsChains(path) {
+                        NewChain(model: model)
                     }
                 }
                 .padding(14)

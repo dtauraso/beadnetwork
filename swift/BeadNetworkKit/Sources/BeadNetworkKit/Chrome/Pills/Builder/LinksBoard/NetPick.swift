@@ -2,15 +2,13 @@ import SwiftUI
 
 extension Builder {
     public static let netNodes = "nodes"
-    public static let netLinks = "links"
     public static let netMove = "move"
     public static let netNumbers = "numbers"
-    static let netSections = [netNodes, netLinks, netMove, netNumbers]
+    static let netSections = [netNodes, netMove, netNumbers]
 
     static func netSub(_ sec: String) -> String {
         switch sec {
         case netNodes: "each node's reference Δφ and Δθ, which turn every link out of it"
-        case netLinks: "each node, then the nodes it feeds · tap one to unlink"
         case netMove: "to any step; it runs while that step or one inside it is open"
         default: "each node's polar and ref, and each pair"
         }
@@ -20,7 +18,7 @@ extension Builder {
 extension Builder.Model {
     func netList(_ sec: String) -> [String] {
         switch sec {
-        case Builder.netNodes, Builder.netLinks: nodes
+        case Builder.netNodes: nodes
         case Builder.netMove: links.map(\.name)
         default: ["nodes", "pairs"]
         }
@@ -40,7 +38,6 @@ extension Builder.Model {
         }
         switch netPick {
         case Builder.netNodes: return ([p], [])
-        case Builder.netLinks: return ([p], Set(links.filter { $0.from == p }.map(\.name)))
         case Builder.netMove:
             let l = links.first { $0.name == p }
             return (Set([l?.from, l?.to].compactMap { $0 }), [p])

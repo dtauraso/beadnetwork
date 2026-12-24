@@ -32,7 +32,7 @@ public enum Builder {
         public var panelShown = false
         public var framePop = false
         public var tab = Builder.tabLinks
-        public var netPick = Builder.netLinks
+        public var netPick = Builder.netNodes
         public var netItem: [String: String] = [:]
         public var newNode = Builder.NewNode()
         public var tail: String?

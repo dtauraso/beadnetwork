@@ -39,7 +39,7 @@ public struct LinksPanel: View {
                     } else if let e = empty {
                         Text(e.title).font(.system(size: 17, weight: .semibold))
                         Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)
-                        Button("Open Network…") { model.tab = Builder.tabNetwork }
+                        Button("Open New…") { model.tab = Builder.tabNew }
                             .buttonStyle(CardPill())
                     } else {
                         LinkFold(model: model)
@@ -64,7 +64,7 @@ public struct LinksPanel: View {
         if model.nodes.count == 1 {
             return ("Node \(model.nodes[0]) has nothing to turn against.", "A link needs two nodes.")
         }
-        return ("No links yet.", "add nodes and links, then come back here to animate them")
+        return ("No links yet.", "add nodes in New, link them with step 1's + in the Steps card, then come back here to animate them")
     }
 
     var toast: some View {

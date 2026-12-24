@@ -65,9 +65,9 @@ no longer ends at b, until it is pressed again.</li>
 <tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node, then a pair for each a→b in the step with the two nodes' handles; the scene keeps their handles and tasks</td></tr>
 <tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into <code>places</code>, and keeps each pair's <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
 <tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>saves a new node c and the link b→c, adds c to a→b's <code>next</code>, then reloads, which starts c and the pair</td></tr>
-<tr><td>chain to, under a step's + in the Steps card</td><td><code>Builder.Model.chainTo</code></td><td>moves a link that starts where another ends into that link's <code>next</code>, renumbers the links after it, then reloads</td></tr>
-<tr><td>＋ on the Network card</td><td><code>Builder.Model</code></td><td>starts a pair with the two nodes' handles, adds its task to the scene's, saves <code>.pair</code></td></tr>
-<tr><td>unlink on the Network card</td><td><code>Builder.Model</code></td><td>calls the pair's <code>stop()</code>, which ends its inbox, so its task stops; saves <code>.unpair</code></td></tr>
+<tr><td>a ＋ chip after b →, under a step's + in the Steps card</td><td><code>Builder.Model.connect</code></td><td>saves the link b→c if there is none, puts it in a→b's <code>next</code>, renumbers the links after it, and starts its pair if it has none running; no reload</td></tr>
+<tr><td>a ＋ chip in new chain, under step 1's +</td><td><code>Builder.Model.connect</code></td><td>starts a pair with the two nodes' handles, adds its task to the scene's, saves <code>.pair</code></td></tr>
+<tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>calls the pair's <code>stop()</code>, which ends its inbox, so its task stops; saves <code>.unpair</code></td></tr>
 <tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>cancels every node and pair task the scene holds</td></tr>
 </table>
 </main>
@@ -89,7 +89,7 @@ diagram("d", {
     [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"]]],
     [420, 104, 160, 236, "to nodes", [["PairTasks"]]],
     [580, 104, 160, 236, "to SceneView", [["PairTasks"]]],
-    [740, 104, 260, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["Chains", "NewNode"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
+    [740, 104, 260, 236, "to Package.Live", [["PairTasks", "MoveLink"], ["Chains", "NewNode"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps", "StepLinks"], ["FramePopover"]]],
   ],
   arrows: [
     { p: [[660, 340], [660, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
@@ -139,7 +139,9 @@ codeLinks("main code, #d text", {
   "next": at(K + "Node/Link/Link.swift", "public var next"),
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),
   "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
-  "Builder.Model.chainTo": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chainTo("),
+  "Builder.Model.connect": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func connect("),
+  "Builder.Model.unlink": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func unlink("),
+  "StepLinks": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "extension Builder.Model"),
   "Builder.Model.requestRefresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func requestRefresh("),
   "Builder.Model.refresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func refresh("),
   ".pair": at(LIVE, "case pair("), ".unpair": at(LIVE, "case unpair("), ".at": at(LIVE, "case at("),

@@ -51,6 +51,9 @@ enum Dispatch {
     static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
         if let why = refuseStructural(live.url, kind: nil) { return why }
         live.edit { d in
+            if d.found(l.from, l.to, near: at) == nil {
+                d.editNodes(at: at) { $0[l.to, default: Package.Node()].links[l.from] = l.file }
+            }
             d.chain(l.from, l.to, after: up.from, near: at)
         }
         return nil

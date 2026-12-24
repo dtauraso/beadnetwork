@@ -104,7 +104,6 @@ const CODE = (() => {
     "Builder.Model.openTop": at(K + "Chrome/Pills/Builder/StepTree.swift", "func openTop("),
     "Builder.Model.addNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "func addNode("),
     "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
-    "Builder.Model.chainTo": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chainTo("),
     "Startup.Scene.tasks": at(LOAD, "public var tasks:"),
     ...line(APP, "TabView(selection: $tab) {", "Tab(value: i) {", "NavigationStack {"),
     ...line(K + "Scene/SceneView.swift", "RealityView { content in"),

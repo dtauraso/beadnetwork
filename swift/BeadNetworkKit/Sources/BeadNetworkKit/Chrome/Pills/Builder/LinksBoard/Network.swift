@@ -1,20 +1,6 @@
 import SwiftUI
 
 extension Builder.Model {
-    public func connect(_ from: String, _ to: String) {
-        startPair(from, to)
-        requestRefresh()
-    }
-
-    public func unlink(_ from: String, _ to: String) {
-        if let l = link(from, to) {
-            removeEdges { $0.from == from && $0.to == to }
-            open.remove(l.name)
-        }
-        stopPair(from, to)
-        requestRefresh()
-    }
-
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
         let ref = ref(id)
         let now = k == Axis.theta ? ref.theta : ref.phi
@@ -43,18 +29,6 @@ struct NetworkCard: View {
                 case Builder.netNodes:
                     ref(pick, "φ", Axis.phi, model.ref(pick).ticks.phi)
                     ref(pick, "θ", Axis.theta, model.ref(pick).ticks.theta)
-                case Builder.netLinks:
-                    if model.nodes.count > 1 {
-                        HStack(alignment: .top, spacing: 8) {
-                            Text("\(pick)  →")
-                                .font(.system(size: 16, weight: .semibold))
-                                .frame(width: 56, alignment: .leading).frame(minHeight: Card.touch)
-                            FlowChips(chips: chips(pick))
-                        }
-                        .cardCell()
-                    } else {
-                        Text("A link needs two nodes.").font(.system(size: 16)).cardCell()
-                    }
                 case Builder.netMove:
                     if let l = model.links.first(where: { $0.name == pick }) {
                         MoveRow(model: model, link: l)
@@ -66,14 +40,6 @@ struct NetworkCard: View {
         } else {
             Text("No links yet.").font(.system(size: 16)).foregroundStyle(Card.label2).padding(.horizontal, 4)
         }
-    }
-
-    func chips(_ from: String) -> [Chip] {
-        let others = model.nodes.filter { $0 != from }
-        let linked = others.filter { model.link(from, $0) != nil }
-        let free = others.filter { model.link(from, $0) == nil }
-        return linked.map { to in Chip(label: to, lit: true) { model.unlink(from, to) } }
-            + free.map { to in Chip(label: "＋" + to, lit: false) { model.connect(from, to) } }
     }
 
     func ref(_ id: String, _ label: String, _ k: String, _ v: Double) -> some View {

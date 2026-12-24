@@ -25,51 +25,6 @@ extension Builder.Model {
         tail = nil
         reload()
     }
-
-    public func chainCandidates(_ l: Link.Link) -> [Link.Link] {
-        links.filter { u in
-            u.to == l.from && u.name != l.name && !u.next.contains(l.to) && !after(l).contains(u.name)
-        }
-    }
-
-    func after(_ l: Link.Link) -> Set<String> {
-        var out: Set<String> = [l.name], todo = [l]
-        while let at = todo.popLast() {
-            for n in at.nextNames where !out.contains(n) {
-                out.insert(n)
-                if let next = links.first(where: { $0.name == n }) {
-                    todo.append(next)
-                }
-            }
-        }
-        return out
-    }
-
-    public func chainTo(_ l: Link.Link, _ up: Link.Link) {
-        guard let reload else {
-            return
-        }
-        if let why = Dispatch.chainLink(scene.live, at: holders[l.name] ?? steps.base, l, to: up) {
-            refused = why
-            return
-        }
-        reload()
-    }
-}
-
-struct ChainTo: View {
-    let model: Builder.Model
-    let link: Link.Link
-
-    var body: some View {
-        let ups = model.chainCandidates(link)
-        if !ups.isEmpty {
-            FlowChips(chips: ups.map { u in
-                Chip(label: "chain to " + u.from + " → " + u.to, lit: false) { model.chainTo(link, u) }
-            })
-            .cardCell()
-        }
-    }
 }
 
 struct ChainTail: View {
