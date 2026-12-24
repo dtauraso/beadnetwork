@@ -10,6 +10,7 @@ public struct SceneView: View {
     @State var panning = false
     @State var resume = false
     @State private var links: Builder.Model
+    @State private var cards: Builder.Cards
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
@@ -21,6 +22,7 @@ public struct SceneView: View {
         let links = Builder.Model(scene: scene)
         links.reload = reload
         _links = State(initialValue: links)
+        _cards = State(initialValue: Builder.Cards(links))
     }
 
     func home() {
@@ -137,6 +139,7 @@ public struct SceneView: View {
         .ignoresSafeArea()
         .overlay {
             CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), model: links, flags: $flags, home: home)
+                .environment(cards)
         }
     }
 
@@ -157,9 +160,10 @@ public struct SceneView: View {
         .onAppear {
             links.listenToPairs()
         }
-        .onChange(of: links.stageLit, initial: true) { _, l in
+        .onChange(of: cards.stageLit, initial: true) { _, l in
             entities.lit = l
         }
+        .onChange(of: links.all.count) { cards.closeGone() }
         .onChange(of: links.drawn, initial: true) {
             entities.drawn = links.drawn
             entities.version += 1

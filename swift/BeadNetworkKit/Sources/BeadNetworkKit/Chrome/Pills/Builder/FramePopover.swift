@@ -37,14 +37,7 @@ extension Builder.Model {
         sendS(s)
     }
 
-    public func openFrame(_ on: Bool) {
-        framePop = on
-        frameDraft = [:]
-    }
-
-    public func applyFrame() {
-        let edits = frameDraft
-        openFrame(false)
+    func applyFrame(_ edits: [String: Double]) {
         if edits.isEmpty {
             return
         }
@@ -94,7 +87,8 @@ extension Builder.Model {
 }
 
 struct FramePopover: View {
-    @Bindable var model: Builder.Model
+    let model: Builder.Model
+    @Environment(Builder.Cards.self) var cards
 
     var body: some View {
         let f = model.frame
@@ -114,11 +108,11 @@ struct FramePopover: View {
             }
             HStack {
                 Spacer()
-                Button("Cancel") { model.openFrame(false) }
+                Button("Cancel") { cards.openFrame(false) }
                     .buttonStyle(BoardChip())
-                Button("Apply") { model.applyFrame() }
+                Button("Apply") { cards.applyFrame() }
                     .buttonStyle(BoardChip(pri: true))
-                    .disabled(model.frameDraft.isEmpty)
+                    .disabled(cards.frameDraft.isEmpty)
             }
         }
         .padding(16)
@@ -136,9 +130,9 @@ struct FramePopover: View {
     }
 
     func drafted(_ label: String, _ k: String, _ now: String, _ what: String) -> some View {
-        let staged = model.frameDraft[k]
+        let staged = cards.frameDraft[k]
         return row(label, staged == nil ? what : "\(what) · was \(now)") {
-            box(TypedField(value: staged.map(Builder.num) ?? now) { model.frameDraft[k] = $0 }, lit: staged != nil)
+            box(TypedField(value: staged.map(Builder.num) ?? now) { cards.frameDraft[k] = $0 }, lit: staged != nil)
         }
     }
 

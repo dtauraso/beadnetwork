@@ -26,16 +26,7 @@ public enum Builder {
         public var leaves: [[Int]] = []
         public var tree: [StepStore.StepRow] = []
         public var treeFind = ""
-        public var open: Set<String> = []
-        public var panelShown = false
-        public var framePop = false
-        public var tab = Builder.tabLinks
-        public var netPick = Builder.netNodes
-        public var netItem: [String: String] = [:]
-        public var newNode = Builder.NewNode()
-        public var tail: String?
         public var steps: Builder.Steps
-        public var frameDraft: [String: Double] = [:]
         public var reload: Startup.Reload?
         var doc: Package.Doc
         var all: [String: Link.Link] = [:]

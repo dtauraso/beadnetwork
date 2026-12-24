@@ -18,6 +18,7 @@ struct PairChip: View {
 struct PairTable: View {
     let model: Builder.Model
     let step: Int
+    @Environment(Builder.Cards.self) var cards
 
     static let col: CGFloat = 40
 
@@ -36,7 +37,7 @@ struct PairTable: View {
             ForEach(pairs, id: \.name) { l in
                 Divider()
                 row(l)
-                if model.open.contains(l.name) {
+                if cards.open.contains(l.name) {
                     TurnCard(model: model, link: l)
                         .padding(.horizontal, 10)
                         .padding(.bottom, 10)
@@ -59,7 +60,7 @@ struct PairTable: View {
     }
 
     func row(_ l: Link.Link) -> some View {
-        let open = model.open.contains(l.name)
+        let open = cards.open.contains(l.name)
         let d = model.amount(l).d
         let c = Builder.stepColour(step)
         return HStack(spacing: 0) {
@@ -81,12 +82,6 @@ struct PairTable: View {
         .frame(minHeight: 44)
         .background(open ? Card.lit : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture {
-            if open {
-                model.open.remove(l.name)
-            } else {
-                model.open.insert(l.name)
-            }
-        }
+        .onTapGesture { cards.flip(l.name) }
     }
 }

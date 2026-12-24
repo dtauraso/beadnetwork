@@ -125,7 +125,6 @@ extension Builder.Model {
         unhook(ref)
         setFollowers(ref, [])
         removeEdges { $0.from == ref.from && $0.to == ref.to }
-        open.remove(ref.name)
     }
 
     func forget(_ name: String) {

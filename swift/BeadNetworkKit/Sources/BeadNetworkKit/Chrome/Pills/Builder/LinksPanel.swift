@@ -1,23 +1,22 @@
 import SwiftUI
 
-public struct LinksPanel: View {
-    @Bindable var model: Builder.Model
-    public init(model: Builder.Model) {
-        self.model = model
-    }
+struct LinksPanel: View {
+    let model: Builder.Model
+    @Environment(Builder.Cards.self) var cards
 
-    public var body: some View {
+    var body: some View {
+        @Bindable var cards = cards
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("Open step").font(.system(size: Card.title, weight: .bold))
                 Spacer()
-                Button("Frame") { model.openFrame(!model.framePop) }
-                    .buttonStyle(CardPill(lit: model.framePop))
-                    .popover(isPresented: Binding(get: { model.framePop }, set: { if !$0 { model.openFrame(false) } })) {
+                Button("Frame") { cards.openFrame(!cards.framePop) }
+                    .buttonStyle(CardPill(lit: cards.framePop))
+                    .popover(isPresented: Binding(get: { cards.framePop }, set: { if !$0 { cards.openFrame(false) } })) {
                         FramePopover(model: model)
                     }
             }
-            Picker("", selection: $model.tab) {
+            Picker("", selection: $cards.tab) {
                 Text(Builder.linksLabel).tag(Builder.tabLinks)
                 Text("Network").tag(Builder.tabNetwork)
                 Text("New").tag(Builder.tabNew)
@@ -26,20 +25,20 @@ public struct LinksPanel: View {
             .controlSize(.large)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if model.tab == Builder.tabNetwork && !model.nodes.isEmpty {
+                    if cards.tab == Builder.tabNetwork && !model.nodes.isEmpty {
                         NetworkHead(model: model).padding(.bottom, 4)
                     }
-                    if model.tab == Builder.tabLinks && empty == nil {
+                    if cards.tab == Builder.tabLinks && empty == nil {
                         LinksHead(model: model).padding(.bottom, 4)
                     }
-                    if model.tab == Builder.tabNew {
+                    if cards.tab == Builder.tabNew {
                         NewNodeCard(model: model)
-                    } else if model.tab == Builder.tabNetwork {
+                    } else if cards.tab == Builder.tabNetwork {
                         NetworkCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.system(size: 17, weight: .semibold))
                         Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)
-                        Button("Open New…") { model.tab = Builder.tabNew }
+                        Button("Open New…") { cards.tab = Builder.tabNew }
                             .buttonStyle(CardPill())
                     } else {
                         LinkFold(model: model)
@@ -53,8 +52,8 @@ public struct LinksPanel: View {
         }
         .padding(16)
         .cardSurface()
-        .onAppear { model.panelShown = true }
-        .onDisappear { model.panelShown = false }
+        .onAppear { cards.panelShown = true }
+        .onDisappear { cards.panelShown = false }
     }
 
     var empty: (title: String, sub: String)? {

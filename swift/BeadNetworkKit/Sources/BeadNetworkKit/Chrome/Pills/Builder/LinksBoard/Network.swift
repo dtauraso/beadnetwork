@@ -20,10 +20,11 @@ extension Builder.Model {
 
 struct NetworkCard: View {
     let model: Builder.Model
+    @Environment(Builder.Cards.self) var cards
 
     var body: some View {
-        let sec = model.netPick
-        if let pick = model.netChosen(sec) {
+        let sec = cards.netPick
+        if let pick = cards.netChosen(sec) {
             CardGroup {
                 switch sec {
                 case Builder.netNodes:

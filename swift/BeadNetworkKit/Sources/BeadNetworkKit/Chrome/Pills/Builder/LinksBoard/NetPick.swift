@@ -15,11 +15,11 @@ extension Builder {
     }
 }
 
-extension Builder.Model {
+extension Builder.Cards {
     func netList(_ sec: String) -> [String] {
         switch sec {
-        case Builder.netNodes: nodes
-        case Builder.netMove: links.map(\.name)
+        case Builder.netNodes: model.nodes
+        case Builder.netMove: model.links.map(\.name)
         default: ["nodes", "pairs"]
         }
     }
@@ -39,7 +39,7 @@ extension Builder.Model {
         switch netPick {
         case Builder.netNodes: return ([p], [])
         case Builder.netMove:
-            let l = links.first { $0.name == p }
+            let l = model.links.first { $0.name == p }
             return (Set([l?.from, l?.to].compactMap { $0 }), [p])
         default: return ([], [])
         }
@@ -47,26 +47,28 @@ extension Builder.Model {
 }
 
 struct NetworkHead: View {
-    @Bindable var model: Builder.Model
+    let model: Builder.Model
+    @Environment(Builder.Cards.self) var cards
     @State var wide: CGFloat = 360
 
     var body: some View {
+        @Bindable var cards = cards
         VStack(alignment: .leading, spacing: 10) {
             if NetGraph.shows(model) {
                 CardGroup {
-                    let g = NetGraph(model: model, lit: model.netLit)
+                    let g = NetGraph(model: model, lit: cards.netLit)
                     g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
                 }
             }
-            Picker("", selection: $model.netPick) {
+            Picker("", selection: $cards.netPick) {
                 ForEach(Builder.netSections, id: \.self) { Text($0).tag($0) }
             }
             .pickerStyle(.segmented)
-            let list = model.netList(model.netPick)
-            if let pick = model.netChosen(model.netPick) {
-                ItemPicker(items: list, pick: pick) { model.netItem[model.netPick] = $0 }
+            let list = cards.netList(cards.netPick)
+            if let pick = cards.netChosen(cards.netPick) {
+                ItemPicker(items: list, pick: pick) { cards.netItem[cards.netPick] = $0 }
             }
-            Text(Builder.netSub(model.netPick))
+            Text(Builder.netSub(cards.netPick))
                 .font(.system(size: 13))
                 .foregroundStyle(Card.label2)
                 .fixedSize(horizontal: false, vertical: true)

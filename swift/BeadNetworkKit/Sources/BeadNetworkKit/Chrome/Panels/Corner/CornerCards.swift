@@ -4,6 +4,7 @@ struct CornerCards: View {
     let path: URL
     let scene: Scenes.Scene
     let model: Builder.Model
+    @Environment(Builder.Cards.self) var cards
     @Binding var flags: OverlayFlags.State
     let home: () -> Void
     @State private var tree = true
@@ -91,12 +92,12 @@ struct CornerCards: View {
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Home", systemImage: "house", action: home)
             item("Overlays", "circle.circle", on: overlays) { overlays.toggle() }
-            item("Frame", "arrow.up.left.and.arrow.down.right", on: model.framePop) {
+            item("Frame", "arrow.up.left.and.arrow.down.right", on: cards.framePop) {
                 pole = false
                 if !step {
                     flip(&step, "step-card")
                 }
-                model.openFrame(!model.framePop)
+                cards.openFrame(!cards.framePop)
             }
             if scene.explainer {
                 item("Pole explainer", "info.circle", on: pole) { pole.toggle() }

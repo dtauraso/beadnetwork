@@ -5,14 +5,13 @@ extension Builder.Model {
         String((nodes.compactMap { Int($0) }.max() ?? 0) + 1)
     }
 
-    func chainLink(from l: Link.Link, to id: String) -> Link.Link {
+    func chainLink(from l: Link.Link, to id: String, _ at: Link.Angles) -> Link.Link {
         let s = Link.shownS(self.s)
-        let at = newNode.at
         func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
         return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s))
     }
 
-    public func chain(from l: Link.Link, in step: [Int]) {
+    public func chain(from l: Link.Link, _ at: Link.Angles, in step: [Int]) {
         guard let reload, let node = scene.places[l.to] else {
             return
         }
@@ -28,13 +27,12 @@ extension Builder.Model {
             guard let b = await node.read() else {
                 return
             }
-            let new = chainLink(from: l, to: nextID)
+            let new = chainLink(from: l, to: nextID, at)
             let c = frame.gridAt(frame.at(b.polar).add(frame.linkVec(new, Links.refTurn(b.ref))))
             guard putNode(new.to, c) else {
                 return
             }
             link(new, after: l.ref, in: step)
-            tail = nil
             reload {}
         }
     }
@@ -44,9 +42,10 @@ struct ChainTail: View {
     let model: Builder.Model
     let link: Link.Link
     let path: [Int]
+    @Environment(Builder.Cards.self) var cards
 
     var body: some View {
-        if model.tail == link.name {
+        if cards.tail == link.name {
             draft
         } else {
             HStack(spacing: 10) {
@@ -56,7 +55,7 @@ struct ChainTail: View {
             }
             .cardCell()
             .contentShape(Rectangle())
-            .onTapGesture { model.tail = link.name }
+            .onTapGesture { cards.tail = link.name }
         }
     }
 
@@ -69,13 +68,13 @@ struct ChainTail: View {
                 Spacer(minLength: 0)
             }
             .cardCell()
-            step("φ", Axis.phi, model.newNode.at.phi)
-            step("θ", Axis.theta, model.newNode.at.theta)
-            step("r", Axis.r, model.newNode.at.r)
+            step("φ", Axis.phi, cards.newNode.at.phi)
+            step("θ", Axis.theta, cards.newNode.at.theta)
+            step("r", Axis.r, cards.newNode.at.r)
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
-                Button("Cancel") { model.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, in: model.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
+                Button("Cancel") { cards.tail = nil }.buttonStyle(CardPill(lit: false))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }
@@ -85,8 +84,8 @@ struct ChainTail: View {
         HStack {
             Text(label).font(.system(size: 16))
             Spacer()
-            StepperCell(value: Builder.num(v), down: { model.newEdit(k, -1) }, up: { model.newEdit(k, 1) },
-                        typed: { model.newEdit(k, 0, typed: $0) })
+            StepperCell(value: Builder.num(v), down: { cards.newEdit(k, -1) }, up: { cards.newEdit(k, 1) },
+                        typed: { cards.newEdit(k, 0, typed: $0) })
         }
         .cardCell()
     }

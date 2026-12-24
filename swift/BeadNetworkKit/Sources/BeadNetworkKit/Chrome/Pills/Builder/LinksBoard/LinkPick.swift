@@ -14,12 +14,14 @@ extension Builder.Model {
         let ls = shownOrNil.map { pairsAt($0) } ?? []
         return (Set(ls.flatMap { [$0.from, $0.to] }), Set(ls.map(\.name)))
     }
+}
 
-    public var stageLit: Builder.Lit {
+extension Builder.Cards {
+    var stageLit: Builder.Lit {
         guard panelShown else {
             return Builder.Lit()
         }
-        let l: (nodes: Set<String>, links: Set<String>) = tab == Builder.tabLinks ? linkLit : tab == Builder.tabNetwork ? netLit : ([], [])
+        let l: (nodes: Set<String>, links: Set<String>) = tab == Builder.tabLinks ? model.linkLit : tab == Builder.tabNetwork ? netLit : ([], [])
         return Builder.Lit(nodes: l.nodes, links: l.links)
     }
 }
