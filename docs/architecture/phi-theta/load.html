@@ -23,7 +23,8 @@ what was saved survives. These call it in φ, θ:</p>
 <li>Opening another top-level step in the step tree (<code>Builder.Model.openTop</code>). It writes the open step, then reloads.</li>
 <li>Adding or deleting a node from the New tab (<code>Builder.Model.addNode</code>, <code>dropNode</code>). A
 running scene cannot take on or drop a node.</li>
-<li>Moving, adding or deleting a step whose folders hold a link's file (<code>Builder.Model.moveSteps</code>).</li>
+<li>Moving, adding or deleting a step, if that deletes or renumbers a step whose folders hold a link's file
+(<code>Builder.Model.moveSteps</code>). Removing a step's last link deletes the step, so it counts too.</li>
 <li>＋ from b under a step's + in the Steps card (<code>Builder.Model.chain</code>). It saves a new node and its link, chained from the link into b,
 then reloads.</li></ul>
 </main>
