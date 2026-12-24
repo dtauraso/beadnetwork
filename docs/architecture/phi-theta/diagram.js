@@ -79,6 +79,7 @@ function diagram(id, spec) {
   const vw = b.width + 2 * pad, vh = b.height + 2 * pad;
   s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${vw} ${vh}`);
   s.style.maxWidth = `${Math.round(vw)}px`;
+  if (spec.minWidth) s.style.minWidth = `${spec.minWidth}px`;
   s.dataset.over = s.querySelectorAll(".over").length;
 }
 

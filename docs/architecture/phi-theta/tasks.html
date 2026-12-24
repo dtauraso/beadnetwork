@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>φ, θ · Tasks and inboxes</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="tabs"></div>
@@ -74,43 +74,44 @@ no longer ends at b, until it is pressed again.</li>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
-<script src="diagram.js?v=3"></script>
+<script src="diagram.js?v=4"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
 <script src="code.js?v=2"></script>
 <script>
 diagram("d", {
-  text: 1.4,
+  text: 1.8,
+  minWidth: 840,
   boxes: {
-    sv: [620, 680, 430, 220, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    bm: [0, -40, 1560, 560, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 230],
-    p: [0, 1200, 440, 240, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
-    na: [0, 1760, 440, 220, "node a", "polar · ref", "task"],
-    nb: [520, 2180, 530, 220, "node b", "polar · ref", "task"],
-    fp: [0, 2740, 400, 240, "a pair", "in/<from>.json", "file"],
-    fn: [430, 2740, 420, 240, "a node", "node.json", "file"],
-    fs: [880, 2740, 370, 240, "the scene", "scene.json", "file"],
-    ft: [1280, 2740, 280, 240, "a step", "step.json\namounts/*.json", "file"],
+    sv: [720, 760, 485, 230, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
+    bm: [0, -40, 1750, 620, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 250],
+    p: [0, 1320, 560, 260, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
+    na: [0, 1940, 560, 220, "node a", "polar · ref", "task"],
+    nb: [630, 2400, 575, 220, "node b", "polar · ref", "task"],
+    fp: [0, 3000, 430, 260, "a pair", "in/<from>.json", "file"],
+    fn: [460, 3000, 570, 260, "a node", "node.json", "file"],
+    fs: [1060, 3000, 340, 260, "the scene", "scene.json", "file"],
+    ft: [1430, 3000, 320, 260, "a step", "step.json\namounts/*.json", "file"],
   },
-  groups: [[-20, 2660, 1600, 340, "the scene's files"]],
+  groups: [[-20, 2900, 1790, 380, "the scene's files"]],
   sections: [
-    [0, 190, 440, 330, "to pairs", [["PairTasks"], ["StepCards"]]],
-    [440, 190, 180, 330, "to nodes", [["PairTasks"]]],
-    [620, 190, 430, 330, "to SceneView", [["PairTasks"]]],
-    [1050, 190, 510, 330, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
+    [0, 210, 600, 370, "to pairs", [["PairTasks"], ["StepCards"]]],
+    [600, 210, 200, 370, "to nodes", [["PairTasks"]]],
+    [800, 210, 400, 370, "to SceneView", [["PairTasks"]]],
+    [1200, 210, 550, 370, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
   ],
   arrows: [
-    { p: [[660, 520], [660, 680]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 16 },
-    { p: [[20, 520], [20, 1200]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -269 },
-    { p: [[60, 1200], [60, 520]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 186, dash: true },
-    { p: [[590, 520], [590, 2180]], t: "scene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))\nto every node, a as well", anchor: "start", lx: 12, ly: -354 },
-    { p: [[540, 2180], [540, 520]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -554 },
-    { p: [[60, 1440], [60, 1760]], t: "await a.read()", anchor: "start", lx: 60, ly: -89 },
-    { p: [[110, 1760], [110, 1440]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 66, dash: true },
-    { p: [[440, 1320], [490, 1320], [490, 2290], [520, 2290]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "end", lx: -12, ly: 261 },
-    { p: [[640, 2400], [640, 2740]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -44 },
-    { p: [[0, 1390], [-40, 1390], [-40, 2860], [0, 2860]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 401 },
-    { p: [[1080, 520], [1080, 2740]], t: "Package.editScene", anchor: "start", lx: 12, ly: 666 },
-    { p: [[1420, 520], [1420, 2740]], t: "changeSteps { d in", anchor: "end", lx: -12, ly: 896 },
+    { p: [[840, 580], [840, 760]], t: "entities.drawn\n= links.drawn", anchor: "start", lx: 12, ly: -14 },
+    { p: [[20, 580], [20, 1320]], t: "pairs[l.name]?.send(.amount(d))\npairs[name]?.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -289 },
+    { p: [[60, 1320], [60, 580]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 226, dash: true },
+    { p: [[700, 580], [700, 2400]], t: "scene.places[id]?\n.send(.setRef(m))\n.send(.setS(v))\nto every node, a as well", anchor: "start", lx: 12, ly: -394 },
+    { p: [[650, 2400], [650, 580]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -614 },
+    { p: [[60, 1580], [60, 1940]], t: "await a.read()", anchor: "start", lx: 60, ly: -94 },
+    { p: [[110, 1940], [110, 1580]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 106, dash: true },
+    { p: [[560, 1450], [600, 1450], [600, 2510], [630, 2510]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "end", lx: -12, ly: 276 },
+    { p: [[745, 2620], [745, 3000]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -44 },
+    { p: [[0, 1510], [-40, 1510], [-40, 3130], [0, 3130]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 446 },
+    { p: [[1230, 580], [1230, 3000]], t: "Package.editScene", anchor: "start", lx: 12, ly: 716 },
+    { p: [[1590, 580], [1590, 3000]], t: "changeSteps { d in", anchor: "end", lx: -12, ly: 976 },
   ],
 });
 legend("lg");
@@ -119,6 +120,10 @@ const PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", PAIR = K + "No
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
   ...CODE,
+  "scene.places[id]?": at(PT, "scene.places[id]?.send(.setRef(m))"),
+  ".send(.setRef(m))": at(PT, "scene.places[id]?.send(.setRef(m))"),
+  ".send(.setS(v))": at(PT, "scene.places[id]?.send(.setS(v))"),
+  "= links.drawn": at(K + "Scene/SceneView.swift", "entities.drawn = links.drawn"),
   "a's and b's Places.Handle": at(PAIR, "let a: Places.Handle"),
   "Pairs.Runner": at(RUN, "struct Runner"), "pair a→b": at(RUN, "struct Runner"),
   "Places.Runner": at(PL, "struct Runner"), "node a": at(PL, "struct Runner"), "node b": at(PL, "struct Runner"),
