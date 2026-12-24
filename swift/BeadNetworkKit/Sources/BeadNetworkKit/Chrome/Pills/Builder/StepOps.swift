@@ -74,10 +74,10 @@ extension Builder.Model {
         showLinks()
     }
 
-    func moveSteps(_ level: [Int], _ change: @escaping @MainActor (URL) throws -> Void) {
+    func moveSteps(_ level: [Int], from first: Int, _ change: @escaping @MainActor (URL) throws -> Void) {
         let dir = Package.dir(scene.path, level)
-        if let reload, holders.values.contains(where: { $0.count > level.count && $0.starts(with: level) }) {
-            let path = scene.path, open = level + [steps.shown], top = steps.openTop
+        if let reload, holders.values.contains(where: { $0.count > level.count && $0.starts(with: level) && $0[level.count] >= first }) {
+            let path = scene.path, open = full(steps.level + [steps.shown]), top = steps.openTop
             reload {
                 try change(dir)
                 Scenes.writeOpenStep(path, open)
@@ -90,6 +90,32 @@ extension Builder.Model {
         write {
             try change(dir)
             doc = try Package.read(scene.path, nodes: false)
+        }
+    }
+
+    func dropEmpty(_ was: [[Int]]) {
+        let empty = was.filter { $0.count > steps.base.count && doc.turns($0).isEmpty && doc.numbers($0).isEmpty }
+        for level in Set(empty.map { Array($0.dropLast()) }).sorted(by: { $0.count > $1.count }) {
+            let ns = doc.numbers(level)
+            var gone = Set(empty.filter { $0.dropLast() == level[...] }.compactMap(\.last))
+            if gone.count == ns.count {
+                gone.remove(ns[0])
+            }
+            if gone.isEmpty {
+                continue
+            }
+            stopPlay()
+            let drop = gone, left = ns.count - gone.count
+            let to: @Sendable (Int) -> Int? = { n in drop.contains(n) ? nil : n - drop.filter { $0 < n }.count }
+            var open = innerPath
+            let i = level.count - steps.base.count
+            if open.count > i && open.prefix(i) == level.suffix(i) {
+                open[i] = to(open[i]) ?? min(open[i], left)
+                steps.level = Array(open.dropLast())
+                steps.shown = open[open.count - 1]
+            }
+            moveSteps(level, from: drop.min()!) { try Package.renumber($0, to) }
+            saveOpen()
         }
     }
 
@@ -162,12 +188,12 @@ extension Builder.Model {
             let to = ns[i]
             steps.shown = to
             steps.closed = false
-            moveSteps(lv) { try Package.renumber($0) { $0 == n ? to : $0 == to ? n : $0 } }
+            moveSteps(lv, from: min(n, to)) { try Package.renumber($0) { $0 == n ? to : $0 == to ? n : $0 } }
         case .add, .copy:
             steps.shown = n + 1
             setStepOpen(n + 1, true)
             let new = op == .copy ? doc.step(lv + [n]) : Package.Step()
-            moveSteps(lv) { dir in
+            moveSteps(lv, from: n + 1) { dir in
                 try Package.renumber(dir) { $0 > n ? $0 + 1 : $0 }
                 try Package.save(Package.stepDir(dir, n + 1), nil, new)
             }
@@ -176,7 +202,7 @@ extension Builder.Model {
                 return "step \(n) is the only step, so it stays"
             }
             steps.shown = n
-            moveSteps(lv) { try Package.renumber($0) { $0 == n ? nil : $0 > n ? $0 - 1 : $0 } }
+            moveSteps(lv, from: n) { try Package.renumber($0) { $0 == n ? nil : $0 > n ? $0 - 1 : $0 } }
         }
         rereadSteps()
         return ""

@@ -23,16 +23,12 @@ extension Package.Doc {
         edit(step) { $0.file.turns?.removeAll { $0 == ref } }
     }
 
-    mutating func shift(_ refs: [Package.LinkRef], by k: Int, in level: [Int]) {
-        let from = numbers(level).map { level + [$0] }
-        let moves = refs.flatMap { r in from.filter { turns($0).contains(r) }.map { (r, $0, step($0, by: k)) } }
-        for (r, p, q) in moves where p != q {
-            let name = r.from + "To" + r.to
-            let amount = step(p)?.amounts[name]
-            drop(r, from: p)
-            edit(p) { $0.amounts[name] = nil }
-            turn(r, in: q)
-            edit(q) { $0.amounts[name] = amount }
-        }
+    mutating func move(_ ref: Package.LinkRef, from p: [Int], to q: [Int]) {
+        let name = ref.from + "To" + ref.to
+        let amount = step(p)?.amounts[name]
+        drop(ref, from: p)
+        edit(p) { $0.amounts[name] = nil }
+        turn(ref, in: q)
+        edit(q) { $0.amounts[name] = amount }
     }
 }

@@ -7,15 +7,21 @@ extension Builder.Model {
         if overCap(l.ref, in: step) {
             return
         }
+        let was = stepsTurning(l.ref)
         link(l, after: up, in: step)
+        dropEmpty(was)
         rereadSteps()
     }
 
     public func unlink(_ from: String, _ to: String) {
         let ref = Package.LinkRef(from: from, to: to)
-        detach(ref)
+        let was = stepsTurning(ref)
         pairs[ref.name]?.send(.remove)
+        pairs[ref.name]?.stop()
+        pairs[ref.name] = nil
+        detach(ref)
         forget(ref.name)
+        dropEmpty(was)
         rereadSteps()
     }
 

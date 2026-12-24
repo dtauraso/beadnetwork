@@ -45,13 +45,12 @@ extension Builder.Model {
             refused = "\(l.name) stays: \(why)"
             return
         }
-        let leaves = topOf(p) != scene.top
-        if leaves {
-            detach(l.ref)
-        }
+        let leaves = topOf(p) != scene.top, was = leaves ? stepsTurning(l.ref) : []
         hold(l.name, p)
         if leaves {
+            detach(l.ref)
             forget(l.name)
+            dropEmpty(was)
         }
         rereadSteps()
     }

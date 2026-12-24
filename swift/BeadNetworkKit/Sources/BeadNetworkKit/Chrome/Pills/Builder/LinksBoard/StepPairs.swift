@@ -41,10 +41,14 @@ extension Builder.Model {
         }
     }
 
-    func unhook(_ ref: Package.LinkRef, for new: [Package.LinkRef]) {
+    func unhook(_ ref: Package.LinkRef) {
         if let up = all[ref.name]?.before {
-            setFollowers(up, followers(up).flatMap { $0 == ref ? new : [$0] })
+            setFollowers(up, followers(up).filter { $0 != ref })
         }
+    }
+
+    func stepsTurning(_ ref: Package.LinkRef) -> [[Int]] {
+        doc.world(steps.base).filter { doc.turns($0).contains(ref) }
     }
 
     static let nodeCap = 10
@@ -91,37 +95,34 @@ extension Builder.Model {
         if all[l.name] == nil {
             addLink(l)
         }
-        let leaves = doc.leafSteps(level)
-        if let i = leaves.firstIndex(where: { doc.turns(level + [$0]).contains(ref) }) {
-            let j = leaves.firstIndex(of: step.last ?? 1) ?? leaves.count
-            let moved = [ref] + chain(after: ref)
-            changeSteps { $0.shift(moved, by: j - i, in: level) }
-        } else {
-            changeSteps { $0.turn(ref, in: step) }
+        if !doc.turns(step).contains(ref) {
+            let at = doc.numbers(level).map { level + [$0] }.first { doc.turns($0).contains(ref) }
+            changeSteps { d in
+                if let at {
+                    d.move(ref, from: at, to: step)
+                } else {
+                    d.turn(ref, in: step)
+                }
+            }
         }
-        unhook(ref, for: [])
-        guard let up else {
-            return
+        unhook(ref)
+        if let up {
+            setFollowers(up, followers(up) + [ref])
         }
-        let later = followers(up).filter { $0.from == ref.to }
-        let moved = later.flatMap { [$0] + chain(after: $0) }
-        changeSteps { $0.shift(moved, by: 1, in: level) }
-        setFollowers(up, followers(up).filter { !later.contains($0) } + [ref])
-        setFollowers(ref, followers(ref) + later)
+        let next = doc.turns(doc.step(step, by: 1)).filter {
+            $0.from == ref.to && $0.to != ref.from && all[$0.name] != nil && all[$0.name]?.before == nil
+        }
+        setFollowers(ref, followers(ref) + next)
     }
 
     func detach(_ ref: Package.LinkRef) {
-        let later = chain(after: ref)
-        let turning = doc.world(steps.base).filter { doc.turns($0).contains(ref) }
+        let turning = stepsTurning(ref)
         changeSteps { d in
-            for level in Set(turning.map { Array($0.dropLast()) }) {
-                d.shift(later, by: -1, in: level)
-            }
             for s in turning {
                 d.drop(ref, from: s)
             }
         }
-        unhook(ref, for: followers(ref))
+        unhook(ref)
         setFollowers(ref, [])
         removeEdges { $0.from == ref.from && $0.to == ref.to }
         open.remove(ref.name)

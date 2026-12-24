@@ -117,9 +117,9 @@ not where b is, so a new a→b is never checked against b's place, aimed at it o
 b moves when a→b is first pressed.
 
 **A step turns the links it refers to.** Its `turns` list holds them. Links form a linked list:
-each link's `followers` are the links after it. Unlinking joins the link before to the links after,
-and every link after moves one step earlier. Linking into the middle moves them one step later. A
-moved reference takes its turn amount with it.
+each link's `followers` are the links after it. Linking or unlinking moves no other link to another
+step: the links after an unlinked one start their own chain where they are. A step that unlinking
+leaves with no links is deleted, and the steps after it close the gap, unless it is the only one.
 
 ## Drift rule
 
