@@ -89,6 +89,8 @@ extension Builder.Model {
                 if n == 1 {
                     c.amounts = s.amounts
                     s.amounts = [:]
+                    c.file.turns = s.file.turns
+                    s.file.turns = []
                 }
                 s.steps[n] = c
             }
@@ -99,13 +101,14 @@ extension Builder.Model {
     func dropLevel(_ p: [Int]) -> Bool {
         let inner = steps.openTop > 0 && !p.isEmpty ? Array(p.dropFirst()) : p
         let up = Array(p.dropLast())
-        if inner.isEmpty || (inner.count == 1 && steps.openTop == 0) || doc.numbers(up).count != 1 {
+        if inner.count < 2 || doc.numbers(up).count != 1 {
             return false
         }
         let only = doc.numbers(up)[0]
         scene.live.edit { d in
             d.edit(up) { s in
                 s.amounts = s.steps[only]?.amounts ?? [:]
+                s.file.turns = s.steps[only]?.file.turns ?? []
                 for (to, n) in s.steps[only]?.nodes ?? [:] {
                     for (from, f) in n.links {
                         s.nodes[to, default: Package.Node()].links[from] = f
@@ -114,13 +117,7 @@ extension Builder.Model {
                 s.steps = [:]
             }
         }
-        if inner.count == 1 {
-            steps.level = []
-            steps.shown = 1
-            steps.closed = false
-        } else {
-            treeGo(up)
-        }
+        treeGo(up)
         rereadSteps()
         return true
     }

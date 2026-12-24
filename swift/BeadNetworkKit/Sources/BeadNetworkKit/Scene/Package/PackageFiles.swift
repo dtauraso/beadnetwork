@@ -74,8 +74,12 @@ public enum Package {
         public var theta = 0
         public var r = 0
         public var s = 0
-        public var next: [String]?
-        public var place: Int
+        public var place: Int?
+    }
+
+    public struct LinkRef: Codable, Sendable, Hashable {
+        public var from: String
+        public var to: String
     }
 
     public struct StepFile: Codable, Sendable, Hashable {
@@ -85,6 +89,7 @@ public enum Package {
         public var both = false
         public var playScale = 1
         public var s: Int?
+        public var turns: [LinkRef]? = []
     }
 
     public struct Lock: Codable, Sendable, Hashable {

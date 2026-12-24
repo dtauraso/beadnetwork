@@ -42,7 +42,7 @@ struct StepList: View {
                 HStack(spacing: 4) {
                     Text("one step — its links are in the open step").font(.system(size: 14)).foregroundStyle(Card.label2)
                     Spacer(minLength: 0)
-                    StepPlus(model: model, path: [])
+                    StepPlus(model: model, path: [1])
                 }
             } else if model.tree.isEmpty {
                 Text("no step name contains \"\(model.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
@@ -116,9 +116,9 @@ struct StepList: View {
     @ViewBuilder
     func pairs(_ path: [Int]) -> some View {
         let n = path.last ?? 1
-        let ps = model.pairsAt(n, Array(path.dropFirst(model.steps.base.count).dropLast()))
+        let ps = model.doc.links(path)
         if ps.isEmpty {
-            Text("no pair: no chain has a pair \(n)").font(.system(size: 13)).foregroundStyle(Card.label2)
+            Text("no links in this step").font(.system(size: 13)).foregroundStyle(Card.label2)
         } else {
             ChipGrid(count: ps.count) {
                 ForEach(ps, id: \.name) { PairChip(link: $0, colour: Builder.stepColour(n)) }

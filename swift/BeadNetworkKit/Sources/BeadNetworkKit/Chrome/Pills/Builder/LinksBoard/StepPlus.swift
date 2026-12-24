@@ -17,26 +17,22 @@ struct StepPlus: View {
         }
         .buttonStyle(.plain)
         .popover(isPresented: $shown) {
-            let n = path.last ?? 1
-            let ps = path.isEmpty
-                ? model.scene.live.byPlace.keys.sorted().flatMap { model.pairsAt($0, []) }
-                : model.pairsAt(n, Array(path.dropFirst(model.steps.base.count).dropLast()))
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    if ps.isEmpty {
-                        Text("no pair: no chain has a pair \(n)").font(.system(size: 14)).foregroundStyle(Card.label2)
-                    }
-                    ForEach(ps, id: \.name) { l in
-                        VStack(alignment: .leading, spacing: 6) {
-                            PairChip(link: l, colour: Builder.stepColour(l.place))
-                            CardGroup {
-                                LinkRow(label: l.to + " →", chips: model.nextChips(l))
-                                ChainTail(model: model, link: l)
+                    if model.crosses(path) || !model.doc.numbers(path).isEmpty {
+                        Text(model.crosses(path) ? "open this step first to change its links" : "its inner steps hold the links")
+                            .font(.system(size: 14)).foregroundStyle(Card.label2)
+                    } else {
+                        ForEach(model.doc.links(path), id: \.name) { l in
+                            VStack(alignment: .leading, spacing: 6) {
+                                PairChip(link: l, colour: Builder.stepColour(path.last ?? 1))
+                                CardGroup {
+                                    LinkRow(label: l.to + " →", chips: model.chips(l.to, in: model.doc.stepAfter(path)))
+                                    ChainTail(model: model, link: l, path: path)
+                                }
                             }
                         }
-                    }
-                    if model.startsChains(path) {
-                        NewChain(model: model)
+                        NewLink(model: model, path: path)
                     }
                 }
                 .padding(14)

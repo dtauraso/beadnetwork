@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension Builder {
-    static let linkSub = "step n turns pair n of every chain · tap a pair to set its turn"
+    static let linkSub = "a step turns the links in it · tap a pair to set its turn"
 
     public struct Lit: Sendable, Hashable {
         public var nodes: Set<String> = []

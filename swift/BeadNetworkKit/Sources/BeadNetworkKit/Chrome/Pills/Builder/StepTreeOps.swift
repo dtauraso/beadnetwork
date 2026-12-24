@@ -51,7 +51,7 @@ extension Builder.Model {
             live.edit { d in
                 var c = d.steps[k] ?? Package.Step()
                 if op == .add {
-                    c.steps = [:]
+                    c.steps = [1: Package.Step(file: Package.StepFile(turns: Package.refs(c.nodes)))]
                 }
                 Package.shift(&d.steps, after: k, by: 1)
                 d.steps[k + 1] = c

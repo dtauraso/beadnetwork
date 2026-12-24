@@ -13,7 +13,7 @@ extension Builder.Model {
             return "its inner steps turn the pairs"
         }
         let n = pairCount(step)
-        return n == 0 ? "no pair: no chain has a pair \(step)" : "turns pair \(step) of each chain · \(n) pair\(n == 1 ? "" : "s")"
+        return n == 0 ? "no links in this step" : "turns \(n) pair\(n == 1 ? "" : "s")"
     }
 }
 

@@ -9,16 +9,16 @@ extension Builder.Model {
         let s = Link.shownS(self.s)
         let at = newNode.at
         func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
-        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s), place: l.place + 1)
+        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s))
     }
 
-    public func chain(from l: Link.Link) {
+    public func chain(from l: Link.Link, in step: [Int]) {
         guard let reload, let bp = polars[l.to] else {
             return
         }
         let link = chainLink(from: l, to: nextID)
         let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
-        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, linkAt: holders[l.name] ?? steps.base, link: link, after: l.from) {
+        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, link: link, in: step) {
             refused = why
             return
         }
@@ -30,6 +30,7 @@ extension Builder.Model {
 struct ChainTail: View {
     let model: Builder.Model
     let link: Link.Link
+    let path: [Int]
 
     var body: some View {
         if model.tail == link.name {
@@ -61,7 +62,7 @@ struct ChainTail: View {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { model.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, in: model.doc.stepAfter(path)) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }

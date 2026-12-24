@@ -29,7 +29,7 @@ enum Dispatch {
     }
 
     @MainActor
-    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, linkAt: [Int], link: Link.Link, after u: String) -> String? {
+    static func addChainNode(_ live: Package.Live, top: Int, at: Links.PolarCounts, link: Link.Link, in step: [Int]) -> String? {
         if let why = refuseStructural(live.url, kind: kindPhiTheta) { return why }
         live.edit { d in
             let id = newNodeID(d.nodes(at: top == 0 ? [] : [top]))
@@ -37,24 +37,10 @@ enum Dispatch {
                 var n = Package.Node()
                 n.file.kind = kindPhiTheta
                 n.file.at = Package.At(phi: at.phi, theta: at.theta, r: at.r)
+                n.links[link.from] = link.file
                 nodes[id] = n
             }
-            d.editNodes(at: linkAt) { nodes in
-                nodes[id, default: Package.Node()].links[link.from] = link.file
-            }
-            d.editLink(u, link.from, near: linkAt) { $0.next = ($0.next ?? []) + [id] }
-        }
-        return nil
-    }
-
-    @MainActor
-    static func chainLink(_ live: Package.Live, at: [Int], _ l: Link.Link, to up: Link.Link) -> String? {
-        if let why = refuseStructural(live.url, kind: nil) { return why }
-        live.edit { d in
-            if d.found(l.from, l.to, near: at) == nil {
-                d.editNodes(at: at) { $0[l.to, default: Package.Node()].links[l.from] = l.file }
-            }
-            d.chain(l.from, l.to, after: up.from, near: at)
+            d.turn(Package.LinkRef(from: link.from, to: id), in: step)
         }
         return nil
     }

@@ -23,12 +23,12 @@ drawing, with nothing read from or sent to the network.</li>
 <li>Long lists are lazy: above 200 pairs, the step tree's pair chips and the Links chip lists are a lazy grid, and the open step's
 pair table is a lazy stack, so only the rows on screen are built. The step's all-pairs presses sit above its pair table, so they
 stay in reach however long the table is.</li>
-<li>The open step's pair count and its "mixed" note come from the place index and the stored amounts, with no sort and no walk of
+<li>The open step's pair count and its "mixed" note come from the step's <code>turns</code> and the stored amounts, with no sort and no walk of
 the <code>Doc</code> per pair.</li>
 <li>The panel graph in the Steps, Network and Links cards is drawn only for a scene of 10 nodes or fewer; above that its layout is
 not computed.</li>
 <li>The Links tab shows only the open step: the chains are not listed one by one. Each step's + in the step tree card opens a dropdown listing the step's pairs, each with
-a row b → that links b to other nodes as the chain's next link, or unlinks them, and ＋ from b. Step 1's also starts a new chain.</li>
+a row b → that links b to other nodes in the next step, or unlinks them, and ＋ from b. "in this step" links any two nodes in the step itself.</li>
 <li>Gestures on the stage move only the camera (orbit, pinch, two-finger pan, saved on release) and the selected node (a tap,
 which is not saved). No gesture in this scene sends a node a drag.</li>
 </ul>

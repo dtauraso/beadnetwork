@@ -12,29 +12,15 @@ extension Builder {
 }
 
 extension Builder.Model {
-    func inLevel(_ p: [Int], _ top: [Int]) -> Bool {
-        p.starts(with: top) || (top.starts(with: p) && p.count >= steps.base.count)
-    }
-
-    func link(_ p: Package.Placed) -> Link.Link? {
-        doc.nodes(at: p.at)[p.to]?.links[p.from].map { f in
-            Link.Link(from: p.from, to: p.to, delta: Link.Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), next: f.next ?? [], place: f.place)
-        }
-    }
-
-    func place(_ l: Link.Link) -> Int {
-        doc.link(l.from, l.to, near: full(steps.level))?.place ?? l.place
+    func turns(_ n: Int, _ level: [Int]? = nil) -> [Package.LinkRef] {
+        doc.turns(full((level ?? steps.level) + [n]))
     }
 
     func pairsAt(_ n: Int, _ level: [Int]? = nil) -> [Link.Link] {
-        let top = full(level ?? steps.level)
-        return Pairs.sortLinks((scene.live.byPlace[n] ?? []).filter { inLevel($0.at, top) }.compactMap(link))
+        doc.links(full((level ?? steps.level) + [n]))
     }
 
-    func pairCount(_ n: Int, _ level: [Int]? = nil) -> Int {
-        let top = full(level ?? steps.level)
-        return (scene.live.byPlace[n] ?? []).filter { inLevel($0.at, top) }.count
-    }
+    func pairCount(_ n: Int) -> Int { turns(n).count }
 
     func mixed(_ step: Int) -> Bool {
         let held = amts[StepStore.pathKey(stepPath(step))] ?? [:]
@@ -45,30 +31,26 @@ extension Builder.Model {
         return ds.count > 1
     }
 
-    func controls(_ step: Int, _ l: Link.Link) -> Bool { place(l) == step }
+    func controls(_ step: Int, _ l: Link.Link) -> Bool {
+        turns(step).contains(Package.LinkRef(from: l.from, to: l.to))
+    }
 
     func refusePair(_ step: Int, _ l: Link.Link) -> String {
-        let n = place(l)
-        let who = numbers.contains(n) ? "step \(n) turns it" : "this level has no step \(n) to turn it"
-        return "\(l.from) → \(l.to) is pair \(n) of its chain: step \(step) turns only pair \(step) of each chain, and \(who)"
+        let who = numbers.first { controls($0, l) }.map { "step \($0) does" } ?? "no step here does"
+        return "step \(step) does not turn \(l.from) → \(l.to): \(who)"
     }
 
     var shownOrNil: Int? { steps.closed ? nil : stepShown }
 
     func stepPaint() -> [String: Builder.Paint] {
-        let have = Set(numbers), shown = shownOrNil
+        let shown = shownOrNil
         var out: [String: Builder.Paint] = [:]
-        let top = full(steps.level)
-        for (n, ps) in scene.live.byPlace {
-            for p in ps where inLevel(p.at, top) {
-                let name = p.from + "→" + p.to
-                if n == shown {
-                    out[name] = Builder.Paint(colour: Builder.stepColour(n), full: true)
-                } else if have.contains(n) {
-                    out[name] = Builder.Paint(colour: Builder.stepColour(n), full: false)
-                } else {
-                    out[name] = Builder.Paint(colour: Card.faint, full: false)
-                }
+        for l in links {
+            out[l.name] = Builder.Paint(colour: Card.faint, full: false)
+        }
+        for n in numbers {
+            for r in turns(n) {
+                out[r.from + "→" + r.to] = Builder.Paint(colour: Builder.stepColour(n), full: n == shown)
             }
         }
         return out
