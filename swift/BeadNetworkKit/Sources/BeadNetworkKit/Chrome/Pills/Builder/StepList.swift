@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StepList: View {
     @Bindable var model: Builder.Model
+    @Environment(Builder.Player.self) var player
     @State var renaming: [Int]?
     @State var draft = ""
     @State var wide: CGFloat = 300
@@ -35,8 +36,8 @@ struct StepList: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
-                Button(model.folder == nil ? "▶ play" : model.folderLabel) { model.folderPlay() }
-                    .buttonStyle(CardPill(lit: model.folder != nil))
+                Button(player.folderLabel) { player.folderPlay() }
+                    .buttonStyle(CardPill(lit: player.folder != nil))
             }
             if model.tree.isEmpty && model.treeFind.isEmpty {
                 HStack(spacing: 4) {
@@ -67,9 +68,20 @@ struct StepList: View {
         }
     }
 
+    func open(_ p: [Int]) {
+        player.stop()
+        model.treeOpen(p)
+    }
+
+    func op(_ op: Builder.TreeOp, _ p: [Int]) {
+        player.stop()
+        model.treeStepOp(op, p)
+    }
+
     func row(_ r: StepStore.StepRow) -> some View {
         HStack(spacing: 4) {
             Button {
+                player.stop()
                 model.toggleTreeFold(r.path)
             } label: {
                 Image(systemName: r.open ? "chevron.down" : "chevron.right")
@@ -82,7 +94,7 @@ struct StepList: View {
             .buttonStyle(.plain)
             .disabled(r.kids == 0)
             Button {
-                model.treeOpen(r.path)
+                open(r.path)
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -128,17 +140,17 @@ struct StepList: View {
 
     func menu(_ r: StepStore.StepRow) -> some View {
         Menu {
-            Button("Open") { model.treeOpen(r.path) }
+            Button("Open") { open(r.path) }
             Button("Rename") {
                 draft = model.pathName(r.path)
                 renaming = r.path
             }
-            Button("Add step after") { model.treeStepOp(.add, r.path) }
-            Button("Add inner step") { model.treeStepOp(.inner, r.path) }
-            Button("Duplicate") { model.treeStepOp(.copy, r.path) }
-            Button("Move earlier") { model.treeStepOp(.earlier, r.path) }
-            Button("Move later") { model.treeStepOp(.later, r.path) }
-            Button("Delete step", role: .destructive) { model.treeStepOp(.drop, r.path) }
+            Button("Add step after") { op(.add, r.path) }
+            Button("Add inner step") { op(.inner, r.path) }
+            Button("Duplicate") { op(.copy, r.path) }
+            Button("Move earlier") { op(.earlier, r.path) }
+            Button("Move later") { op(.later, r.path) }
+            Button("Delete step", role: .destructive) { op(.drop, r.path) }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 15, weight: .semibold))

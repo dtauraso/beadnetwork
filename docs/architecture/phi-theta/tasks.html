@@ -76,11 +76,13 @@ no longer ends at b, until it is pressed again.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=3"></script>
+<script src="code.js?v=4"></script>
 <script>
 diagram("d", {
   text: 1.8,
   boxes: {
+    cards: [0, -470, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
+    play: [640, -470, 600, 290, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
     sv: [515, 930, 370, 280, "SceneView", "nodes, and\neach pair's arrow\nfrom its a", "view"],
     bm: [0, -40, 1240, 770, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
     p: [0, 1530, 375, 290, "pair a→b", "Δφ Δθ r s\na's and b's\nPlaces.Handle", "task"],
@@ -93,16 +95,18 @@ diagram("d", {
   },
   groups: [[-20, 3130, 1280, 420, "the scene's files"]],
   sections: [
-    [0, 210, 420, 520, "to pairs", [["PairTasks"], ["StepCards"]]],
-    [420, 210, 185, 520, "to nodes", [["PairTasks"]]],
+    [0, 210, 420, 520, "to pairs", [["PairTasks"], ["StepCards"], ["StepLinks"], ["StepPairs"], ["MoveLink"]]],
+    [420, 210, 185, 520, "to nodes", [["PairTasks"], ["NewNode"], ["Chains"]]],
     [605, 210, 275, 520, "to SceneView", [["PairTasks"]]],
-    [880, 210, 360, 520, "to files", [["StepLinks"], ["StepPairs"], ["StepAmounts"], ["StepCards"], ["StepTree"], ["StepTreeOps"], ["StepOps"], ["FramePopover"]]],
+    [880, 210, 360, 520, "to files", [["StepPairs"], ["StepAmounts"], ["StepCards"], ["StepTree"], ["StepTreeOps"], ["StepOps"], ["NewNode"], ["FramePopover"]]],
   ],
   arrows: [
+    { p: [[300, -180], [300, -40]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
+    { p: [[940, -180], [940, -40]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
     { p: [[625, 730], [625, 930]], t: "entities.drawn\n= links.drawn", anchor: "start", lx: 12, ly: -24 },
     { p: [[20, 730], [20, 1530]], t: "pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
-    { p: [[490, 730], [490, 2640]], t: "scene.places[id]?\n.send(.setRef(m))\n.send(.setS(v))\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
+    { p: [[490, 730], [490, 2640]], t: "scene.places[id]?\n.send(.setRef(m))\n.send(.setS(v))\nawait node.read()\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
     { p: [[450, 2640], [450, 730]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -619 },
     { p: [[40, 1820], [40, 2190]], t: "await a.read()", anchor: "start", lx: 42, ly: -99 },
     { p: [[70, 2190], [70, 1820]], t: "c.resume(\nreturning: place)", anchor: "start", lx: 12, ly: 61, dash: true },
@@ -122,6 +126,9 @@ codeLinks("main code, #d text", {
   "scene.places[id]?": at(PT, "scene.places[id]?.send(.setRef(m))"),
   ".send(.setRef(m))": at(PT, "scene.places[id]?.send(.setRef(m))"),
   ".send(.setS(v))": at(PT, "scene.places[id]?.send(.setS(v))"),
+  "await node.read()": at(K + "Chrome/Pills/Builder/NewNode.swift", "await node.read()"),
+  "model.applyFrame(edits)": at(K + "Chrome/Pills/Builder/Cards.swift", "model.applyFrame(edits)"),
+  "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
   "= links.drawn": at(K + "Scene/SceneView.swift", "entities.drawn = links.drawn"),
   "pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"),
   "pairs[name]?": at(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),

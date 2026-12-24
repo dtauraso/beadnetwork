@@ -11,6 +11,7 @@ public struct SceneView: View {
     @State var resume = false
     @State private var links: Builder.Model
     @State private var cards: Builder.Cards
+    @State private var player: Builder.Player
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
@@ -23,6 +24,7 @@ public struct SceneView: View {
         links.reload = reload
         _links = State(initialValue: links)
         _cards = State(initialValue: Builder.Cards(links))
+        _player = State(initialValue: Builder.Player(links))
     }
 
     func home() {
@@ -140,6 +142,7 @@ public struct SceneView: View {
         .overlay {
             CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), model: links, flags: $flags, home: home)
                 .environment(cards)
+                .environment(player)
         }
     }
 
@@ -154,7 +157,7 @@ public struct SceneView: View {
             source.start()
             defer { source.stop() }
             for await p in pulses {
-                links.pulse(p)
+                player.pulse(p)
             }
         }
         .onAppear {

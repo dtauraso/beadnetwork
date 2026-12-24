@@ -1,17 +1,18 @@
-import Foundation
+import Observation
 
 extension Builder {
-    public struct FolderRun: Sendable, Hashable {
-        public var paths: [[Int]]
-        public var i = 0
+    struct FolderRun: Sendable, Hashable {
+        var paths: [[Int]]
+        var leaves: [[Int]]
+        var i = 0
     }
 
-    public struct Play: Sendable, Hashable {
-        public var path: [Int]
-        public var k = 0
-        public var n: Int
-        public var scale: Int
-        public var at: Int64
+    struct Play: Sendable, Hashable {
+        var path: [Int]
+        var k = 0
+        var n: Int
+        var scale: Int
+        var at: Int64
     }
 }
 
@@ -25,11 +26,6 @@ extension Builder.Amount {
 }
 
 extension Builder.Model {
-    public var folderLabel: String {
-        guard let f = folder else { return "▶" }
-        return "■ step \(f.i + 1)/\(f.paths.count)"
-    }
-
     func leavesUnder(_ p: [Int]) -> [[Int]] {
         leaves.filter { $0.count > p.count && Array($0.prefix(p.count)) == p }
     }
@@ -42,53 +38,13 @@ extension Builder.Model {
         StepStore.Step(doc.step(full(p))?.file ?? Package.StepFile()).playScale
     }
 
-    func startRun(_ p: [Int], _ now: Int64) {
+    func showPlayed(_ p: [Int]) {
         if Array(p.dropLast()) == steps.level, let last = p.last {
             steps.shown = last
             steps.closed = false
             readTree()
             showLinks()
         }
-        let scale = scaleAt(p)
-        play = Builder.Play(path: p, n: max(1, presses(p) * scale), scale: scale, at: now + 2)
-    }
-
-    func startFolder(_ now: Int64) {
-        let paths = leavesUnder(steps.level)
-        guard let first = paths.first else { return }
-        folder = Builder.FolderRun(paths: paths)
-        startRun(first, now)
-    }
-
-    func nextFolderStep(_ now: Int64) -> Bool {
-        guard var f = folder, play == nil else { return false }
-        f.i += 1
-        if f.i >= f.paths.count {
-            folder = nil
-            return false
-        }
-        folder = f
-        startRun(f.paths[f.i], now)
-        return true
-    }
-
-    @discardableResult
-    func stopPlay() -> Bool {
-        let was = folder != nil || play != nil
-        folder = nil
-        play = nil
-        return was
-    }
-
-    func playTick(_ now: Int64) -> Bool {
-        guard var p = play, now >= p.at else { return false }
-        if p.k % max(1, p.scale) == 0 {
-            sendPress(p.path, p.k / max(1, p.scale))
-        }
-        p.at = now + 1
-        p.k += 1
-        play = p.k >= p.n ? nil : p
-        return true
     }
 
     func sendPress(_ p: [Int], _ j: Int) {
@@ -108,20 +64,87 @@ extension Builder.Model {
             }
         }
     }
+}
 
-    public func pulse(_ p: clock.Pulse) {
-        let t = p.humanTick(tickMs)
-        if t != now {
-            now = t
+extension Builder {
+    @MainActor
+    @Observable
+    final class Player {
+        let model: Model
+        var folder: FolderRun?
+        var play: Play?
+        var now: Int64 = 0
+
+        init(_ model: Model) {
+            self.model = model
         }
-        if folder != nil || play != nil {
+
+        var folderLabel: String {
+            guard let f = folder else { return "▶ play" }
+            return "■ step \(f.i + 1)/\(f.paths.count)"
+        }
+
+        func startRun(_ p: [Int], _ now: Int64) {
+            model.showPlayed(p)
+            let scale = model.scaleAt(p)
+            play = Play(path: p, n: max(1, model.presses(p) * scale), scale: scale, at: now + 2)
+        }
+
+        func startFolder(_ now: Int64) {
+            let paths = model.leavesUnder(model.steps.level)
+            guard let first = paths.first else { return }
+            folder = FolderRun(paths: paths, leaves: model.leaves)
+            startRun(first, now)
+        }
+
+        func nextFolderStep(_ now: Int64) -> Bool {
+            guard var f = folder, play == nil else { return false }
+            f.i += 1
+            if f.i >= f.paths.count {
+                folder = nil
+                return false
+            }
+            folder = f
+            startRun(f.paths[f.i], now)
+            return true
+        }
+
+        @discardableResult
+        func stop() -> Bool {
+            let was = folder != nil
+            folder = nil
+            play = nil
+            return was
+        }
+
+        func playTick(_ now: Int64) -> Bool {
+            guard var p = play, now >= p.at else { return false }
+            if p.k % max(1, p.scale) == 0 {
+                model.sendPress(p.path, p.k / max(1, p.scale))
+            }
+            p.at = now + 1
+            p.k += 1
+            play = p.k >= p.n ? nil : p
+            return true
+        }
+
+        func pulse(_ p: clock.Pulse) {
+            let t = p.humanTick(model.tickMs)
+            if t != now {
+                now = t
+            }
+            guard let f = folder else { return }
+            if f.leaves != model.leaves {
+                stop()
+                return
+            }
             _ = nextFolderStep(now) || playTick(now)
         }
-    }
 
-    public func folderPlay() {
-        if !stopPlay() {
-            startFolder(now)
+        func folderPlay() {
+            if !stop() {
+                startFolder(now)
+            }
         }
     }
 }

@@ -30,9 +30,6 @@ public enum Builder {
         public var reload: Startup.Reload?
         var doc: Package.Doc
         var all: [String: Link.Link] = [:]
-        public var folder: Builder.FolderRun?
-        public var play: Builder.Play?
-        public var now: Int64 = 0
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var places: [String: Places.Place] = [:]
         var listening = false

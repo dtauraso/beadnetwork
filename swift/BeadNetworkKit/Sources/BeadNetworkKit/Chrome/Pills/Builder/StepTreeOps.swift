@@ -2,7 +2,6 @@ import Foundation
 
 extension Builder.Model {
     public func treeStepOp(_ op: Builder.TreeOp, _ p: [Int]) {
-        stopPlay()
         if p.isEmpty {
             return
         }

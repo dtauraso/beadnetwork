@@ -26,7 +26,6 @@ extension Builder.Model {
     }
 
     public func toggleTreeFold(_ p: [Int]) {
-        stopPlay()
         if let r = tree.first(where: { $0.path == p }) {
             ViewState.setFlag(scene.path, Builder.keyTreeOpen, StepStore.pathKey(p), !r.open)
         }
@@ -36,7 +35,6 @@ extension Builder.Model {
     func crosses(_ p: [Int]) -> Bool { steps.openTop > 0 && (p.isEmpty || p[0] != steps.openTop) }
 
     public func treeOpen(_ p: [Int]) {
-        stopPlay()
         if p == openPath {
             showStep(stepShown)
             return

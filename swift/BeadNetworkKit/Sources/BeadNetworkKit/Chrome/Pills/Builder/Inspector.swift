@@ -67,6 +67,17 @@ struct StepperCell: View {
 struct TurnCard: View {
     let model: Builder.Model
     let link: Link.Link
+    @Environment(Builder.Player.self) var player
+
+    func press(_ k: String, _ sign: Int) {
+        player.stop()
+        model.press(link, k, sign)
+    }
+
+    func increment(_ k: String, _ sign: Int, typed: Double? = nil) {
+        player.stop()
+        model.increment(link, k, sign, typed: typed)
+    }
 
     var body: some View {
         let a = model.amount(link)
@@ -83,8 +94,8 @@ struct TurnCard: View {
                 GridRow {
                     Text(ax.label).font(.system(size: 16, weight: .semibold))
                     StepperCell(value: Builder.signed(a.d[ax.k]), faded: a.d[ax.k] == 0,
-                                down: { model.press(link, ax.k, -1) },
-                                up: { model.press(link, ax.k, 1) })
+                                down: { press(ax.k, -1) },
+                                up: { press(ax.k, 1) })
                     if ax.k == Axis.r {
                         Text("")
                     } else {
@@ -92,9 +103,9 @@ struct TurnCard: View {
                             .frame(width: 28, height: 28)
                     }
                     StepperCell(value: String(a.inc[ax.k]),
-                                down: { model.increment(link, ax.k, -1) },
-                                up: { model.increment(link, ax.k, 1) },
-                                typed: { model.increment(link, ax.k, 0, typed: $0) })
+                                down: { increment(ax.k, -1) },
+                                up: { increment(ax.k, 1) },
+                                typed: { increment(ax.k, 0, typed: $0) })
                 }
             }
         }

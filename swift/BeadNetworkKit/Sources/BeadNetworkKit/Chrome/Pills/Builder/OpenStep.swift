@@ -18,7 +18,8 @@ extension Builder.Model {
 }
 
 struct OpenStep: View {
-    @Bindable var model: Builder.Model
+    let model: Builder.Model
+    @Environment(Builder.Player.self) var player
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -54,7 +55,11 @@ struct OpenStep: View {
                 HStack {
                     Text(a.label).font(.system(size: 16))
                     Spacer()
-                    CardStepper(value: a.label + model.lockGlyph(step, a.k), lit: st.isOn(a.k), tap: { model.cycleLock(step, a.k) }) {
+                    CardStepper(value: a.label + model.lockGlyph(step, a.k), lit: st.isOn(a.k), tap: {
+                        player.stop()
+                        model.cycleLock(step, a.k)
+                    }) {
+                        player.stop()
                         model.pressAll(step, a.k, $0)
                     }
                 }

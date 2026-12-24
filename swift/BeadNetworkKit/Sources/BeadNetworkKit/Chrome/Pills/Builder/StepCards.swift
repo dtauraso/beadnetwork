@@ -37,7 +37,6 @@ extension Builder.Model {
     }
 
     public func cycleLock(_ step: Int, _ k: String) {
-        stopPlay()
         editHead(step) { st in
             if !st.isOn(k) {
                 st.set(k, way: 1, on: true)
@@ -51,7 +50,6 @@ extension Builder.Model {
     }
 
     public func pressAll(_ step: Int, _ k: String, _ sign: Int) {
-        stopPlay()
         if stepIsParent(step) {
             refused = refuseStep(step)
             return

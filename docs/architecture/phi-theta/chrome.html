@@ -10,7 +10,7 @@
 <main>
 <h1>Screen</h1>
 <p class="lead">This is the SwiftUI view tree of the φ, θ tab, from the app down to each card, and what each piece reads and writes. Every
-card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step with <code>changeSteps</code>. It never sets a node's
+card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step with <code>changeSteps</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
 state or computes a polar.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -36,11 +36,11 @@ which is not saved). No gesture in this scene sends a node a drag.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=2"></script>
+<script src="code.js?v=4"></script>
 <script>
 const rows = [
   [0, "ContentView", "TabView(selection: $tab) {\nTab(value: i) {\nNavigationStack {", "view"],
-  [1, "SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\nowns SceneEntities, Builder.Model,\nclock.Source, overlay flags", "view"],
+  [1, "SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\nowns SceneEntities, Builder.Model,\nBuilder.Cards, Builder.Player,\nclock.Source, overlay flags", "view"],
   [2, "RealityView stage", "RealityView { content in\nSceneEntities: nodes, pair arrows,\nref arrows, ticks, labels, guides", "view"],
   [2, "gestures", "orbit · zoom · pan · tap to select\n→ camera only", "view"],
   [2, ".overlay { CornerCards }", "CornerCards(path: scene.path,\nscene: Scenes.scene(for: scene.path),\nmodel: links,\nflags: $flags, home: home)\nthe cards, the corner buttons and the toolbar", "view"],

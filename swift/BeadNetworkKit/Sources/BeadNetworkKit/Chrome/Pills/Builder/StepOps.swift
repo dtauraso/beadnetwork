@@ -104,7 +104,6 @@ extension Builder.Model {
             if gone.isEmpty {
                 continue
             }
-            stopPlay()
             let drop = gone, left = ns.count - gone.count
             let to: @Sendable (Int) -> Int? = { n in drop.contains(n) ? nil : n - drop.filter { $0 < n }.count }
             var open = innerPath
