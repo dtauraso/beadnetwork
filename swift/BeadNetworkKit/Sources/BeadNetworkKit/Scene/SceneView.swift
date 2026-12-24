@@ -165,6 +165,10 @@ public struct SceneView: View {
             links.stage = entities
             links.listenToPairs()
         }
+        .onDisappear {
+            entities.update?.cancel()
+            entities.update = nil
+        }
         .onChange(of: cards.stageLit, initial: true) { _, l in
             entities.lit = l
         }

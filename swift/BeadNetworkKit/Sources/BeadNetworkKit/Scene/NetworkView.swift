@@ -92,6 +92,8 @@ public struct NetworkView: View {
             }
         }
         .onDisappear {
+            entities.update?.cancel()
+            entities.update = nil
             Task { await network.stop() }
         }
     }

@@ -22,7 +22,7 @@ struct ContentView: View {
                     ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
                         Tab(value: i) {
                             NavigationStack {
-                                if i == tab {
+                                if i == tab && (i == loaded || scene == nil && network == nil) {
                                     current
                                 } else {
                                     Color.clear
