@@ -44,7 +44,7 @@ const { boxes, arrows, ys } = column(0, 600, [
   ["Topology.linkSeed", "let seed = try Topology.linkSeed(spec, s: s,\ntickMs: tickMs(doc.scene))\nLinks.Seed: frame, polars,\nrefs, links, s, Δt", "state"],
   ["a polar for each node", "for n in spec.nodes where\nseed.polars[n.id] == nil {\nelse a LoadError", "plain"],
   ["Places.start × nodes", "running.places.append(Places.start(\nplace, frame: seed.frame,\nfile: doc.nodes(top)[n.id]!.file,\nat: Package.nodeFile(dir, n.id)))\none per node: its inbox, its own stream,\nand its own file", "task"],
-  ["SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\non appear, links.listenToPairs()\nreads each node's stream", "view"],
+  ["SceneView", "SceneView(scene: scene, on: stage3D, reload: reload)\nlet links = Builder.Model(scene: scene)\non appear, links.listenToPairs()\nreads each node's stream", "view"],
   ["Pairs.start × pairs", "let (h, t) = Pairs.start(\nPairs.Pair(frame: scene.seed.frame,\nlink: l, a: a, b: b),\nat: url, after: was)\none per a→b: its counts, its own file and\nthe handles of nodes a and b", "task"],
 ], 0, 50);
 const [ry, rh] = ys[2];

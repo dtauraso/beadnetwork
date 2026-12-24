@@ -3,6 +3,7 @@ import RealityKit
 
 public struct NetworkView: View {
     let network: Startup.Network
+    let stage3D: Stage
     let sphere: Startup.SceneSphere?
     @State var entities: NetworkEntities
     @State var press: Orbit.Press?
@@ -19,7 +20,8 @@ public struct NetworkView: View {
     @State var speed: Double
     let reload: Startup.Reload?
 
-    public init(network: Startup.Network, reload: Startup.Reload? = nil) {
+    public init(network: Startup.Network, on stage3D: Stage, reload: Startup.Reload? = nil) {
+        self.stage3D = stage3D
         self.reload = reload
         self.network = network
         sphere = network.sphere
@@ -30,23 +32,7 @@ public struct NetworkView: View {
 
     public var body: some View {
         GeometryReader { geo in
-            RealityView { content in
-                content.camera = .virtual
-                let e = entities
-                e.root.addChild(e.nodes.root)
-                e.root.addChild(e.lines.root)
-                e.root.addChild(e.beads.root)
-                e.root.addChild(e.interior.root)
-                e.root.addChild(e.vectors.root)
-                e.root.addChild(e.guides.root)
-                e.root.addChild(e.camera)
-                e.root.addChild(e.lights.root)
-                e.lights.light(e.root)
-                content.add(e.root)
-                e.update = content.subscribe(to: SceneEvents.Update.self) { _ in
-                    MainActor.assumeIsolated { e.frame() }
-                }
-            }
+            StageView(stage: stage3D)
             .onChange(of: geo.size, initial: true) { _, s in
                 entities.size = s
             }
@@ -91,9 +77,16 @@ public struct NetworkView: View {
                 Trace.publish.endInterval("publish", s)
             }
         }
+        .onAppear {
+            let e = entities
+            for c in [e.nodes.root, e.lines.root, e.beads.root, e.interior.root, e.vectors.root, e.guides.root, e.camera, e.lights.root] {
+                e.root.addChild(c)
+            }
+            e.lights.light(e.root)
+            stage3D.show(e.root, frame: e.frame)
+        }
         .onDisappear {
-            entities.update?.cancel()
-            entities.update = nil
+            stage3D.hide(entities.root)
             Task { await network.stop() }
         }
     }

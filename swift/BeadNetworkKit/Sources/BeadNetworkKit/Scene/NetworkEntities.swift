@@ -24,7 +24,6 @@ final class NetworkEntities {
     var shownFlags: OverlayFlags.State?
     var selected = ""
     var shownSelected = ""
-    var update: EventSubscription?
 
     init(viewpoint: Camera.Viewpoint, edgeEnds: [Startup.EdgeEnds], sphere: Startup.SceneSphere?) {
         self.viewpoint = viewpoint

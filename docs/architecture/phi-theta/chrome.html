@@ -40,8 +40,8 @@ which is not saved). No gesture in this scene sends a node a drag.</li>
 <script>
 const rows = [
   [0, "ContentView", "TabView(selection: $tab) {\nTab(value: i) {\nNavigationStack {", "view"],
-  [1, "SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\nowns SceneEntities, Builder.Model,\nBuilder.Cards, Builder.Player,\nclock.Source, overlay flags", "view"],
-  [2, "RealityView stage", "RealityView { content in\nSceneEntities: nodes, pair arrows,\nref arrows, ticks, labels, guides", "view"],
+  [1, "SceneView", "SceneView(scene: scene, on: stage3D, reload: reload)\nlet links = Builder.Model(scene: scene)\nowns SceneEntities, Builder.Model,\nBuilder.Cards, Builder.Player,\nclock.Source, overlay flags", "view"],
+  [2, "3D stage", "StageView(stage: stage3D)\nthe app's one 3D view, both tabs use it\nSceneEntities: nodes, pair arrows,\nref arrows, ticks, labels, guides", "view"],
   [2, "gestures", "orbit · zoom · pan · tap to select\n→ camera only", "view"],
   [2, ".overlay { CornerCards }", "CornerCards(path: scene.path,\nscene: Scenes.scene(for: scene.path),\nmodel: links,\nflags: $flags, home: home)\nthe cards, the corner buttons and the toolbar", "view"],
   [3, "toolbar · .primaryAction", "ToolbarItemGroup(placement: .primaryAction) {\nHome · Overlays (popover)\nFrame (popover) · ⓘ Pole explainer", "view"],

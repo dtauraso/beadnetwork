@@ -3,6 +3,7 @@ import RealityKit
 
 public struct SceneView: View {
     let scene: Startup.Scene
+    let stage3D: Stage
     let sphere: Startup.SceneSphere?
     @State var entities: SceneEntities
     @State var press: Orbit.Press?
@@ -15,8 +16,9 @@ public struct SceneView: View {
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
-    public init(scene: Startup.Scene, reload: Startup.Reload? = nil) {
+    public init(scene: Startup.Scene, on stage3D: Stage, reload: Startup.Reload? = nil) {
         self.scene = scene
+        self.stage3D = stage3D
         sphere = Startup.sphere(scene.steps.scene)
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(scene.path), Scenes.scene(for: scene.path)))
@@ -104,23 +106,7 @@ public struct SceneView: View {
 
     var stage: some View {
         GeometryReader { geo in
-            RealityView { content in
-                content.camera = .virtual
-                let e = entities
-                e.root.addChild(e.center)
-                e.root.addChild(e.pairLines.root)
-                e.root.addChild(e.refArrows.root)
-                e.root.addChild(e.litLines.root)
-                e.root.addChild(e.litRings.entity)
-                e.root.addChild(e.ticks.root)
-                e.root.addChild(e.labels.root)
-                e.root.addChild(e.guides.root)
-                e.root.addChild(e.nodes.root)
-                e.root.addChild(e.camera)
-                e.root.addChild(e.lights.root)
-                e.lights.light(e.root)
-                content.add(e.root)
-            }
+            StageView(stage: stage3D)
             .onChange(of: geo.size, initial: true) { _, s in
                 entities.size = s
             }
@@ -158,10 +144,18 @@ public struct SceneView: View {
             }
         }
         .onAppear {
-            entities.open(links, flags)
-            links.stage = entities
+            let e = entities
+            for c in [e.center, e.pairLines.root, e.refArrows.root, e.litLines.root, e.litRings.entity, e.ticks.root,
+                      e.labels.root, e.guides.root, e.nodes.root, e.camera, e.lights.root] {
+                e.root.addChild(c)
+            }
+            e.lights.light(e.root)
+            e.open(links, flags)
+            stage3D.show(e.root)
+            links.stage = e
             links.listenToPairs()
         }
+        .onDisappear { stage3D.hide(entities.root) }
         .onChange(of: cards.stageLit, initial: true) { _, l in
             entities.light(l)
         }

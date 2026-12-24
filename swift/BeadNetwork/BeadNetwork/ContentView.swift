@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var stopping: [Task<Void, Never>] = []
     @State private var changes: [@MainActor () throws -> Void] = []
     @State private var tab = 0
+    @State private var stage3D = Stage()
 
     var body: some View {
         Group {
@@ -27,8 +28,7 @@ struct ContentView: View {
                                 } else {
                                     Color.clear
                                 }
-                            }
-                        } label: {
+                            }                        } label: {
                             Text(e.scene.name)
                         }
                     }
@@ -46,10 +46,10 @@ struct ContentView: View {
     @ViewBuilder private var current: some View {
         Group {
             if let network {
-                NetworkView(network: network, reload: reload)
+                NetworkView(network: network, on: stage3D, reload: reload)
                     .id(loads)
             } else if let scene {
-                SceneView(scene: scene, reload: reload)
+                SceneView(scene: scene, on: stage3D, reload: reload)
                     .id(loads)
             } else if tried {
                 ZStack(alignment: .top) {

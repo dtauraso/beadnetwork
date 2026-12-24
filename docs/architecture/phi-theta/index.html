@@ -17,7 +17,8 @@ the pulse. The view reads each node's polar and ref and draws the nodes, and eac
 <h2>The layers, top to bottom</h2>
 <ol class="notes">
 <li><b>App.</b> <code>ContentView</code> is a system <code>TabView</code> with one tab per scene folder. It loads the selected scene.
-<code>reload()</code> stops the scene's tasks, waits for them to finish saving, and loads it again.</li>
+<code>reload()</code> stops the scene's tasks, waits for them to finish saving, and loads it again.
+The app has one 3D view, <code>Stage</code>, for as long as it runs: an opened scene puts its items in it and a closed scene takes them out.</li>
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>. What they are showing (the open tab, picks, open pairs, half-typed forms) is <code>Builder.Cards</code>,
 and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither. The steps, their amounts and the step tree are <code>Builder.Steps</code>, which
@@ -66,7 +67,7 @@ diagram("d", {
     ent: [0, 1382, 520, 108, "SceneEntities", "redraws that node and its arrows", "view"],
   },
   arrows: [
-    { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },
+    { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, on: stage3D, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
     { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nplayer.pulse(p)", anchor: "end", lx: -14, ly: 8 },
     { p: [[260, 566], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
