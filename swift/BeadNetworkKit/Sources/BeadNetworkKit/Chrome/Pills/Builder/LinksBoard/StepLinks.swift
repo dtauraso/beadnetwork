@@ -13,15 +13,16 @@ extension Builder.Model {
         rereadSteps()
     }
 
-    public func unlink(_ from: String, _ to: String) {
-        let ref = Package.LinkRef(from: from, to: to)
-        let was = stepsTurning(ref)
-        pairs[ref.name]?.send(.remove)
-        pairs[ref.name]?.stop()
-        pairs[ref.name] = nil
-        detach(ref)
-        forget(ref.name)
-        dropEmpty(was)
+    func unlink(_ refs: [Package.LinkRef]) {
+        let was = Set(refs.flatMap(stepsTurning))
+        for ref in refs {
+            pairs[ref.name]?.send(.remove)
+            pairs[ref.name]?.stop()
+            pairs[ref.name] = nil
+            detach(ref)
+            forget(ref.name)
+        }
+        dropEmpty(Array(was))
         rereadSteps()
     }
 
@@ -35,7 +36,7 @@ extension Builder.Model {
         return nodes.filter { $0 != a }.compactMap { b in
             let ref = Package.LinkRef(from: a, to: b)
             if on.contains(ref) {
-                return Chip(label: b, lit: true) { self.unlink(a, b) }
+                return Chip(label: b, lit: true) { self.unlink([ref]) }
             }
             if let up, chain(after: ref).contains(up) {
                 return nil

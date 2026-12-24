@@ -80,9 +80,7 @@ extension Builder.Model {
             refused = why
             return
         }
-        for l in all.values where l.from == id || l.to == id {
-            unlink(l.from, l.to)
-        }
+        unlink(all.values.filter { $0.from == id || $0.to == id }.map(\.ref))
         let base = Package.dir(scene.path, steps.base)
         reload { try Package.removeNode(base, id) }
     }
