@@ -78,9 +78,7 @@ function diagram(id, spec) {
   const b = s.getBBox(), pad = 14;
   const vw = b.width + 2 * pad, vh = b.height + 2 * pad;
   s.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${vw} ${vh}`);
-  s.style.maxWidth = `${Math.round(vw)}px`;
-  if (spec.minWidth) s.style.minWidth = `${spec.minWidth}px`;
-  s.dataset.over = s.querySelectorAll(".over").length;
+  s.style.maxWidth = `${Math.round(vw)}px`;  s.dataset.over = s.querySelectorAll(".over").length;
 }
 
 function column(x, w, rows, y0, gap) {
