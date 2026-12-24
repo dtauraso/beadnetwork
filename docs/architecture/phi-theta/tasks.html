@@ -18,7 +18,7 @@ give; node b takes it as its polar and saves it. Pairs that end at one node take
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
 ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It keeps the newest of each only for the screen, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
 vector from a, turned by a's ref: it ends at b only while that link was b's last writer.
-The steps are a separate object, <code>Builder.Steps</code>. <code>Builder.Model</code> calls it, and it never calls <code>Builder.Model</code>.</p>
+The steps are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards</code>, <code>Builder.Player</code> and <code>Builder.Model</code> call it, and it calls none of them.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What each task holds</h2>
@@ -83,7 +83,7 @@ diagram("d", {
   text: 1.8,
   boxes: {
     cards: [0, -305, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
-    play: [640, -305, 600, 290, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
+    play: [640, -305, 400, 190, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
     sv: [503, 930, 365, 280, "SceneView", "nodes, and\neach pair's arrow\nfrom its a", "view"],
     bm: [0, 125, 1240, 605, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
     st: [905, 930, 350, 630, "Builder.Steps", "the steps, their\namounts and\nthe step tree", "view", 250],
@@ -105,7 +105,9 @@ diagram("d", {
   ],
   arrows: [
     { p: [[300, -15], [300, 125]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
-    { p: [[940, -15], [940, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
+    { p: [[840, -115], [840, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 58 },
+    { p: [[600, -55], [1280, -55], [1280, 1060], [1255, 1060]], t: "model.steps.refused", anchor: "start", lx: -88, ly: -6 },
+    { p: [[1040, -215], [1300, -215], [1300, 1130], [1255, 1130]], t: "model.steps\n.leavesUnder", anchor: "start", lx: -118, ly: 44 },
     { p: [[625, 730], [625, 930]], t: "entities.drawn\n= links.drawn", anchor: "start", lx: 12, ly: -24 },
     { p: [[20, 730], [20, 1530]], t: "pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
@@ -134,6 +136,8 @@ codeLinks("main code, #d text", {
   "model.applyFrame(edits)": at(K + "Chrome/Pills/Builder/Cards.swift", "model.applyFrame(edits)"),
   "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
   ".changeSteps": CODE.changeSteps,
+  "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
+  ".leavesUnder": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leavesUnder("),
   "= links.drawn": at(K + "Scene/SceneView.swift", "entities.drawn = links.drawn"),
   "pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"),
   "pairs[name]?": at(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),
