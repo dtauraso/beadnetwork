@@ -47,7 +47,7 @@ extension Builder.Model {
             leaves.append(p)
             leaves.sort { $0.lexicographicallyPrecedes($1) }
         }
-        scene.live.edit { d in
+        changeSteps { d in
             d.edit(full(p)) { s in
                 for (e, a) in all {
                     s.amounts[StepStore.name(e)] = StepStore.file(e, a)
@@ -66,7 +66,7 @@ extension Builder.Model {
             for e in gone {
                 amts[key]?[e] = nil
             }
-            scene.live.edit { d in
+            changeSteps { d in
                 d.edit(full(p)) { s in
                     for e in gone {
                         s.amounts[StepStore.name(e)] = nil

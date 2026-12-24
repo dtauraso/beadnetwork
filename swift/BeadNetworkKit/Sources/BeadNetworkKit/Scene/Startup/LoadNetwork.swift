@@ -3,14 +3,27 @@ import Foundation
 extension Startup {
     public struct Network: Sendable {
         public let path: URL
-        public let live: Package.Live
+        let sphere: SceneSphere?
         public let ids: [String]
         public let published: Block.Inbox
         public let kindInboxes: [AsyncStream<NodeRun.KindMsg>.Continuation]
         public let animInboxes: [AsyncStream<NodeRun.AnimMsg>.Continuation]
         public let geomInboxes: [String: AsyncStream<NodeRun.GeomMsg>.Continuation]
-        public let tasks: [Task<Void, Never>]
+        let paced: [Task<Void, Never>]
+        let geom: [Task<Void, Never>]
         public let edgeEnds: [EdgeEnds]
+
+        public func stop() async {
+            for t in paced {
+                t.cancel()
+            }
+            for i in geomInboxes.values {
+                i.finish()
+            }
+            for t in paced + geom {
+                await t.value
+            }
+        }
     }
 
     public struct EdgeEnds: Sendable, Hashable {
@@ -55,10 +68,9 @@ extension Startup {
     }
 
     @MainActor
-    public static func loadNetwork(_ live: Package.Live) throws -> Network {
-        let doc = live.doc
-        let scene = live.url
-        let constants = try Scenes.frame(doc.scene)
+    public static func loadNetwork(_ scene: URL) throws -> Network {
+        let doc = try RingFiles.read(scene)
+        let constants = try doc.scene.constants()
         let nodes = try Topology.kindNodes(doc, constants)
         var kinds: [String: NodeKind] = [:]
         for n in nodes {
@@ -69,7 +81,7 @@ extension Startup {
         }
         try checkEdges(nodes, kinds)
         reportEdgeClosure(nodes, constants)
-        let center = sphere(doc.scene)?.center ?? .zero
+        let sphere = doc.scene.sphere.map { SceneSphere(center: Vectors.Vec3($0.x, $0.y, $0.z), radius: $0.radius) }, center = sphere?.center ?? .zero
         let divisor = Scenes.scene(for: scene).clockDivisor
         let (published, publish) = Block.Inbox.makeStream(bufferingPolicy: .unbounded)
         let kindBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.KindMsg.self) }
@@ -77,8 +89,7 @@ extension Startup {
         let geomBoxes = nodes.map { _ in NodeRun.inbox(NodeRun.GeomMsg.self) }
         let index = Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, $0) })
         let kindNames = kinds.mapValues(\.rawValue)
-        let edits = live.begin(top: 0)
-        var tasks: [Task<Void, Never>] = []
+        var paced: [Task<Void, Never>] = [], geoms: [Task<Void, Never>] = []
         for (i, n) in nodes.enumerated() {
             let kind = kinds[n.id]!
             var handles: [String: [String]] = [:]
@@ -98,15 +109,15 @@ extension Startup {
             }
             partnerIDs.remove(n.id)
             let partners = Dictionary(uniqueKeysWithValues: partnerIDs.map { ($0, geomBoxes[index[$0]!].1) })
-            let geom = NodeRun.GeomTask(node: n, edits: edits, kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish, partners: partners)
+            let geom = NodeRun.GeomTask(node: n, saved: doc.nodes[n.id]!, saver: RingFiles.Saver(scene, n.id), kinds: kindNames, center: center, constants: constants, inbox: geomBoxes[i].0, toKind: kindBoxes[i].1, toAnim: animBoxes[i].1, publish: publish, partners: partners)
             geom.derive()
             let anim = BeadAnimation.Animation(id: n.id, inbox: animBoxes[i].0, edges: n.edges, targets: targets, publish: publish, clockDivisor: divisor)
             let kt = NodeRun.KindTask(inbox: kindBoxes[i].0, kind: kind.build(n.data), ports: BeadAnimation.Ports(id: n.id, handles: handles, toAnim: animBoxes[i].1, publish: publish))
-            tasks.append(Task(priority: .userInitiated) { await kt.run() })
-            tasks.append(Task(priority: .userInitiated) { await anim.run() })
-            tasks.append(Task { await geom.run() })
+            paced.append(Task(priority: .userInitiated) { await kt.run() })
+            paced.append(Task(priority: .userInitiated) { await anim.run() })
+            geoms.append(Task { await geom.run() })
         }
-        return Network(path: scene, live: live, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), tasks: tasks,
+        return Network(path: scene, sphere: sphere, ids: nodes.map(\.id), published: published, kindInboxes: kindBoxes.map(\.1), animInboxes: animBoxes.map(\.1), geomInboxes: Dictionary(uniqueKeysWithValues: nodes.enumerated().map { ($1.id, geomBoxes[$0].1) }), paced: paced, geom: geoms,
                        edgeEnds: nodes.flatMap { n in n.edges.map { EdgeEnds(src: n.id, dst: $0.target) } })
     }
 }

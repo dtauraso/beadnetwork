@@ -27,9 +27,10 @@ extension Dispatch {
         return .failure(Refusal("\(srcKind) has no output to connect from"))
     }
 
-    struct Refusal: Error {
+    struct Refusal: Error, CustomStringConvertible {
         let why: String
         init(_ why: String) { self.why = why }
+        var description: String { why }
     }
 
     static func handleIsOn(_ handle: String, _ srcPort: String) -> Bool {
@@ -43,8 +44,8 @@ extension Dispatch {
         return !rest.isEmpty && rest.allSatisfy { $0 >= "0" && $0 <= "9" }
     }
 
-    static func sourceHandle(_ src: Package.Node?, _ id: String, _ srcPort: String, broadcast: Bool) -> Result<String, Refusal> {
-        let used = (src?.edges.values ?? [:].values).filter { handleIsOn($0.handle, srcPort) }.count
+    static func sourceHandle(_ src: RingFiles.Node, _ id: String, _ srcPort: String, broadcast: Bool) -> Result<String, Refusal> {
+        let used = src.edges.values.filter { handleIsOn($0.handle, srcPort) }.count
         if broadcast {
             return .success("\(srcPort)\(used)")
         }
@@ -54,7 +55,7 @@ extension Dispatch {
         return .success(srcPort)
     }
 
-    static func index(_ i: Package.Index?) -> polarindex.Index? {
+    static func index(_ i: RingFiles.Index?) -> polarindex.Index? {
         i.map { polarindex.Index(phi: $0.phi, theta: $0.theta, r: $0.r) }
     }
 
@@ -65,51 +66,31 @@ extension Dispatch {
         }.map { ($0.key, $0.value.kind) }
     }
 
-    @MainActor
-    static func createNode(_ live: Package.Live, kind: String, drop: Vectors.Vec3, nodes: [String: Block.NodeShown], center: Vectors.Vec3) -> String? {
-        if let why = refuseStructural(live.url, kind: kind) { return why }
-        guard NodeKind(rawValue: kind) != nil else { return "unknown kind \(kind)" }
-        if drop == .zero { return "could not resolve where the drop landed" }
-        let doc = live.doc
-        let target = newNodeID(doc.nodes)
+    static func createNode(_ scene: URL, kind: String, drop: Vectors.Vec3, nodes: [String: Block.NodeShown], center: Vectors.Vec3) throws -> @MainActor () throws -> Void {
+        if let why = refuseStructural(scene, kind: kind) { throw Refusal(why) }
+        guard NodeKind(rawValue: kind) != nil else { throw Refusal("unknown kind \(kind)") }
+        if drop == .zero { throw Refusal("could not resolve where the drop landed") }
+        let target = newNodeID(Array(nodes.keys))
         var link: (src: String, handle: String, port: String)?
         if let near = nearest(drop, nodes) {
-            let ports: EdgePorts
-            switch linkRefusal(near.id, near.kind, kind) {
-            case .success(let p): ports = p
-            case .failure(let r): return r.why
-            }
-            switch sourceHandle(doc.nodes[near.id], near.id, ports.srcPort, broadcast: ports.broadcast) {
-            case .success(let h): link = (near.id, h, ports.targetPort)
-            case .failure(let r): return r.why
-            }
+            let ports = try linkRefusal(near.id, near.kind, kind).get()
+            let src = try RingFiles.readNode(scene, near.id)
+            link = (near.id, try sourceHandle(src, near.id, ports.srcPort, broadcast: ports.broadcast).get(), ports.targetPort)
         }
-        let sc: polarindex.SceneConstants
-        do {
-            sc = try Scenes.frame(doc.scene)
-        } catch {
-            return "could not load scene constants: \(error)"
-        }
+        let sc = try RingFiles.get(RingFiles.sceneFile(scene), as: RingFiles.SceneFile.self).constants()
         let off = drop.sub(center)
         let d = Camera.worldDirToAngles(off)
         let idx = polarindex.measureIndex(polar.Polar(r: off.length(), phi: d.phi, theta: d.theta), sc)
-        var edge: Package.EdgeFile?
-        if let link {
-            guard let a = index(doc.nodes[link.src]?.file.index) else {
-                return "could not read the index of \(link.src)"
+        return {
+            if let link {
+                guard let a = index(try RingFiles.readNode(scene, link.src).file.index) else {
+                    throw Refusal("could not read the index of \(link.src)")
+                }
+                let o = polarindex.delta(idx, a)
+                let edge = RingFiles.EdgeFile(target: target, handle: link.handle, targetPort: link.port, offset: RingFiles.Index(phi: o.phi, theta: o.theta, r: o.r))
+                try RingFiles.put(RingFiles.edgeFile(scene, link.src, "\(link.src)To\(target)"), edge)
             }
-            let o = polarindex.delta(idx, a)
-            edge = Package.EdgeFile(target: target, handle: link.handle, targetPort: link.port, offset: Package.Index(phi: o.phi, theta: o.theta, r: o.r))
+            try RingFiles.put(RingFiles.nodeFile(scene, target), RingFiles.NodeFile(kind: kind, index: RingFiles.Index(phi: idx.phi, theta: idx.theta, r: idx.r)))
         }
-        live.edit { d in
-            var n = Package.Node()
-            n.file.kind = kind
-            n.file.index = Package.Index(phi: idx.phi, theta: idx.theta, r: idx.r)
-            d.nodes[target] = n
-            if let link, let edge {
-                d.nodes[link.src]?.edges["\(link.src)To\(target)"] = edge
-            }
-        }
-        return nil
     }
 }

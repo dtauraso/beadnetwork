@@ -4,27 +4,32 @@ extension Builder.Model {
     func connect(_ from: String, _ to: String, after up: Package.LinkRef?, in step: [Int]) {
         var l = Link.Link(from: from, to: to)
         l.setS(Link.shownS(self.s))
-        scene.live.edit { $0.link(l, after: up, in: step, base: steps.base) }
+        link(l, after: up, in: step)
         rereadSteps()
+        requestRefresh()
     }
 
     public func unlink(_ from: String, _ to: String) {
-        removeEdges { $0.from == from && $0.to == to }
-        open.remove(from + "→" + to)
-        quietStop(from + "→" + to)
-        scene.live.edit { $0.unlink(from, to, near: full(steps.level)) }
+        let ref = Package.LinkRef(from: from, to: to)
+        detach(ref)
+        pairs[ref.name]?.send(.remove)
+        forget(ref.name)
         rereadSteps()
     }
 
+    func linksIn(_ step: [Int]) -> [Link.Link] {
+        doc.turns(step).compactMap { all[$0.name] ?? (crosses(step) ? Link.Link(from: $0.from, to: $0.to) : nil) }
+    }
+
     func chips(_ a: String, after l: Link.Link? = nil, in step: [Int]) -> [Chip] {
-        let up = l.map { Package.LinkRef(from: $0.from, to: $0.to) }
-        let on = up.map { doc.followers($0, near: step) } ?? doc.turns(step)
+        let up = l?.ref
+        let on = up.map(followers) ?? doc.turns(step)
         return nodes.filter { $0 != a }.compactMap { b in
             let ref = Package.LinkRef(from: a, to: b)
             if on.contains(ref) {
                 return Chip(label: b, lit: true) { self.unlink(a, b) }
             }
-            if let up, doc.chain(after: ref, near: step).contains(up) {
+            if let up, chain(after: ref).contains(up) {
                 return nil
             }
             return Chip(label: "＋" + b, lit: false) { self.connect(a, b, after: up, in: step) }

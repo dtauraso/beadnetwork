@@ -23,10 +23,10 @@ grid point. Node 2 writes that point back as (φ, θ, r) with <code>frame.gridNe
 or over the pole with θ half a turn on) the one whose θ is nearer its θ before, so it does not jump to the other spelling; on the pole,
 where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
 and one that also ends at 2 writes it in its turn.</li>
-<li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>live.edit</code>.
+<li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>changeSteps</code>.
 Play replays it (see Play and time).</li>
 <li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
-of each of the step's pairs in one <code>live.edit</code>, then send each pair its own <code>.amount</code>. Each pair applies its
+of each of the step's pairs in one <code>changeSteps</code>, then send each pair its own <code>.amount</code>. Each pair applies its
 turn on its own task, as for one press.</li>
 <li><b>Reading the pairs back</b>: a send asks for a refresh (<code>Builder.Model.requestRefresh</code>). One refresh runs at a
 time and reads every pair once; asks that come while it runs only mark it to run once more. A press on 50,000 pairs makes one or
@@ -46,26 +46,21 @@ diagram("d", {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
     read: [720, 0, 310, 108, "Builder.Model", "refresh()", "view"],
     pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
-    parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves .at · publishes", "task"],
-    live: [720, 650, 310, 108, "Package.Live", "apply to Doc", "view"],
+    parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves itself · publishes", "task"],
     sv: [0, 950, 560, 140, "SceneView", "entities.drawn = links.drawn\nentities.version += 1", "view"],
-    saver: [720, 950, 310, 140, "Saver", "writes only\nchanged files", "task"],
     ent: [0, 1220, 560, 172, "SceneEntities", "next RealityKit update:\nshow() rebuilds arrows,\nticks, labels, nodes", "view"],
-    disk: [720, 1220, 310, 140, "the step's files", "amounts/1To2.json\nin/1.json", "file"],
+    disk: [720, 950, 310, 172, "the files", "1To2.json: the amount\nin/1.json: the pair\nnode.json: node 2", "file"],
   },
   arrows: [
     { p: [[280, 108], [280, 290]], t: "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
-    { p: [[400, 0], [400, -60], [1070, -60], [1070, 704], [1030, 704]], t: "scene.live.edit { d in", at: 1, ly: -10 },
+    { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "changeSteps { d in", at: 1, ly: -10 },
     { p: [[980, 108], [980, 290]], t: "await h.read()", anchor: "end", lx: -12, ly: -60 },
     { p: [[760, 290], [760, 108]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "end", lx: -12, ly: 20, dash: true },
-    { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p),\nedits))", anchor: "start", lx: 14, ly: -40 },
-    { p: [[875, 462], [875, 650]], t: "edits?.send(.pair(pair.link))", anchor: "end", lx: -12, ly: -20 },
-    { p: [[520, 770], [520, 830], [875, 830], [875, 758]], t: "edits?.send(.at(place.id, place.polar))", at: 1, ly: 30 },
+    { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
+    { p: [[875, 462], [875, 950]], t: "saver.send([url: pair.link.file])", anchor: "end", lx: -12, ly: -170 },
+    { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "saver.send([url: file])", at: 1, ly: -10 },
     { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -60 },
-    { p: [[960, 758], [960, 950]], t: "saver.send(doc)", anchor: "end", lx: -12, ly: 40 },
-    { p: [[280, 1090], [280, 1220]] },
-    { p: [[875, 1090], [875, 1220]], t: "was = try save(scene,\nfiles(doc), was: was)", anchor: "end", lx: -12, ly: -4 },
-  ],
+    { p: [[280, 1090], [280, 1220]] },  ],
 });
 legend("lg");
 codeLinks("main code, #d text", {

@@ -16,14 +16,14 @@ extension Builder.Model {
         guard let reload, let bp = polars[l.to] else {
             return
         }
-        let link = chainLink(from: l, to: nextID)
-        let c = frame.gridAt(frame.at(bp).add(frame.linkVec(link, Links.refTurn(ref(l.to)))))
-        if let why = Dispatch.addChainNode(scene.live, top: scene.top, at: c, link: link, after: l, in: step) {
-            refused = why
+        let new = chainLink(from: l, to: nextID)
+        let c = frame.gridAt(frame.at(bp).add(frame.linkVec(new, Links.refTurn(ref(l.to)))))
+        guard putNode(new.to, c) else {
             return
         }
+        link(new, after: l.ref, in: step)
         tail = nil
-        reload()
+        reload {}
     }
 }
 

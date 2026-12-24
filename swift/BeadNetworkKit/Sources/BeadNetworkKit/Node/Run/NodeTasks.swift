@@ -39,7 +39,8 @@ extension NodeRun {
 
     struct GeomTask: Sendable {
         var node: Topology.KindNode
-        let edits: Package.Edits?
+        var saved: RingFiles.Node
+        let saver: RingFiles.Saver
         let kinds: [String: String]
         let center: Vectors.Vec3
         let constants: polarindex.SceneConstants
@@ -61,6 +62,7 @@ extension NodeRun {
                     g.neighborMoved(sender, d)
                 }
             }
+            await saver.finish()
         }
 
         var selfIdx: polarindex.Index {
@@ -98,8 +100,13 @@ extension NodeRun {
             }
         }
 
-        func persist() {
-            edits?.send(.kindNode(id: node.id, index: selfIdx, offsets: Dictionary(uniqueKeysWithValues: node.edges.map { ($0.label, $0.delta) })))
+        mutating func persist() {
+            let at = selfIdx
+            saved.file.index = RingFiles.Index(phi: at.phi, theta: at.theta, r: at.r)
+            for e in node.edges {
+                saved.edges[e.label]!.offset = RingFiles.Index(phi: e.delta.phi, theta: e.delta.theta, r: e.delta.r)
+            }
+            saver.send(saved)
         }
 
         func derive() {

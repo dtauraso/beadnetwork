@@ -17,13 +17,12 @@ public struct NetworkView: View {
     @State var refused: String?
     @State var placing: String?
     @State var speed: Double
-    let reload: (@MainActor () -> Void)?
+    let reload: Startup.Reload?
 
-    public init(network: Startup.Network, reload: (@MainActor () -> Void)? = nil) {
+    public init(network: Startup.Network, reload: Startup.Reload? = nil) {
         self.reload = reload
         self.network = network
-        let sphere = Startup.sphere(network.live.doc.scene)
-        self.sphere = sphere
+        sphere = network.sphere
         _entities = State(initialValue: NetworkEntities(viewpoint: Camera.loadSceneViewpoint(network.path), edgeEnds: network.edgeEnds, sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(network.path), Scenes.scene(for: network.path)))
         _speed = State(initialValue: Scenes.loadSpeed(network.path))
@@ -64,7 +63,7 @@ public struct NetworkView: View {
         }
         .ignoresSafeArea()
         .overlay {
-            RingCards(path: network.path, scene: Scenes.scene(for: network.path), live: network.live, flags: $flags, speed: $speed, placing: $placing, palette: palette, refused: refused, selected: selected, canDelete: Scenes.scene(for: network.path).editable && reload != nil, delete: deleteSelected, home: home)
+            RingCards(path: network.path, scene: Scenes.scene(for: network.path), flags: $flags, speed: $speed, placing: $placing, palette: palette, refused: refused, selected: selected, canDelete: Scenes.scene(for: network.path).editable && reload != nil, delete: deleteSelected, home: home)
         }
         .onChange(of: flags, initial: true) { _, f in
             entities.flags = f
@@ -93,9 +92,7 @@ public struct NetworkView: View {
             }
         }
         .onDisappear {
-            for t in network.tasks {
-                t.cancel()
-            }
+            Task { await network.stop() }
         }
     }
 }

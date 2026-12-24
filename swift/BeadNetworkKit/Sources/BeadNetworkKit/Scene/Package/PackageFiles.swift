@@ -7,8 +7,6 @@ public enum Package {
     public static let fileStep = "step.json"
     public static let dirNodes = "nodes"
     public static let dirSteps = "steps"
-    public static let dirEdges = "edges"
-    public static let dirSends = "sends"
     public static let dirIn = "in"
     public static let dirAmounts = "amounts"
 
@@ -49,24 +47,9 @@ public enum Package {
 
     public struct NodeFile: Codable, Sendable, Hashable {
         public var kind = ""
-        public var index: Index?
         public var at: At?
         public var ref: Ref?
         public var selected: String?
-        public var repeats: Bool?
-        public var held: Int?
-    }
-
-    public struct SendFile: Codable, Sendable, Hashable {
-        public var value = 0
-    }
-
-    public struct EdgeFile: Codable, Sendable, Hashable {
-        public var target = ""
-        public var kind = "chain"
-        public var handle = ""
-        public var targetPort = ""
-        public var offset = Index()
     }
 
     public struct InFile: Codable, Sendable, Hashable {
@@ -82,6 +65,8 @@ public enum Package {
     public struct LinkRef: Codable, Sendable, Hashable {
         public var from: String
         public var to: String
+
+        var name: String { from + "→" + to }
     }
 
     public struct StepFile: Codable, Sendable, Hashable {
@@ -109,8 +94,6 @@ public enum Package {
 
     public struct Node: Sendable, Hashable {
         public var file = NodeFile()
-        public var sends: [Int] = []
-        public var edges: [String: EdgeFile] = [:]
         public var links: [String: InFile] = [:]
     }
 
@@ -125,6 +108,8 @@ public enum Package {
         public var scene = SceneFile()
         public var nodes: [String: Node] = [:]
         public var steps: [Int: Step] = [:]
+
+        var root: Step { Step(nodes: nodes, steps: steps) }
     }
 
     public struct PackageError: Error, CustomStringConvertible {

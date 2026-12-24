@@ -19,14 +19,25 @@ extension Builder.Model {
         if p == (holders[l.name] ?? steps.base) {
             return "it is here"
         }
-        let there = doc.nodes(topOf(p))
-        for id in [l.from, l.to] where there[id] == nil {
+        if topOf(p) == scene.top {
+            return nil
+        }
+        let top = Package.dir(scene.path, [topOf(p)]), fm = FileManager.default
+        for id in [l.from, l.to] where !fm.fileExists(atPath: Package.nodeFile(top, id).path) {
             return "\(pathLabel([topOf(p)])) has no node \(id)"
         }
-        if doc.nodes(at: p)[l.to]?.links[l.from] != nil {
-            return "it already has \(l.name)"
+        for q in doc.world([topOf(p)]) where fm.fileExists(atPath: Package.linkFile(Package.dir(scene.path, q), l.from, l.to).path) {
+            return "\(pathLabel(q)) already has \(l.name)"
         }
         return nil
+    }
+
+    func hold(_ name: String, _ p: [Int]) {
+        guard let l = all[name] else {
+            return
+        }
+        holders[name] = p
+        pairs[name]?.send(.hold(Package.linkFile(Package.dir(scene.path, p), l.from, l.to)))
     }
 
     public func moveLink(_ l: Link.Link, to p: [Int]) {
@@ -34,16 +45,15 @@ extension Builder.Model {
             refused = "\(l.name) stays: \(why)"
             return
         }
-        let was = holders[l.name] ?? steps.base
-        let moved = doc.nodes(at: was)[l.to]?.links[l.from] ?? l.file
-        removeEdges { $0.from == l.from && $0.to == l.to }
-        open.remove(l.name)
-        quietStop(l.name)
-        scene.live.edit { d in
-            d.editNodes(at: was) { Package.unpair(&$0, l.from, l.to) }
-            d.editNodes(at: p) { $0[l.to, default: Package.Node()].links[l.from] = moved }
+        let leaves = topOf(p) != scene.top
+        if leaves {
+            detach(l.ref)
         }
-        syncPairs()
+        hold(l.name, p)
+        if leaves {
+            forget(l.name)
+        }
+        rereadSteps()
     }
 }
 

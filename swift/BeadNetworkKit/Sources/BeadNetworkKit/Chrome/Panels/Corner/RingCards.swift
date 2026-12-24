@@ -3,7 +3,6 @@ import SwiftUI
 struct RingCards: View {
     let path: URL
     let scene: Scenes.Scene
-    let live: Package.Live
     @Binding var flags: OverlayFlags.State
     @Binding var speed: Double
     @Binding var placing: String?
@@ -68,7 +67,7 @@ struct RingCards: View {
         .toolbar { items }
         .onAppear {
             ring = ViewState.bool(path, "ring-card") ?? true
-            points = TiltRing.load(live)
+            points = TiltRing.load(path)
         }
     }
 
@@ -117,7 +116,7 @@ struct RingCards: View {
                             CardStepper(value: "\(points)") { by in
                                 let d = Int32(by) * TiltRing.pointsStep
                                 let next = points + d
-                                if next >= TiltRing.pointsMin && next <= TiltRing.pointsMax && TiltRing.set(live, next) {
+                                if next >= TiltRing.pointsMin && next <= TiltRing.pointsMax && TiltRing.set(path,next) {
                                     points = next
                                 }
                             }

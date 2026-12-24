@@ -2,21 +2,37 @@ import Foundation
 
 extension Package.Doc {
     mutating func convertOld() {
-        for p in nodes.isEmpty ? numbers([]).map({ [$0] }) : [[]] where numbers(p).isEmpty && !(p.isEmpty && Package.refs(nodes).isEmpty) {
+        let bases = nodes.isEmpty ? numbers([]).map { [$0] } : [[]]
+        for p in bases where numbers(p).isEmpty && !(p.isEmpty && Package.refs(nodes).isEmpty) {
             edit(p + [1]) { $0.file.turns = nil }
         }
-        for p in pathsBelow([]) where step(p)?.file.turns == nil {
-            let refs = numbers(p).isEmpty ? world(Array(p.dropLast())).flatMap { Package.refs(nodes(at: $0)) { $0.place == p.last } } : []
-            edit(p) { $0.file.turns = refs }
-        }
-        for base in nodes.isEmpty ? numbers([]).map({ [$0] }) : [[]] {
+        for base in bases {
+            for p in pathsBelow(base) where step(p)?.file.turns == nil {
+                let refs = numbers(p).isEmpty ? world(base).flatMap { Package.refs(nodes(at: $0)) { $0.place == p.last } } : []
+                edit(p) { $0.file.turns = refs }
+            }
             fillFollowers(base)
+        }
+        for p in bases where step(p) != nil && step(p)?.file.turns == nil {
+            edit(p) { $0.file.turns = [] }
+        }
+    }
+
+    mutating func editLinks(_ base: [Int], _ change: (Package.LinkRef, inout Package.InFile) -> Void) {
+        for q in world(base) {
+            editNodes(at: q) { nodes in
+                for to in Array(nodes.keys) {
+                    for from in Array(nodes[to]!.links.keys) {
+                        change(Package.LinkRef(from: from, to: to), &nodes[to]!.links[from]!)
+                    }
+                }
+            }
         }
     }
 
     mutating func fillFollowers(_ base: [Int]) {
         var had: Set<Package.LinkRef> = [], old: Set<Package.LinkRef> = []
-        editLinks(near: base) { r, f in
+        editLinks(base) { r, f in
             if f.followers == nil {
                 old.insert(r)
                 f.followers = (f.next ?? []).map { Package.LinkRef(from: r.to, to: $0) }
@@ -31,7 +47,7 @@ extension Package.Doc {
                     continue
                 }
                 had.insert(r)
-                editLinks(near: base) { u, f in
+                editLinks(base) { u, f in
                     if u == up {
                         f.followers = (f.followers ?? []) + [r]
                     }

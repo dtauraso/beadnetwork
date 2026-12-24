@@ -15,8 +15,15 @@ extension Builder.Model {
         }
     }
 
-    func refEdits(_ id: String) -> Package.Edits {
-        pairs.values.filter { $0.from == id }.map(\.name).sorted().first.flatMap { pairEdits[$0] } ?? scene.edits
+    func startPair(_ l: Link.Link) {
+        guard let a = scene.places[l.from], let b = scene.places[l.to] else {
+            return
+        }
+        let url = Package.linkFile(Package.dir(scene.path, holders[l.name] ?? steps.base), l.from, l.to)
+        let was = scene.running.pairs.last { $0.0.name == l.name }?.1
+        let (h, t) = Pairs.start(Pairs.Pair(frame: scene.seed.frame, link: l, a: a, b: b), at: url, after: was)
+        scene.running.pairs.append((h, t))
+        listen(h)
     }
 
     public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
@@ -25,7 +32,7 @@ extension Builder.Model {
     }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
-        scene.places[id]?.send(.setRef(m, refEdits(id)))
+        scene.places[id]?.send(.setRef(m))
     }
 
     func sendS(_ v: Int) {
@@ -33,7 +40,7 @@ extension Builder.Model {
             h.send(.setS(v))
         }
         for id in nodes {
-            scene.places[id]?.send(.setS(v, refEdits(id)))
+            scene.places[id]?.send(.setS(v))
         }
         requestRefresh()
     }
@@ -55,7 +62,7 @@ extension Builder.Model {
 
     public func refresh() async {
         var ls: [Link.Link] = []
-        for h in pairs.values {
+        for h in Array(pairs.values) {
             guard let r = await h.read() else {
                 continue
             }
@@ -64,7 +71,10 @@ extension Builder.Model {
                 refused = r.refused
             }
         }
-        links = Pairs.sortLinks(ls)
+        for l in ls where all[l.name] != nil && all[l.name]?.delta != l.delta {
+            all[l.name]?.delta = l.delta
+        }
+        showLinks()
     }
 
     public var drawn: Pairs.Drawn {

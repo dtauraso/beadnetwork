@@ -26,9 +26,10 @@ have three different clocks. Each task reads its own `AsyncStream` inbox and own
 - The **geometry task** (`NodeRun.GeomTask`) is paced by nothing. It BLOCKS on its inbox
   (`.derive`, `.drag`, `.neighborMoved`) and runs when a message arrives, so a drag is served
   at the rate of the hand that is dragging. It owns the node's own polar position, its stored
-  vector to each neighbour, and **its own out-edges**. What it changes it sends, as a
-  `Package.Edit`, to the scene's one saved copy (`Package.Live`, on the main actor); the saver
-  writes that copy to the `.scene` package. Nothing reads the package back while it runs.
+  vector to each neighbour, and **its own out-edges**. It saves what it changes to its own files (`node.json`, `edges/`).
+
+**A press goes to the edge, node or step it is for.** That thing changes, and saves the change
+to its own file. Nothing keeps a copy of the whole scene while it runs.
 
 **This is deliberately NOT one clock per node.** When geometry was done in the kind's paced
 loop, a node accepted at most one move per cycle (up to ~1 s at low speed), while a hand

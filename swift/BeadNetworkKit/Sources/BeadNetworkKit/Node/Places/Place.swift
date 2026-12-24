@@ -13,9 +13,9 @@ public enum Places {
 
     public enum Msg: Sendable {
         case read(CheckedContinuation<Place?, Never>)
-        case toward(Link.Vec3, Package.Edits?)
-        case setRef(Links.SetRef, Package.Edits?)
-        case setS(Int, Package.Edits?)
+        case toward(Link.Vec3)
+        case setRef(Links.SetRef)
+        case setS(Int)
     }
 
     public struct Handle: Sendable {
@@ -48,18 +48,21 @@ public enum Places {
         public func stop() { inbox.finish() }
     }
 
-    public static func start(_ place: Place, frame: Link.Frame) -> (Handle, Task<Void, Never>) {
+    static func start(_ place: Place, frame: Link.Frame, file: Package.NodeFile, at url: URL) -> (Handle, Task<Void, Never>) {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Places.inboxDepth))
         let (out, outCont) = AsyncStream<Place>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let r = Runner(place: place, frame: frame, inbox: inbox, out: outCont)
+        let r = Runner(place: place, file: file, url: url, frame: frame, inbox: inbox, out: outCont)
         return (Handle(id: place.id, inbox: cont, out: out), Task { await r.run() })
     }
 
     struct Runner: Sendable {
         var place: Place
+        var file: Package.NodeFile
+        let url: URL
         let frame: Link.Frame
         let inbox: AsyncStream<Msg>
         let out: AsyncStream<Place>.Continuation
+        let saver = Package.Saver()
 
         func run() async {
             var r = self
@@ -68,6 +71,13 @@ public enum Places {
                 r.take(m)
             }
             out.finish()
+            await saver.finish()
+        }
+
+        mutating func save() {
+            file.at = Package.At(phi: place.polar.phi, theta: place.polar.theta, r: place.polar.r)
+            file.ref = Package.Ref(phi: place.ref.phi, theta: place.ref.theta, s: place.ref.s)
+            saver.send([url: file])
         }
 
         mutating func take(_ m: Msg) {
@@ -75,16 +85,14 @@ public enum Places {
             case .read(let c):
                 c.resume(returning: place)
                 return
-            case .toward(let p, let edits):
+            case .toward(let p):
                 place.polar = frame.gridNear(p, place.polar)
-                edits?.send(.at(place.id, place.polar))
-            case .setRef(let m, let edits):
+            case .setRef(let m):
                 place.ref.set(m)
-                edits?.send(.ref(place.id, place.ref))
-            case .setS(let v, let edits):
+            case .setS(let v):
                 place.ref.rescale(v)
-                edits?.send(.ref(place.id, place.ref))
             }
+            save()
             let id = place.id, p = place.polar, what = String(describing: m)
             Places.log.debug("\(id, privacy: .public) \(what, privacy: .public): at \(p.phi) \(p.theta) \(p.r)")
             out.yield(place)

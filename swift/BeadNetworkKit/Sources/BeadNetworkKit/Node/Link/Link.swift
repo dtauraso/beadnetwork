@@ -52,19 +52,23 @@ extension Link {
         public var from: String
         public var to: String
         public var delta: Sum
+        public var followers: [Package.LinkRef]
 
-        public init(from: String, to: String, delta: Sum) {
+        public init(from: String, to: String, delta: Sum, followers: [Package.LinkRef] = []) {
             self.from = from
             self.to = to
             self.delta = delta
+            self.followers = followers
         }
 
         public init(from: String, to: String, file f: Package.InFile) {
-            self.init(from: from, to: to, delta: Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s))
+            self.init(from: from, to: to, delta: Sum(phi: f.phi, theta: f.theta, r: f.r, s: f.s), followers: f.followers ?? [])
         }
 
+        var ref: Package.LinkRef { Package.LinkRef(from: from, to: to) }
+
         public var file: Package.InFile {
-            Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s)
+            Package.InFile(phi: delta.phi, theta: delta.theta, r: delta.r, s: delta.s, followers: followers)
         }
 
         public init(from: String, to: String) {

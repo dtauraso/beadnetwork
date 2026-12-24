@@ -78,11 +78,12 @@ extension NetworkView {
         guard !selected.isEmpty, let reload else {
             return
         }
-        if let why = Dispatch.deleteNode(network.live, selected) {
+        let path = network.path, id = selected
+        if let why = Dispatch.refuseStructural(path, kind: nil) {
             refused = why
             return
         }
-        reload()
+        reload { try RingFiles.removeNode(path, id) }
     }
 
     func onGrip(_ view: Orbit.View, _ p: CGPoint) -> Bool {
@@ -118,11 +119,11 @@ extension NetworkView {
         let anchor = under ?? entities.latest.nodes[selected]?.center ?? center
         let normal = v.pivot.sub(Camera.eyeOf(v)).normalize()
         let drop = NodeGrab.planePoint(v, view, p.x, p.y, anchor, normal) ?? .zero
-        if let why = Dispatch.createNode(network.live, kind: kind, drop: drop, nodes: entities.latest.nodes, center: center) {
-            refused = why
-            return
+        do {
+            reload(try Dispatch.createNode(network.path, kind: kind, drop: drop, nodes: entities.latest.nodes, center: center))
+        } catch {
+            refused = "\(error)"
         }
-        reload()
     }
 
     var palette: [String] {

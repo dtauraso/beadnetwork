@@ -3,7 +3,6 @@ import SwiftUI
 struct CornerCards: View {
     let path: URL
     let scene: Scenes.Scene
-    let live: Package.Live
     let model: Builder.Model
     @Binding var flags: OverlayFlags.State
     let home: () -> Void
@@ -116,7 +115,7 @@ struct CornerCards: View {
         VStack(alignment: .leading, spacing: 0) {
             OverlaysDock(path: path, scene: scene, flags: $flags)
             if scene.anglesPill {
-                TiltRingSection(live: live)
+                TiltRingSection(path: path)
             }
         }
         .frame(width: 440, height: scene.anglesPill ? 420 : 340)

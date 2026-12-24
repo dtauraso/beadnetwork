@@ -8,6 +8,9 @@ extension Pairs {
     public enum Msg: Sendable {
         case amount(Axis.Ints)
         case setS(Int)
+        case followers([Package.LinkRef])
+        case hold(URL)
+        case remove
         case read(CheckedContinuation<Read?, Never>)
     }
 
@@ -48,22 +51,38 @@ extension Pairs {
         public func stop() { inbox.finish() }
     }
 
-    public static func start(_ pair: Pair, edits: Package.Edits?) -> (Handle, Task<Void, Never>) {
+    static func start(_ pair: Pair, at url: URL, after was: Task<Void, Never>?) -> (Handle, Task<Void, Never>) {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
-        let r = Runner(pair: pair, inbox: inbox, edits: edits)
-        return (Handle(from: pair.link.from, to: pair.link.to, inbox: cont), Task { await r.run() })
+        let r = Runner(pair: pair, inbox: inbox, url: url)
+        return (Handle(from: pair.link.from, to: pair.link.to, inbox: cont), Task {
+            await was?.value
+            await r.run()
+        })
     }
 
     struct Runner: Sendable {
         var pair: Pair
         let inbox: AsyncStream<Msg>
-        let edits: Package.Edits?
+        var url: URL
+        var saver = Package.Saver()
         var refused = ""
 
         func run() async {
             var r = self
             for await m in inbox {
                 await r.take(m)
+            }
+            await r.saver.finish()
+        }
+
+        func save() { saver.send([url: pair.link.file]) }
+
+        func removeFile() async {
+            await saver.finish()
+            do {
+                try Package.remove(url)
+            } catch {
+                Package.log.fault("\(url.path, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
 
@@ -72,12 +91,22 @@ extension Pairs {
             case .amount(let d):
                 refused = pair.amount(d)
                 if refused.isEmpty {
-                    edits?.send(.pair(pair.link))
-                    await pair.apply(edits)
+                    save()
+                    await pair.apply()
                 }
             case .setS(let v):
                 pair.link.setS(v)
-                edits?.send(.pair(pair.link))
+                save()
+            case .followers(let f):
+                pair.link.followers = f
+                save()
+            case .hold(let to):
+                await removeFile()
+                url = to
+                saver = Package.Saver()
+                save()
+            case .remove:
+                await removeFile()
             case .read(let c):
                 c.resume(returning: Read(link: pair.link, refused: refused))
                 refused = ""

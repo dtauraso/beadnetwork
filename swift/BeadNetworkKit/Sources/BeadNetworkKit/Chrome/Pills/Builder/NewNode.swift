@@ -57,23 +57,33 @@ extension Builder.Model {
         guard let reload, !nodes.isEmpty else {
             return
         }
-        if let why = Dispatch.addLinkNode(scene.live, top: scene.top, at: newPolar()) {
-            refused = why
-            return
+        if putNode(nextID, newPolar()) {
+            reload {}
         }
-        reload()
+    }
+
+    func putNode(_ id: String, _ at: Links.PolarCounts) -> Bool {
+        if let why = Dispatch.refuseStructural(scene.path, kind: Dispatch.kindPhiTheta) {
+            refused = why
+            return false
+        }
+        write { try Package.put(Package.nodeFile(Package.dir(scene.path, steps.base), id), Dispatch.placed(at)) }
+        return true
     }
 
     public func dropNode(_ id: String) {
         guard let reload else {
             return
         }
-        if let why = Dispatch.removeLinkNode(scene.live, top: scene.top, id) {
+        if let why = Dispatch.refuseStructural(scene.path, kind: nil) {
             refused = why
             return
         }
-        removeEdges { $0.from == id || $0.to == id }
-        reload()
+        for l in all.values where l.from == id || l.to == id {
+            unlink(l.from, l.to)
+        }
+        let base = Package.dir(scene.path, steps.base)
+        reload { try Package.removeNode(base, id) }
     }
 }
 

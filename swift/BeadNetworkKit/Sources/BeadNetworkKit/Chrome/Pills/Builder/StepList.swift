@@ -116,7 +116,7 @@ struct StepList: View {
     @ViewBuilder
     func pairs(_ path: [Int]) -> some View {
         let n = path.last ?? 1
-        let ps = model.doc.links(path)
+        let ps = model.linksIn(path)
         if ps.isEmpty {
             Text("no links in this step").font(.system(size: 13)).foregroundStyle(Card.label2)
         } else {

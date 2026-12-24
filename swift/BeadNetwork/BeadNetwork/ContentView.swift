@@ -4,13 +4,13 @@ import BeadNetworkKit
 struct ContentView: View {
     @State private var scene: Startup.Scene?
     @State private var network: Startup.Network?
-    @State private var live: Package.Live?
     @State private var problem: String?
     @State private var tried = false
     @State private var loads = 0
     @State private var entries: [Scenes.Entry] = []
     @State private var loaded = 0
     @State private var stopping: [Task<Void, Never>] = []
+    @State private var changes: [@MainActor () throws -> Void] = []
     @State private var tab = 0
 
     var body: some View {
@@ -35,7 +35,7 @@ struct ContentView: View {
                 }
                 .onChange(of: tab) { _, i in
                     if SceneTabs.select(entries, i, loaded: loaded) {
-                        reload()
+                        reload {}
                     }
                 }
             }
@@ -68,6 +68,9 @@ struct ContentView: View {
                         for t in stopping {
                             await t.value
                         }
+                        if Task.isCancelled {
+                            return
+                        }
                         stopping = []
                         open()
                     }
@@ -75,10 +78,13 @@ struct ContentView: View {
         }
     }
 
-    private func reload() {
-        stopping = (scene?.tasks ?? []) + (network?.tasks ?? [])
-        for t in stopping {
-            t.cancel()
+    private func reload(_ change: @escaping @MainActor () throws -> Void) {
+        changes.append(change)
+        if let scene {
+            stopping.append(Task { await scene.stop() })
+        }
+        if let network {
+            stopping.append(Task { await network.stop() })
         }
         scene = nil
         network = nil
@@ -98,15 +104,15 @@ struct ContentView: View {
         tab = loaded
         let entry = entries[loaded]
         do {
-            if live?.url != entry.url {
-                live = try Package.Live.open(entry.url)
+            while !changes.isEmpty {
+                try changes.removeFirst()()
             }
-            guard let live else { return }
-            if Startup.isNetwork(live.doc) {
-                network = try Startup.loadNetwork(live)
+            if try RingFiles.isRing(entry.url) {
+                network = try Startup.loadNetwork(entry.url)
                 return
             }
-            scene = try Startup.load(live, top: Scenes.openTopStep(entry.url, live.doc))
+            let doc = try Package.open(entry.url)
+            scene = try Startup.load(entry.url, doc, top: Scenes.openTopStep(entry.url, doc))
         } catch {
             problem = "\(entry.scene.dir): \(error)"
         }

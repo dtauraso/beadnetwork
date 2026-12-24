@@ -21,7 +21,7 @@ extension Builder.Model {
     public func namePath(_ p: [Int], _ name: String) {
         guard let last = p.last else { return }
         let name = Self.cleanName(name, last)
-        scene.live.edit { $0.edit(p) { $0.file.name = name } }
+        changeSteps { $0.edit(p) { $0.file.name = name } }
         readTree()
     }
 
@@ -71,19 +71,19 @@ extension Builder.Model {
         openTop(p)
     }
 
-    func openTop(_ p: [Int]) {
+    func openTop(_ p: [Int], _ change: @escaping @MainActor () throws -> Void = {}) {
         var p = p
         if p.count == 1 {
             p += Scenes.openStepPath(scene.path, top: p[0])
         }
         Scenes.writeOpenStep(scene.path, p)
-        reload?()
+        reload?(change)
     }
 
     func addInner(_ p: [Int]) -> [Int] {
         let n = (doc.numbers(p).last ?? 0) + 1
         ViewState.setFlag(scene.path, Builder.keyTreeOpen, StepStore.pathKey(p), true)
-        scene.live.edit { d in
+        changeSteps { d in
             d.edit(p) { s in
                 var c = Package.Step()
                 if n == 1 {
@@ -105,15 +105,13 @@ extension Builder.Model {
             return false
         }
         let only = doc.numbers(up)[0]
-        scene.live.edit { d in
+        for (name, at) in holders where at.starts(with: up + [only]) {
+            hold(name, up)
+        }
+        changeSteps { d in
             d.edit(up) { s in
                 s.amounts = s.steps[only]?.amounts ?? [:]
                 s.file.turns = s.steps[only]?.file.turns ?? []
-                for (to, n) in s.steps[only]?.nodes ?? [:] {
-                    for (from, f) in n.links {
-                        s.nodes[to, default: Package.Node()].links[from] = f
-                    }
-                }
                 s.steps = [:]
             }
         }

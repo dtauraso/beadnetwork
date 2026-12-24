@@ -35,17 +35,9 @@ extension Package.Doc {
         steps[k] = s
     }
 
-    public mutating func editKids(_ p: [Int], _ change: (inout [Int: Package.Step]) -> Void) {
-        if p.isEmpty {
-            change(&steps)
-        } else {
-            edit(p) { change(&$0.steps) }
-        }
-    }
-
     public func nodes(at p: [Int]) -> [String: Package.Node] { p.isEmpty ? nodes : step(p)?.nodes ?? [:] }
 
-    public mutating func editNodes(at p: [Int], _ change: (inout [String: Package.Node]) -> Void) {
+    mutating func editNodes(at p: [Int], _ change: (inout [String: Package.Node]) -> Void) {
         if p.isEmpty {
             change(&nodes)
         } else if step(p) != nil {
@@ -55,50 +47,9 @@ extension Package.Doc {
 
     public func nodes(_ top: Int) -> [String: Package.Node] { top == 0 ? nodes : steps[top]?.nodes ?? [:] }
 
-    public mutating func editNodes(_ top: Int, _ change: (inout [String: Package.Node]) -> Void) {
-        if top == 0 {
-            change(&nodes)
-        } else if steps[top] != nil {
-            edit([top]) { change(&$0.nodes) }
-        }
-    }
-}
-
-extension Package {
-    public static func shift(_ kids: inout [Int: Step], after: Int, by: Int) {
-        let later = kids.filter { $0.key > after }
-        for k in later.keys {
-            kids[k] = nil
-        }
-        for (k, s) in later {
-            kids[k + by] = s
-        }
+    func pathsBelow(_ p: [Int]) -> [[Int]] {
+        numbers(p).flatMap { n in [p + [n]] + pathsBelow(p + [n]) }
     }
 
-    public static func swap(_ kids: inout [Int: Step], _ a: Int, _ b: Int) {
-        let sa = kids[a], sb = kids[b]
-        kids[a] = sb
-        kids[b] = sa
-    }
-
-    public static func moved(_ k: Int, from: Int, to: Int) -> Int {
-        if k == from {
-            return to
-        }
-        if from < to && k > from && k <= to {
-            return k - 1
-        }
-        if to < from && k >= to && k < from {
-            return k + 1
-        }
-        return k
-    }
-
-    public static func move(_ kids: inout [Int: Step], from: Int, to: Int) {
-        let was = kids
-        kids = [:]
-        for (k, s) in was {
-            kids[moved(k, from: from, to: to)] = s
-        }
-    }
+    func world(_ base: [Int]) -> [[Int]] { [base] + pathsBelow(base) }
 }

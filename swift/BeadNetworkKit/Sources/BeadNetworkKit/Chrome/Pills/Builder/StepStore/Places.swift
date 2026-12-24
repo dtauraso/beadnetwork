@@ -17,7 +17,7 @@ extension Builder.Model {
     }
 
     func pairsAt(_ n: Int, _ level: [Int]? = nil) -> [Link.Link] {
-        doc.links(full((level ?? steps.level) + [n]))
+        linksIn(full((level ?? steps.level) + [n]))
     }
 
     func pairCount(_ n: Int) -> Int { turns(n).count }

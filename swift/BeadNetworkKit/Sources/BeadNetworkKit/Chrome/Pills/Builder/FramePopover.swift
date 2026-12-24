@@ -24,7 +24,7 @@ extension Builder.Model {
             return
         }
         tickMs = v
-        scene.live.edit { $0.scene.tickMs = v }
+        write { try Package.editScene(scene.path) { $0.tickMs = v } }
     }
 
     public func setSceneS(_ v: Double) {
@@ -74,20 +74,22 @@ extension Builder.Model {
         guard let reload else {
             return
         }
-        scene.live.edit { d in
-            d.scene.maxIndexPhi = f.tphi
-            d.scene.maxIndexTheta = f.ttheta
-            d.scene.constantR = f.cr
-            d.scene.rho = f.rho
+        write {
+            try Package.editScene(scene.path) { s in
+                s.maxIndexPhi = f.tphi
+                s.maxIndexTheta = f.ttheta
+                s.constantR = f.cr
+                s.rho = f.rho
+            }
         }
         saveS()
-        reload()
+        reload {}
     }
 
     func saveS() {
         guard scene.top > 0 else { return }
         let s = s
-        scene.live.edit { $0.edit([scene.top]) { $0.file.s = s } }
+        changeSteps { $0.edit([scene.top]) { $0.file.s = s } }
     }
 }
 

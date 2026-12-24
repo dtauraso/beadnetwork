@@ -19,11 +19,11 @@ public enum Pairs {
 
         public var name: String { link.name }
 
-        func apply(_ edits: Package.Edits?) async {
+        func apply() async {
             guard let p = await a.read() else {
                 return
             }
-            b.send(.toward(Pairs.end(frame, link, p), edits))
+            b.send(.toward(Pairs.end(frame, link, p)))
         }
 
         mutating func amount(_ d: Axis.Ints) -> String {

@@ -38,7 +38,9 @@ public enum Builder {
         public var tail: String?
         public var steps: Builder.Steps
         public var frameDraft: [String: Double] = [:]
-        public var reload: (@MainActor () -> Void)?
+        public var reload: Startup.Reload?
+        var doc: Package.Doc
+        var all: [String: Link.Link] = [:]
         public var folder: Builder.FolderRun?
         public var play: Builder.Play?
         public var now: Int64 = 0
@@ -46,12 +48,12 @@ public enum Builder {
         public internal(set) var places: [String: Places.Place] = [:]
         var listening = false
         var holders: [String: [Int]] = [:]
-        var pairEdits: [String: Package.Edits] = [:]
         @ObservationIgnored var refreshing = false
         @ObservationIgnored var refreshAgain = false
 
         public init(scene: Startup.Scene) {
             self.scene = scene
+            doc = scene.steps
             nodes = scene.ids
             frame = scene.seed.frame
             s = scene.seed.s
@@ -63,7 +65,10 @@ public enum Builder {
                 r.rescale(Link.shownS(scene.seed.s))
                 refs[id] = r
             }
-            links = Pairs.sortLinks(scene.seed.links)
+            for h in scene.links {
+                all[h.link.name] = h.link
+                holders[h.link.name] = h.at
+            }
             rereadSteps()
         }
 
@@ -75,12 +80,25 @@ public enum Builder {
             for h in scene.places.values {
                 listen(h)
             }
-            for h in scene.pairs {
-                holders[h.name] = steps.base
-                pairEdits[h.name] = scene.edits
-                listen(h)
+            for l in all.values {
+                startPair(l)
             }
-            syncPairs()
+            requestRefresh()
+        }
+
+        func write(_ change: () throws -> Void) {
+            do {
+                try change()
+            } catch {
+                Package.log.fault("\(self.scene.path.path, privacy: .public): \(String(describing: error), privacy: .public)")
+                refused = "not saved: \(error)"
+            }
+        }
+
+        func changeSteps(_ change: (inout Package.Doc) -> Void) {
+            let was = doc
+            change(&doc)
+            write { try Package.save(scene.path, was.root, doc.root) }
         }
 
         public var on: Bool { !nodes.isEmpty }

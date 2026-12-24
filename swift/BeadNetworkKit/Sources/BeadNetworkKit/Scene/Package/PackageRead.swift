@@ -33,19 +33,6 @@ extension Package {
         let file = dir.appending(path: fileNode)
         let only = holder && !FileManager.default.fileExists(atPath: file.path)
         var n = Node(file: only ? NodeFile() : try get(file, as: NodeFile.self))
-        let sends = try jsonNames(dir.appending(path: dirSends)).map { name -> (Int, Int) in
-            guard let i = Int(name), i >= 0 else {
-                throw PackageError(description: "Package.readNode: \(dir.path)/\(dirSends)/\(name).json is not named by its place in the list")
-            }
-            return (i, try get(dir.appending(path: dirSends).appending(path: json(name)), as: SendFile.self).value)
-        }.sorted { $0.0 < $1.0 }
-        for (k, (i, _)) in sends.enumerated() where i != k {
-            throw PackageError(description: "Package.readNode: \(dir.path)/\(dirSends) has no \(k).json before \(i).json")
-        }
-        n.sends = sends.map(\.1)
-        for label in try jsonNames(dir.appending(path: dirEdges)) {
-            n.edges[label] = try get(dir.appending(path: dirEdges).appending(path: json(label)), as: EdgeFile.self)
-        }
         for from in try jsonNames(dir.appending(path: dirIn)) {
             n.links[from] = try get(dir.appending(path: dirIn).appending(path: json(from)), as: InFile.self)
         }
@@ -69,8 +56,8 @@ extension Package {
         }.sorted()
     }
 
-    public static func readStep(_ dir: URL) throws -> Step {
-        var s = Step(file: try get(dir.appending(path: fileStep), as: StepFile.self), nodes: try readNodes(dir, holder: true))
+    public static func readStep(_ dir: URL, nodes: Bool = true) throws -> Step {
+        var s = Step(file: try get(dir.appending(path: fileStep), as: StepFile.self), nodes: nodes ? try readNodes(dir, holder: true) : [:])
         for name in try jsonNames(dir.appending(path: dirAmounts)) {
             let a = try get(dir.appending(path: dirAmounts).appending(path: json(name)), as: AmountFile.self)
             guard amountName(a) == name else {
@@ -79,16 +66,24 @@ extension Package {
             s.amounts[name] = a
         }
         for k in try stepNumbers(dir) {
-            s.steps[k] = try readStep(stepDir(dir, k))
+            s.steps[k] = try readStep(stepDir(dir, k), nodes: nodes)
         }
         return s
     }
 
-    public static func read(_ scene: URL) throws -> Doc {
-        var doc = Doc(scene: try get(scene.appending(path: fileScene), as: SceneFile.self), nodes: try readNodes(scene))
+    public static func read(_ scene: URL, nodes: Bool = true) throws -> Doc {
+        var doc = Doc(scene: try get(scene.appending(path: fileScene), as: SceneFile.self), nodes: nodes ? try readNodes(scene) : [:])
         for k in try stepNumbers(scene) {
-            doc.steps[k] = try readStep(stepDir(scene, k))
+            doc.steps[k] = try readStep(stepDir(scene, k), nodes: nodes)
         }
+        return doc
+    }
+
+    public static func open(_ scene: URL) throws -> Doc {
+        let was = try read(scene)
+        var doc = was
+        doc.convertOld()
+        try save(scene, was.root, doc.root)
         return doc
     }
 }

@@ -1,34 +1,54 @@
 import Foundation
 
 public enum Startup {
+    public typealias Reload = @MainActor (_ change: @escaping @MainActor () throws -> Void) -> Void
+
     public struct LoadError: Error, CustomStringConvertible {
         public let description: String
     }
 
     public struct Scene: Sendable {
         public let path: URL
-        public let live: Package.Live
+        let steps: Package.Doc
         public let top: Int
         public let seed: Links.Seed
         public let ids: [String]
-        public let edits: Package.Edits
         public let sceneCenter: Link.Vec3
         public let places: [String: Places.Handle]
-        public let pairs: [Pairs.Handle]
-        public let running: Running
+        let links: [Held]
+        let running: Running
 
-        @MainActor
-        public var tasks: [Task<Void, Never>] { running.tasks }
+        public func stop() async { await running.stop() }
+    }
+
+    struct Held: Sendable {
+        let link: Link.Link
+        let at: [Int]
     }
 
     @MainActor
-    public final class Running {
-        public var tasks: [Task<Void, Never>] = []
+    final class Running {
+        var places: [(Places.Handle, Task<Void, Never>)] = []
+        var pairs: [(Pairs.Handle, Task<Void, Never>)] = []
+
+        func stop() async {
+            for (h, _) in pairs {
+                h.stop()
+            }
+            for (_, t) in pairs {
+                await t.value
+            }
+            for (h, _) in places {
+                h.stop()
+            }
+            for (_, t) in places {
+                await t.value
+            }
+        }
     }
 
     @MainActor
-    public static func load(_ live: Package.Live, top: Int) throws -> Scene {
-        let doc = live.doc
+    public static func load(_ path: URL, _ doc: Package.Doc, top: Int) throws -> Scene {
         let spec = try Topology.spec(doc, top: top)
         for n in spec.nodes where n.type != "PhiTheta" {
             throw LoadError(description: "scene names node type \"\(n.type)\" (node \"\(n.id)\"), and a φ, θ scene holds only PhiTheta nodes — the other kinds load in a network scene, through loadNetwork")
@@ -38,28 +58,28 @@ public enum Startup {
         for n in spec.nodes where seed.polars[n.id] == nil {
             throw LoadError(description: "node \"\(n.id)\" has no `at` polar in its node.json — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
         }
-        let ids = spec.nodes.map(\.id)
-        let edits = live.begin(top: top)
-        let center = sphere(doc.scene)?.center ?? .zero
-        let shownS = Link.shownS(seed.s)
+        let shownS = Link.shownS(seed.s), base = top == 0 ? [] : [top], dir = Package.dir(path, base)
         let running = Running()
-        var places: [String: Places.Handle] = [:]
-        for id in ids {
-            var ref = seed.refs[id] ?? Links.Ref()
+        for n in spec.nodes {
+            var ref = seed.refs[n.id] ?? Links.Ref()
             ref.rescale(shownS)
-            let (h, t) = Places.start(Places.Place(id: id, polar: seed.polars[id]!, ref: ref), frame: seed.frame)
-            places[id] = h
-            running.tasks.append(t)
+            let place = Places.Place(id: n.id, polar: seed.polars[n.id]!, ref: ref)
+            running.places.append(Places.start(place, frame: seed.frame, file: doc.nodes(top)[n.id]!.file, at: Package.nodeFile(dir, n.id)))
         }
-        var pairs: [Pairs.Handle] = []
-        for l in seed.links {
-            guard let a = places[l.from], let b = places[l.to] else {
-                continue
+        var links: [Held] = []
+        for p in doc.world(base) {
+            for (to, n) in doc.nodes(at: p) {
+                for (from, f) in n.links {
+                    links.append(Held(link: Link.normalized(Link.Link(from: from, to: to, file: f), shownS), at: p))
+                }
             }
-            let (h, t) = Pairs.start(Pairs.Pair(frame: seed.frame, link: Link.normalized(l, shownS), a: a, b: b), edits: edits)
-            pairs.append(h)
-            running.tasks.append(t)
         }
-        return Scene(path: live.url, live: live, top: top, seed: seed, ids: ids, edits: edits, sceneCenter: center, places: places, pairs: pairs, running: running)
+        let steps = Package.Doc(scene: doc.scene, steps: doc.steps.mapValues(\.bare))
+        return Scene(path: path, steps: steps, top: top, seed: seed, ids: spec.nodes.map(\.id), sceneCenter: sphere(doc.scene)?.center ?? .zero,
+                     places: Dictionary(uniqueKeysWithValues: running.places.map { ($0.0.id, $0.0) }), links: links, running: running)
     }
+}
+
+extension Package.Step {
+    var bare: Package.Step { Package.Step(file: file, amounts: amounts, steps: steps.mapValues(\.bare)) }
 }

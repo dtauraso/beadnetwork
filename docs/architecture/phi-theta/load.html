@@ -10,18 +10,20 @@
 <main>
 <h1>Loading</h1>
 <p class="lead">This is what happens from the moment the φ, θ tab is chosen to the moment the stage draws. It all runs in
-<code>ContentView.open()</code> and <code>Startup.load</code>, on the main actor. The last step starts the tasks.</p>
+<code>ContentView.open()</code> and <code>Startup.load</code>, on the main actor. <code>Startup.load</code> starts the nodes' tasks, and <code>Builder.Model</code> starts the pairs' when the stage appears.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What sends it back to the top</h2>
-<p class="lead"><code>reload()</code> cancels every task in <code>Startup.Scene.tasks</code>, drops the scene, and bumps <code>loads</code>.
-<code>Boot</code>'s <code>.task(id: loads)</code> then runs <code>open()</code> again. The scene's beliefs in memory start over, and only
+<p class="lead"><code>reload()</code> calls <code>Startup.Scene.stop</code>, drops the scene, and bumps <code>loads</code>.
+<code>Boot</code>'s <code>.task(id: loads)</code> waits for each task's last write, then runs <code>open()</code> again, which first
+makes the change to the files that the reload was asked for, if any. The scene's beliefs in memory start over, and only
 what was saved survives. These call it in φ, θ:</p>
 <ul class="notes">
 <li>Switching tabs (<code>SceneTabs.select</code>).</li>
 <li>Opening another top-level step in the step tree (<code>Builder.Model.openTop</code>). It writes the open step, then reloads.</li>
-<li>Adding or deleting a node from the New tab (<code>Builder.Model.addNode</code>, <code>dropNode</code> through <code>Dispatch</code>). A
+<li>Adding or deleting a node from the New tab (<code>Builder.Model.addNode</code>, <code>dropNode</code>). A
 running scene cannot take on or drop a node.</li>
+<li>Moving, adding or deleting a step whose folders hold a link's file (<code>Builder.Model.moveSteps</code>).</li>
 <li>＋ from b under a step's + in the Steps card (<code>Builder.Model.chain</code>). It saves a new node and its link, chained from the link into b,
 then reloads.</li></ul>
 </main>
@@ -33,21 +35,20 @@ then reloads.</li></ul>
 const { boxes, arrows, ys } = column(0, 600, [
   ["Scenes.list", "entries = Scenes.list()\nthe .scene folders in Documents,\nin Scenes.all order", "view"],
   ["Scenes.selectedIndex", "loaded = Scenes.selectedIndex(entries)\nthe persisted selection → tab", "view"],
-  ["Package.Live.open", "live = try Package.Live.open(entry.url)\nreads the whole .scene folder\ninto one Doc", "view"],
-  ["Startup.isNetwork?", "if Startup.isNetwork(live.doc) {\nno: a φ, θ scene", "plain"],
-  ["Startup.load", "scene = try Startup.load(live,\ntop: Scenes.openTopStep(\nentry.url, live.doc))\nScenes.openTopStep: which top-level\nstep's nodes to run", "view"],
+  ["RingFiles.isRing?", "if try RingFiles.isRing(entry.url) {\nno: a φ, θ scene", "plain"],
+  ["Package.open", "let doc = try Package.open(entry.url)\nreads the .scene folder, and\nsaves an old one in the new form", "view"],
+  ["Startup.load", "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nScenes.openTopStep: which top-level\nstep's nodes to run", "view"],
   ["Topology.spec", "let spec = try Topology.spec(doc, top: top)\nnodes, links", "view"],
   ["only PhiTheta nodes", "for n in spec.nodes where n.type\n!= \"PhiTheta\" {\nelse a LoadError", "plain"],
   ["Topology.linkSeed", "let seed = try Topology.linkSeed(spec, s: s,\ntickMs: tickMs(doc.scene))\nLinks.Seed: frame, polars,\nrefs, links, s, Δt", "state"],
   ["a polar for each node", "for n in spec.nodes where\nseed.polars[n.id] == nil {\nelse a LoadError", "plain"],
-  ["live.begin", "let edits = live.begin(top: top)\n→ Package.Edits\nedits tagged with this run", "state"],
-  ["Places.start × nodes", "let (h, t) = Places.start(\nPlaces.Place(id: id,\npolar: seed.polars[id]!, ref: ref),\nframe: seed.frame)\none per node: its inbox and its own stream", "task"],
-  ["Pairs.start × pairs", "let (h, t) = Pairs.start(\nPairs.Pair(frame: seed.frame,\nlink: Link.normalized(l, shownS),\na: a, b: b), edits: edits)\none per a→b: its counts and\nthe handles of nodes a and b", "task"],
+  ["Places.start × nodes", "running.places.append(Places.start(\nplace, frame: seed.frame,\nfile: doc.nodes(top)[n.id]!.file,\nat: Package.nodeFile(dir, n.id)))\none per node: its inbox, its own stream,\nand its own file", "task"],
   ["SceneView", "SceneView(scene: scene, reload: reload)\nlet links = Builder.Model(scene: scene)\non appear, links.listenToPairs()\nreads each node's stream", "view"],
+  ["Pairs.start × pairs", "let (h, t) = Pairs.start(\nPairs.Pair(frame: scene.seed.frame,\nlink: l, a: a, b: b),\nat: url, after: was)\none per a→b: its counts, its own file and\nthe handles of nodes a and b", "task"],
 ], 0, 50);
-const [y3, h3] = ys[3];
-boxes.net = [680, y3, 360, h3, "Startup.loadNetwork", "network = try\nStartup.loadNetwork(live)\nthe ring scene instead", "plain"];
-arrows.push({ p: [[600, y3 + h3 / 2], [680, y3 + h3 / 2]], t: "yes", ly: -10 });
+const [ry, rh] = ys[2];
+boxes.net = [680, ry, 360, bh("a\nb\nc"), "Startup.loadNetwork", "network = try\nStartup.loadNetwork(entry.url)\nthe ring, with its own RingFiles", "plain"];
+arrows.push({ p: [[600, ry + rh / 2], [680, ry + rh / 2]], t: "yes", ly: -10 });
 diagram("d", { boxes, arrows });
 legend("lg");
 codeLinks("main code, #d text", CODE);

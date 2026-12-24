@@ -33,15 +33,13 @@ extension Builder.Model {
                 p = Scenes.openStepPath(scene.path, top: st.openTop)
             }
         }
-        if let last = p.last, scene.live.doc.step(st.base + p) != nil {
+        if let last = p.last, scene.steps.step(st.base + p) != nil {
             st.level = Array(p.dropLast())
             st.shown = last
         }
         st.open = ViewState.flags(scene.path, Builder.keyStepOpen)
         return st
     }
-
-    var doc: Package.Doc { scene.live.doc }
 
     func full(_ inner: [Int]) -> [Int] { steps.base + inner }
 
@@ -73,7 +71,26 @@ extension Builder.Model {
     public func rereadSteps() {
         readAmounts()
         readTree()
-        syncPairs()
+        showLinks()
+    }
+
+    func moveSteps(_ level: [Int], _ change: @escaping @MainActor (URL) throws -> Void) {
+        let dir = Package.dir(scene.path, level)
+        if let reload, holders.values.contains(where: { $0.count > level.count && $0.starts(with: level) }) {
+            let path = scene.path, open = level + [steps.shown], top = steps.openTop
+            reload {
+                try change(dir)
+                Scenes.writeOpenStep(path, open)
+                if top > 0 {
+                    Scenes.writeOpenStep(path, Array(open.dropFirst()), top: top)
+                }
+            }
+            return
+        }
+        write {
+            try change(dir)
+            doc = try Package.read(scene.path, nodes: false)
+        }
     }
 
     var innerPath: [Int] {
@@ -143,30 +160,23 @@ extension Builder.Model {
                 return "step \(n) is already the \(by < 0 ? "first" : "last") step, so it stays"
             }
             let to = ns[i]
-            scene.live.edit { $0.editKids(lv) { Package.swap(&$0, n, to) } }
             steps.shown = to
             steps.closed = false
+            moveSteps(lv) { try Package.renumber($0) { $0 == n ? to : $0 == to ? n : $0 } }
         case .add, .copy:
-            scene.live.edit { d in
-                d.editKids(lv) { kids in
-                    let copy = op == .copy ? kids[n] ?? Package.Step() : Package.Step()
-                    Package.shift(&kids, after: n, by: 1)
-                    kids[n + 1] = copy
-                }
-            }
             steps.shown = n + 1
             setStepOpen(n + 1, true)
+            let new = op == .copy ? doc.step(lv + [n]) : Package.Step()
+            moveSteps(lv) { dir in
+                try Package.renumber(dir) { $0 > n ? $0 + 1 : $0 }
+                try Package.save(Package.stepDir(dir, n + 1), nil, new)
+            }
         case .drop:
             if ns.count == 1 {
                 return "step \(n) is the only step, so it stays"
             }
-            scene.live.edit { d in
-                d.editKids(lv) { kids in
-                    kids[n] = nil
-                    Package.shift(&kids, after: n, by: -1)
-                }
-            }
             steps.shown = n
+            moveSteps(lv) { try Package.renumber($0) { $0 == n ? nil : $0 > n ? $0 - 1 : $0 } }
         }
         rereadSteps()
         return ""

@@ -34,8 +34,8 @@ extension Builder.Model {
             refused = "this scene cannot change its top steps: it was opened with no tree root to reload from"
             return
         }
-        let tops = Scenes.topSteps(doc)
-        var open = steps.openTop
+        let tops = doc.numbers([])
+        let open = steps.openTop
         let j = k + (op == .earlier ? -1 : op == .later ? 1 : 0)
         if j < 1 || j > tops.count {
             refused = "step \(k) is already the \(j < 1 ? "first" : "last") step, so it stays"
@@ -45,51 +45,36 @@ extension Builder.Model {
             refused = "step \(k) is the only step, so it stays"
             return
         }
-        let live = scene.live
+        let to: @Sendable (Int) -> Int?
         switch op {
-        case .add, .copy:
-            live.edit { d in
-                var c = d.steps[k] ?? Package.Step()
-                if op == .add {
-                    c.steps = [1: Package.Step(file: Package.StepFile(turns: Package.refs(c.nodes)))]
-                }
-                Package.shift(&d.steps, after: k, by: 1)
-                d.steps[k + 1] = c
-            }
-            live.renumberTops { $0 > k ? $0 + 1 : $0 }
-            if open > k {
-                open += 1
-            }
         case .drop:
-            live.edit { d in
-                d.steps[k] = nil
-                Package.shift(&d.steps, after: k, by: -1)
-            }
-            live.renumberTops { $0 == k ? nil : $0 > k ? $0 - 1 : $0 }
-            if k == open {
-                openTop([max(1, open - 1)])
-                return
-            }
-            if k < open {
-                open -= 1
-            }
+            to = { $0 == k ? nil : $0 > k ? $0 - 1 : $0 }
         case .earlier, .later:
-            live.edit { Package.swap(&$0.steps, k, j) }
-            live.renumberTops { $0 == k ? j : $0 == j ? k : $0 }
-            if open == k {
-                open = j
-            } else if open == j {
-                open = k
-            }
-        case .inner:
-            break
+            to = { $0 == k ? j : $0 == j ? k : $0 }
+        default:
+            to = { $0 > k ? $0 + 1 : $0 }
         }
-        if open == steps.openTop {
+        let path = scene.path
+        let change: @MainActor () throws -> Void = {
+            try Package.renumber(path, to)
+            if op == .add || op == .copy {
+                try Package.copyStep(path, k, to: k + 1, inner: op == .copy)
+            }
+        }
+        guard let now = to(open) else {
+            openTop([max(1, open - 1)], change)
+            return
+        }
+        if now == open && k != open {
+            write {
+                try change()
+                doc = try Package.read(path, nodes: false)
+            }
             readTree()
             return
         }
         var p = openPath
-        p[0] = open
-        openTop(p)
+        p[0] = now
+        openTop(p, change)
     }
 }

@@ -23,7 +23,7 @@ struct StepPlus: View {
                         Text(model.crosses(path) ? "open this step first to change its links" : "its inner steps hold the links")
                             .font(.system(size: 14)).foregroundStyle(Card.label2)
                     } else {
-                        ForEach(model.doc.links(path), id: \.name) { l in
+                        ForEach(model.linksIn(path), id: \.name) { l in
                             VStack(alignment: .leading, spacing: 6) {
                                 PairChip(link: l, colour: Builder.stepColour(path.last ?? 1))
                                 CardGroup {

@@ -9,8 +9,9 @@ public enum TiltRing {
     public static let defaultPoints = polarindex.fullTurnPhiIdx
 
     @MainActor
-    public static func load(_ live: Package.Live) -> Int32 {
-        Int32(live.doc.scene.tiltPoints ?? Int(defaultPoints))
+    public static func load(_ scene: URL) -> Int32 {
+        let f = try? RingFiles.get(RingFiles.sceneFile(scene), as: RingFiles.SceneFile.self)
+        return Int32(f?.tiltPoints ?? Int(defaultPoints))
     }
 
     public static func valid(_ p: Int32) -> Bool {
@@ -18,23 +19,20 @@ public enum TiltRing {
     }
 
     @MainActor
-    public static func set(_ live: Package.Live, _ p: Int32) -> Bool {
-        guard valid(p) else {
-            return false
-        }
-        live.edit { $0.scene.tiltPoints = Int(p) }
-        return true
+    public static func set(_ scene: URL, _ p: Int32) -> Bool {
+        valid(p) && (try? RingFiles.editScene(scene) { $0.tiltPoints = Int(p) }) != nil
     }
 }
 
 struct TiltRingSection: View {
-    let live: Package.Live
+    let path: URL
 
     @State private var points: Int32 = 0
 
     func step(_ by: Int32) {
-        if TiltRing.set(live, points + by) {
-            points += by
+        let next = points + by
+        if TiltRing.valid(next), (try? Package.editScene(path) { $0.tiltPoints = Int(next) }) != nil {
+            points = next
         }
     }
 
@@ -62,6 +60,9 @@ struct TiltRingSection: View {
                     .foregroundStyle(Board.ink)
             }
         }
-        .onAppear { points = TiltRing.load(live) }
+        .onAppear {
+            let f = try? Package.get(path.appending(path: Package.fileScene), as: Package.SceneFile.self)
+            points = Int32(f?.tiltPoints ?? Int(TiltRing.defaultPoints))
+        }
     }
 }
