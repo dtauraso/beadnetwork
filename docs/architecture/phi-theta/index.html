@@ -65,9 +65,9 @@ diagram("d", {
   arrows: [
     { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
-    { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses {\nlinks.pulse(p)", anchor: "end", lx: -14, ly: 8 },
+    { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nlinks.pulse(p)", anchor: "end", lx: -14, ly: 8 },
     { p: [[260, 534], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
-    { p: [[520, 516], [980, 516], [980, 1386]], t: "changeSteps", ly: -10 },
+    { p: [[520, 516], [1003, 516], [1003, 1386]], t: "changeSteps", ly: -10 },
     { p: [[520, 794], [700, 794], [700, 1080]], t: "saver.send([url: file])\nsaver.send([url: pair.link.file])", at: 1, anchor: "start", lx: 14, ly: 20 },
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
     { p: [[700, 1188], [700, 1386]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },
@@ -77,7 +77,7 @@ diagram("d", {
   ],
 });
 legend("lg");
-codeLinks("main code, #d text", CODE);
+codeLinks("main code, #d text", { ...CODE, "for await p in pulses": CODE["for await p in pulses {"] });
 </script>
 </body>
 </html>
