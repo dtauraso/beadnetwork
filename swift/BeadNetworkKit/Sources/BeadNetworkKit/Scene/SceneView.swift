@@ -21,7 +21,7 @@ public struct SceneView: View {
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(scene.path), Scenes.scene(for: scene.path)))
         let links = Builder.Model(scene: scene)
-        links.reload = reload
+        links.steps.reload = reload
         _links = State(initialValue: links)
         _cards = State(initialValue: Builder.Cards(links))
         _player = State(initialValue: Builder.Player(links))

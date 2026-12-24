@@ -21,11 +21,11 @@ extension StepStore.Step {
     }
 }
 
-extension Builder.Model {
+extension Builder.Steps {
     func editHead(_ step: Int, _ change: (inout StepStore.Step) -> Void) {
         var st = headOf(step)
         change(&st)
-        changeSteps { $0.edit(full(steps.level + [step])) { st.put(&$0.file) } }
+        changeSteps { $0.edit(full(level + [step])) { st.put(&$0.file) } }
     }
 
     public func lockGlyph(_ step: Int, _ k: String) -> String {
@@ -49,20 +49,26 @@ extension Builder.Model {
         }
     }
 
-    public func pressAll(_ step: Int, _ k: String, _ sign: Int) {
-        if stepIsParent(step) {
-            refused = refuseStep(step)
+    func scaleBy(_ step: Int, _ sign: Int) {
+        editHead(step) { $0.scale = max(1, $0.playScale + sign) }
+    }
+}
+
+extension Builder.Model {
+    func pressAll(_ step: Int, _ k: String, _ sign: Int) {
+        if steps.stepIsParent(step) {
+            steps.refused = steps.refuseStep(step)
             return
         }
-        if headOf(step).isOn(k) {
-            editHead(step) { $0.lockAll[k] = sign }
+        if steps.headOf(step).isOn(k) {
+            steps.editHead(step) { $0.lockAll[k] = sign }
         }
         steps.shown = step
         steps.closed = false
         var set: [(StepStore.Edge, Builder.Amount)] = []
         var sends: [(String, Axis.Ints)] = []
         for l in pairsAt(step) {
-            guard var a = amountOf(step, l) else { continue }
+            guard var a = steps.amountOf(step, l) else { continue }
             a.step(k, sign)
             set.append((StepStore.Edge(from: l.from, to: l.to), a))
             let n = sign * a.inc[k]
@@ -72,13 +78,9 @@ extension Builder.Model {
                 sends.append((l.name, d))
             }
         }
-        setAmounts(stepPath(step), set)
+        steps.setAmounts(steps.stepPath(step), set)
         for (name, d) in sends {
             pairs[name]?.send(.amount(d))
         }
-    }
-
-    public func scaleBy(_ step: Int, _ sign: Int) {
-        editHead(step) { $0.scale = max(1, $0.playScale + sign) }
     }
 }

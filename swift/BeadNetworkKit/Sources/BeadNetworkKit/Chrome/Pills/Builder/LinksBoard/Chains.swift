@@ -12,7 +12,7 @@ extension Builder.Model {
     }
 
     public func chain(from l: Link.Link, _ at: Link.Angles, in step: [Int]) {
-        guard let reload, let node = scene.places[l.to] else {
+        guard let reload = steps.reload, let node = scene.places[l.to] else {
             return
         }
         let ref = Package.LinkRef(from: l.to, to: nextID)
@@ -20,7 +20,7 @@ extension Builder.Model {
             return
         }
         if refuses(ref, after: [l.ref], in: step) {
-            refused = "\(ref.name): \(pathLabel(step)) already has a link that ends at \(l.to), and two links in a row cannot share a step"
+            steps.refused = "\(ref.name): \(steps.pathLabel(step)) already has a link that ends at \(l.to), and two links in a row cannot share a step"
             return
         }
         Task {
@@ -74,7 +74,7 @@ struct ChainTail: View {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { cards.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.steps.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }

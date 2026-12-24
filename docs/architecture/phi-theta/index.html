@@ -20,7 +20,8 @@ the pulse. The view reads each node's polar and ref and draws the nodes, and eac
 <code>reload()</code> stops the scene's tasks, waits for them to finish saving, and loads it again.</li>
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>. What they are showing (the open tab, picks, open pairs, half-typed forms) is <code>Builder.Cards</code>,
-and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither.</li>
+and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither. The steps, their amounts and the step tree are <code>Builder.Steps</code>, which
+<code>Builder.Model</code> holds in <code>steps</code> and which knows none of the others.</li>
 <li><b>Network, as tasks.</b> There is one <code>Places.Runner</code> task per node and one <code>Pairs.Runner</code> task per
 pair. <code>Builder.Model</code> keeps one handle per task (<code>pairs</code>, <code>scene.places</code>) and calls its <code>send</code>
 with a card's edit: counts to a pair, a ref to a node. Only a handle's <code>send</code> puts a message in that task's inbox, and it
@@ -30,7 +31,7 @@ never waits. A press reads node a (<code>a.read()</code>) and writes node b (<co
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
 <code>SceneView</code> hands the nodes and the links' arrows to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
 <li><b>Saving</b> (the right column). Each node and pair has its own <code>Saver</code>, which writes that one file in the background.
-<code>Builder.Model</code> holds the steps and writes a step's files itself.</li>
+<code>Builder.Steps</code> holds the steps and writes a step's files itself.</li>
 </ol>
 <h2>What differs from the ring scene</h2>
 <table>
@@ -47,14 +48,14 @@ SwiftUI can make <code>SceneView</code>'s model more than once and keeps only th
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=4"></script>
+<script src="code.js?v=5"></script>
 <script>
 diagram("d", {
   boxes: {
     app: [0, 0, 520, 108, "ContentView", "TabView: ring · φ, θ", "view"],
     cc: [0, 248, 520, 108, "CornerCards", "toolbar · step tree · open step", "view"],
     src: [640, 248, 380, 108, "clock.Source", "CADisplayLink", "clock"],
-    bm: [0, 426, 520, 108, "Builder.Model", "with Builder.Cards and Builder.Player", "view"],
+    bm: [0, 426, 520, 140, "Builder.Model", "with Builder.Cards, Builder.Player\nand Builder.Steps", "view"],
     nodes: [0, 724, 520, 140, "Places × nodes, Pairs × pairs", "a node holds its polar, ref\na pair holds a→b", "task"],
     pairs: [0, 934, 520, 140, "AsyncStream × nodes", "each node's own stream\nof Places.Place", "state"],
     saver: [560, 1080, 300, 108, "Saver", "one per node or pair", "task"],
@@ -67,8 +68,8 @@ diagram("d", {
     { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
     { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nplayer.pulse(p)", anchor: "end", lx: -14, ly: 8 },
-    { p: [[260, 534], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
-    { p: [[520, 516], [1003, 516], [1003, 1386]], t: "changeSteps", ly: -10 },
+    { p: [[260, 566], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
+    { p: [[520, 530], [1003, 530], [1003, 1386]], t: "changeSteps", ly: -10 },
     { p: [[520, 794], [700, 794], [700, 1080]], t: "saver.send([url: file])\nsaver.send([url: pair.link.file])", at: 1, anchor: "start", lx: 14, ly: 20 },
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
     { p: [[700, 1188], [700, 1386]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },

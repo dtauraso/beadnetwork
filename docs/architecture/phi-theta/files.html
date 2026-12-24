@@ -13,7 +13,7 @@
 loads and hands each node, pair and step its own part. Nothing keeps the whole scene after that. A press goes to the thing it is
 for; that thing changes, and saves its own file. A top-level step is what runs: only its <code>nodes/</code> become tasks.</p>
 <p>Each node and pair task has its own <code>Saver</code>. It keeps only the newest send, so a fast run of presses can end in one
-write, and a task that is stopped finishes its last write before it ends. <code>Builder.Model</code> holds the steps and changes them
+write, and a task that is stopped finishes its last write before it ends. <code>Builder.Steps</code> holds the steps and changes them
 with <code>changeSteps</code>, which writes only the files that changed.</p>
 <p>Moving, adding or deleting a step renames the numbered step folders. When a link's file is in one of them,
 <code>reload()</code> stops the tasks, waits for their last writes, renames the folders, and loads again.</p>
@@ -48,7 +48,7 @@ open one, and the pairs the open step turns. The Network card's "move a link" dr
 <tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task, which also removes it when the pair is unlinked; ＋ from b writes a new one before the reload</td><td>the pair's <code>Saver</code></td></tr>
 <tr><td><code>step.json</code></td><td><code>turns</code></td><td>＋ from b and the link chips under a step's + in the Steps card (<code>Builder.Model</code>)</td><td><code>changeSteps</code></td></tr>
 <tr><td><code>node.json</code></td><td><code>at</code>, <code>ref</code></td><td>that node's task</td><td>the node's <code>Saver</code></td></tr>
-<tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Model</code>)</td><td><code>changeSteps</code></td></tr>
+<tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Steps</code>)</td><td><code>changeSteps</code></td></tr>
 <tr><td><code>scene.json</code></td><td><code>tickMs</code>, the frame</td><td>the Frame popover</td><td><code>Package.editScene</code></td></tr>
 <tr><td>steps and nodes added or removed</td><td></td><td>the step tree, the New tab, ＋ from under a step's + in the Steps card</td><td>the folders themselves, then <code>reload()</code> when a running node or pair is touched</td></tr>
 </table>
@@ -59,14 +59,14 @@ open one, and the pairs the open step turns. The Network card's "move a link" dr
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=2"></script>
+<script src="code.js?v=5"></script>
 <script>
 diagram("d", {
   boxes: {
     press: [0, 0, 1020, 108, "a press", "Builder.Model sends it to the thing it is for", "view"],
     pair: [0, 228, 300, 140, "pair a→b", "Pairs.Runner\nand its Saver", "task"],
     node: [360, 228, 300, 140, "node", "Places.Runner\nand its Saver", "task"],
-    step: [720, 228, 300, 140, "step", "Builder.Model\nchangeSteps", "view"],
+    step: [720, 228, 300, 140, "step", "Builder.Steps\nchangeSteps", "view"],
     fp: [0, 508, 300, 108, "in/<from>.json", "that pair", "file"],
     fn: [360, 508, 300, 108, "node.json", "that node", "file"],
     fs: [720, 508, 300, 140, "step.json", "that step\namounts/*.json", "file"],

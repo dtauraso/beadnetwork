@@ -1,6 +1,7 @@
 const CODE = (() => {
   const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/";
   const MODEL = K + "Chrome/Pills/Builder/Model.swift", PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift";
+  const STEPS = K + "Chrome/Pills/Builder/StepStore/Steps.swift";
   const RUN = K + "Node/Pairs/Run.swift", PAIR = K + "Node/Pairs/Pair.swift", PL = K + "Node/Places/Place.swift";
   const READ = K + "Scene/Package/PackageRead.swift", WRITE = K + "Scene/Package/PackageWrite.swift", SAVER = K + "Scene/Package/Saver.swift", LOAD = K + "Scene/Startup/Load.swift";
   const FROM = K + "Scene/Topology/FromDoc.swift", LIST = K + "Scene/SceneList/SceneList.swift";
@@ -18,7 +19,8 @@ const CODE = (() => {
     "links.drawn": at(PT, "var drawn: Pairs.Drawn"),
     "entities.drawn": at(K + "Scene/SceneView.swift", "entities.drawn = links.drawn"),
     "Package.open": at(READ, "static func open("),
-    "changeSteps": at(MODEL, "func changeSteps("),
+    "Builder.Steps": at(STEPS, "final class Steps"),
+    "changeSteps": at(STEPS, "func changeSteps("),
     "Package.save": at(WRITE, "static func save("),
     "Package.put": at(WRITE, "static func put("),
     "Package.editScene": at(WRITE, "static func editScene("),
@@ -76,7 +78,7 @@ const CODE = (() => {
     ...wrapped(PT, "let (h, t) = Pairs.start(Pairs.Pair(frame: scene.seed.frame, link: l, a: a, b: b), at: url, after: was)",
       ["let (h, t) = Pairs.start(", "Pairs.Pair(frame: scene.seed.frame,", "link: l, a: a, b: b),", "at: url, after: was)"]),
     ...line(K + "Scene/SceneView.swift", "let links = Builder.Model(scene: scene)", "links.listenToPairs()", "for await p in pulses {", "player.pulse(p)"),
-    ...line(PLAY, "let t = p.humanTick(model.tickMs)", "guard let f = folder else { return }", "if f.leaves != model.leaves {", "_ = nextFolderStep(now) || playTick(now)",
+    ...line(PLAY, "let t = p.humanTick(model.tickMs)", "guard let f = folder else { return }", "if f.leaves != model.steps.leaves {", "_ = nextFolderStep(now) || playTick(now)",
       "p.k += 1", "if p.k % max(1, p.scale) == 0 {", "model.sendPress(p.path, p.k / max(1, p.scale))", "startFolder(now)", "startRun(f.paths[f.i], now)"),
     ...line(K + "Chrome/Pills/Builder/StepList.swift", "player.folderPlay()"),
     "playTick": at(PLAY, "func playTick("),
@@ -85,9 +87,9 @@ const CODE = (() => {
     "sendAmount": at(PT, "func sendAmount("),
     "ContentView.open()": at(APP, "private func open()"),
     "reload()": at(APP, "private func reload("),
-    "Builder.Model.moveSteps": at(K + "Chrome/Pills/Builder/StepOps.swift", "func moveSteps("),
+    "Builder.Steps.moveSteps": at(K + "Chrome/Pills/Builder/StepOps.swift", "func moveSteps("),
     "SceneTabs.select": at(K + "Chrome/Tabs/SceneTabs.swift", "static func select("),
-    "Builder.Model.openTop": at(K + "Chrome/Pills/Builder/StepTree.swift", "func openTop("),
+    "Builder.Steps.openTop": at(K + "Chrome/Pills/Builder/StepTree.swift", "func openTop("),
     "Builder.Model.addNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "func addNode("),
     "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
     "Startup.Scene.stop": at(LOAD, "public func stop()"),

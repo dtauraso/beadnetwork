@@ -1,7 +1,7 @@
 import SwiftUI
 
-extension Builder.Model {
-    public func stepLabel(_ p: [Int]) -> String {
+extension Builder.Steps {
+    func stepLabel(_ p: [Int]) -> String {
         guard let k = p.last else {
             return "the scene"
         }
@@ -9,14 +9,14 @@ extension Builder.Model {
         return name.isEmpty ? "step \(k)" : "step \(k) · \(name)"
     }
 
-    public func pathLabel(_ p: [Int]) -> String {
+    func pathLabel(_ p: [Int]) -> String {
         p.isEmpty ? "the scene" : "step " + p.map(String.init).joined(separator: "/")
     }
 
     func topOf(_ p: [Int]) -> Int { scene.top == 0 || p.isEmpty ? 0 : p[0] }
 
-    public func cannotMove(_ l: Link.Link, to p: [Int]) -> String? {
-        if p == (holders[l.name] ?? steps.base) {
+    func cannotMove(_ l: Link.Link, to p: [Int]) -> String? {
+        if p == (holders[l.name] ?? base) {
             return "it is here"
         }
         if topOf(p) == scene.top {
@@ -31,28 +31,30 @@ extension Builder.Model {
         }
         return nil
     }
+}
 
+extension Builder.Model {
     func hold(_ name: String, _ p: [Int]) {
         guard let l = all[name] else {
             return
         }
-        holders[name] = p
+        steps.holders[name] = p
         pairs[name]?.send(.hold(Package.linkFile(Package.dir(scene.path, p), l.from, l.to)))
     }
 
     public func moveLink(_ l: Link.Link, to p: [Int]) {
-        if let why = cannotMove(l, to: p) {
-            refused = "\(l.name) stays: \(why)"
+        if let why = steps.cannotMove(l, to: p) {
+            steps.refused = "\(l.name) stays: \(why)"
             return
         }
-        let leaves = topOf(p) != scene.top, was = leaves ? stepsTurning(l.ref) : []
+        let leaves = steps.topOf(p) != scene.top, was = leaves ? steps.stepsTurning(l.ref) : []
         hold(l.name, p)
         if leaves {
             detach(l.ref)
             forget(l.name)
-            dropEmpty(was)
+            steps.dropEmpty(was)
         }
-        rereadSteps()
+        steps.rereadSteps()
     }
 }
 
@@ -63,12 +65,12 @@ struct MoveRow: View {
     var body: some View {
         HStack {
             Text(link.name).font(.system(size: 16, weight: .semibold))
-            Text("in " + model.pathLabel(model.holders[link.name] ?? model.steps.base))
+            Text("in " + model.steps.pathLabel(model.steps.holders[link.name] ?? model.steps.base))
                 .font(.system(size: 14)).foregroundStyle(Card.label2)
             Spacer()
             Menu {
                 if model.scene.top == 0 {
-                    MoveTarget(model: model, link: link, to: [], label: model.stepLabel([]))
+                    MoveTarget(model: model, link: link, to: [], label: model.steps.stepLabel([]))
                 }
                 StepTargets(model: model, link: link, under: [])
             } label: {
@@ -86,7 +88,7 @@ struct MoveTarget: View {
     let label: String
 
     var body: some View {
-        let why = model.cannotMove(link, to: to)
+        let why = model.steps.cannotMove(link, to: to)
         Button(why.map { label + " — " + $0 } ?? label) {
             model.moveLink(link, to: to)
         }
@@ -100,13 +102,14 @@ struct StepTargets: View {
     let under: [Int]
 
     var body: some View {
-        ForEach(model.doc.numbers(under), id: \.self) { k in
+        let steps = model.steps
+        ForEach(steps.doc.numbers(under), id: \.self) { k in
             let p = under + [k]
-            if model.doc.numbers(p).isEmpty {
-                MoveTarget(model: model, link: link, to: p, label: model.stepLabel(p))
+            if steps.doc.numbers(p).isEmpty {
+                MoveTarget(model: model, link: link, to: p, label: steps.stepLabel(p))
             } else {
-                Menu(model.stepLabel(p)) {
-                    MoveTarget(model: model, link: link, to: p, label: "this step · " + model.pathLabel(p))
+                Menu(steps.stepLabel(p)) {
+                    MoveTarget(model: model, link: link, to: p, label: "this step · " + steps.pathLabel(p))
                     StepTargets(model: model, link: link, under: p)
                 }
             }

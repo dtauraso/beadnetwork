@@ -23,7 +23,7 @@ grid point. Node 2 writes that point back as (φ, θ, r) with <code>frame.gridNe
 or over the pole with θ half a turn on) the one whose θ is nearer its θ before, so it does not jump to the other spelling; on the pole,
 where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
 and one that also ends at 2 writes it in its turn.</li>
-<li><b>The step's amount</b> (how far this step moves the pair): the step's files, written by the card through <code>changeSteps</code>.
+<li><b>The step's amount</b> (how far this step moves the pair): <code>Builder.Steps</code>, which writes the step's files with <code>changeSteps</code>.
 Play replays it (see Play and time).</li>
 <li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
 of each of the step's pairs in one <code>changeSteps</code>, then send each pair its own <code>.amount</code>. Each pair applies its
@@ -39,7 +39,7 @@ link's arrow as its own vector from its a, turned by a's reference: it ends at b
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=3"></script>
+<script src="code.js?v=5"></script>
 <script>
 diagram("d", {
   boxes: {

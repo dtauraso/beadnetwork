@@ -15,7 +15,7 @@ extension Builder.Model {
         var v = tickMs + sign
         if let typed {
             if !Builder.whole(typed) || typed < 1 {
-                refused = "Δt \(Scenes.goV(typed)): not a whole number of milliseconds of at least 1, so it stays at \(tickMs)"
+                steps.refused = "Δt \(Scenes.goV(typed)): not a whole number of milliseconds of at least 1, so it stays at \(tickMs)"
                 return
             }
             v = Int(typed)
@@ -24,12 +24,12 @@ extension Builder.Model {
             return
         }
         tickMs = v
-        write { try Package.editScene(scene.path) { $0.tickMs = v } }
+        steps.write { try Package.editScene(scene.path) { $0.tickMs = v } }
     }
 
     public func setSceneS(_ v: Double) {
         if !Builder.whole(v) || v < 1 {
-            refused = "s \(Scenes.goV(v)): not a whole number of at least 1, so it stays at \(s)"
+            steps.refused = "s \(Scenes.goV(v)): not a whole number of at least 1, so it stays at \(s)"
             return
         }
         s = Int(v)
@@ -60,14 +60,14 @@ extension Builder.Model {
                 break
             }
             if !ok {
-                refused = "\(k) \(Scenes.goV(v)): must be above 0 (and whole and even for T_φ and T_θ, since a half turn is half of them), so the frame stays as it is"
+                steps.refused = "\(k)\(Scenes.goV(v)): must be above 0 (and whole and even for T_φ and T_θ, since a half turn is half of them), so the frame stays as it is"
                 return
             }
         }
-        guard let reload else {
+        guard let reload = steps.reload else {
             return
         }
-        write {
+        steps.write {
             try Package.editScene(scene.path) { s in
                 s.maxIndexPhi = f.tphi
                 s.maxIndexTheta = f.ttheta
@@ -82,7 +82,7 @@ extension Builder.Model {
     func saveS() {
         guard scene.top > 0 else { return }
         let s = s
-        changeSteps { $0.edit([scene.top]) { $0.file.s = s } }
+        steps.changeSteps { $0.edit([scene.top]) { $0.file.s = s } }
     }
 }
 

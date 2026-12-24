@@ -6,8 +6,8 @@ extension Builder {
     }
 }
 
-extension Builder.Model {
-    public func readTree() {
+extension Builder.Steps {
+    func readTree() {
         let here = openPath
         if treeFind.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             tree = StepStore.tree(doc, ViewState.flags(scene.path, Builder.keyTreeOpen), here: here)
@@ -16,25 +16,25 @@ extension Builder.Model {
         }
     }
 
-    public func pathName(_ p: [Int]) -> String { doc.step(p)?.file.name ?? "" }
+    func pathName(_ p: [Int]) -> String { doc.step(p)?.file.name ?? "" }
 
-    public func namePath(_ p: [Int], _ name: String) {
+    func namePath(_ p: [Int], _ name: String) {
         guard let last = p.last else { return }
         let name = Self.cleanName(name, last)
         changeSteps { $0.edit(p) { $0.file.name = name } }
         readTree()
     }
 
-    public func toggleTreeFold(_ p: [Int]) {
+    func toggleTreeFold(_ p: [Int]) {
         if let r = tree.first(where: { $0.path == p }) {
             ViewState.setFlag(scene.path, Builder.keyTreeOpen, StepStore.pathKey(p), !r.open)
         }
         readTree()
     }
 
-    func crosses(_ p: [Int]) -> Bool { steps.openTop > 0 && (p.isEmpty || p[0] != steps.openTop) }
+    func crosses(_ p: [Int]) -> Bool { openTop > 0 && (p.isEmpty || p[0] != openTop) }
 
-    public func treeOpen(_ p: [Int]) {
+    func treeOpen(_ p: [Int]) {
         if p == openPath {
             showStep(stepShown)
             return
@@ -48,16 +48,16 @@ extension Builder.Model {
     }
 
     func treeGo(_ p: [Int]) {
-        var inner = steps.openTop > 0 ? Array(p.dropFirst()) : p
+        var inner = openTop > 0 ? Array(p.dropFirst()) : p
         if inner.isEmpty {
-            inner = Scenes.openStepPath(scene.path, top: steps.openTop)
+            inner = Scenes.openStepPath(scene.path, top: openTop)
         }
         if inner.isEmpty || doc.step(full(inner)) == nil {
             inner = [1]
         }
-        steps.level = Array(inner.dropLast())
-        steps.shown = inner[inner.count - 1]
-        steps.closed = false
+        level = Array(inner.dropLast())
+        shown = inner[inner.count - 1]
+        closed = false
         rereadSteps()
     }
 
@@ -96,25 +96,24 @@ extension Builder.Model {
         return p + [n]
     }
 
+    func onlyInner(_ p: [Int]) -> [Int]? {
+        let up = Array(p.dropLast()), ns = doc.numbers(up)
+        return p.count < base.count + 2 || crosses(p) || ns.count != 1 ? nil : up + ns
+    }
+
     func dropLevel(_ p: [Int]) -> Bool {
-        let inner = steps.openTop > 0 && !p.isEmpty ? Array(p.dropFirst()) : p
-        let up = Array(p.dropLast())
-        if inner.count < 2 || doc.numbers(up).count != 1 {
+        guard let only = onlyInner(p) else {
             return false
         }
-        let only = doc.numbers(up)[0]
-        for (name, at) in holders where at.starts(with: up + [only]) {
-            hold(name, up)
-        }
+        let up = Array(only.dropLast()), n = only[only.count - 1]
         changeSteps { d in
             d.edit(up) { s in
-                s.amounts = s.steps[only]?.amounts ?? [:]
-                s.file.turns = s.steps[only]?.file.turns ?? []
+                s.amounts = s.steps[n]?.amounts ?? [:]
+                s.file.turns = s.steps[n]?.file.turns ?? []
                 s.steps = [:]
             }
         }
         treeGo(up)
-        rereadSteps()
         return true
     }
 }

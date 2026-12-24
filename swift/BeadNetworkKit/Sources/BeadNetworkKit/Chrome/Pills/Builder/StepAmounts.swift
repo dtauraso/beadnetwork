@@ -1,11 +1,10 @@
 import Foundation
 
-extension Builder.Model {
-    func stepPath(_ step: Int) -> [Int] { steps.level + [step] }
+extension Builder.Steps {
+    func stepPath(_ step: Int) -> [Int] { level + [step] }
 
-    public func readAmounts() {
+    func readAmounts() {
         amts = [:]
-        let base = steps.base
         leaves = StepStore.leaves(doc, base).map { Array($0.dropFirst(base.count)) }
         for p in leaves {
             amts[StepStore.pathKey(p)] = StepStore.amounts(doc.step(full(p)))

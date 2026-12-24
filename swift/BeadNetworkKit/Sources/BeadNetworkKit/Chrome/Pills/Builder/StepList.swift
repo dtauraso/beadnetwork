@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct StepList: View {
-    @Bindable var model: Builder.Model
+    let model: Builder.Model
     @Environment(Builder.Player.self) var player
     @State var renaming: [Int]?
     @State var draft = ""
     @State var wide: CGFloat = 300
 
     var body: some View {
+        @Bindable var steps = model.steps
         VStack(alignment: .leading, spacing: 10) {
             Text("Steps").font(.system(size: Card.title, weight: .bold))
             let paint = NetGraph.shows(model) ? model.stepPaint() : [:]
@@ -20,17 +21,17 @@ struct StepList: View {
             }
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Card.label2)
-                TextField("find a step…", text: $model.treeFind)
+                TextField("find a step…", text: $steps.treeFind)
                     .textFieldStyle(.plain)
                     .autocorrectionDisabled()
-                    .onChange(of: model.treeFind) { model.readTree() }
+                    .onChange(of: steps.treeFind) { steps.readTree() }
             }
             .font(.system(size: 17))
             .padding(.horizontal, 10)
             .frame(height: 36)
             .background(Card.fill, in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 8) {
-                Text("showing " + model.crumbs)
+                Text("showing " + steps.crumbs)
                     .font(.system(size: 12))
                     .foregroundStyle(Card.label2)
                     .lineLimit(1)
@@ -39,18 +40,18 @@ struct StepList: View {
                 Button(player.folderLabel) { player.folderPlay() }
                     .buttonStyle(CardPill(lit: player.folder != nil))
             }
-            if model.tree.isEmpty && model.treeFind.isEmpty {
+            if steps.tree.isEmpty && steps.treeFind.isEmpty {
                 HStack(spacing: 4) {
                     Text("one step — its links are in the open step").font(.system(size: 14)).foregroundStyle(Card.label2)
                     Spacer(minLength: 0)
                     StepPlus(model: model, path: [1])
                 }
-            } else if model.tree.isEmpty {
-                Text("no step name contains \"\(model.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
+            } else if steps.tree.isEmpty {
+                Text("no step name contains \"\(steps.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
             }
-            if !model.tree.isEmpty {
+            if !steps.tree.isEmpty {
                 CardGroup {
-                    ForEach(model.tree, id: \.self) { r in
+                    ForEach(steps.tree, id: \.self) { r in
                         row(r)
                     }
                 }
@@ -60,7 +61,7 @@ struct StepList: View {
             TextField("a step name", text: $draft)
             Button("Rename") {
                 if let p = renaming {
-                    model.namePath(p, draft)
+                    steps.namePath(p, draft)
                 }
                 renaming = nil
             }
@@ -70,7 +71,7 @@ struct StepList: View {
 
     func open(_ p: [Int]) {
         player.stop()
-        model.treeOpen(p)
+        model.steps.treeOpen(p)
     }
 
     func op(_ op: Builder.TreeOp, _ p: [Int]) {
@@ -82,7 +83,7 @@ struct StepList: View {
         HStack(spacing: 4) {
             Button {
                 player.stop()
-                model.toggleTreeFold(r.path)
+                model.steps.toggleTreeFold(r.path)
             } label: {
                 Image(systemName: r.open ? "chevron.down" : "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
@@ -142,7 +143,7 @@ struct StepList: View {
         Menu {
             Button("Open") { open(r.path) }
             Button("Rename") {
-                draft = model.pathName(r.path)
+                draft = model.steps.pathName(r.path)
                 renaming = r.path
             }
             Button("Add step after") { op(.add, r.path) }

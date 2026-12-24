@@ -9,7 +9,7 @@ extension Builder.Model {
                     all[c.name]?.delta = c.delta
                 }
                 if !c.refused.isEmpty {
-                    refused = c.refused
+                    steps.refused = c.refused
                 }
             }
         }
@@ -27,7 +27,7 @@ extension Builder.Model {
         guard let a = scene.places[l.from], let b = scene.places[l.to] else {
             return
         }
-        let url = Package.linkFile(Package.dir(scene.path, holders[l.name] ?? steps.base), l.from, l.to)
+        let url = Package.linkFile(Package.dir(scene.path, steps.holders[l.name] ?? steps.base), l.from, l.to)
         let was = scene.running.pairs.last { $0.0.name == l.name }?.1
         let (h, t) = Pairs.start(Pairs.Pair(frame: scene.seed.frame, link: l, a: a, b: b), at: url, after: was)
         scene.running.pairs.append((h, t))

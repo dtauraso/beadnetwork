@@ -9,7 +9,7 @@ extension Builder.Model {
             let n = typed * Double(ref.per)
             if !Builder.whole(n) {
                 let shown = Builder.num(Double(now) / Double(ref.per))
-                refused = "ref \(id) \(Scenes.goV(typed)): not a whole number of 1/\(ref.per) ticks, so it stays at \(shown)"
+                steps.refused = "ref \(id) \(Scenes.goV(typed)): not a whole number of 1/\(ref.per) ticks, so it stays at \(shown)"
                 return
             }
             v = Int(n)

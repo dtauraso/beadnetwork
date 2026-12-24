@@ -25,13 +25,9 @@ extension Builder.Amount {
     }
 }
 
-extension Builder.Model {
+extension Builder.Steps {
     func leavesUnder(_ p: [Int]) -> [[Int]] {
         leaves.filter { $0.count > p.count && Array($0.prefix(p.count)) == p }
-    }
-
-    func presses(_ p: [Int]) -> Int {
-        pairsAt(p.last ?? 0, Array(p.dropLast())).map { amountAt(p, StepStore.Edge(from: $0.from, to: $0.to)).presses }.max() ?? 0
     }
 
     func scaleAt(_ p: [Int]) -> Int {
@@ -39,17 +35,22 @@ extension Builder.Model {
     }
 
     func showPlayed(_ p: [Int]) {
-        if Array(p.dropLast()) == steps.level, let last = p.last {
-            steps.shown = last
-            steps.closed = false
+        if Array(p.dropLast()) == level, let last = p.last {
+            shown = last
+            closed = false
             readTree()
-            showLinks()
         }
+    }
+}
+
+extension Builder.Model {
+    func presses(_ p: [Int]) -> Int {
+        pairsAt(p.last ?? 0, Array(p.dropLast())).map { steps.amountAt(p, StepStore.Edge(from: $0.from, to: $0.to)).presses }.max() ?? 0
     }
 
     func sendPress(_ p: [Int], _ j: Int) {
         for l in pairsAt(p.last ?? 0, Array(p.dropLast())) {
-            let a = amountAt(p, StepStore.Edge(from: l.from, to: l.to))
+            let a = steps.amountAt(p, StepStore.Edge(from: l.from, to: l.to))
             var d = Axis.Ints()
             var any = false
             for ax in Builder.axes {
@@ -85,15 +86,15 @@ extension Builder {
         }
 
         func startRun(_ p: [Int], _ now: Int64) {
-            model.showPlayed(p)
-            let scale = model.scaleAt(p)
+            model.steps.showPlayed(p)
+            let scale = model.steps.scaleAt(p)
             play = Play(path: p, n: max(1, model.presses(p) * scale), scale: scale, at: now + 2)
         }
 
         func startFolder(_ now: Int64) {
-            let paths = model.leavesUnder(model.steps.level)
+            let paths = model.steps.leavesUnder(model.steps.level)
             guard let first = paths.first else { return }
-            folder = FolderRun(paths: paths, leaves: model.leaves)
+            folder = FolderRun(paths: paths, leaves: model.steps.leaves)
             startRun(first, now)
         }
 
@@ -134,7 +135,7 @@ extension Builder {
                 now = t
             }
             guard let f = folder else { return }
-            if f.leaves != model.leaves {
+            if f.leaves != model.steps.leaves {
                 stop()
                 return
             }

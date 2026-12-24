@@ -46,7 +46,7 @@ struct LinksPanel: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if !model.refused.isEmpty {
+            if !model.steps.refused.isEmpty {
                 toast
             }
         }
@@ -68,9 +68,9 @@ struct LinksPanel: View {
 
     var toast: some View {
         HStack(alignment: .top) {
-            Text(model.refused).font(.system(size: 14)).foregroundStyle(Board.warn)
+            Text(model.steps.refused).font(.system(size: 14)).foregroundStyle(Board.warn)
             Spacer()
-            Button("✕") { model.refused = "" }.foregroundStyle(Board.warn)
+            Button("✕") { model.steps.refused = "" }.foregroundStyle(Board.warn)
         }
         .padding(10)
         .background(Board.warnFill, in: RoundedRectangle(cornerRadius: Board.radius))

@@ -10,7 +10,7 @@
 <main>
 <h1>Screen</h1>
 <p class="lead">This is the SwiftUI view tree of the φ, θ tab, from the app down to each card, and what each piece reads and writes. Every
-card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step with <code>changeSteps</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
+card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step in <code>Builder.Steps</code>, which saves it with <code>changeSteps</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
 state or computes a polar.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -36,7 +36,7 @@ which is not saved). No gesture in this scene sends a node a drag.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=4"></script>
+<script src="code.js?v=5"></script>
 <script>
 const rows = [
   [0, "ContentView", "TabView(selection: $tab) {\nTab(value: i) {\nNavigationStack {", "view"],

@@ -43,8 +43,8 @@ extension Builder {
     }
 }
 
-extension Builder.Model {
-    public func amount(_ l: Link.Link) -> Builder.Amount { amountOf(stepShown, l) ?? Builder.Amount() }
+extension Builder.Steps {
+    func amount(_ l: Link.Link) -> Builder.Amount { amountOf(stepShown, l) ?? Builder.Amount() }
 
     func edit(_ l: Link.Link, _ change: (inout Builder.Amount, String) -> String) -> Builder.Amount? {
         let step = stepShown
@@ -57,13 +57,19 @@ extension Builder.Model {
             refused = r
             return nil
         }
-        steps.closed = false
+        closed = false
         setAmount(stepPath(step), StepStore.Edge(from: l.from, to: l.to), a)
         return a
     }
 
-    public func press(_ l: Link.Link, _ k: String, _ sign: Int) {
-        guard let a = edit(l, { a, _ in
+    func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
+        _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
+    }
+}
+
+extension Builder.Model {
+    func press(_ l: Link.Link, _ k: String, _ sign: Int) {
+        guard let a = steps.edit(l, { a, _ in
             a.step(k, sign)
             return ""
         }) else { return }
@@ -74,9 +80,5 @@ extension Builder.Model {
         var d = Axis.Ints()
         d[k] = n
         sendAmount(l, d)
-    }
-
-    public func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
-        _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
     }
 }

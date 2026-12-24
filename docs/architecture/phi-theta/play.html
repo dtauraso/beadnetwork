@@ -27,21 +27,21 @@ many human ticks.</li>
 current one has no presses left.</li>
 <li><b>What stops it.</b> The play button, or a tap that opens, folds or changes a step or sets an amount. A run also remembers the steps it
 started with, and stops itself if they are no longer the scene's steps, such as when unlinking empties one.</li>
-<li><b><code>Builder.Player</code> is its own object.</b> It holds the run and the tick, and calls <code>Builder.Model</code>.
-<code>Builder.Model</code> does not know about play.</li>
+<li><b><code>Builder.Player</code> is its own object.</b> It holds the run and the tick, and calls <code>Builder.Model</code> and its
+<code>Builder.Steps</code>. Neither knows about play.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=4"></script>
+<script src="code.js?v=5"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
   ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
   ["clock.Pulse", "frame · ms · scaledMs · speed", "state"],
   ["SceneView .task", "for await p in pulses {\nplayer.pulse(p)", "view"],
   ["Builder.Player.pulse", "let t = p.humanTick(model.tickMs)\nthe human tick: ms ÷ tickMs", "view"],
-  ["a run going?", "guard let f = folder else { return }\nif f.leaves != model.leaves {\nno, or its steps changed → stops", "plain"],
+  ["a run going?", "guard let f = folder else { return }\nif f.leaves != model.steps.leaves {\nno, or its steps changed → stops", "plain"],
   ["playTick", "_ = nextFolderStep(now) || playTick(now)\nonce per human tick:\np.k += 1", "view"],
   ["sendPress", "if p.k % max(1, p.scale) == 0 {\nmodel.sendPress(p.path, p.k / max(1, p.scale))", "view"],
   ["sendAmount, for each pair", "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))\nto each pair's task", "task"],

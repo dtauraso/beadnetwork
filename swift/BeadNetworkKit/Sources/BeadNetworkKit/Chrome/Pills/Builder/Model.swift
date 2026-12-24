@@ -17,32 +17,22 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         public private(set) var nodes: [String]
-        var shown: [String] = []
         public var frame: Link.Frame
         public var s: Int
         public var tickMs: Int
-        public var refused = ""
-        public var amts: [String: [StepStore.Edge: Builder.Amount]] = [:]
-        public var leaves: [[Int]] = []
-        public var tree: [StepStore.StepRow] = []
-        public var treeFind = ""
-        public var steps: Builder.Steps
-        public var reload: Startup.Reload?
-        var doc: Package.Doc
+        let steps: Builder.Steps
         var all: [String: Link.Link] = [:]
         public internal(set) var pairs: [String: Pairs.Handle] = [:]
         public internal(set) var places: [String: Places.Place] = [:]
         var listening = false
-        var holders: [String: [Int]] = [:]
 
         public init(scene: Startup.Scene) {
             self.scene = scene
-            doc = scene.steps
             nodes = scene.ids
             frame = scene.seed.frame
             s = scene.seed.s
             tickMs = scene.seed.tickMs
-            steps = Self.loadSteps(scene)
+            steps = Builder.Steps(scene)
             for id in scene.ids {
                 var r = scene.seed.refs[id] ?? Links.Ref()
                 r.rescale(Link.shownS(scene.seed.s))
@@ -50,14 +40,12 @@ public enum Builder {
             }
             for h in scene.links {
                 all[h.link.name] = h.link
-                holders[h.link.name] = h.at
             }
             for l in all.values {
                 for f in l.followers {
                     all[f.name]?.before = l.ref
                 }
             }
-            rereadSteps()
         }
 
         public func listenToPairs() {
@@ -73,21 +61,6 @@ public enum Builder {
             }
         }
 
-        func write(_ change: () throws -> Void) {
-            do {
-                try change()
-            } catch {
-                Package.log.fault("\(self.scene.path.path, privacy: .public): \(String(describing: error), privacy: .public)")
-                refused = "not saved: \(error)"
-            }
-        }
-
-        func changeSteps(_ change: (inout Package.Doc) -> Void) {
-            let was = doc
-            change(&doc)
-            write { try Package.save(scene.path, was.root, doc.root) }
-        }
-
         public var on: Bool { !nodes.isEmpty }
 
         public var sceneS: Int { max(1, s) }
@@ -95,8 +68,6 @@ public enum Builder {
         public func ref(_ id: String) -> Links.Ref { places[id]?.ref ?? Links.Ref() }
 
         public func polar(_ id: String) -> Links.PolarCounts { places[id]?.polar ?? Links.PolarCounts() }
-
-        public var links: [Link.Link] { shown.compactMap { all[$0] } }
 
         public func link(_ from: String, _ to: String) -> Link.Link? {
             links.first { $0.from == from && $0.to == to }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension Builder.Model {
+extension Builder.Steps {
     var crumbs: String {
         let p = openPath
         return p.indices.map { i in
@@ -28,36 +28,36 @@ struct OpenStep: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Card.label2)
             } else {
-                presses(model.stepShown)
+                presses(model.steps.stepShown)
             }
         }
     }
 
     func presses(_ step: Int) -> some View {
-        let st = model.headOf(step)
+        let steps = model.steps, st = steps.headOf(step)
         return CardGroup {
             HStack(spacing: 10) {
-                Text(model.crumbs.isEmpty ? "step" : model.crumbs)
+                Text(steps.crumbs.isEmpty ? "step" : steps.crumbs)
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
-                Text(model.stepHead(step))
+                Text(steps.stepHead(step))
                     .font(.system(size: 14))
                     .foregroundStyle(Card.label2)
                     .fixedSize()
             }
             .cardCell()
-            if !model.stepIsParent(step) && model.pairCount(step) > 0 {
-                PairTable.allHead(model, step)
+            if !steps.stepIsParent(step) && steps.pairCount(step) > 0 {
+                PairTable.allHead(steps, step)
             }
             ForEach(Builder.axes, id: \.k) { a in
                 HStack {
                     Text(a.label).font(.system(size: 16))
                     Spacer()
-                    CardStepper(value: a.label + model.lockGlyph(step, a.k), lit: st.isOn(a.k), tap: {
+                    CardStepper(value: a.label + steps.lockGlyph(step, a.k), lit: st.isOn(a.k), tap: {
                         player.stop()
-                        model.cycleLock(step, a.k)
+                        steps.cycleLock(step, a.k)
                     }) {
                         player.stop()
                         model.pressAll(step, a.k, $0)
@@ -68,10 +68,10 @@ struct OpenStep: View {
             HStack {
                 Text("Repeat").font(.system(size: 16))
                 Spacer()
-                CardStepper(value: "×\(st.playScale)") { model.scaleBy(step, $0) }
+                CardStepper(value: "×\(st.playScale)") { steps.scaleBy(step, $0) }
             }
             .cardCell()
-            if !model.stepIsParent(step) && model.pairCount(step) > 0 {
+            if !steps.stepIsParent(step) && steps.pairCount(step) > 0 {
                 PairTable(model: model, step: step)
             }
         }

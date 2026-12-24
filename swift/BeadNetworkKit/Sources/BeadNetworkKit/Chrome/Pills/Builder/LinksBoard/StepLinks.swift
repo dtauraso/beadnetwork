@@ -7,14 +7,14 @@ extension Builder.Model {
         if overCap(l.ref, in: step) {
             return
         }
-        let was = stepsTurning(l.ref)
+        let was = steps.stepsTurning(l.ref)
         link(l, after: up, in: step)
-        dropEmpty(was)
-        rereadSteps()
+        steps.dropEmpty(was)
+        steps.rereadSteps()
     }
 
     func unlink(_ refs: [Package.LinkRef]) {
-        let was = Set(refs.flatMap(stepsTurning))
+        let was = Set(refs.flatMap(steps.stepsTurning))
         for ref in refs {
             pairs[ref.name]?.send(.remove)
             pairs[ref.name]?.stop()
@@ -22,17 +22,17 @@ extension Builder.Model {
             detach(ref)
             forget(ref.name)
         }
-        dropEmpty(Array(was))
-        rereadSteps()
+        steps.dropEmpty(Array(was))
+        steps.rereadSteps()
     }
 
     func linksIn(_ step: [Int]) -> [Link.Link] {
-        doc.turns(step).compactMap { all[$0.name] ?? (crosses(step) ? Link.Link(from: $0.from, to: $0.to) : nil) }
+        steps.doc.turns(step).compactMap { all[$0.name] ?? (steps.crosses(step) ? Link.Link(from: $0.from, to: $0.to) : nil) }
     }
 
     func chips(_ a: String, after l: Link.Link? = nil, in step: [Int]) -> [Chip] {
         let up = l?.ref
-        let on = up.map(followers) ?? doc.turns(step)
+        let on = up.map(followers) ?? steps.doc.turns(step)
         return nodes.filter { $0 != a }.compactMap { b in
             let ref = Package.LinkRef(from: a, to: b)
             if on.contains(ref) {

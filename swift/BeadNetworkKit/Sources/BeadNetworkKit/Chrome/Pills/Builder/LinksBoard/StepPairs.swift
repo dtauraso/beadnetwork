@@ -1,18 +1,21 @@
 import Foundation
 
-extension Builder.Model {
+extension Builder.Steps {
     var linkHolders: [[Int]] {
         let p = openPath
-        let b = steps.base.count
-        return [steps.base] + (b < p.count ? (b + 1...p.count).map { Array(p.prefix($0)) } : [])
+        let b = base.count
+        return [base] + (b < p.count ? (b + 1...p.count).map { Array(p.prefix($0)) } : [])
     }
 
-    func showLinks() {
-        let on = linkHolders, turned = doc.turns(openPath)
-        let names = Pairs.sortLinks(all.values.filter { on.contains(holders[$0.name] ?? steps.base) || turned.contains($0.ref) }).map(\.name)
-        if shown != names {
-            shown = names
-        }
+    func stepsTurning(_ ref: Package.LinkRef) -> [[Int]] {
+        doc.world(base).filter { doc.turns($0).contains(ref) }
+    }
+}
+
+extension Builder.Model {
+    var links: [Link.Link] {
+        let on = steps.linkHolders, turned = steps.doc.turns(steps.openPath)
+        return Pairs.sortLinks(all.values.filter { on.contains(steps.holders[$0.name] ?? steps.base) || turned.contains($0.ref) })
     }
 
     func followers(_ ref: Package.LinkRef) -> [Package.LinkRef] { all[ref.name]?.followers ?? [] }
@@ -47,23 +50,19 @@ extension Builder.Model {
         }
     }
 
-    func stepsTurning(_ ref: Package.LinkRef) -> [[Int]] {
-        doc.world(steps.base).filter { doc.turns($0).contains(ref) }
-    }
-
     static let nodeCap = 10
 
     func overCap(_ ref: Package.LinkRef, in step: [Int]) -> Bool {
-        let count = Set((doc.turns(step) + [ref]).flatMap { [$0.from, $0.to] }).count
+        let count = Set((steps.doc.turns(step) + [ref]).flatMap { [$0.from, $0.to] }).count
         if count > Self.nodeCap {
-            refused = "\(ref.name): \(pathLabel(step)) would have \(count) nodes, and a step holds at most \(Self.nodeCap)"
+            steps.refused = "\(ref.name): \(steps.pathLabel(step)) would have \(count) nodes, and a step holds at most \(Self.nodeCap)"
             return true
         }
         return false
     }
 
     func refuses(_ ref: Package.LinkRef, after ups: [Package.LinkRef], in step: [Int]) -> Bool {
-        if doc.turns(step).contains(where: { $0.to == ref.from || $0.from == ref.to }) {
+        if steps.doc.turns(step).contains(where: { $0.to == ref.from || $0.from == ref.to }) {
             return true
         }
         let reverse = Package.LinkRef(from: ref.to, to: ref.from)
@@ -81,23 +80,23 @@ extension Builder.Model {
 
     func addLink(_ l: Link.Link) {
         all[l.name] = l
-        holders[l.name] = steps.base
+        steps.holders[l.name] = steps.base
         startPair(l)
         if let p = pairs[l.name] {
             p.send(.followers(l.followers))
         } else {
-            write { try Package.put(Package.linkFile(Package.dir(scene.path, steps.base), l.from, l.to), l.file) }
+            steps.write { try Package.put(Package.linkFile(Package.dir(scene.path, steps.base), l.from, l.to), l.file) }
         }
     }
 
     func link(_ l: Link.Link, after up: Package.LinkRef?, in step: [Int]) {
-        let ref = l.ref, level = Array(step.dropLast())
+        let ref = l.ref, level = Array(step.dropLast()), doc = steps.doc
         if all[l.name] == nil {
             addLink(l)
         }
         if !doc.turns(step).contains(ref) {
             let at = doc.numbers(level).map { level + [$0] }.first { doc.turns($0).contains(ref) }
-            changeSteps { d in
+            steps.changeSteps { d in
                 if let at {
                     d.move(ref, from: at, to: step)
                 } else {
@@ -109,28 +108,28 @@ extension Builder.Model {
         if let up {
             setFollowers(up, followers(up) + [ref])
         }
-        let next = doc.turns(doc.step(step, by: 1)).filter {
+        let next = steps.doc.turns(steps.doc.step(step, by: 1)).filter {
             $0.from == ref.to && $0.to != ref.from && all[$0.name] != nil && all[$0.name]?.before == nil
         }
         setFollowers(ref, followers(ref) + next)
     }
 
     func detach(_ ref: Package.LinkRef) {
-        let turning = stepsTurning(ref)
-        changeSteps { d in
+        let turning = steps.stepsTurning(ref)
+        steps.changeSteps { d in
             for s in turning {
                 d.drop(ref, from: s)
             }
         }
         unhook(ref)
         setFollowers(ref, [])
-        removeEdges { $0.from == ref.from && $0.to == ref.to }
+        steps.removeEdges { $0.from == ref.from && $0.to == ref.to }
     }
 
     func forget(_ name: String) {
         pairs[name]?.stop()
         pairs[name] = nil
-        holders[name] = nil
+        steps.holders[name] = nil
         all[name] = nil
     }
 }

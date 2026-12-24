@@ -17,7 +17,8 @@ inbox privately: you can <code>send</code> to either, and ask a node where it is
 give; node b takes it as its polar and saves it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
 ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It keeps the newest of each only for the screen, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
-vector from a, turned by a's ref: it ends at b only while that link was b's last writer.</p>
+vector from a, turned by a's ref: it ends at b only while that link was b's last writer.
+The steps are a separate object, <code>Builder.Steps</code>. <code>Builder.Model</code> calls it, and it never calls <code>Builder.Model</code>.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What each task holds</h2>
@@ -76,15 +77,16 @@ no longer ends at b, until it is pressed again.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=4"></script>
+<script src="code.js?v=5"></script>
 <script>
 diagram("d", {
   text: 1.8,
   boxes: {
-    cards: [0, -470, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
-    play: [640, -470, 600, 290, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
-    sv: [515, 930, 370, 280, "SceneView", "nodes, and\neach pair's arrow\nfrom its a", "view"],
-    bm: [0, -40, 1240, 770, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
+    cards: [0, -305, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
+    play: [640, -305, 600, 290, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
+    sv: [503, 930, 365, 280, "SceneView", "nodes, and\neach pair's arrow\nfrom its a", "view"],
+    bm: [0, 125, 1240, 605, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
+    st: [905, 930, 350, 630, "Builder.Steps", "the steps, their\namounts and\nthe step tree", "view", 250],
     p: [0, 1530, 375, 290, "pair a→b", "Δφ Δθ r s\na's and b's\nPlaces.Handle", "task"],
     na: [0, 2190, 375, 220, "node a", "polar · ref", "task"],
     nb: [430, 2640, 455, 220, "node b", "polar · ref", "task"],
@@ -95,14 +97,15 @@ diagram("d", {
   },
   groups: [[-20, 3130, 1280, 420, "the scene's files"]],
   sections: [
-    [0, 210, 420, 520, "to pairs", [["PairTasks"], ["StepCards"], ["StepLinks"], ["StepPairs"], ["MoveLink"]]],
-    [420, 210, 185, 520, "to nodes", [["PairTasks"], ["NewNode"], ["Chains"]]],
-    [605, 210, 275, 520, "to SceneView", [["PairTasks"]]],
-    [880, 210, 360, 520, "to files", [["StepPairs"], ["StepAmounts"], ["StepCards"], ["StepTree"], ["StepTreeOps"], ["StepOps"], ["NewNode"], ["FramePopover"]]],
+    [0, 375, 420, 355, "to pairs", [["PairTasks"], ["StepCards"], ["StepLinks"], ["StepPairs"], ["MoveLink"]]],
+    [420, 375, 185, 355, "to nodes", [["PairTasks"], ["NewNode"], ["Chains"]]],
+    [605, 375, 275, 355, "to SceneView", [["PairTasks"]]],
+    [880, 375, 360, 355, "to files", [["StepPairs"], ["NewNode"], ["FramePopover"]]],
+    [905, 1180, 350, 380, "to files", [["StepAmounts"], ["StepCards"], ["StepTree"], ["StepTreeOps"], ["StepOps"]]],
   ],
   arrows: [
-    { p: [[300, -180], [300, -40]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
-    { p: [[940, -180], [940, -40]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
+    { p: [[300, -15], [300, 125]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
+    { p: [[940, -15], [940, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
     { p: [[625, 730], [625, 930]], t: "entities.drawn\n= links.drawn", anchor: "start", lx: 12, ly: -24 },
     { p: [[20, 730], [20, 1530]], t: "pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
@@ -113,8 +116,9 @@ diagram("d", {
     { p: [[375, 1660], [405, 1660], [405, 2750], [430, 2750]], at: 1, t: "b.send(.toward(\nPairs.end(\nframe, link, p)))", anchor: "end", lx: -12, ly: 281 },
     { p: [[482, 2860], [482, 3230]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -49 },
     { p: [[0, 1750], [-40, 1750], [-40, 3380], [0, 3380]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 431 },
-    { p: [[905, 730], [905, 3230]], t: "Package.editScene", anchor: "end", lx: -12, ly: 326 },
-    { p: [[1150, 730], [1150, 3230]], t: "changeSteps", anchor: "end", lx: -12, ly: 926 },
+    { p: [[887, 730], [887, 3230]], t: "Package.editScene", anchor: "end", lx: -12, ly: 326 },
+    { p: [[950, 730], [950, 930]], t: "steps\n.changeSteps", anchor: "start", lx: 12, ly: -14 },
+    { p: [[1190, 1560], [1190, 3230]], t: "Package.save", anchor: "end", lx: -12, ly: 511 },
   ],
 });
 legend("lg");
@@ -129,6 +133,7 @@ codeLinks("main code, #d text", {
   "await node.read()": at(K + "Chrome/Pills/Builder/NewNode.swift", "await node.read()"),
   "model.applyFrame(edits)": at(K + "Chrome/Pills/Builder/Cards.swift", "model.applyFrame(edits)"),
   "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
+  ".changeSteps": CODE.changeSteps,
   "= links.drawn": at(K + "Scene/SceneView.swift", "entities.drawn = links.drawn"),
   "pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"),
   "pairs[name]?": at(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),
@@ -146,10 +151,10 @@ codeLinks("main code, #d text", {
   "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Builder.Model"),
   "MoveLink": at(K + "Chrome/Pills/Builder/LinksBoard/MoveLink.swift", "extension Builder.Model"),
   "Chains": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "extension Builder.Model"),
-  "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Model"),
-  "StepTree": at(K + "Chrome/Pills/Builder/StepTree.swift", "extension Builder.Model"),
-  "StepTreeOps": at(K + "Chrome/Pills/Builder/StepTreeOps.swift", "extension Builder.Model"),
-  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Model"),
+  "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Steps"),
+  "StepTree": at(K + "Chrome/Pills/Builder/StepTree.swift", "extension Builder.Steps"),
+  "StepTreeOps": at(K + "Chrome/Pills/Builder/StepTreeOps.swift", "extension Builder.Steps"),
+  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Steps"),
   "NewNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "extension Builder.Model"),
   "FramePopover": at(K + "Chrome/Pills/Builder/FramePopover.swift", "extension Builder.Model"),
   "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),

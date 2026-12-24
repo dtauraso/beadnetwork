@@ -29,11 +29,11 @@ extension Builder.Cards {
         }
         let next = typed ?? now + Double(sign)
         if k != Axis.r && !Builder.whole(next) {
-            model.refused = "new node \(k == Axis.phi ? "φ" : "θ") \(Scenes.goV(next)): not a whole number of ticks, so it stays at \(Scenes.goV(now))"
+            model.steps.refused = "new node \(k == Axis.phi ? "φ" : "θ") \(Scenes.goV(next)): not a whole number of ticks, so it stays at \(Scenes.goV(now))"
             return
         }
         if k == Axis.r && next < 0 {
-            model.refused = "new node r \(Scenes.goV(next)): it must not be below 0, so it stays at \(Scenes.goV(now))"
+            model.steps.refused = "new node r \(Scenes.goV(next)): it must not be below 0, so it stays at \(Scenes.goV(now))"
             return
         }
         switch k {
@@ -55,7 +55,7 @@ extension Builder.Model {
     }
 
     public func addNode(from center: String, _ at: Link.Angles) {
-        guard let reload, let node = scene.places[center] else {
+        guard let reload = steps.reload, let node = scene.places[center] else {
             return
         }
         Task {
@@ -67,19 +67,19 @@ extension Builder.Model {
 
     func putNode(_ id: String, _ at: Links.PolarCounts) -> Bool {
         if let why = Dispatch.refuseStructural(scene.path, kind: Dispatch.kindPhiTheta) {
-            refused = why
+            steps.refused = why
             return false
         }
-        write { try Package.put(Package.nodeFile(Package.dir(scene.path, steps.base), id), Dispatch.placed(at)) }
+        steps.write { try Package.put(Package.nodeFile(Package.dir(scene.path, steps.base), id), Dispatch.placed(at)) }
         return true
     }
 
     public func dropNode(_ id: String) {
-        guard let reload else {
+        guard let reload = steps.reload else {
             return
         }
         if let why = Dispatch.refuseStructural(scene.path, kind: nil) {
-            refused = why
+            steps.refused = why
             return
         }
         unlink(all.values.filter { $0.from == id || $0.to == id }.map(\.ref))

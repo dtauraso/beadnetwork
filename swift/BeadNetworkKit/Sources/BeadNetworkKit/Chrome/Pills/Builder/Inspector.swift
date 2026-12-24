@@ -76,11 +76,11 @@ struct TurnCard: View {
 
     func increment(_ k: String, _ sign: Int, typed: Double? = nil) {
         player.stop()
-        model.increment(link, k, sign, typed: typed)
+        model.steps.increment(link, k, sign, typed: typed)
     }
 
     var body: some View {
-        let a = model.amount(link)
+        let a = model.steps.amount(link)
         Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
                 Text("")

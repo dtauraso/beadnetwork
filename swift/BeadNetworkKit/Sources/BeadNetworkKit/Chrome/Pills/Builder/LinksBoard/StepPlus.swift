@@ -19,15 +19,15 @@ struct StepPlus: View {
         .popover(isPresented: $shown) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    if model.crosses(path) || !model.doc.numbers(path).isEmpty {
-                        Text(model.crosses(path) ? "open this step first to change its links" : "its inner steps hold the links")
+                    if model.steps.crosses(path) || !model.steps.doc.numbers(path).isEmpty {
+                        Text(model.steps.crosses(path) ? "open this step first to change its links" : "its inner steps hold the links")
                             .font(.system(size: 14)).foregroundStyle(Card.label2)
                     } else {
                         ForEach(model.linksIn(path), id: \.name) { l in
                             VStack(alignment: .leading, spacing: 6) {
                                 PairChip(link: l, colour: Builder.stepColour(path.last ?? 1))
                                 CardGroup {
-                                    LinkRow(label: l.to + " →", chips: model.chips(l.to, after: l, in: model.doc.step(path, by: 1)))
+                                    LinkRow(label: l.to + " →", chips: model.chips(l.to, after: l, in: model.steps.doc.step(path, by: 1)))
                                     ChainTail(model: model, link: l, path: path)
                                 }
                             }

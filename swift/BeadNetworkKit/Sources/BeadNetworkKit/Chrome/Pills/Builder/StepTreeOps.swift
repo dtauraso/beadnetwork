@@ -1,11 +1,22 @@
 import Foundation
 
 extension Builder.Model {
-    public func treeStepOp(_ op: Builder.TreeOp, _ p: [Int]) {
+    func treeStepOp(_ op: Builder.TreeOp, _ p: [Int]) {
+        if op == .drop, let only = steps.onlyInner(p) {
+            for (name, at) in steps.holders where at.starts(with: only) {
+                hold(name, Array(only.dropLast()))
+            }
+        }
+        steps.treeStepOp(op, p)
+    }
+}
+
+extension Builder.Steps {
+    func treeStepOp(_ op: Builder.TreeOp, _ p: [Int]) {
         if p.isEmpty {
             return
         }
-        if steps.openTop > 0 && p.count == 1 && op != .inner {
+        if openTop > 0 && p.count == 1 && op != .inner {
             topStepOp(op, p[0])
             return
         }
@@ -34,7 +45,7 @@ extension Builder.Model {
             return
         }
         let tops = doc.numbers([])
-        let open = steps.openTop
+        let open = openTop
         let j = k + (op == .earlier ? -1 : op == .later ? 1 : 0)
         if j < 1 || j > tops.count {
             refused = "step \(k) is already the \(j < 1 ? "first" : "last") step, so it stays"
