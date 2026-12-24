@@ -13,17 +13,22 @@ extension Builder.Model {
     }
 
     public func chain(from l: Link.Link, in step: [Int]) {
-        guard let reload, let bp = polars[l.to] else {
+        guard let reload, let node = scene.places[l.to] else {
             return
         }
-        let new = chainLink(from: l, to: nextID)
-        let c = frame.gridAt(frame.at(bp).add(frame.linkVec(new, Links.refTurn(ref(l.to)))))
-        guard putNode(new.to, c) else {
-            return
+        Task {
+            guard let b = await node.read() else {
+                return
+            }
+            let new = chainLink(from: l, to: nextID)
+            let c = frame.gridAt(frame.at(b.polar).add(frame.linkVec(new, Links.refTurn(b.ref))))
+            guard putNode(new.to, c) else {
+                return
+            }
+            link(new, after: l.ref, in: step)
+            tail = nil
+            reload {}
         }
-        link(new, after: l.ref, in: step)
-        tail = nil
-        reload {}
     }
 }
 

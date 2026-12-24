@@ -163,7 +163,6 @@ public struct SceneView: View {
         .onChange(of: links.drawn, initial: true) {
             entities.drawn = links.drawn
             entities.version += 1
-            links.requestRefresh()
         }
     }
 }

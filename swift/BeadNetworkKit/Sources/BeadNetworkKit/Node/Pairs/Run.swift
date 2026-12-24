@@ -11,18 +11,19 @@ extension Pairs {
         case followers([Package.LinkRef])
         case hold(URL)
         case remove
-        case read(CheckedContinuation<Read?, Never>)
     }
 
-    public struct Read: Sendable {
-        public var link: Link.Link
-        public var refused: String
+    public struct Counts: Sendable {
+        public var name: String
+        public var delta: Link.Sum
+        public var refused = ""
     }
 
     public struct Handle: Sendable {
         public let from: String
         public let to: String
         let inbox: AsyncStream<Msg>.Continuation
+        public let out: AsyncStream<Counts>
 
         public var name: String { from + "→" + to }
 
@@ -40,21 +41,14 @@ extension Pairs {
             }
         }
 
-        public func read() async -> Read? {
-            await withCheckedContinuation { c in
-                if !send(.read(c)) {
-                    c.resume(returning: nil)
-                }
-            }
-        }
-
         public func stop() { inbox.finish() }
     }
 
     static func start(_ pair: Pair, at url: URL, after was: Task<Void, Never>?) -> (Handle, Task<Void, Never>) {
         let (inbox, cont) = AsyncStream<Msg>.makeStream(bufferingPolicy: .bufferingOldest(Pairs.inboxDepth))
-        let r = Runner(pair: pair, inbox: inbox, url: url)
-        return (Handle(from: pair.link.from, to: pair.link.to, inbox: cont), Task {
+        let (out, outCont) = AsyncStream<Counts>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let r = Runner(pair: pair, inbox: inbox, out: outCont, url: url)
+        return (Handle(from: pair.link.from, to: pair.link.to, inbox: cont, out: out), Task {
             await was?.value
             await r.run()
         })
@@ -63,15 +57,19 @@ extension Pairs {
     struct Runner: Sendable {
         var pair: Pair
         let inbox: AsyncStream<Msg>
+        let out: AsyncStream<Counts>.Continuation
         var url: URL
         var saver = Package.Saver()
-        var refused = ""
+
+        var counts: Counts { Counts(name: pair.name, delta: pair.link.delta) }
 
         func run() async {
             var r = self
+            out.yield(counts)
             for await m in inbox {
                 await r.take(m)
             }
+            out.finish()
             await r.saver.finish()
         }
 
@@ -89,14 +87,18 @@ extension Pairs {
         mutating func take(_ m: Msg) async {
             switch m {
             case .amount(let d):
-                refused = pair.amount(d)
-                if refused.isEmpty {
+                var c = counts
+                c.refused = pair.amount(d)
+                if c.refused.isEmpty {
                     save()
                     await pair.apply()
+                    c = counts
                 }
+                out.yield(c)
             case .setS(let v):
                 pair.link.setS(v)
                 save()
+                out.yield(counts)
             case .followers(let f):
                 pair.link.followers = f
                 save()
@@ -107,10 +109,6 @@ extension Pairs {
                 save()
             case .remove:
                 await removeFile()
-            case .read(let c):
-                c.resume(returning: Read(link: pair.link, refused: refused))
-                refused = ""
-                return
             }
             let name = pair.name, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public)")

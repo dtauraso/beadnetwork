@@ -47,6 +47,7 @@ extension Builder.Model {
             steps.shown = last
             steps.closed = false
             readTree()
+            showLinks()
         }
         let scale = scaleAt(p)
         play = Builder.Play(path: p, n: max(1, presses(p) * scale), scale: scale, at: now + 2)

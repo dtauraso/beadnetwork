@@ -17,9 +17,7 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         public private(set) var nodes: [String]
-        public internal(set) var refs: [String: Links.Ref] = [:]
-        public internal(set) var links: [Link.Link] = []
-        public internal(set) var polars: [String: Links.PolarCounts] = [:]
+        var shown: [String] = []
         public var frame: Link.Frame
         public var s: Int
         public var tickMs: Int
@@ -48,8 +46,6 @@ public enum Builder {
         public internal(set) var places: [String: Places.Place] = [:]
         var listening = false
         var holders: [String: [Int]] = [:]
-        @ObservationIgnored var refreshing = false
-        @ObservationIgnored var refreshAgain = false
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -59,11 +55,10 @@ public enum Builder {
             s = scene.seed.s
             tickMs = scene.seed.tickMs
             steps = Self.loadSteps(scene)
-            polars = scene.seed.polars
             for id in scene.ids {
                 var r = scene.seed.refs[id] ?? Links.Ref()
                 r.rescale(Link.shownS(scene.seed.s))
-                refs[id] = r
+                places[id] = Places.Place(id: id, polar: scene.seed.polars[id]!, ref: r)
             }
             for h in scene.links {
                 all[h.link.name] = h.link
@@ -83,7 +78,6 @@ public enum Builder {
             for l in all.values {
                 startPair(l)
             }
-            requestRefresh()
         }
 
         func write(_ change: () throws -> Void) {
@@ -105,7 +99,11 @@ public enum Builder {
 
         public var sceneS: Int { max(1, s) }
 
-        public func ref(_ id: String) -> Links.Ref { refs[id] ?? Links.Ref() }
+        public func ref(_ id: String) -> Links.Ref { places[id]?.ref ?? Links.Ref() }
+
+        public func polar(_ id: String) -> Links.PolarCounts { places[id]?.polar ?? Links.PolarCounts() }
+
+        public var links: [Link.Link] { shown.compactMap { all[$0] } }
 
         public func link(_ from: String, _ to: String) -> Link.Link? {
             links.first { $0.from == from && $0.to == to }

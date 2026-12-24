@@ -9,9 +9,9 @@ extension Builder.Model {
 
     func showLinks() {
         let on = linkHolders, turned = doc.turns(openPath)
-        let shown = Pairs.sortLinks(all.values.filter { on.contains(holders[$0.name] ?? steps.base) || turned.contains($0.ref) })
-        if links != shown {
-            links = shown
+        let names = Pairs.sortLinks(all.values.filter { on.contains(holders[$0.name] ?? steps.base) || turned.contains($0.ref) }).map(\.name)
+        if shown != names {
+            shown = names
         }
     }
 

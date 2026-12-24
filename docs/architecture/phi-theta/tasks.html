@@ -12,11 +12,11 @@
 <p class="lead">There are two kinds of task. Each node is one <code>Places.Runner</code> task holding that node's polar and ref, once.
 Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: the a→b counts and the handles of nodes a and b,
 nothing of their polars or refs. A handle (<code>Pairs.Handle</code>, <code>Places.Handle</code>) holds the sending end of its task's
-inbox privately: <code>send</code> and <code>read()</code> are the only calls, and <code>Builder.Model</code> keeps the handles in
+inbox privately: you can <code>send</code> to either, and ask a node where it is with <code>read()</code>. <code>Builder.Model</code> keeps the handles in
 <code>pairs</code> and <code>scene.places</code>. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
 give; node b takes it as its polar and saves it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
-ref on its own stream to <code>Builder.Model</code>, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
+ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It keeps the newest of each only for the screen, and <code>SceneView</code> draws the nodes there and each link's arrow as its own
 vector from a, turned by a's ref: it ends at b only while that link was b's last writer.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -29,7 +29,7 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <h2>Places.Msg, a node's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the node does</th></tr>
-<tr><td><code>.read(continuation)</code></td><td>a pair, at a press</td><td>answers its polar and ref</td></tr>
+<tr><td><code>.read(continuation)</code></td><td>a pair, at a press · adding a node, to the node it is placed from</td><td>answers its polar and ref</td></tr>
 <tr><td><code>.toward(point)</code></td><td>a pair that ends at this node, at a press</td><td>takes the grid polar for the point, not rounded to a grid point (<code>frame.gridNear</code>, keeping the spelling nearer its θ before), saves its file, publishes</td></tr>
 <tr><td><code>.setRef(m)</code></td><td>the Network tab</td><td>sets its ref, saves its file, publishes. Nothing moves.</td></tr>
 <tr><td><code>.setS(v)</code></td><td>Frame popover, to every node</td><td>rescales its ref, saves its file, publishes</td></tr>
@@ -37,12 +37,11 @@ vector from a, turned by a's ref: it ends at b only while that link was b's last
 <h2>Pairs.Msg, a pair's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), saves its file, then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref</td></tr>
-<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, saves its file</td></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), saves its file, then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref. Publishes its counts, or why it refused.</td></tr>
+<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, saves its file, publishes</td></tr>
 <tr><td><code>.followers(links)</code></td><td>a link chip under a step's +, ＋ from b</td><td>keeps the links after it, saves its file</td></tr>
 <tr><td><code>.hold(file)</code></td><td>the Network card's "move a link"</td><td>removes its file and saves to the new place</td></tr>
 <tr><td><code>.remove</code></td><td>unlinking</td><td>removes its file</td></tr>
-<tr><td><code>.read(continuation)</code></td><td><code>Builder.Model.refresh</code>, one at a time through <code>Builder.Model.requestRefresh</code>: asks that come during a refresh merge into one more</td><td>answers its counts and its last refusal</td></tr>
 </table>
 <h2>What is saved, and by whom</h2>
 <table>
@@ -76,13 +75,13 @@ no longer ends at b, until it is pressed again.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=2"></script>
+<script src="code.js?v=3"></script>
 <script>
 diagram("d", {
   text: 1.8,
   boxes: {
     sv: [515, 930, 370, 280, "SceneView", "nodes, and\neach pair's arrow\nfrom its a", "view"],
-    bm: [0, -40, 1240, 770, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 250],
+    bm: [0, -40, 1240, 770, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
     p: [0, 1530, 375, 290, "pair a→b", "Δφ Δθ r s\na's and b's\nPlaces.Handle", "task"],
     na: [0, 2190, 375, 220, "node a", "polar · ref", "task"],
     nb: [430, 2640, 455, 220, "node b", "polar · ref", "task"],
@@ -100,8 +99,8 @@ diagram("d", {
   ],
   arrows: [
     { p: [[625, 730], [625, 930]], t: "entities.drawn\n= links.drawn", anchor: "start", lx: 12, ly: -24 },
-    { p: [[20, 730], [20, 1530]], t: "pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))\nawait h.read()", anchor: "start", lx: 52, ly: -319 },
-    { p: [[60, 1530], [60, 730]], t: "c.resume(\nreturning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "start", lx: 12, ly: 206, dash: true },
+    { p: [[20, 730], [20, 1530]], t: "pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
+    { p: [[60, 1530], [60, 730]], t: "out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
     { p: [[490, 730], [490, 2640]], t: "scene.places[id]?\n.send(.setRef(m))\n.send(.setS(v))\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
     { p: [[450, 2640], [450, 730]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -619 },
     { p: [[40, 1820], [40, 2190]], t: "await a.read()", anchor: "start", lx: 42, ly: -99 },
@@ -126,7 +125,6 @@ codeLinks("main code, #d text", {
   "pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"),
   "pairs[name]?": at(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),
   ".send(.amount(d))": at(PT, "pairs[l.name]?.send(.amount(d))"),
-  "returning: Read(": at(RUN, "c.resume(returning: Read(link: pair.link, refused: refused))"),
   "returning: place)": at(PL, "c.resume(returning: place)"),
   "Pairs.end(": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
   "frame, link, p)))": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
@@ -152,7 +150,7 @@ codeLinks("main code, #d text", {
   ".hold": at(RUN, "case .hold(let"), ".hold(file)": at(RUN, "case .hold(let"), ".remove": at(RUN, "case .remove:"),
   "preconditionFailure": at(RUN, "case .dropped"),
   ".amount": at(RUN, "case .amount(let"), ".amount(d)": at(RUN, "case .amount(let"),
-  ".read": at(RUN, "case .read(let"), ".read(continuation)": at(RUN, "case .read(let"),
+  ".read": at(PL, "case .read(let"), ".read(continuation)": at(PL, "case .read(let"),
   ".toward": at(PL, "case .toward(let"), ".toward(point)": at(PL, "case .toward(let"),
   ".setRef": at(PL, "case .setRef(let"), ".setRef(m)": at(PL, "case .setRef(let"),
   ".setS": at(RUN, "case .setS(let"), ".setS(v)": at(RUN, "case .setS(let"),
@@ -163,8 +161,6 @@ codeLinks("main code, #d text", {
   "Builder.Model.connect": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func connect("),
   "Builder.Model.unlink": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func unlink("),
   "StepLinks": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "extension Builder.Model"),
-  "Builder.Model.requestRefresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func requestRefresh("),
-  "Builder.Model.refresh": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func refresh("),
   "Startup.load": at(K + "Scene/Startup/Load.swift", "static func load("),
   "ContentView": at("swift/BeadNetwork/BeadNetwork/ContentView.swift", "func reload("),
 });

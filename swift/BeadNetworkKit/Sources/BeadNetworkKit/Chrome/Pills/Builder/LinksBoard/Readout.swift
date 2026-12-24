@@ -5,7 +5,7 @@ extension Builder.Model {
         let n = Builder.num
         var out = ["node  polar φ θ r  ref φ θ"]
         for id in nodes {
-            let p = polars[id] ?? Links.PolarCounts()
+            let p = polar(id)
             let r = ref(id)
             out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(n(r.ticks.phi)) \(n(r.ticks.theta))")
         }

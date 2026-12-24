@@ -87,7 +87,7 @@ struct NetGraph: View {
 
     var pts: [(Double, Double)] {
         model.nodes.map { id in
-            let c = model.frame.at(model.polars[id] ?? Links.PolarCounts())
+            let c = model.frame.at(model.polar(id))
             return (c.x, c.y)
         }
     }

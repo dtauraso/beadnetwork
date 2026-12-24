@@ -16,10 +16,9 @@ extension Builder.Model {
         nodes.contains(newNode.center) ? newNode.center : (nodes.first ?? "")
     }
 
-    public func newPolar() -> Links.PolarCounts {
-        let id = newCenter
-        let v = Links.refTurn(ref(id)).rotate(frame.vec(1, newNode.at))
-        return frame.gridAt(frame.at(polars[id] ?? Links.PolarCounts()).add(v))
+    func newPolar(from c: Places.Place) -> Links.PolarCounts {
+        let v = Links.refTurn(c.ref).rotate(frame.vec(1, newNode.at))
+        return frame.gridAt(frame.at(c.polar).add(v))
     }
 
     public func newEdit(_ k: String, _ sign: Int, typed: Double? = nil) {
@@ -54,11 +53,13 @@ extension Builder.Model {
     }
 
     public func addNode() {
-        guard let reload, !nodes.isEmpty else {
+        guard let reload, let node = scene.places[newCenter] else {
             return
         }
-        if putNode(nextID, newPolar()) {
-            reload {}
+        Task {
+            if let c = await node.read(), putNode(nextID, newPolar(from: c)) {
+                reload {}
+            }
         }
     }
 

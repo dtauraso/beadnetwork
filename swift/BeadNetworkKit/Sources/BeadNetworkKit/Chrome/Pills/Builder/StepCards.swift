@@ -78,7 +78,6 @@ extension Builder.Model {
         for (name, d) in sends {
             pairs[name]?.send(.amount(d))
         }
-        requestRefresh()
     }
 
     public func scaleBy(_ step: Int, _ sign: Int) {

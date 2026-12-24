@@ -6,7 +6,6 @@ extension Builder.Model {
         l.setS(Link.shownS(self.s))
         link(l, after: up, in: step)
         rereadSteps()
-        requestRefresh()
     }
 
     public func unlink(_ from: String, _ to: String) {

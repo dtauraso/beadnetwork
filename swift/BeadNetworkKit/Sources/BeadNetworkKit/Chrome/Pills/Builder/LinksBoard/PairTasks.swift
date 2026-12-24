@@ -3,14 +3,22 @@ import Foundation
 extension Builder.Model {
     func listen(_ h: Pairs.Handle) {
         pairs[h.name] = h
+        Task {
+            for await c in h.out {
+                if all[c.name] != nil && all[c.name]?.delta != c.delta {
+                    all[c.name]?.delta = c.delta
+                }
+                if !c.refused.isEmpty {
+                    refused = c.refused
+                }
+            }
+        }
     }
 
     func listen(_ h: Places.Handle) {
         Task {
             for await p in h.out {
                 places[p.id] = p
-                polars[p.id] = p.polar
-                refs[p.id] = p.ref
             }
         }
     }
@@ -28,7 +36,6 @@ extension Builder.Model {
 
     public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
         pairs[l.name]?.send(.amount(d))
-        requestRefresh()
     }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
@@ -42,39 +49,6 @@ extension Builder.Model {
         for id in nodes {
             scene.places[id]?.send(.setS(v))
         }
-        requestRefresh()
-    }
-
-    public func requestRefresh() {
-        if refreshing {
-            refreshAgain = true
-            return
-        }
-        refreshing = true
-        Task {
-            repeat {
-                refreshAgain = false
-                await refresh()
-            } while refreshAgain
-            refreshing = false
-        }
-    }
-
-    public func refresh() async {
-        var ls: [Link.Link] = []
-        for h in Array(pairs.values) {
-            guard let r = await h.read() else {
-                continue
-            }
-            ls.append(r.link)
-            if !r.refused.isEmpty {
-                refused = r.refused
-            }
-        }
-        for l in ls where all[l.name] != nil && all[l.name]?.delta != l.delta {
-            all[l.name]?.delta = l.delta
-        }
-        showLinks()
     }
 
     public var drawn: Pairs.Drawn {

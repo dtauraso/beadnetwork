@@ -10,8 +10,8 @@
 <main>
 <h1>An edit, end to end</h1>
 <p class="lead">This follows one press of ▲ on <b>r</b> for the pair 1→2 in the Links card, top to bottom. Time runs down the page. Solid
-arrows are sends that do not wait. Dashed arrows are the answers to a <code>read</code>. Only <code>Builder.Model</code> and
-<code>SceneView</code> await anything, and they await answers, never a pair's work.</p>
+arrows are sends that do not wait. The one wait is the pair's: it asks node 1 where it is. The screen asks nobody: the pair and
+node 2 each send it what changed.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>Who owns which part of the result</h2>
@@ -28,9 +28,9 @@ Play replays it (see Play and time).</li>
 <li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
 of each of the step's pairs in one <code>changeSteps</code>, then send each pair its own <code>.amount</code>. Each pair applies its
 turn on its own task, as for one press.</li>
-<li><b>Reading the pairs back</b>: a send asks for a refresh (<code>Builder.Model.requestRefresh</code>). One refresh runs at a
-time and reads every pair once; asks that come while it runs only mark it to run once more. A press on 50,000 pairs makes one or
-two reads of each pair, not 50,000, so no pair's inbox fills.</li>
+<li><b>The numbers on the cards</b>: a pair sends its counts (<code>Pairs.Counts</code>) on its own stream when they change, with the
+reason if it refused the press. <code>Builder.Model</code> keeps the newest from each pair in <code>all</code>. Only the pairs that
+were pressed send anything, and a stream holds only the newest, so presses do not pile up.</li>
 <li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
 <code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
 link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. <code>SceneEntities</code> computes no polar itself.</li>
@@ -39,12 +39,12 @@ link's arrow as its own vector from its a, turned by a's reference: it ends at b
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=2"></script>
+<script src="code.js?v=3"></script>
 <script>
 diagram("d", {
   boxes: {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
-    read: [720, 0, 310, 108, "Builder.Model", "refresh()", "view"],
+    read: [720, 0, 310, 108, "Builder.Model", "the card's numbers", "view"],
     pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
     parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves itself · publishes", "task"],
     sv: [0, 950, 560, 140, "SceneView", "entities.drawn = links.drawn\nentities.version += 1", "view"],
@@ -54,8 +54,7 @@ diagram("d", {
   arrows: [
     { p: [[280, 108], [280, 290]], t: "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
     { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "changeSteps { d in", at: 1, ly: -10 },
-    { p: [[980, 108], [980, 290]], t: "await h.read()", anchor: "end", lx: -12, ly: -60 },
-    { p: [[760, 290], [760, 108]], t: "c.resume(returning: Read(\nlink: pair.link,\nrefused: refused))", anchor: "end", lx: -12, ly: 20, dash: true },
+    { p: [[980, 290], [980, 108]], t: "out.yield(c)\nfor await c in h.out\nall[c.name]?.delta = c.delta", anchor: "end", lx: -12, ly: -20 },
     { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
     { p: [[875, 462], [875, 950]], t: "saver.send([url: pair.link.file])", anchor: "end", lx: -12, ly: -170 },
     { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "saver.send([url: file])", at: 1, ly: -10 },
