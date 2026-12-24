@@ -29,7 +29,7 @@ never waits. A press reads node a (<code>a.read()</code>) and writes node b (<co
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
 <code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
 SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
-<code>SceneView</code> hands the nodes and the links' arrows to <code>SceneEntities</code>, which rebuilds the RealityKit entities on its next frame.</li>
+<code>SceneView</code> hands the nodes and the links' arrows to <code>SceneEntities</code>, which on its next frame changes only the RealityKit entities whose numbers changed.</li>
 <li><b>Saving</b> (the right column). Each node and pair has its own <code>Saver</code>, which writes that one file in the background.
 <code>Builder.Steps</code> holds the steps and writes a step's files itself.</li>
 </ol>
@@ -62,7 +62,7 @@ diagram("d", {
     disk: [640, 1386, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
     drawn: [0, 1174, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
     sv: [0, 1382, 520, 108, "SceneView", "RealityView stage · main actor", "view"],
-    ent: [0, 1560, 520, 108, "SceneEntities", "rebuilt when the version moves", "view"],
+    ent: [0, 1560, 520, 108, "SceneEntities", "redraws only what changed", "view"],
   },
   arrows: [
     { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, reload: reload)", anchor: "start", lx: 14, ly: -32 },

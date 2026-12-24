@@ -21,7 +21,7 @@ final class PoleEntities {
 
     let root = Entity()
     var shown: [Frame]?
-    var labels: [ModelEntity] = []
+    var built: [Frame: (frame: Entity, labels: [ModelEntity])] = [:]
 
     static var poleRingR: Double { 6 * lattice.beadStepR }
 
@@ -41,15 +41,25 @@ final class PoleEntities {
             return
         }
         shown = frames
-        root.children.removeAll()
-        labels = []
+        var old = built
+        built = [:]
         for f in frames {
-            root.addChild(build(f))
+            var shape = f
+            shape.center = Vec3(0, 0, 0)
+            let b = old.removeValue(forKey: shape) ?? build(shape)
+            b.frame.position = SIMD3<Float>(f.center)
+            if b.frame.parent == nil {
+                root.addChild(b.frame)
+            }
+            built[shape] = b
+        }
+        for b in old.values {
+            b.frame.removeFromParent()
         }
     }
 
     func place(_ turn: simd_quatf) {
-        for l in labels {
+        for l in built.values.flatMap(\.labels) {
             l.orientation = turn
         }
     }
@@ -60,10 +70,10 @@ final class PoleEntities {
         return m
     }
 
-    func build(_ f: Frame) -> Entity {
+    func build(_ f: Frame) -> (frame: Entity, labels: [ModelEntity]) {
         let g = PolarFrame.Geometry(scale: f.scale)
         let frame = Entity()
-        frame.position = SIMD3<Float>(f.center)
+        var labels: [ModelEntity] = []
         let sfx = f.tag.map { " \($0)" } ?? ""
         let shaft = MeshResource.generateCylinder(height: Float(g.poleLen), radius: Float(g.poleRadius))
         let cone = MeshResource.generateCone(height: Float(g.coneH), radius: Float(g.coneBaseR))
@@ -89,14 +99,14 @@ final class PoleEntities {
             c.position = SIMD3<Float>(d.scale(g.poleLen + g.coneH / 2))
             frame.addChild(s)
             frame.addChild(c)
-            label(frame, text + sfx, color, d.scale(g.poleLen + g.coneH * 2), g.poleLen * 0.12)
+            labels += label(frame, text + sfx, color, d.scale(g.poleLen + g.coneH * 2), g.poleLen * 0.12)
         }
         let arcs = f.octants ? PolarFrame.octantArcs : PolarFrame.baseArcs
         for arc in arcs {
             if let mesh = try? PolarFrame.arcMesh(g, arc) {
                 frame.addChild(ModelEntity(mesh: mesh, materials: [unlit(arc.color)]))
             }
-            label(frame, arc.label, arc.color, arc.place(g.arcMid, g.arcMid), g.poleLen * (f.octants ? 0.11 : 0.14))
+            labels += label(frame, arc.label, arc.color, arc.place(g.arcMid, g.arcMid), g.poleLen * (f.octants ? 0.11 : 0.14))
         }
         if f.octants {
             let ball = MeshResource.generateSphere(radius: Float(g.hhR))
@@ -109,13 +119,13 @@ final class PoleEntities {
                 frame.addChild(h)
             }
         }
-        return frame
+        return (frame, labels)
     }
 
-    func label(_ parent: Entity, _ text: String, _ color: UInt32, _ at: Vec3, _ size: Double) {
+    func label(_ parent: Entity, _ text: String, _ color: UInt32, _ at: Vec3, _ size: Double) -> [ModelEntity] {
         guard let img = PolarFrame.labelImage(text, color),
               let texture = try? TextureResource(image: img.image, options: .init(semantic: .color)) else {
-            return
+            return []
         }
         var m = UnlitMaterial(texture: texture)
         m.blending = .transparent(opacity: .init(floatLiteral: 1))
@@ -125,6 +135,6 @@ final class PoleEntities {
         e.components.set(ModelSortGroupComponent(group: LabelEntities.overlay, order: 1))
         e.position = SIMD3<Float>(at)
         parent.addChild(e)
-        labels.append(e)
+        return [e]
     }
 }

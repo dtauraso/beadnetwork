@@ -42,6 +42,7 @@ public enum NodeShape {
     final class Instanced {
         let entity: ModelEntity
         var data: LowLevelInstanceData?
+        var shown: (transforms: [simd_float4x4], bounds: BoundingBox)?
 
         init(mesh: MeshResource, material: any Material) {
             entity = ModelEntity(mesh: mesh, materials: [material])
@@ -50,18 +51,29 @@ public enum NodeShape {
         func show(_ transforms: [simd_float4x4], bounds: BoundingBox) {
             if data == nil || data!.instanceCapacity < transforms.count {
                 data = try? LowLevelInstanceData(instanceCount: transforms.count, instanceCapacity: max(16, transforms.count * 2))
+                shown = nil
             }
             guard let data else { return }
-            data.instanceCount = transforms.count
-            data.withMutableTransforms { out in
-                for (i, m) in transforms.enumerated() {
-                    out[i] = m
+            let was = shown?.transforms ?? []
+            let changed = transforms.indices.filter { $0 >= was.count || transforms[$0] != was[$0] }
+            let resized = shown == nil || was.count != transforms.count
+            if resized {
+                data.instanceCount = transforms.count
+            }
+            if !changed.isEmpty {
+                data.withMutableTransforms { out in
+                    for i in changed {
+                        out[i] = transforms[i]
+                    }
                 }
             }
-            var c = MeshInstancesComponent()
-            c[partIndex: 0] = MeshInstancesComponent.Part(data: data, bounds: bounds)
-            entity.components.set(c)
-            entity.isEnabled = !transforms.isEmpty
+            if resized || shown?.bounds != bounds {
+                var c = MeshInstancesComponent()
+                c[partIndex: 0] = MeshInstancesComponent.Part(data: data, bounds: bounds)
+                entity.components.set(c)
+                entity.isEnabled = !transforms.isEmpty
+            }
+            shown = (transforms, bounds)
         }
     }
 

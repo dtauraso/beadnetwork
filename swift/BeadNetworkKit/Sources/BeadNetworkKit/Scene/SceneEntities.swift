@@ -69,7 +69,7 @@ final class SceneEntities {
         pairLines.show(d.tiltArrows(.start, size: r) { !lit.links.contains($0.link) })
         litLines.show(d.tiltArrows(.start, size: r * Self.litWiden) { lit.links.contains($0.link) })
         refArrows.show(d.tiltArrows(.ref, size: Double(Self.nodeRadius)))
-        ticks.show(d.ticks(nodeRadius: Double(Self.nodeRadius)).filter { flags[$0.theta ? "thetaTicks" : "phiTicks"] })
+        ticks.show(d.nodes, nodeRadius: r, flags: flags)
         labels.show(d, nodeRadius: Double(Self.nodeRadius), lit: lit.nodes)
         labels.root.isEnabled = flags["labelsGlobal"]
         labels.place(viewpoint)

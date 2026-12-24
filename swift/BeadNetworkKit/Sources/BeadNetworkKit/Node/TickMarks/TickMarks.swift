@@ -31,28 +31,33 @@ public enum TickMarks {
     }
 }
 
-extension Pairs.Drawn {
-    func ticks(nodeRadius: Double) -> [TickMarks.Tick] {
-        nodes.flatMap { TickMarks.ticks($0.center, nodeRadius: nodeRadius, count: $0.ticks) }
-    }
-}
-
 @MainActor
 final class TickEntities {
+    struct Shape: Hashable {
+        var count: Int
+        var theta: Bool
+    }
+
     static let color = SimpleMaterial.Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255, alpha: 1)
     let root = Entity()
-    var shown: [TickMarks.Tick] = []
+    var shapes: [Shape: NodeShape.Instanced] = [:]
 
-    func show(_ ticks: [TickMarks.Tick]) {
-        guard ticks != shown else {
-            return
+    func show(_ nodes: [Pairs.DrawnNode], nodeRadius: Double, flags: OverlayFlags.State) {
+        for count in Set(nodes.map(\.ticks)) where count > 0 {
+            for theta in [false, true] where shapes[Shape(count: count, theta: theta)] == nil {
+                let ticks = TickMarks.ticks(Vectors.Vec3(0, 0, 0), nodeRadius: nodeRadius, count: count).filter { $0.theta == theta }
+                guard let mesh = try? Self.lines(ticks) else {
+                    continue
+                }
+                let s = NodeShape.Instanced(mesh: mesh, material: UnlitMaterial(color: Self.color))
+                root.addChild(s.entity)
+                shapes[Shape(count: count, theta: theta)] = s
+            }
         }
-        shown = ticks
-        root.children.removeAll()
-        guard !ticks.isEmpty, let mesh = try? Self.lines(ticks) else {
-            return
+        for (shape, s) in shapes {
+            let at = flags[shape.theta ? "thetaTicks" : "phiTicks"] ? nodes.filter { $0.ticks == shape.count }.map(\.center) : []
+            s.show(at.map { Transform(translation: SIMD3<Float>($0)).matrix }, bounds: NodeShape.bounds(at, pad: nodeRadius))
         }
-        root.addChild(ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: Self.color)]))
     }
 
     static func lines(_ ticks: [TickMarks.Tick]) throws -> MeshResource {

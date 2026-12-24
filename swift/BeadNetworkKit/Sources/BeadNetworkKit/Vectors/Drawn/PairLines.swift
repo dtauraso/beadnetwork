@@ -7,6 +7,7 @@ final class ArrowEntities {
     let headMesh = MeshResource.generateCone(height: 1, radius: 1)
     let material: UnlitMaterial
     var arrows: [(ModelEntity, ModelEntity)] = []
+    var shown: [TiltVectors.TiltArrow] = []
 
     init(color: SimpleMaterial.Color) {
         material = UnlitMaterial(color: color)
@@ -21,14 +22,18 @@ final class ArrowEntities {
             arrows.append((shaft, head))
         }
         for (i, (shaft, head)) in arrows.enumerated() {
-            let on = i < list.count
-            shaft.isEnabled = on
-            head.isEnabled = on
-            if on {
-                shaft.transform = Transform(matrix: Self.matrix(list[i].shaft))
-                head.transform = Transform(matrix: Self.matrix(list[i].head))
+            let now = i < list.count ? list[i] : nil
+            if now == (i < shown.count ? shown[i] : nil) {
+                continue
+            }
+            shaft.isEnabled = now != nil
+            head.isEnabled = now != nil
+            if let now {
+                shaft.transform = Transform(matrix: Self.matrix(now.shaft))
+                head.transform = Transform(matrix: Self.matrix(now.head))
             }
         }
+        shown = list
     }
 
     static func matrix(_ m: [Float]) -> simd_float4x4 {
