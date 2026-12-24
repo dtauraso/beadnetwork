@@ -81,21 +81,21 @@ no longer ends at b, until it is pressed again.</li>
 diagram("d", {
   boxes: {
     sv: [600, 470, 400, 108, "SceneView", "nodes, and each pair's\narrow from its a", "view"],
-    bm: [0, -40, 1000, 380, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 140],
+    bm: [0, -40, 1480, 380, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nplaces, polars, refs: each node's newest", "view", 140],
     p: [0, 900, 360, 140, "pair a→b", "Δφ Δθ r s\na's and b's Places.Handle", "task"],
     na: [0, 1340, 260, 140, "node a", "polar · ref", "task"],
     nb: [460, 1740, 540, 140, "node b", "polar · ref", "task"],
-    fp: [0, 2180, 260, 140, "a pair", "in/<from>.json", "file"],
-    fn: [280, 2180, 240, 140, "a node", "node.json", "file"],
-    fs: [540, 2180, 200, 140, "the scene", "scene.json", "file"],
-    ft: [760, 2180, 240, 140, "a step", "step.json\namounts/*.json", "file"],
+    fp: [0, 2180, 360, 140, "a pair", "in/<from>.json", "file"],
+    fn: [420, 2180, 360, 140, "a node", "node.json", "file"],
+    fs: [840, 2180, 320, 140, "the scene", "scene.json", "file"],
+    ft: [1200, 2180, 280, 140, "a step", "step.json\namounts/*.json", "file"],
   },
-  groups: [[-20, 2110, 1040, 230, "the scene's files"]],
+  groups: [[-20, 2110, 1520, 230, "the scene's files"]],
   sections: [
     [0, 104, 420, 236, "to pairs", [["PairTasks"], ["StepCards"]]],
     [420, 104, 160, 236, "to nodes", [["PairTasks"]]],
-    [580, 104, 160, 236, "to SceneView", [["PairTasks"]]],
-    [740, 104, 260, 236, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
+    [580, 104, 440, 236, "to SceneView", [["PairTasks"]]],
+    [1020, 104, 460, 236, "to files", [["StepLinks", "StepPairs"], ["StepAmounts", "StepCards"], ["StepTree", "StepTreeOps"], ["StepOps"], ["FramePopover"]]],
   ],
   arrows: [
     { p: [[660, 340], [660, 470]], t: "entities.drawn = links.drawn", anchor: "start", lx: 12, ly: 6 },
@@ -106,10 +106,10 @@ diagram("d", {
     { p: [[60, 1040], [60, 1340]], t: "await a.read()", anchor: "start", lx: 60, ly: -90 },
     { p: [[110, 1340], [110, 1040]], t: "c.resume(returning: place)", anchor: "start", lx: 10, ly: 60, dash: true },
     { p: [[360, 970], [420, 970], [420, 1810], [460, 1810]], at: 1, t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "end", lx: -12, ly: 160 },
-    { p: [[490, 1880], [490, 2180]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -60 },
+    { p: [[600, 1880], [600, 2180]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -60 },
     { p: [[0, 1000], [-40, 1000], [-40, 2250], [0, 2250]], at: 1, t: "saver.send([url: pair.link.file])", anchor: "start", lx: 12, ly: 350 },
-    { p: [[1000, 310], [1040, 310], [1040, 2060], [640, 2060], [640, 2180]], at: 2, t: "Package.editScene", ly: -8 },
-    { p: [[1000, 200], [1080, 200], [1080, 2250], [1000, 2250]], at: 1, t: "changeSteps { d in", anchor: "start", lx: 12, ly: 740 },
+    { p: [[1060, 340], [1060, 2180]], t: "Package.editScene", anchor: "start", lx: 12, ly: 560 },
+    { p: [[1340, 340], [1340, 2180]], t: "changeSteps { d in", anchor: "end", lx: -12, ly: 730 },
   ],
 });
 legend("lg");
