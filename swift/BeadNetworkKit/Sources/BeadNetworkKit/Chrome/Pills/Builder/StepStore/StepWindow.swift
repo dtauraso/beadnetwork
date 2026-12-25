@@ -6,24 +6,13 @@ extension Builder.Steps {
         let depth: Int
     }
 
-    private func found(_ s: Int, _ way: Int) -> Int {
-        var at = s
-        while at != 0 && !finds(at) {
-            at = r[at, way]
-        }
-        return at
-    }
-
     private func below(_ row: Row) -> Row? {
         if isUnfolded(row.id) {
-            let c = found(r[row.id, Line.steps.first], Line.steps.after)
-            if c != 0 {
-                return Row(id: c, depth: row.depth + 1)
-            }
+            return Row(id: r[row.id, Line.steps.first], depth: row.depth + 1)
         }
         var at = row.id, depth = row.depth
         while at != Records.root {
-            let a = found(r[at, Line.steps.after], Line.steps.after)
+            let a = r[at, Line.steps.after]
             if a != 0 {
                 return Row(id: a, depth: depth)
             }
@@ -34,16 +23,12 @@ extension Builder.Steps {
     }
 
     private func above(_ s: Int) -> Int {
-        var at = found(r[s, Line.steps.before], Line.steps.before)
+        var at = r[s, Line.steps.before]
         if at == 0 {
             return r.up(s) == Records.root ? 0 : r.up(s)
         }
         while isUnfolded(at) {
-            let c = found(r[at, Line.steps.last], Line.steps.before)
-            if c == 0 {
-                break
-            }
-            at = c
+            at = r[at, Line.steps.last]
         }
         return at
     }
@@ -59,14 +44,17 @@ extension Builder.Steps {
             }
             at = up
         }
-        if at == Records.root && s != Records.root && finds(seen) {
+        if at == Records.root && s != Records.root {
             return Row(id: seen, depth: depth - 1)
         }
-        let first = found(r[Records.root, Line.steps.first], Line.steps.after)
+        let first = r[Records.root, Line.steps.first]
         return first == 0 ? nil : Row(id: first, depth: 0)
     }
 
     func rows(from s: Int, _ n: Int) -> [Row] {
+        if finding {
+            return r.hits(sought, from: s, n).map { Row(id: $0, depth: 0) }
+        }
         var out: [Row] = [], at = start(s)
         while let row = at, out.count < n {
             out.append(row)
@@ -76,6 +64,9 @@ extension Builder.Steps {
     }
 
     func back(_ s: Int, _ n: Int) -> Int {
+        if finding {
+            return r.hits(sought, from: s, n + 1, on: false).last ?? 0
+        }
         var at = s
         for _ in 0..<n {
             let a = above(at)

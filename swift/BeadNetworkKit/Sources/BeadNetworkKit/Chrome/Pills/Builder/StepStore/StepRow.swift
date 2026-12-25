@@ -21,7 +21,7 @@ struct StepRow: View {
     }
 
     var body: some View {
-        let steps = model.steps, kids = model.r[step, Line.steps.count]
+        let steps = model.steps, kids = model.r[step, Line.steps.count], folds = kids > 0 && !steps.finding
         HStack(spacing: 4) {
             Button {
                 player.stop()
@@ -32,10 +32,10 @@ struct StepRow: View {
                     .foregroundStyle(Card.label2)
                     .frame(width: 28, height: 40)
                     .contentShape(Rectangle())
-                    .opacity(kids > 0 ? 1 : 0)
+                    .opacity(folds ? 1 : 0)
             }
             .buttonStyle(.plain)
-            .disabled(kids == 0)
+            .disabled(!folds)
             Button(action: open) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -48,6 +48,9 @@ struct StepRow: View {
                             Text("\(kids)").font(.system(size: 14)).foregroundStyle(Card.label2)
                         }
                         Spacer(minLength: 0)
+                    }
+                    if steps.finding && model.r.up(step) != Records.root {
+                        Text("in " + steps.pathLabel(model.r.up(step))).font(.system(size: 13)).foregroundStyle(Card.label2)
                     }
                     if kids == 0 {
                         pairs

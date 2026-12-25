@@ -10,7 +10,7 @@ enum Field {
 
     enum Step {
         static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56, nodeMade = 57
-        static let names = 58
+        static let names = 58, spelling = 59
     }
 
     enum Turn {
@@ -53,6 +53,7 @@ extension Records {
         let o = up(s), n = self[o, Field.Step.made] + 1
         self[o, Field.Step.made] = n
         self[s, Field.Step.number] = n
+        spell(s)
     }
 
     func numberOnce() {
@@ -73,6 +74,10 @@ extension Records {
             seatNodes(Self.root)
             each(Self.root, .steps, seatNodes)
             self[0, Word.numbered] = 4
+        }
+        if self[0, Word.numbered] == 4 {
+            spellInner(Self.root)
+            self[0, Word.numbered] = 5
         }
     }
 

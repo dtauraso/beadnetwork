@@ -22,7 +22,6 @@ struct StepList: View {
                 TextField("find a step…", text: $steps.treeFind)
                     .textFieldStyle(.plain)
                     .autocorrectionDisabled()
-                    .onChange(of: steps.treeFind) { steps.find() }
             }
             .font(.system(size: 17))
             .padding(.horizontal, 10)
@@ -38,7 +37,7 @@ struct StepList: View {
                 Button(player.folderLabel) { player.folderPlay() }
                     .buttonStyle(CardPill(lit: player.folder != nil))
             }
-            if steps.found?.isEmpty == true {
+            if steps.finding && steps.rows(from: 0, 1).isEmpty {
                 Text("no step name contains \"\(steps.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
             }
         }

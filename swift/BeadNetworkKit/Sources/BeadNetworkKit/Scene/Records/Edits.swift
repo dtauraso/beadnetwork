@@ -63,6 +63,7 @@ extension Records {
         while self[s, Line.nodes.first] != 0 {
             dropNode(self[s, Line.nodes.first])
         }
+        unspell(s)
         cut(s, .steps)
         free(s)
     }
@@ -125,6 +126,7 @@ extension Records {
 
     private func fill(_ c: Int, from s: Int, _ made: inout [Int: Int], inner: Bool) {
         copyValues(s, to: c)
+        spell(c)
         self[c, Field.Step.nodeMade] = self[s, Field.Step.nodeMade]
         for n in all(s, .nodes) {
             let m = make(.node)

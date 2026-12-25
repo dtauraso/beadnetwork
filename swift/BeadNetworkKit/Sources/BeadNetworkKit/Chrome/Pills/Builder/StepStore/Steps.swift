@@ -10,7 +10,6 @@ extension Builder {
         var closed = false
         var shape = 0
         var treeFind = ""
-        var found: Set<Int>?
         var refused = ""
         @ObservationIgnored var reload: Startup.Reload?
         @ObservationIgnored weak var stage: SceneEntities?
@@ -81,10 +80,7 @@ extension Builder {
             s == Records.root ? "the scene" : "step " + path(s).map(String.init).joined(separator: "/")
         }
 
-        func label(_ s: Int) -> String {
-            let name = r.text(s), n = r.number(s)
-            return name.isEmpty ? "step \(n)" : "step \(n) · \(name)"
-        }
+        func label(_ s: Int) -> String { r.label(s) }
 
         var crumbs: String { crumbs(shown) }
 
@@ -95,7 +91,7 @@ extension Builder {
 
         func name(_ s: Int, _ name: String) {
             let t = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !r.setText(s, t == "step \(r.number(s))" ? "" : t) {
+            if !r.rename(s,t == "step \(r.number(s))" ? "" : t) {
                 refused = "that name is too long: a step's name holds \(Records.textMax) bytes"
             }
         }
