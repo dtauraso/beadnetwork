@@ -100,7 +100,7 @@ extension Records {
     }
 
     private func copyValues(_ i: Int, to c: Int) {
-        for w in 32..<56 {
+        for w in Self.values..<Field.Step.fold {
             self[c, w] = self[i, w]
         }
         _ = setText(c, text(i))
@@ -119,7 +119,9 @@ extension Records {
         var made: [Int: Int] = [:]
         fill(c, from: s, &made, inner: false)
         let one = addInner(c)
-        each(c, .held) { _ = addTurn(one, $0) }
+        for (l, _) in all(c, .held).map({ ($0, ref($0)) }).sorted(by: { ($0.1.from, $0.1.to) < ($1.1.from, $1.1.to) }) {
+            _ = addTurn(one, l)
+        }
         joinCopies(made)
         return c
     }

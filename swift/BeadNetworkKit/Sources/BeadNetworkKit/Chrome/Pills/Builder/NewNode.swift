@@ -55,36 +55,40 @@ extension Builder.Model {
     }
 
     public func addNode(from center: String, _ at: Link.Angles) {
-        guard let reload = steps.reload, let node = scene.places[center] else {
+        guard let reload = steps.reload, let node = self.at[center].flatMap({ scene.places[$0] }) else {
             return
         }
         Task {
-            if let c = await node.read(), putNode(nextID, newPolar(from: c, at)) {
+            if let c = await node.read(), putNode(newPolar(from: c, at)) != nil {
                 reload {}
             }
         }
     }
 
-    func putNode(_ id: String, _ at: Links.PolarCounts) -> Bool {
+    func putNode(_ at: Links.PolarCounts) -> Int? {
         if let why = Dispatch.refuseStructural(scene.path, kind: Dispatch.kindPhiTheta) {
             steps.refused = why
-            return false
+            return nil
         }
-        steps.write { try Package.put(Package.nodeFile(Package.dir(scene.path, steps.base), id), Dispatch.placed(at)) }
-        return true
+        let n = r.make(.node)
+        _ = r.setText(n, nextID)
+        r.setPlace(n, Places.Place(id: nextID, polar: at, ref: Links.Ref(s: sceneS)))
+        r.append(n, .nodes, to: steps.top)
+        return n
     }
 
     public func dropNode(_ id: String) {
-        guard let reload = steps.reload else {
+        guard let reload = steps.reload, let n = at[id] else {
             return
         }
         if let why = Dispatch.refuseStructural(scene.path, kind: nil) {
             steps.refused = why
             return
         }
-        unlink(all.values.filter { $0.from == id || $0.to == id }.map(\.ref))
-        let base = Package.dir(scene.path, steps.base)
-        reload { try Package.removeNode(base, id) }
+        let r = r
+        r.each(n, .out, unlink)
+        r.each(n, .into, unlink)
+        reload { r.dropNode(n) }
     }
 }
 

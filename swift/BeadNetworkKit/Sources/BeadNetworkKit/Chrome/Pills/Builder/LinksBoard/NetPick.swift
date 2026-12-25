@@ -19,7 +19,7 @@ extension Builder.Cards {
     func netList(_ sec: String) -> [String] {
         switch sec {
         case Builder.netNodes: model.nodes
-        case Builder.netMove: model.links.map(\.name)
+        case Builder.netMove: model.links.map { model.r.ref($0).name }
         default: ["nodes", "pairs"]
         }
     }
@@ -39,7 +39,7 @@ extension Builder.Cards {
         switch netPick {
         case Builder.netNodes: return ([p], [])
         case Builder.netMove:
-            let l = model.links.first { $0.name == p }
+            let l = model.named[p].map(model.r.ref)
             return (Set([l?.from, l?.to].compactMap { $0 }), [p])
         default: return ([], [])
         }

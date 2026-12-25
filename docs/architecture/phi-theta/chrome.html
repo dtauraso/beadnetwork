@@ -10,7 +10,7 @@
 <main>
 <h1>Screen</h1>
 <p class="lead">This is the SwiftUI view tree of the φ, θ tab, from the app down to each card, and what each piece reads and writes. Every
-card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step in <code>Builder.Steps</code>, which saves it with <code>Steps.edit</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
+card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step's or a turn's record (<code>Records</code>), and the change is the save. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
 state or computes a polar.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -23,7 +23,7 @@ drawing, with nothing read from or sent to the network.</li>
 <li>Long lists are lazy: above 200 pairs, the step tree's pair chips and the Links chip lists are a lazy grid, and the open step's
 pair table is a lazy stack, so only the rows on screen are built. The step's all-pairs presses sit above its pair table, so they
 stay in reach however long the table is.</li>
-<li>The open step's pair count and its "mixed" note come from the step's <code>turns</code> and the stored amounts, with no sort and no walk of
+<li>The open step's pair count and its "mixed" note come from the step's own <code>turns</code>, with no sort and no walk of
 the other steps.</li>
 <li>The panel graph in the Steps, Network and Links cards is drawn only for a scene of 10 nodes or fewer; above that its layout is
 not computed.</li>
@@ -36,11 +36,11 @@ which is not saved). No gesture in this scene sends a node a drag.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 const rows = [
   [0, "ContentView", "TabView(selection: $tab) {\nTab(value: i) {\nNavigationStack {", "view"],
-  [1, "SceneView", "SceneView(scene: scene, on: stage3D, reload: reload)\nlet links = Builder.Model(scene: scene)\nowns SceneEntities, Builder.Model,\nBuilder.Cards, Builder.Player,\nclock.Source, overlay flags", "view"],
+  [1, "SceneView", "SceneView(model: model, on: stage3D, reload: reload)\nowns SceneEntities, Builder.Cards,\n Builder.Player,\nclock.Source, overlay flags", "view"],
   [2, "3D stage", "StageView(stage: stage3D)\nthe app's one 3D view, both tabs use it\nSceneEntities: nodes, pair arrows,\nref arrows, ticks, labels, guides", "view"],
   [2, "gestures", "orbit · zoom · pan · tap to select\n→ camera only", "view"],
   [2, ".overlay { CornerCards }", "CornerCards(path: scene.path,\nscene: Scenes.scene(for: scene.path),\nmodel: links,\nflags: $flags, home: home)\nthe cards, the corner buttons and the toolbar", "view"],

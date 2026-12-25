@@ -1,5 +1,3 @@
-import SwiftUI
-
 extension StepStore.Step {
     func way(_ k: String) -> Int { lockAll[k] }
 
@@ -19,68 +17,27 @@ extension StepStore.Step {
         default: on.phi = o
         }
     }
+
+    func glyph(_ k: String) -> String { isOn(k) ? way(k) < 0 ? "↓" : "↑" : "·" }
 }
 
-extension Builder.Steps {
-    func editHead(_ step: Int, _ change: (inout StepStore.Step) -> Void) {
-        var st = headOf(step)
-        change(&st)
-        edit(full(level + [step])) { st.put(&$0.file) }
+extension Records {
+    func cycleLock(_ s: Int, _ k: String) {
+        var h = head(s)
+        if !h.isOn(k) {
+            h.set(k, way: 1, on: true)
+        } else if h.way(k) > 0 {
+            h.set(k, way: -1, on: true)
+        } else {
+            h.set(k, way: 1, on: false)
+        }
+        h.both = h.both && !h.isOn(k)
+        setHead(s, h)
     }
 
-    public func lockGlyph(_ step: Int, _ k: String) -> String {
-        let st = headOf(step)
-        if !st.isOn(k) {
-            return "·"
-        }
-        return st.way(k) < 0 ? "↓" : "↑"
-    }
-
-    public func cycleLock(_ step: Int, _ k: String) {
-        editHead(step) { st in
-            if !st.isOn(k) {
-                st.set(k, way: 1, on: true)
-            } else if st.way(k) > 0 {
-                st.set(k, way: -1, on: true)
-            } else {
-                st.set(k, way: 1, on: false)
-            }
-            st.both = st.both && !st.isOn(k)
-        }
-    }
-
-    func scaleBy(_ step: Int, _ sign: Int) {
-        editHead(step) { $0.scale = max(1, $0.playScale + sign) }
-    }
-}
-
-extension Builder.Model {
-    func pressAll(_ step: Int, _ k: String, _ sign: Int) {
-        if steps.stepIsParent(step) {
-            steps.refused = steps.refuseStep(step)
-            return
-        }
-        if steps.headOf(step).isOn(k) {
-            steps.editHead(step) { $0.lockAll[k] = sign }
-        }
-        steps.shown = step
-        steps.closed = false
-        var set: [(StepStore.Edge, Builder.Amount)] = []
-        var sends: [(String, Axis.Ints)] = []
-        for l in pairsAt(step) {
-            guard var a = steps.amountOf(step, l) else { continue }
-            a.step(k, sign)
-            set.append((StepStore.Edge(from: l.from, to: l.to), a))
-            let n = sign * a.inc[k]
-            if n != 0 {
-                var d = Axis.Ints()
-                d[k] = n
-                sends.append((l.name, d))
-            }
-        }
-        steps.setAmounts(steps.stepPath(step), set)
-        for (name, d) in sends {
-            pairs[name]?.send(.amount(d))
-        }
+    func scaleBy(_ s: Int, _ sign: Int) {
+        var h = head(s)
+        h.scale = max(1, h.playScale + sign)
+        setHead(s, h)
     }
 }

@@ -2,13 +2,13 @@ import Observation
 
 extension Builder {
     struct FolderRun: Sendable, Hashable {
-        var paths: [[Int]]
+        var steps: [Int]
         var shape: Int
         var i = 0
     }
 
     struct Play: Sendable, Hashable {
-        var path: [Int]
+        var step: Int
         var k = 0
         var n: Int
         var scale: Int
@@ -25,32 +25,16 @@ extension Builder.Amount {
     }
 }
 
-extension Builder.Steps {
-    func leavesUnder(_ p: [Int]) -> [[Int]] {
-        StepStore.leaves(doc, full(p)).map { Array($0.dropFirst(base.count)) }
-    }
-
-    func scaleAt(_ p: [Int]) -> Int {
-        StepStore.Step(doc.step(full(p))?.file ?? Package.StepFile()).playScale
-    }
-
-    func showPlayed(_ p: [Int]) {
-        if Array(p.dropLast()) == level, let last = p.last {
-            shown = last
-            closed = false
-            readTree()
-        }
-    }
-}
-
 extension Builder.Model {
-    func presses(_ p: [Int]) -> Int {
-        pairsAt(p.last ?? 0, Array(p.dropLast())).map { steps.amountAt(p, StepStore.Edge(from: $0.from, to: $0.to)).presses }.max() ?? 0
+    func presses(_ s: Int) -> Int {
+        var most = 0
+        r.each(s, .turns) { most = max(most, r.amount($0).presses) }
+        return most
     }
 
-    func sendPress(_ p: [Int], _ j: Int) {
-        for l in pairsAt(p.last ?? 0, Array(p.dropLast())) {
-            let a = steps.amountAt(p, StepStore.Edge(from: l.from, to: l.to))
+    func sendPress(_ s: Int, _ j: Int) {
+        r.each(s, .turns) { t in
+            let a = r.amount(t)
             var d = Axis.Ints()
             var any = false
             for ax in Builder.axes {
@@ -61,7 +45,7 @@ extension Builder.Model {
                 any = true
             }
             if any {
-                sendAmount(l, d)
+                sendAmount(r[t, Line.uses.owner], d)
             }
         }
     }
@@ -82,31 +66,34 @@ extension Builder {
 
         var folderLabel: String {
             guard let f = folder else { return "▶ play" }
-            return "■ step \(f.i + 1)/\(f.paths.count)"
+            return "■ step \(f.i + 1)/\(f.steps.count)"
         }
 
-        func startRun(_ p: [Int], _ now: Int64) {
-            model.steps.showPlayed(p)
-            let scale = model.steps.scaleAt(p)
-            play = Play(path: p, n: max(1, model.presses(p) * scale), scale: scale, at: now + 2)
+        func startRun(_ s: Int, _ now: Int64) {
+            let steps = model.steps
+            if model.r.up(s) == steps.level {
+                steps.open(s)
+            }
+            let scale = model.r.head(s).playScale
+            play = Play(step: s, n: max(1, model.presses(s) * scale), scale: scale, at: now + 2)
         }
 
         func startFolder(_ now: Int64) {
-            let paths = model.steps.leavesUnder(model.steps.level)
-            guard let first = paths.first else { return }
-            folder = FolderRun(paths: paths, shape: model.steps.shape)
+            let all = model.steps.leaves(model.steps.level)
+            guard let first = all.first else { return }
+            folder = FolderRun(steps: all, shape: model.steps.shape)
             startRun(first, now)
         }
 
         func nextFolderStep(_ now: Int64) -> Bool {
             guard var f = folder, play == nil else { return false }
             f.i += 1
-            if f.i >= f.paths.count {
+            if f.i >= f.steps.count {
                 folder = nil
                 return false
             }
             folder = f
-            startRun(f.paths[f.i], now)
+            startRun(f.steps[f.i], now)
             return true
         }
 
@@ -121,7 +108,7 @@ extension Builder {
         func playTick(_ now: Int64) -> Bool {
             guard var p = play, now >= p.at else { return false }
             if p.k % max(1, p.scale) == 0 {
-                model.sendPress(p.path, p.k / max(1, p.scale))
+                model.sendPress(p.step, p.k / max(1, p.scale))
             }
             p.at = now + 1
             p.k += 1

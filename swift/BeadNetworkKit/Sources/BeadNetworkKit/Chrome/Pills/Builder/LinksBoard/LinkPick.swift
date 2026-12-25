@@ -11,7 +11,7 @@ extension Builder {
 
 extension Builder.Model {
     var linkLit: (nodes: Set<String>, links: Set<String>) {
-        let ls = steps.shownOrNil.map { pairsAt($0) } ?? []
+        let ls = (steps.shownOrNil.map { r.all($0, .turns) } ?? []).map { r.ref(r[$0, Line.uses.owner]) }
         return (Set(ls.flatMap { [$0.from, $0.to] }), Set(ls.map(\.name)))
     }
 }

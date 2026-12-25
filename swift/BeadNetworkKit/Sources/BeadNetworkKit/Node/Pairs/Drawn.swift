@@ -38,12 +38,4 @@ extension Pairs {
     static func byBytes(_ a: String, _ b: String) -> Bool {
         Array(a.utf8).lexicographicallyPrecedes(Array(b.utf8))
     }
-
-    public static func sortLinks(_ ls: [Link.Link]) -> [Link.Link] {
-        ls.enumerated().sorted { a, b in
-            if a.element.from != b.element.from { return byBytes(a.element.from, b.element.from) }
-            if a.element.to != b.element.to { return byBytes(a.element.to, b.element.to) }
-            return a.offset < b.offset
-        }.map(\.element)
-    }
 }

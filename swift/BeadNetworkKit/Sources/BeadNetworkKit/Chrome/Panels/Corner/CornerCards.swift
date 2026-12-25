@@ -116,7 +116,7 @@ struct CornerCards: View {
         VStack(alignment: .leading, spacing: 0) {
             OverlaysDock(path: path, scene: scene, flags: $flags)
             if scene.anglesPill {
-                TiltRingSection(path: path)
+                TiltRingSection(records: model.r)
             }
         }
         .frame(width: 440, height: scene.anglesPill ? 420 : 340)

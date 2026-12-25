@@ -23,18 +23,16 @@ extension Builder.Model {
         if v < 1 {
             return
         }
-        tickMs = v
-        steps.write { try Package.editScene(scene.path) { $0.tickMs = v } }
+        r[Records.root, Field.Frame.tickMs] = v
     }
 
     public func setSceneS(_ v: Double) {
         if !Builder.whole(v) || v < 1 {
-            steps.refused = "s \(Scenes.goV(v)): not a whole number of at least 1, so it stays at \(s)"
+            steps.refused = "s \(Scenes.goV(v)): not a whole number of at least 1, so it stays at \(sceneS)"
             return
         }
-        s = Int(v)
-        saveS()
-        sendS(s)
+        r[steps.top, Field.Step.s] = Int(v)
+        sendS(Int(v))
     }
 
     func applyFrame(_ edits: [String: Double]) {
@@ -67,22 +65,11 @@ extension Builder.Model {
         guard let reload = steps.reload else {
             return
         }
-        steps.write {
-            try Package.editScene(scene.path) { s in
-                s.maxIndexPhi = f.tphi
-                s.maxIndexTheta = f.ttheta
-                s.constantR = f.cr
-                s.rho = f.rho
-            }
-        }
-        saveS()
+        r[Records.root, Field.Frame.phi] = f.tphi
+        r[Records.root, Field.Frame.theta] = f.ttheta
+        r[real: Records.root, Field.Frame.constantR] = f.cr
+        r[real: Records.root, Field.Frame.rho] = f.rho
         reload {}
-    }
-
-    func saveS() {
-        guard scene.top > 0 else { return }
-        let s = s
-        steps.edit([scene.top]) { $0.file.s = s }
     }
 }
 

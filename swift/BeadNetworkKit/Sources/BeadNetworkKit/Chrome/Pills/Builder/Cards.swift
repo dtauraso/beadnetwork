@@ -26,7 +26,7 @@ extension Builder {
         }
 
         func closeGone() {
-            open = open.filter { model.all[$0] != nil }
+            open = open.filter { model.named[$0] != nil }
         }
 
         func openFrame(_ on: Bool) {

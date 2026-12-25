@@ -1,78 +1,76 @@
 import SwiftUI
 
-extension Builder.Steps {
-    func stepLabel(_ p: [Int]) -> String {
-        guard let k = p.last else {
-            return "the scene"
+extension Builder.Model {
+    private func node(_ id: String, in top: Int) -> Int {
+        var n = r[top, Line.nodes.first]
+        while n != 0 && r.text(n) != id {
+            n = r[n, Line.nodes.after]
         }
-        let name = doc.step(p)?.file.name ?? ""
-        return name.isEmpty ? "step \(k)" : "step \(k) · \(name)"
+        return n
     }
 
-    func pathLabel(_ p: [Int]) -> String {
-        p.isEmpty ? "the scene" : "step " + p.map(String.init).joined(separator: "/")
+    private func joins(_ a: Int, _ b: Int) -> Bool {
+        var l = r[a, Line.out.first]
+        while l != 0 && r.to(l) != b {
+            l = r[l, Line.out.after]
+        }
+        return l != 0
     }
 
-    func topOf(_ p: [Int]) -> Int { scene.top == 0 || p.isEmpty ? 0 : p[0] }
-
-    func cannotMove(_ l: Link.Link, to p: [Int]) -> String? {
-        if p == (holders[l.name] ?? base) {
+    func cannotMove(_ l: Int, to s: Int) -> String? {
+        if s == r[l, Line.held.owner] {
             return "it is here"
         }
-        if topOf(p) == scene.top {
+        let top = r.top(s)
+        if top == steps.top {
             return nil
         }
-        let top = Package.dir(scene.path, [topOf(p)]), fm = FileManager.default
-        for id in [l.from, l.to] where !fm.fileExists(atPath: Package.nodeFile(top, id).path) {
-            return "\(pathLabel([topOf(p)])) has no node \(id)"
+        let ref = r.ref(l), a = node(ref.from, in: top), b = node(ref.to, in: top)
+        if a == 0 || b == 0 {
+            return "\(steps.pathLabel(top)) has no node \(a == 0 ? ref.from : ref.to)"
         }
-        for q in doc.world([topOf(p)]) where fm.fileExists(atPath: Package.linkFile(Package.dir(scene.path, q), l.from, l.to).path) {
-            return "\(pathLabel(q)) already has \(l.name)"
-        }
-        return nil
-    }
-}
-
-extension Builder.Model {
-    func hold(_ name: String, _ p: [Int]) {
-        guard let l = all[name] else {
-            return
-        }
-        steps.holders[name] = p
-        pairs[name]?.send(.hold(Package.linkFile(Package.dir(scene.path, p), l.from, l.to)))
+        return joins(a, b) ? "\(steps.pathLabel(top)) already has \(ref.name)" : nil
     }
 
-    public func moveLink(_ l: Link.Link, to p: [Int]) {
-        if let why = steps.cannotMove(l, to: p) {
-            steps.refused = "\(l.name) stays: \(why)"
+    func moveLink(_ l: Int, to s: Int) {
+        let ref = r.ref(l)
+        if let why = cannotMove(l, to: s) {
+            steps.refused = "\(ref.name) stays: \(why)"
             return
         }
-        let leaves = steps.topOf(p) != scene.top, was = leaves ? steps.stepsTurning(l.ref) : []
-        hold(l.name, p)
-        if leaves {
-            detach(l.ref)
-            forget(l.name)
-            steps.dropEmpty(was)
+        r.append(l, .held, to: s)
+        let top = r.top(s)
+        if top == steps.top {
+            return
         }
-        steps.readTree()
+        let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
+        stopPair(l)
+        r.each(l, .uses, r.dropTurn)
+        r.each(l, .followers) { r.cut($0, .followers) }
+        r.cut(l, .followers)
+        r.append(l, .out, to: node(ref.from, in: top))
+        r.append(l, .into, to: node(ref.to, in: top))
+        for s in was.reversed() where s != 0 {
+            dropEmpty(s)
+        }
     }
 }
 
 struct MoveRow: View {
     let model: Builder.Model
-    let link: Link.Link
+    let link: Int
 
     var body: some View {
         HStack {
-            Text(link.name).font(.system(size: 16, weight: .semibold))
-            Text("in " + model.steps.pathLabel(model.steps.holders[link.name] ?? model.steps.base))
+            Text(model.r.ref(link).name).font(.system(size: 16, weight: .semibold))
+            Text("in " + model.steps.pathLabel(model.r[link, Line.held.owner]))
                 .font(.system(size: 14)).foregroundStyle(Card.label2)
             Spacer()
             Menu {
-                if model.scene.top == 0 {
-                    MoveTarget(model: model, link: link, to: [], label: model.steps.stepLabel([]))
+                if model.scene.top == Records.root {
+                    MoveTarget(model: model, link: link, to: Records.root, label: "the scene")
                 }
-                StepTargets(model: model, link: link, under: [])
+                StepTargets(model: model, link: link, under: Records.root)
             } label: {
                 Text("move to…").font(.system(size: 16)).frame(minHeight: Card.touch)
             }
@@ -83,12 +81,12 @@ struct MoveRow: View {
 
 struct MoveTarget: View {
     let model: Builder.Model
-    let link: Link.Link
-    let to: [Int]
+    let link: Int
+    let to: Int
     let label: String
 
     var body: some View {
-        let why = model.steps.cannotMove(link, to: to)
+        let why = model.cannotMove(link, to: to)
         Button(why.map { label + " — " + $0 } ?? label) {
             model.moveLink(link, to: to)
         }
@@ -98,19 +96,17 @@ struct MoveTarget: View {
 
 struct StepTargets: View {
     let model: Builder.Model
-    let link: Link.Link
-    let under: [Int]
+    let link: Int
+    let under: Int
 
     var body: some View {
-        let steps = model.steps
-        ForEach(steps.doc.numbers(under), id: \.self) { k in
-            let p = under + [k]
-            if steps.doc.numbers(p).isEmpty {
-                MoveTarget(model: model, link: link, to: p, label: steps.stepLabel(p))
+        ForEach(Array(model.r.all(under, .steps).enumerated()), id: \.element) { i, s in
+            if model.r.isLeaf(s) {
+                MoveTarget(model: model, link: link, to: s, label: model.steps.label(s, i + 1))
             } else {
-                Menu(steps.stepLabel(p)) {
-                    MoveTarget(model: model, link: link, to: p, label: "this step · " + steps.pathLabel(p))
-                    StepTargets(model: model, link: link, under: p)
+                Menu(model.steps.label(s, i + 1)) {
+                    MoveTarget(model: model, link: link, to: s, label: "this step · " + model.steps.pathLabel(s))
+                    StepTargets(model: model, link: link, under: s)
                 }
             }
         }

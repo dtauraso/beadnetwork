@@ -77,13 +77,4 @@ extension Package {
             doc.steps[k] = try readStep(stepDir(scene, k), nodes: nodes)
         }
         return doc
-    }
-
-    public static func open(_ scene: URL) throws -> Doc {
-        let was = try read(scene)
-        var doc = was
-        doc.convertOld()
-        try save(scene, was.root, doc.root)
-        return doc
-    }
-}
+    }}

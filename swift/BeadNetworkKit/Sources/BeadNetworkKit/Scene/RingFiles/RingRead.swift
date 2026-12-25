@@ -41,7 +41,10 @@ extension RingFiles {
     }
 
     public static func isRing(_ scene: URL) throws -> Bool {
-        try names(scene.appending(path: dirNodes)).contains {
+        if FileManager.default.fileExists(atPath: scene.appending(path: Records.name).path) {
+            return false
+        }
+        return try names(scene.appending(path: dirNodes)).contains {
             try get(nodeFile(scene, $0), as: NodeFile.self).kind != "PhiTheta"
         }
     }

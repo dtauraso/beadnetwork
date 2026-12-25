@@ -5,9 +5,8 @@ extension Builder.Model {
         let n = Builder.num
         var out = ["node  polar φ θ r  ref φ θ"]
         for id in nodes {
-            let p = polar(id)
-            let r = ref(id)
-            out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(n(r.ticks.phi)) \(n(r.ticks.theta))")
+            let p = place(id).polar, t = place(id).ref.ticks
+            out.append("\(id)  \(n(p.phi)) \(n(p.theta)) \(n(p.r))  \(n(t.phi)) \(n(t.theta))")
         }
         return out
     }
@@ -15,7 +14,7 @@ extension Builder.Model {
     public var readoutPairs: [String] {
         let n = Builder.num
         var out = ["pair  φ θ r"]
-        for l in links {
+        for l in links.map(r.link) {
             let d = l.dir()
             out.append("\(l.from)→\(l.to)  \(n(d.phi)) \(n(d.theta)) \(n(d.r))")
         }

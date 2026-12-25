@@ -11,30 +11,30 @@
 <h1>Overview</h1>
 <p class="lead">The φ, θ tab is a card scene, not a bead network. Its tasks are its nodes and its pairs: one <code>Places.Runner</code> per node,
 holding its polar and ref, and one <code>Pairs.Runner</code> per a→b, holding the a→b counts. There are no beads, and nothing runs on
-the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow as its own vector from its a. A press goes to the edge, node or step it is for; that thing changes, and saves the change to its own file.</p>
+the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow as its own vector from its a. A press goes to the edge, node or step it is for; that thing changes, and the change goes into its record.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>The layers, top to bottom</h2>
 <ol class="notes">
 <li><b>App.</b> <code>ContentView</code> is a system <code>TabView</code> with one tab per scene folder. It loads the selected scene.
-<code>reload()</code> stops the scene's tasks, waits for them to finish saving, and loads it again.
+<code>reload()</code> stops the scene's tasks, waits for their last values, and opens it again.
 The app has one 3D view, <code>Stage</code>, for as long as it runs: an opened scene puts its items in it and a closed scene takes them out.</li>
 <li><b>Cards, on the main actor.</b> <code>CornerCards</code> lays the toolbar items and the two cards over the stage. The cards read
 and write <code>Builder.Model</code>. What they are showing (the open tab, picks, open pairs, half-typed forms) is <code>Builder.Cards</code>,
-and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither. The steps, their amounts and the step tree are <code>Builder.Steps</code>, which
+and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither. The open step and the step tree are <code>Builder.Steps</code>, which
 <code>Builder.Model</code> holds in <code>steps</code> and which knows none of the others.</li>
 <li><b>Network, as tasks.</b> There is one <code>Places.Runner</code> task per node and one <code>Pairs.Runner</code> task per
 pair. <code>Builder.Model</code> keeps one handle per task (<code>pairs</code>, <code>scene.places</code>) and calls its <code>send</code>
 with a card's edit: counts to a pair, a ref to a node. Only a handle's <code>send</code> puts a message in that task's inbox, and it
 never waits. A press reads node a (<code>a.read()</code>) and writes node b (<code>b.send(.toward)</code>); pairs into one node take turns, and the last write shows.</li>
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
-<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and keeps the newest from each.
-SwiftUI can make <code>SceneView</code>'s model more than once and keeps only the first, so no loop starts in the model's init.
+<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and writes the newest from each into that node's or link's record.
+<code>ContentView</code> makes the model once, when the scene opens. SwiftUI can make <code>SceneView</code> more than once, so making it neither reads nor writes a record.
 Each message is passed on to <code>SceneEntities</code>: <code>moved</code> redraws that one node and the arrows that start at it, <code>turned</code> redraws that one pair's arrow.
 A selection, a highlight, an overlay switch or a link shown or hidden redraws only the items it names, and the camera and labels move only when the view does.
 Everything is drawn once, when the scene opens.</li>
-<li><b>Saving</b> (the right column). Each node and pair has its own <code>Saver</code>, which writes that one file in the background.
-<code>Builder.Steps</code> holds the steps and writes a step's files itself.</li>
+<li><b>The file.</b> Every step, turn, link and node is a record in one mapped file (<code>Records</code>), so a change is the save.
+There is no separate saving or loading (see Files).</li>
 </ol>
 <h2>What differs from the ring scene</h2>
 <table>
@@ -44,14 +44,14 @@ Everything is drawn once, when the scene opens.</li>
 <tr><td>Who places a node</td><td>its own geometry task</td><td>its own task, written by the pairs into it, in turn</td></tr>
 <tr><td>Beads</td><td>yes, stepped by the source's animation task</td><td>none</td></tr>
 <tr><td>Pulse</td><td>paces the kind and animation tasks</td><td>reaches only <code>Builder.Player</code>, for play</td></tr>
-<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code><td>each node's newest <code>Places.Place</code>, kept in <code>Builder.Model</code></td></tr>
+<tr><td>What the view reads</td><td><code>Block.Value</code>s into <code>Block.Latest</code><td>each node's newest <code>Places.Place</code>, kept in the node's record</td></tr>
 <tr><td>Chrome</td><td><code>RingCards</code></td><td><code>CornerCards</code></td></tr>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 diagram("d", {
   boxes: {
@@ -61,21 +61,17 @@ diagram("d", {
     bm: [0, 426, 520, 140, "Builder.Model", "with Builder.Cards, Builder.Player\nand Builder.Steps", "view"],
     nodes: [0, 724, 520, 140, "Places × nodes, Pairs × pairs", "a node holds its polar, ref\na pair holds a→b", "task"],
     pairs: [0, 934, 520, 140, "AsyncStream × nodes", "each node's own stream\nof Places.Place", "state"],
-    saver: [560, 1080, 300, 108, "Saver", "one per node or pair", "task"],
-    disk: [640, 1386, 380, 140, "the scene folder", "topology-phi-theta.scene/\nscene.json · steps/…", "file"],
-    drawn: [0, 1174, 520, 108, "Builder.Model.places", "the newest from each node", "state"],
+    drawn: [0, 1174, 1020, 108, "Records", "nodes.records: every step, turn, link and node", "file"],
     ent: [0, 1382, 520, 108, "SceneEntities", "redraws that node and its arrows", "view"],
   },
   arrows: [
-    { p: [[260, 108], [260, 248]], t: "scene = try Startup.load(entry.url,\ndoc, top: Scenes.openTopStep(\nentry.url, doc))\nSceneView(scene: scene, on: stage3D, reload: reload)", anchor: "start", lx: 14, ly: -32 },
+    { p: [[260, 108], [260, 248]], t: "model = Builder.Model(scene: try Startup.open(entry.url))\nSceneView(model: model, on: stage3D, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
     { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nplayer.pulse(p)", anchor: "end", lx: -14, ly: 8 },
-    { p: [[260, 566], [260, 724]], t: "pairs[l.name]?.send(.amount(d))\nh.send(.setS(v))\nscene.places[id]?.send(.setRef(m))\nscene.places[id]?.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
-    { p: [[520, 530], [1003, 530], [1003, 1386]], t: "Steps.edit", ly: -10 },
-    { p: [[520, 794], [700, 794], [700, 1080]], t: "saver.send([url: file])\nsaver.send([url: pair.link.file])", at: 1, anchor: "start", lx: 14, ly: 20 },
+    { p: [[260, 566], [260, 724]], t: "pairs[l]?.handle.send(.amount(d))\np.handle.send(.setS(v))\nscene.places[$0] }?.send(.setRef(m))\nh.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
+    { p: [[520, 530], [900, 530], [900, 1174]], t: "r.setAmount(t, a)", ly: -10 },
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
-    { p: [[700, 1188], [700, 1386]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },
-    { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nplaces[p.id] = p", anchor: "start", lx: 14, ly: -6 },
+    { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nr.setPlace(n, p)", anchor: "start", lx: 14, ly: -6 },
     { p: [[260, 1282], [260, 1382]], t: "stage?.moved(p.id)", anchor: "start", lx: 14, ly: 8 },
   ],
 });

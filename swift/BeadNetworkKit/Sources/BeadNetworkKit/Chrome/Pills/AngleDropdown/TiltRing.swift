@@ -25,14 +25,16 @@ public enum TiltRing {
 }
 
 struct TiltRingSection: View {
-    let path: URL
+    let records: Records
 
-    @State private var points: Int32 = 0
+    var points: Int32 {
+        let v = records[Records.root, Field.Frame.tilt]
+        return v == 0 ? TiltRing.defaultPoints : Int32(v)
+    }
 
     func step(_ by: Int32) {
-        let next = points + by
-        if TiltRing.valid(next), (try? Package.editScene(path) { $0.tiltPoints = Int(next) }) != nil {
-            points = next
+        if TiltRing.valid(points + by) {
+            records[Records.root, Field.Frame.tilt] = Int(points + by)
         }
     }
 
@@ -59,10 +61,6 @@ struct TiltRingSection: View {
                     .font(.system(size: Board.px, weight: .medium))
                     .foregroundStyle(Board.ink)
             }
-        }
-        .onAppear {
-            let f = try? Package.get(path.appending(path: Package.fileScene), as: Package.SceneFile.self)
-            points = Int32(f?.tiltPoints ?? Int(TiltRing.defaultPoints))
         }
     }
 }

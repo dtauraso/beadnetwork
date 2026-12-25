@@ -1,50 +1,49 @@
 import SwiftUI
 
 extension Builder.Model {
-    func connect(_ from: String, _ to: String, after up: Package.LinkRef?, in step: [Int]) {
-        var l = Link.Link(from: from, to: to)
-        l.setS(Link.shownS(self.s))
-        if overCap(l.ref, in: step) {
+    func connect(_ a: Int, _ b: Int, after up: Int, from step: Int) {
+        var to = up == 0 ? step : steps.next(step)
+        let name = r.text(a) + "→" + r.text(b)
+        if overCap(name, a, b, in: to) {
             return
         }
-        let was = steps.stepsTurning(l.ref)
-        link(l, after: up, in: step)
-        steps.dropEmpty(was)
-        steps.readTree()
-    }
-
-    func unlink(_ refs: [Package.LinkRef]) {
-        let was = refs.flatMap(steps.stepsTurning)
-        for ref in refs {
-            pairs[ref.name]?.send(.remove)
-            pairs[ref.name]?.stop()
-            pairs[ref.name] = nil
-            detach(ref)
-            forget(ref.name)
+        if to == 0 {
+            to = r.addStep(after: r[r.up(step), Line.steps.last])
+            steps.shape += 1
         }
-        steps.dropEmpty(was)
-        steps.readTree()
+        var l = named[name] ?? 0
+        if l == 0 {
+            l = r.addLink(a, b, home: steps.top, Package.Index(r: 2 * sceneS), s: sceneS)
+            named[name] = l
+            startPair(l)
+        }
+        link(l, after: up, in: to)
     }
 
-    func linksIn(_ step: [Int]) -> [Link.Link] {
-        steps.doc.turns(step).compactMap { all[$0.name] ?? (steps.crosses(step) ? Link.Link(from: $0.from, to: $0.to) : nil) }
+    func unlink(_ l: Int) {
+        let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
+        stopPair(l)
+        r.dropLink(l)
+        for s in was.reversed() where s != 0 {
+            dropEmpty(s)
+        }
     }
 
-    func chips(_ a: String, after l: Link.Link? = nil, in step: [Int]) -> [Chip] {
-        let up = l?.ref
-        let on = up.map(followers) ?? steps.doc.turns(step)
-        return nodes.filter { $0 != a }.compactMap { b in
-            let ref = Package.LinkRef(from: a, to: b)
-            if on.contains(ref) {
-                return Chip(label: b, lit: true) { self.unlink([ref]) }
-            }
-            if let up, chain(after: ref).contains(up) {
+    func chips(_ a: Int, after up: Int = 0, from step: Int) -> [Chip] {
+        let to = up == 0 ? step : steps.next(step)
+        return nodes.compactMap { id in
+            let b = at[id]!
+            if b == a {
                 return nil
             }
-            if refuses(ref, after: up.map { [$0] } ?? on, in: step) {
+            let l = named[r.text(a) + "→" + id] ?? 0
+            if l != 0, up == 0 ? turn(l, in: step) != 0 : r[l, Line.followers.owner] == up {
+                return Chip(label: id, lit: true) { self.unlink(l) }
+            }
+            if up != 0 && l != 0 && leads(l, to: up) || refuses(a, b, after: up, in: to) {
                 return nil
             }
-            return Chip(label: "＋" + b, lit: false) { self.connect(a, b, after: up, in: step) }
+            return Chip(label: "＋" + id, lit: false) { self.connect(a, b, after: up, from: step) }
         }
     }
 }
@@ -66,11 +65,11 @@ struct LinkRow: View {
 
 struct NewLink: View {
     let model: Builder.Model
-    let path: [Int]
+    let step: Int
     @State var start = ""
 
     var body: some View {
-        let from = model.nodes.contains(start) ? start : model.nodes.first ?? ""
+        let from = model.at[start] != nil ? start : model.nodes.first ?? ""
         VStack(alignment: .leading, spacing: 6) {
             Text("in this step").font(.system(size: 13)).foregroundStyle(Card.label2).padding(.horizontal, 4)
             CardGroup {
@@ -80,7 +79,7 @@ struct NewLink: View {
                     LinkRow(label: "from", chips: model.nodes.map { id in
                         Chip(label: id, lit: id == from) { start = id }
                     })
-                    LinkRow(label: from + " →", chips: model.chips(from, in: path))
+                    LinkRow(label: from + " →", chips: model.chips(model.at[from]!, from: step))
                 }
             }
         }

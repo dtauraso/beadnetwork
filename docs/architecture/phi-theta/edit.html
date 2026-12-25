@@ -21,52 +21,50 @@ node 2 each send it what changed.</p>
 the point node 1's polar plus the pair's vector, turned by node 1's reference, exactly where that vector ends: nothing rounds it to a
 grid point. Node 2 writes that point back as (φ, θ, r) with <code>frame.gridNear</code>, choosing between its two spellings (straight,
 or over the pole with θ half a turn on) the one whose θ is nearer its θ before, so it does not jump to the other spelling; on the pole,
-where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
+where θ means nothing, it keeps its θ. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
 and one that also ends at 2 writes it in its turn.</li>
-<li><b>The step's amount</b> (how far this step moves the pair): <code>Builder.Steps</code>, which writes the step's files with <code>Steps.edit</code>.
+<li><b>The step's amount</b> (how far this step moves the pair): the step's turn of that link, a record of its own.
 Play replays it (see Play and time).</li>
 <li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
-of each of the step's pairs in one <code>Steps.edit</code>, then send each pair its own <code>.amount</code>. Each pair applies its
+in each of the step's turns and send each pair its own <code>.amount</code>. Each pair applies its
 turn on its own task, as for one press.</li>
 <li><b>The numbers on the cards</b>: a pair sends its counts (<code>Pairs.Counts</code>) on its own stream when they change, with the
-reason if it refused the press. <code>Builder.Model</code> keeps the newest from each pair in <code>all</code>. Only the pairs that
+reason if it refused the press. <code>Builder.Model</code> writes the newest from each pair into its link's record. Only the pairs that
 were pressed send anything, and a stream holds only the newest, so presses do not pile up.</li>
 <li><b>What is drawn</b>: each node's <code>Places.Place</code>, its polar and reference, on that node's own stream.
-<code>Builder.Model</code> keeps the newest from each node and draws the node, its reference arrows and tick count there, and each
+<code>Builder.Model</code> writes the newest from each node into its record and draws the node, its reference arrows and tick count there, and each
 link's arrow as its own vector from its a, turned by a's reference: it ends at b only while that link was b's last writer. The pair's own message redraws that pair's arrow (<code>stage?.turned</code>). <code>SceneEntities</code> computes no polar itself.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 diagram("d", {
   boxes: {
     press: [0, 0, 560, 108, "Builder.Model · Links card", "press ▲ r on 1→2 · amount += inc", "view"],
     read: [720, 0, 310, 108, "Builder.Model", "the card's numbers", "view"],
     pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
-    parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\nsaves itself · publishes", "task"],
+    parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\npublishes", "task"],
     ent: [0, 950, 560, 172, "SceneEntities", "redraws node 2 and the\narrows that start at it", "view"],
-    disk: [720, 950, 310, 172, "the files", "1To2.json: the amount\nin/1.json: the pair\nnode.json: node 2", "file"],
+    disk: [720, 950, 310, 172, "Records", "the turn's amount\nthe link's counts\nnode 2's polar and ref", "file"],
   },
   arrows: [
-    { p: [[280, 108], [280, 290]], t: "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
-    { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "Steps.edit", at: 1, ly: -10 },
-    { p: [[980, 290], [980, 108]], t: "out.yield(c)\nfor await c in h.out\nall[c.name]?.delta = c.delta", anchor: "end", lx: -12, ly: -20 },
+    { p: [[280, 108], [280, 290]], t: "sendAmount(r[t, Line.uses.owner], d)\npairs[l]?.handle.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
+    { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "r.setAmount(t, a)", at: 1, ly: -10 },
+    { p: [[980, 290], [980, 108]], t: "out.yield(c)\nfor await c in h.out", anchor: "end", lx: -12, ly: -20 },
     { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
-    { p: [[875, 462], [875, 950]], t: "saver.send([url: pair.link.file])", anchor: "end", lx: -12, ly: -170 },
-    { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "saver.send([url: file])", at: 1, ly: -10 },
-    { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nplaces[p.id] = p\nstage?.moved(p.id)", anchor: "start", lx: 14, ly: -60 },
+    { p: [[875, 462], [875, 950]], t: "r.setDelta(l, c.delta)", anchor: "end", lx: -12, ly: -170 },
+    { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "r.setPlace(n, p)", at: 1, ly: -10 },
+    { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nstage?.moved(p.id)", anchor: "start", lx: 14, ly: -60 },
   ],
 });
 legend("lg");
 codeLinks("main code, #d text", {
   ...CODE,
   "SceneEntities": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneEntities.swift", "final class SceneEntities"],
-  "SceneView": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneView.swift", "struct SceneView"],
-  "Saver": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/Package/Saver.swift", "struct Saver"],
-});
+  "SceneView": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneView.swift", "struct SceneView"],});
 </script>
 </body>
 </html>

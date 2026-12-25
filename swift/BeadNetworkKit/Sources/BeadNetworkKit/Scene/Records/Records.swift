@@ -3,6 +3,8 @@ import Observation
 
 @MainActor
 final class Records: Observable {
+    nonisolated static let name = "nodes.records"
+    static let values = 32
     static let size = 1024
     static let textAt = 512
     static let textMax = size - textAt - 8
@@ -75,15 +77,23 @@ final class Records: Observable {
         return base + i * Self.size
     }
 
+    private func half(_ i: Int, _ w: Int) -> Int { i * 2 + (w < Self.values ? 0 : 1) }
+
+    func flush() throws {
+        guard msync(base, room * Self.size, MS_SYNC) == 0 else {
+            throw Failure(description: "Records.flush: \(String(cString: strerror(errno)))")
+        }
+    }
+
     subscript(_ i: Int, _ w: Int) -> Int {
         get {
-            watching.access(self, keyPath: \.[watch: i])
+            watching.access(self, keyPath: \.[watch: half(i, w)])
             return at(i).load(fromByteOffset: w * 8, as: Int.self)
         }
         set {
             let p = at(i)
             if p.load(fromByteOffset: w * 8, as: Int.self) != newValue {
-                watching.withMutation(of: self, keyPath: \.[watch: i]) {
+                watching.withMutation(of: self, keyPath: \.[watch: half(i, w)]) {
                     p.storeBytes(of: newValue, toByteOffset: w * 8, as: Int.self)
                 }
             }
@@ -96,7 +106,7 @@ final class Records: Observable {
     }
 
     func text(_ i: Int) -> String {
-        watching.access(self, keyPath: \.[watch: i])
+        watching.access(self, keyPath: \.[watch: half(i, Self.values)])
         let p = at(i) + Self.textAt, n = min(Self.textMax, max(0, p.load(as: Int.self)))
         return String(decoding: UnsafeRawBufferPointer(start: p + 8, count: n), as: UTF8.self)
     }
@@ -105,7 +115,7 @@ final class Records: Observable {
         let b = Array(s.utf8)
         guard b.count <= Self.textMax else { return false }
         let p = at(i) + Self.textAt
-        watching.withMutation(of: self, keyPath: \.[watch: i]) {
+        watching.withMutation(of: self, keyPath: \.[watch: half(i, Self.values)]) {
             (p + 8).copyMemory(from: b, byteCount: b.count)
             p.storeBytes(of: b.count, as: Int.self)
         }
@@ -132,8 +142,10 @@ final class Records: Observable {
 
     func free(_ i: Int) {
         let next = self[0, Word.free], p = at(i)
-        watching.withMutation(of: self, keyPath: \.[watch: i]) {
-            _ = p.initializeMemory(as: UInt8.self, repeating: 0, count: Self.size)
+        watching.withMutation(of: self, keyPath: \.[watch: half(i, 0)]) {
+            watching.withMutation(of: self, keyPath: \.[watch: half(i, Self.values)]) {
+                _ = p.initializeMemory(as: UInt8.self, repeating: 0, count: Self.size)
+            }
         }
         self[i, Word.free] = next
         self[0, Word.free] = i

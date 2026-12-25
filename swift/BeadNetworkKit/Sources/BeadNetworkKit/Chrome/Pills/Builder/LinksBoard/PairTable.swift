@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PairChip: View {
-    let link: Link.Link
+    let link: Package.LinkRef
     let colour: Color
 
     var body: some View {
@@ -23,7 +23,7 @@ struct PairTable: View {
     static let col: CGFloat = 40
 
     var body: some View {
-        let pairs = model.pairsAt(step)
+        let colour = Builder.stepColour(model.r.number(step))
         LazyVStack(spacing: 0) {
             HStack(spacing: 0) {
                 Text("each pair · tap to set")
@@ -34,11 +34,12 @@ struct PairTable: View {
             .foregroundStyle(Card.label2)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
-            ForEach(pairs, id: \.name) { l in
+            ForEach(model.r.all(step, .turns), id: \.self) { t in
+                let l = model.r.ref(model.r[t, Line.uses.owner])
                 Divider()
-                row(l)
+                PairRow(model: model, turn: t, link: l, colour: colour)
                 if cards.open.contains(l.name) {
-                    TurnCard(model: model, link: l)
+                    TurnCard(model: model, turn: t)
                         .padding(.horizontal, 10)
                         .padding(.bottom, 10)
                         .background(Card.lit)
@@ -58,23 +59,29 @@ struct PairTable: View {
         }
         .cardCell()
     }
+}
 
-    func row(_ l: Link.Link) -> some View {
-        let open = cards.open.contains(l.name)
-        let d = model.steps.amount(l).d
-        let c = Builder.stepColour(step)
-        return HStack(spacing: 0) {
+struct PairRow: View {
+    let model: Builder.Model
+    let turn: Int
+    let link: Package.LinkRef
+    let colour: Color
+    @Environment(Builder.Cards.self) var cards
+
+    var body: some View {
+        let open = cards.open.contains(link.name), d = model.r.amount(turn).d
+        HStack(spacing: 0) {
             Image(systemName: open ? "chevron.down" : "chevron.right")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Card.label2)
                 .frame(width: 22)
-            PairChip(link: l, colour: c)
+            PairChip(link: link, colour: colour)
             Spacer(minLength: 0)
             ForEach(Builder.axes, id: \.k) { a in
                 Text(d[a.k] == 0 ? "0" : Builder.signed(d[a.k]))
                     .font(.system(size: 15, weight: d[a.k] == 0 ? .regular : .bold))
-                    .foregroundStyle(d[a.k] == 0 ? Card.faint : c)
-                    .frame(width: Self.col)
+                    .foregroundStyle(d[a.k] == 0 ? Card.faint : colour)
+                    .frame(width: PairTable.col)
             }
         }
         .monospacedDigit()
@@ -82,6 +89,6 @@ struct PairTable: View {
         .frame(minHeight: 44)
         .background(open ? Card.lit : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture { cards.flip(l.name) }
+        .onTapGesture { cards.flip(link.name) }
     }
 }

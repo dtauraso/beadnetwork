@@ -1,38 +1,32 @@
 import SwiftUI
 
 extension Builder.Model {
-    public var nextID: String {
-        String((nodes.compactMap { Int($0) }.max() ?? 0) + 1)
-    }
-
-    func chainLink(from l: Link.Link, to id: String, _ at: Link.Angles) -> Link.Link {
-        let s = Link.shownS(self.s)
-        func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
-        return Link.Link(from: l.to, to: id, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s))
-    }
-
-    public func chain(from l: Link.Link, _ at: Link.Angles, in step: [Int]) {
-        guard let reload = steps.reload, let node = scene.places[l.to] else {
+    func chain(after l: Int, _ at: Link.Angles, from step: Int) {
+        guard let reload = steps.reload, let node = scene.places[r.to(l)] else {
             return
         }
-        let ref = Package.LinkRef(from: l.to, to: nextID)
-        if overCap(ref, in: step) {
-            return
-        }
-        if refuses(ref, after: [l.ref], in: step) {
-            steps.refused = "\(ref.name): \(steps.pathLabel(step)) already has a link that ends at \(l.to), and two links in a row cannot share a step"
-            return
+        let from = r.to(l), next = steps.next(step), ref = "\(r.text(from))→\(nextID)"
+        if next != 0 {
+            if r.all(next, .turns).contains(where: { r.to(r[$0, Line.uses.owner]) == from }) {
+                steps.refused = "\(ref): \(steps.pathLabel(next)) already has a link that ends at \(r.text(from)), and two links in a row cannot share a step"
+                return
+            }
+            if overCap(ref, from, 0, in: next) {
+                return
+            }
         }
         Task {
             guard let b = await node.read() else {
                 return
             }
-            let new = chainLink(from: l, to: nextID, at)
-            let c = frame.gridAt(frame.at(b.polar).add(frame.linkVec(new, Links.refTurn(b.ref))))
-            guard putNode(new.to, c) else {
+            let s = sceneS
+            func n(_ v: Double) -> Int { Int((v * Double(s)).rounded()) }
+            let new = Link.Link(from: r.text(from), to: nextID, delta: Link.Sum(phi: n(at.phi), theta: n(at.theta), r: n(at.r), s: s))
+            guard let to = putNode(frame.gridAt(frame.at(b.polar).add(frame.linkVec(new, Links.refTurn(b.ref))))) else {
                 return
             }
-            link(new, after: l.ref, in: step)
+            let made = r.addLink(from, to, home: steps.top, Package.Index(phi: new.delta.phi, theta: new.delta.theta, r: new.delta.r), s: s)
+            link(made, after: l, in: next != 0 ? next : r.addStep(after: r[r.up(step), Line.steps.last]))
             reload {}
         }
     }
@@ -40,47 +34,48 @@ extension Builder.Model {
 
 struct ChainTail: View {
     let model: Builder.Model
-    let link: Link.Link
-    let path: [Int]
+    let link: Int
+    let ref: Package.LinkRef
+    let step: Int
     @Environment(Builder.Cards.self) var cards
 
     var body: some View {
-        if cards.tail == link.name {
+        if cards.tail == ref.name {
             draft
         } else {
             HStack(spacing: 10) {
-                Text("＋ from \(link.to)").font(.system(size: 16, weight: .semibold)).foregroundStyle(Card.blue)
-                Text("a new node after \(link.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
+                Text("＋ from \(ref.to)").font(.system(size: 16, weight: .semibold)).foregroundStyle(Card.blue)
+                Text("a new node after \(ref.to)").font(.system(size: 14)).foregroundStyle(Card.label2)
                 Spacer(minLength: 0)
             }
             .cardCell()
             .contentShape(Rectangle())
-            .onTapGesture { cards.tail = link.name }
+            .onTapGesture { cards.tail = ref.name }
         }
     }
 
     var draft: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text("\(link.to) → \(model.nextID)").font(.system(size: 16, weight: .semibold))
-                Text("new node, placed from \(link.to)")
+                Text("\(ref.to) → \(model.nextID)").font(.system(size: 16, weight: .semibold))
+                Text("new node, placed from \(ref.to)")
                     .font(.system(size: 14)).foregroundStyle(Card.label2)
                 Spacer(minLength: 0)
             }
             .cardCell()
-            step("φ", Axis.phi, cards.newNode.at.phi)
-            step("θ", Axis.theta, cards.newNode.at.theta)
-            step("r", Axis.r, cards.newNode.at.r)
+            row("φ", Axis.phi, cards.newNode.at.phi)
+            row("θ", Axis.theta, cards.newNode.at.theta)
+            row("r", Axis.r, cards.newNode.at.r)
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { cards.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.steps.doc.next(path)) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(ref.to) → \(model.nextID)") { model.chain(after: link, cards.newNode.at, from: step) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }
     }
 
-    func step(_ label: String, _ k: String, _ v: Double) -> some View {
+    func row(_ label: String, _ k: String, _ v: Double) -> some View {
         HStack {
             Text(label).font(.system(size: 16))
             Spacer()

@@ -100,10 +100,10 @@ kinds of task, each blocking on its own inbox and not running on the pulse; the 
 never reaches them ([docs/model/entities.md](docs/model/entities.md)).
 
 - **The node** (`Places.Runner`): one task per node, holding that node's polar and ref, once.
-  It saves its own `at` and `ref` and publishes them. A Δφ or Δθ edit goes to the node it names.
+  It publishes them, and they are written into its record. A Δφ or Δθ edit goes to the node it names.
 - **The pair** (`Pairs.Runner`): one task per a→b, holding the a→b counts and nothing of a or
   b. A press reads a's polar and ref from node a, and sends node b the point a's polar plus the
-  pair's vector, turned by a's ref. Node b takes it as its polar and saves it.
+  pair's vector, turned by a's ref. Node b takes it as its polar and publishes it.
 
 **Pairs into one node take turns.** Several pairs may end at one node. Each press writes that
 node's one polar through its inbox, one message at a time, so the last write is where the node
@@ -116,14 +116,18 @@ only while that pair was b's last writer: after 1→10 moves 10, 9→10's arrow 
 not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
 b moves when a→b is first pressed.
 
-**A step is a node in a list, and its number is only its place in that list** (`StepNode`). It
-points to its parent, the step before it, the step after it and its inner steps. The steps are
-read from disk once, when the scene opens. After that an edit changes the step in place and
-writes only that step's own files.
+**The scene is one mapped file of records** (`Records`; `nodes.records` in the scene's folder). Every
+step, turn, link and node is a record, and a pointer is another record's position in the file.
+Changing a record is the save, and opening the file is the load. The main actor owns the file; the
+node and pair tasks only publish. Every list is a `Line`: joining or leaving one touches the record,
+its neighbours and the list's owner, however large the scene is. A scene saved as folders is
+converted once, when it is first opened, and its folders are left as they were.
 
-**A step turns the links it refers to, and each link points back to its steps.** A step's `turns`
-list holds its links, and `naming` holds each link's steps, so linking and unlinking go straight
-to them. Links form a linked list: each link's `followers` are the links after it. Linking or unlinking moves no other link to another
+**A step is a node in a list, and its number is only its place in that list.** It points to its
+parent, the step before it, the step after it and its inner steps.
+
+**A step turns the links it refers to, and each link points back to its steps.** A turn is a record
+in its step's `turns` and in its link's `uses`, so linking and unlinking go straight to them. Links form a linked list: each link's `followers` are the links after it. Linking or unlinking moves no other link to another
 step: the links after an unlinked one start their own chain where they are. A step that unlinking
 leaves with no links is deleted, and the steps after it close the gap, unless it is the only one.
 

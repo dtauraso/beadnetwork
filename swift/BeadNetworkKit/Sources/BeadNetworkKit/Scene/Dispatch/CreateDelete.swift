@@ -14,7 +14,4 @@ enum Dispatch {
         return nil
     }
 
-    static func placed(_ at: Links.PolarCounts) -> Package.NodeFile {
-        Package.NodeFile(kind: kindPhiTheta, at: Package.At(phi: at.phi, theta: at.theta, r: at.r))
-    }
 }

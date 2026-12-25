@@ -1,12 +1,26 @@
 import Foundation
 
 extension Builder.Model {
-    func listen(_ h: Pairs.Handle) {
-        pairs[h.name] = h
-        Task {
-            for await c in h.out {
-                if all[c.name] != nil && all[c.name]?.delta != c.delta {
-                    all[c.name]?.delta = c.delta
+    func listen(_ n: Int, _ h: Places.Handle) {
+        scene.running.listening.append(Task {
+            for await p in h.out {
+                if p != shownPlace(n) {
+                    r.setPlace(n, p)
+                }
+                stage?.moved(p.id)
+            }
+        })
+    }
+
+    func startPair(_ l: Int) {
+        guard let a = scene.places[r.from(l)], let b = scene.places[r.to(l)] else {
+            return
+        }
+        let (h, t) = Pairs.start(Pairs.Pair(frame: scene.frame, link: shownLink(l), a: a, b: b))
+        let listener = Task {
+            for await c in h.out where !Task.isCancelled {
+                if c.delta != shownLink(l).delta {
+                    r.setDelta(l, c.delta)
                 }
                 stage?.turned(c.name)
                 if !c.refused.isEmpty {
@@ -14,50 +28,48 @@ extension Builder.Model {
                 }
             }
         }
-    }
-
-    func listen(_ h: Places.Handle) {
-        Task {
-            for await p in h.out {
-                places[p.id] = p
-                stage?.moved(p.id)
-            }
-        }
-    }
-
-    func startPair(_ l: Link.Link) {
-        guard let a = scene.places[l.from], let b = scene.places[l.to] else {
-            return
-        }
-        let url = Package.linkFile(Package.dir(scene.path, steps.holders[l.name] ?? steps.base), l.from, l.to)
-        let was = scene.running.pairs.last { $0.0.name == l.name }?.1
-        let (h, t) = Pairs.start(Pairs.Pair(frame: scene.seed.frame, link: l, a: a, b: b), at: url, after: was)
         scene.running.pairs.append((h, t))
-        listen(h)
+        scene.running.listening.append(listener)
+        pairs[l] = LivePair(handle: h, listener: listener)
     }
 
-    public func sendAmount(_ l: Link.Link, _ d: Axis.Ints) {
-        pairs[l.name]?.send(.amount(d))
+    func stopPair(_ l: Int) {
+        pairs[l]?.listener.cancel()
+        pairs[l]?.handle.stop()
+        pairs[l] = nil
+        named[r.ref(l).name] = nil
     }
+
+    func sendAmount(_ l: Int, _ d: Axis.Ints) { pairs[l]?.handle.send(.amount(d)) }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
-        scene.places[id]?.send(.setRef(m))
+        at[id].flatMap { scene.places[$0] }?.send(.setRef(m))
     }
 
     func sendS(_ v: Int) {
-        for h in pairs.values {
-            h.send(.setS(v))
+        for p in pairs.values {
+            p.handle.send(.setS(v))
         }
-        for id in nodes {
-            scene.places[id]?.send(.setS(v))
+        for h in scene.places.values {
+            h.send(.setS(v))
         }
     }
 
     func drawnNode(_ id: String) -> Pairs.DrawnNode? {
-        places[id].map { Pairs.drawn($0, scene.seed.frame, scene.sceneCenter) }
+        at[id].map { Pairs.drawn(shownPlace($0), frame, scene.sceneCenter) }
     }
 
     func drawnArrow(_ name: String) -> Pairs.Arrow? {
-        all[name].flatMap { l in places[l.from].map { Pairs.drawn(l, $0, scene.seed.frame, scene.sceneCenter) } }
+        named[name].map { l in
+            Pairs.drawn(shownLink(l), shownPlace(r.from(l)), frame, scene.sceneCenter)
+        }
+    }
+
+    func shownLink(_ l: Int) -> Link.Link { Link.normalized(r.link(l), sceneS) }
+
+    private func shownPlace(_ n: Int) -> Places.Place {
+        var p = r.place(n)
+        p.ref.rescale(sceneS)
+        return p
     }
 }

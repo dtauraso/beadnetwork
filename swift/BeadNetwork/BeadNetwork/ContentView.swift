@@ -2,7 +2,7 @@ import SwiftUI
 import BeadNetworkKit
 
 struct ContentView: View {
-    @State private var scene: Startup.Scene?
+    @State private var model: Builder.Model?
     @State private var network: Startup.Network?
     @State private var problem: String?
     @State private var tried = false
@@ -23,7 +23,7 @@ struct ContentView: View {
                     ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
                         Tab(value: i) {
                             NavigationStack {
-                                if i == tab && (i == loaded || scene == nil && network == nil) {
+                                if i == tab && (i == loaded || model == nil && network == nil) {
                                     current
                                 } else {
                                     Color.clear
@@ -48,8 +48,8 @@ struct ContentView: View {
             if let network {
                 NetworkView(network: network, on: stage3D, reload: reload)
                     .id(loads)
-            } else if let scene {
-                SceneView(scene: scene, on: stage3D, reload: reload)
+            } else if let model {
+                SceneView(model: model, on: stage3D, reload: reload)
                     .id(loads)
             } else if tried {
                 ZStack(alignment: .top) {
@@ -80,13 +80,13 @@ struct ContentView: View {
 
     private func reload(_ change: @escaping @MainActor () throws -> Void) {
         changes.append(change)
-        if let scene {
-            stopping.append(Task { await scene.stop() })
+        if let model {
+            stopping.append(Task { await model.scene.stop() })
         }
         if let network {
             stopping.append(Task { await network.stop() })
         }
-        scene = nil
+        model = nil
         network = nil
         tried = false
         loads += 1
@@ -111,8 +111,7 @@ struct ContentView: View {
                 network = try Startup.loadNetwork(entry.url)
                 return
             }
-            let doc = try Package.open(entry.url)
-            scene = try Startup.load(entry.url, doc, top: Scenes.openTopStep(entry.url, doc))
+            model = Builder.Model(scene: try Startup.open(entry.url))
         } catch {
             problem = "\(entry.scene.dir): \(error)"
         }

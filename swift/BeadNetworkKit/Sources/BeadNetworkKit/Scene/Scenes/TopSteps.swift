@@ -1,8 +1,6 @@
 import Foundation
 
 extension Scenes {
-    static let keyOpenStep = "openStep"
-
     public struct SceneError: Error, CustomStringConvertible {
         public let description: String
     }
@@ -11,21 +9,17 @@ extension Scenes {
         doc.nodes.isEmpty ? doc.numbers([]) : []
     }
 
-    public static func openStepPath(_ scene: URL, top: Int = 0) -> [Int] {
-        let raw = ViewState.string(scene, top > 0 ? "\(keyOpenStep).\(top)" : keyOpenStep) ?? ""
-        return StepStore.parsePath(raw)
-    }
-
-    public static func writeOpenStep(_ scene: URL, _ path: [Int], top: Int = 0) {
-        ViewState.set(scene, top > 0 ? "\(keyOpenStep).\(top)" : keyOpenStep, StepStore.pathKey(path))
-    }
-
-    public static func openTopStep(_ scene: URL, _ doc: Package.Doc) -> Int {
-        let tops = topSteps(doc)
-        guard let first = tops.first else { return 0 }
-        if let p = openStepPath(scene).first, tops.contains(p) {
-            return p
+    @MainActor
+    static func openTop(_ scene: URL, _ r: Records) -> Int {
+        let root = Records.root, first = r[root, Line.steps.first]
+        if r[root, Line.nodes.first] != 0 || first == 0 {
+            return root
         }
-        return first
+        let open = r[root, Field.Step.open]
+        if open == 0 || r.kind(open) != .step || r.up(open) != root {
+            r[root, Field.Step.open] = first
+            return first
+        }
+        return open
     }
 }

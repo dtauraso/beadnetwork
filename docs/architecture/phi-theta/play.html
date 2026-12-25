@@ -18,10 +18,9 @@ counts <b>human ticks</b> of Δt and, while a step plays, replays that step's am
 <ul class="notes">
 <li><b>Human tick, not network tick.</b> <code>humanTick</code> divides <code>ms</code>, not <code>scaledMs</code>. The ring's speed
 slider changes <code>scaledMs</code> only, so it never changes how fast a φ, θ step plays.</li>
-<li><b>Δt is the scene's own.</b> It is <code>scene.json</code>'s <code>tickMs</code>. The Frame popover writes it through
-<code>Package.editScene</code>.</li>
+<li><b>Δt is the scene's own.</b> It is in the scene's own record, and the Frame popover writes it there.</li>
 <li><b>A play is the same edit as a press.</b> Each press is one increment per axis until the step's <code>d</code> is spent, so a
-played step lands where pressing ▲ by hand would, writing its b through b's own task as a press does. <code>playScale</code> (in <code>step.json</code>) spreads each press over that
+played step lands where pressing ▲ by hand would, writing its b through b's own task as a press does. <code>playScale</code> (in the step's record) spreads each press over that
 many human ticks.</li>
 <li><b>Folder play</b> (▶ on a folder of steps) runs each leaf step under the open level in order. The next one starts when the
 current one has no presses left.</li>
@@ -34,30 +33,30 @@ started with, and stops itself if they are no longer the scene's steps, such as 
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
   ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
   ["clock.Pulse", "frame · ms · scaledMs · speed", "state"],
   ["SceneView .task", "for await p in pulses {\nplayer.pulse(p)", "view"],
   ["Builder.Player.pulse", "let t = p.humanTick(model.tickMs)\nthe human tick: ms ÷ tickMs", "view"],
-  ["a run going?", "guard let f = folder else { return }\nif f.leaves != model.steps.leaves {\nno, or its steps changed → stops", "plain"],
+  ["a run going?", "guard let f = folder else { return }\nif f.shape != model.steps.shape {\nno, or its steps changed → stops", "plain"],
   ["playTick", "_ = nextFolderStep(now) || playTick(now)\nonce per human tick:\np.k += 1", "view"],
-  ["sendPress", "if p.k % max(1, p.scale) == 0 {\nmodel.sendPress(p.path, p.k / max(1, p.scale))", "view"],
-  ["sendAmount, for each pair", "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))\nto each pair's task", "task"],
+  ["sendPress", "if p.k % max(1, p.scale) == 0 {\nmodel.sendPress(p.step, p.k / max(1, p.scale))", "view"],
+  ["sendAmount, for each pair", "sendAmount(r[t, Line.uses.owner], d)\npairs[l]?.handle.send(.amount(d))\nto each pair's task", "task"],
   ["the same path as a press", "see An edit, end to end", "plain"],
 ], 0, 70);
 Object.assign(arrows[4], { t: "yes", anchor: "start", lx: 14, ly: 8 });
 Object.assign(arrows[6], { t: "for each pair", anchor: "start", lx: 14, ly: 8 });
 const [y3, h3] = ys[3], [y4, h4] = ys[4], [y5, h5] = ys[5];
 boxes.btn = [700, y3, 330, h3, "▶ play in StepList", "player.folderPlay()\nstartFolder(now)", "view"];
-boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.paths[f.i], now)", "view"];
+boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.steps[f.i], now)", "view"];
 arrows.push({ p: [[760, y3 + h3], [760, y4 + 30], [600, y4 + 30]], t: "sets play", anchor: "start", lx: 14, ly: 8 });
 arrows.push({ p: [[600, y4 + h4 - 28], [960, y4 + h4 - 28], [960, y5]], t: "folder, no play", ly: -10 });
 arrows.push({ p: [[865, y5 + h5], [865, y5 + h5 + 35], [650, y5 + h5 + 35], [650, y5 + 60], [600, y5 + 60]], t: "next leaf", at: 1, ly: 30 });
 diagram("d", { boxes, arrows });
 legend("lg");
-codeLinks("main code, #d text", { ...CODE, "sendAmount(l, d)": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/FolderPlay.swift", "sendAmount(l, d)"] });
+codeLinks("main code, #d text", { ...CODE, "sendAmount(r[t, Line.uses.owner], d)": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/FolderPlay.swift", "sendAmount(r[t, Line.uses.owner], d)"] });
 </script>
 </body>
 </html>

@@ -31,7 +31,7 @@ guard let rootArg = args.first else {
 let root = URL(filePath: rootArg, directoryHint: .isDirectory)
 let doc: Package.Doc
 do {
-    doc = try Package.read(root)
+    doc = try Startup.doc(root)
 } catch {
     fail("ReadScene: \(root.path): \(error)", 1)
 }

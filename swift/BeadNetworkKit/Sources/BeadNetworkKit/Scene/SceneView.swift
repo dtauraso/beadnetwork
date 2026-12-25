@@ -16,13 +16,13 @@ public struct SceneView: View {
     @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
-    public init(scene: Startup.Scene, on stage3D: Stage, reload: Startup.Reload? = nil) {
+    public init(model links: Builder.Model, on stage3D: Stage, reload: Startup.Reload? = nil) {
+        let scene = links.scene
         self.scene = scene
         self.stage3D = stage3D
-        sphere = Startup.sphere(scene.steps.scene)
+        sphere = scene.sphere
         _entities = State(initialValue: SceneEntities(viewpoint: Camera.loadSceneViewpoint(scene.path), sphere: sphere))
         _flags = State(initialValue: OverlayFlags.forScene(OverlayFlags.load(scene.path), Scenes.scene(for: scene.path)))
-        let links = Builder.Model(scene: scene)
         links.steps.reload = reload
         _links = State(initialValue: links)
         _cards = State(initialValue: Builder.Cards(links))

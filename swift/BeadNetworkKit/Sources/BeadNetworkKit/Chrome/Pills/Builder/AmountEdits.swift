@@ -25,60 +25,50 @@ extension Builder {
     public static func signed(_ n: Int) -> String {
         n > 0 ? "+\(n)" : String(n).replacingOccurrences(of: "-", with: "−")
     }
+}
 
-    static func incEdit(_ a: inout Amount, _ k: String, _ sign: Int, _ typed: Double?, _ name: String) -> String {
-        let inc = a.inc[k]
+extension Builder.Model {
+    func increment(_ t: Int, _ k: String, _ sign: Int, typed: Double? = nil) {
+        var a = r.amount(t)
+        let inc = a.inc[k], name = "step \(r.number(r[t, Line.turns.owner])) \(r.ref(r[t, Line.uses.owner]).name)"
         var v = inc + sign
         if let typed {
-            if typed != typed.rounded(.towardZero) {
-                return "\(name) nΔ \(Scenes.goV(typed)): not a whole number, so it stays at \(inc)"
+            if !Builder.whole(typed) {
+                steps.refused = "\(name) nΔ \(Scenes.goV(typed)): not a whole number, so it stays at \(inc)"
+                return
             }
             v = Int(typed)
         }
         if k == Axis.r && v <= 0 {
-            return "\(name) nΔr \(v): it must stay above 0, so it stays at \(inc)"
-        }
-        a.inc[k] = v
-        return ""
-    }
-}
-
-extension Builder.Steps {
-    func amount(_ l: Link.Link) -> Builder.Amount { amountOf(stepShown, l) ?? Builder.Amount() }
-
-    func edit(_ l: Link.Link, _ change: (inout Builder.Amount, String) -> String) -> Builder.Amount? {
-        let step = stepShown
-        guard var a = amountOf(step, l) else {
-            refused = stepIsParent(step) ? refuseStep(step) : refusePair(step, l)
-            return nil
-        }
-        let r = change(&a, "step \(step) \(l.name)")
-        if !r.isEmpty {
-            refused = r
-            return nil
-        }
-        closed = false
-        setAmount(stepPath(step), StepStore.Edge(from: l.from, to: l.to), a)
-        return a
-    }
-
-    func increment(_ l: Link.Link, _ k: String, _ sign: Int, typed: Double? = nil) {
-        _ = edit(l) { a, name in Builder.incEdit(&a, k, sign, typed, name) }
-    }
-}
-
-extension Builder.Model {
-    func press(_ l: Link.Link, _ k: String, _ sign: Int) {
-        guard let a = steps.edit(l, { a, _ in
-            a.step(k, sign)
-            return ""
-        }) else { return }
-        let n = sign * a.inc[k]
-        if n == 0 {
+            steps.refused = "\(name) nΔr \(v): it must stay above 0, so it stays at \(inc)"
             return
         }
-        var d = Axis.Ints()
-        d[k] = n
-        sendAmount(l, d)
+        a.inc[k] = v
+        r.setAmount(t, a)
+    }
+
+    func press(_ t: Int, _ k: String, _ sign: Int) {
+        var a = r.amount(t)
+        a.step(k, sign)
+        r.setAmount(t, a)
+        let n = sign * a.inc[k]
+        if n != 0 {
+            var d = Axis.Ints()
+            d[k] = n
+            sendAmount(r[t, Line.uses.owner], d)
+        }
+    }
+
+    func pressAll(_ s: Int, _ k: String, _ sign: Int) {
+        if !r.isLeaf(s) {
+            steps.refused = "step \(r.number(s)) holds inner steps, so it holds no amounts of its own; open an inner step to change them"
+            return
+        }
+        var h = r.head(s)
+        if h.isOn(k) {
+            h.lockAll[k] = sign
+            r.setHead(s, h)
+        }
+        r.each(s, .turns) { press($0, k, sign) }
     }
 }

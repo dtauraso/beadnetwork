@@ -9,27 +9,23 @@ public enum Startup {
 
     public struct Scene: Sendable {
         public let path: URL
-        let steps: Package.Doc
-        public let top: Int
-        public let seed: Links.Seed
-        public let ids: [String]
-        public let sceneCenter: Link.Vec3
-        public let places: [String: Places.Handle]
-        let links: [Held]
+        let records: Records
+        let top: Int
+        let frame: Link.Frame
+        public let sphere: SceneSphere?
+        let places: [Int: Places.Handle]
         let running: Running
 
-        public func stop() async { await running.stop() }
-    }
+        var sceneCenter: Link.Vec3 { sphere?.center ?? .zero }
 
-    struct Held: Sendable {
-        let link: Link.Link
-        let at: [Int]
+        public func stop() async { await running.stop() }
     }
 
     @MainActor
     final class Running {
         var places: [(Places.Handle, Task<Void, Never>)] = []
         var pairs: [(Pairs.Handle, Task<Void, Never>)] = []
+        var listening: [Task<Void, Never>] = []
 
         func stop() async {
             for (h, _) in pairs {
@@ -44,42 +40,64 @@ public enum Startup {
             for (_, t) in places {
                 await t.value
             }
+            for t in listening {
+                await t.value
+            }
         }
     }
 
     @MainActor
-    public static func load(_ path: URL, _ doc: Package.Doc, top: Int) throws -> Scene {
-        let spec = try Topology.spec(doc, top: top)
-        for n in spec.nodes where n.type != "PhiTheta" {
-            throw LoadError(description: "scene names node type \"\(n.type)\" (node \"\(n.id)\"), and a φ, θ scene holds only PhiTheta nodes — the other kinds load in a network scene, through loadNetwork")
-        }
-        let s = max(1, doc.step([top])?.file.s ?? 1)
-        let seed = try Topology.linkSeed(spec, s: s, tickMs: tickMs(doc.scene))
-        for n in spec.nodes where seed.polars[n.id] == nil {
-            throw LoadError(description: "node \"\(n.id)\" has no `at` polar in its node.json — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
-        }
-        let shownS = Link.shownS(seed.s), base = top == 0 ? [] : [top], dir = Package.dir(path, base)
-        let running = Running()
-        for n in spec.nodes {
-            var ref = seed.refs[n.id] ?? Links.Ref()
-            ref.rescale(shownS)
-            let place = Places.Place(id: n.id, polar: seed.polars[n.id]!, ref: ref)
-            running.places.append(Places.start(place, frame: seed.frame, file: doc.nodes(top)[n.id]!.file, at: Package.nodeFile(dir, n.id)))
-        }
-        var links: [Held] = []
-        for p in doc.world(base) {
-            for (to, n) in doc.nodes(at: p) {
-                for (from, f) in n.links {
-                    links.append(Held(link: Link.normalized(Link.Link(from: from, to: to, file: f), shownS), at: p))
-                }
-            }
-        }
-        let steps = Package.Doc(scene: doc.scene, steps: doc.steps.mapValues(\.bare))
-        return Scene(path: path, steps: steps, top: top, seed: seed, ids: spec.nodes.map(\.id), sceneCenter: sphere(doc.scene)?.center ?? .zero,
-                     places: Dictionary(uniqueKeysWithValues: running.places.map { ($0.0.id, $0.0) }), links: links, running: running)
+    public static func open(_ path: URL) throws -> Scene {
+        try load(path, try records(path))
     }
-}
 
-extension Package.Step {
-    var bare: Package.Step { Package.Step(file: file, amounts: amounts, steps: steps.mapValues(\.bare)) }
+    @MainActor
+    public static func doc(_ path: URL) throws -> Package.Doc {
+        let file = path.appending(path: Records.name)
+        return FileManager.default.fileExists(atPath: file.path) ? try Records(file).doc : try Package.read(path)
+    }
+
+    @MainActor
+    static func records(_ path: URL) throws -> Records {
+        let file = path.appending(path: Records.name), fm = FileManager.default
+        if !fm.fileExists(atPath: file.path) {
+            var doc = try Package.read(path)
+            doc.convertOld()
+            let making = path.appending(path: Records.name + ".making")
+            if fm.fileExists(atPath: making.path) {
+                try fm.removeItem(at: making)
+            }
+            let r = try Records(making)
+            try r.take(doc)
+            r.takeView(path)
+            try r.flush()
+            try fm.moveItem(at: making, to: file)
+        }
+        return try Records(file)
+    }
+
+    @MainActor
+    static func load(_ path: URL, _ r: Records) throws -> Scene {
+        let f = r.frame, top = Scenes.openTop(path, r), nodes = r.all(top, .nodes)
+        let c = try Scenes.frame(f)
+        _ = try Topology.validateNodeIDs(nodes.map(r.text))
+        if f.rho <= 0 && !nodes.isEmpty {
+            throw LoadError(description: "the scene has no rho, the length of one unit of r")
+        }
+        let frame = Link.Frame(rho: f.rho, cr: c.constantR, tphi: c.maxIndexPhi, ttheta: c.maxIndexTheta)
+        let running = Running()
+        var places: [Int: Places.Handle] = [:]
+        for n in nodes {
+            guard r[n, Field.Node.has] == 1 else {
+                throw LoadError(description: "node \"\(r.text(n))\" has no polar — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
+            }
+            Links.mustBeRefCount(r.text(n), r.place(n).ref)
+            var p = r.place(n)
+            p.ref.rescale(max(1, r[top, Field.Step.s]))
+            let (h, t) = Places.start(p, frame: frame)
+            running.places.append((h, t))
+            places[n] = h
+        }
+        return Scene(path: path, records: r, top: top, frame: frame, sphere: sphere(f), places: places, running: running)
+    }
 }

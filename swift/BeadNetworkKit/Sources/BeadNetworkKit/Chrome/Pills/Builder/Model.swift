@@ -16,36 +16,29 @@ public enum Builder {
     @Observable
     public final class Model {
         public let scene: Startup.Scene
-        public private(set) var nodes: [String]
-        public var frame: Link.Frame
-        public var s: Int
-        public var tickMs: Int
+        public let nodes: [String]
+        public let nextID: String
         let steps: Builder.Steps
-        var all: [String: Link.Link] = [:]
-        public internal(set) var pairs: [String: Pairs.Handle] = [:]
-        public internal(set) var places: [String: Places.Place] = [:]
+        let at: [String: Int]
+        var named: [String: Int] = [:]
+        var pairs: [Int: LivePair] = [:]
         @ObservationIgnored weak var stage: SceneEntities?
-        var listening = false
+        @ObservationIgnored var listening = false
+
+        struct LivePair {
+            let handle: Pairs.Handle
+            let listener: Task<Void, Never>
+        }
 
         public init(scene: Startup.Scene) {
             self.scene = scene
-            nodes = scene.ids
-            frame = scene.seed.frame
-            s = scene.seed.s
-            tickMs = scene.seed.tickMs
             steps = Builder.Steps(scene)
-            for id in scene.ids {
-                var r = scene.seed.refs[id] ?? Links.Ref()
-                r.rescale(Link.shownS(scene.seed.s))
-                places[id] = Places.Place(id: id, polar: scene.seed.polars[id]!, ref: r)
-            }
-            for h in scene.links {
-                all[h.link.name] = h.link
-            }
-            for l in all.values {
-                for f in l.followers {
-                    all[f.name]?.before = l.ref
-                }
+            let r = scene.records, ns = r.all(scene.top, .nodes)
+            nodes = ns.map(r.text)
+            at = Dictionary(uniqueKeysWithValues: ns.map { (r.text($0), $0) })
+            nextID = String((ns.compactMap { Int(r.text($0)) }.max() ?? 0) + 1)
+            for n in ns {
+                r.each(n, .out) { named[r.ref($0).name] = $0 }
             }
         }
 
@@ -54,26 +47,23 @@ public enum Builder {
                 return
             }
             listening = true
-            for h in scene.places.values {
-                listen(h)
+            for (n, h) in scene.places {
+                listen(n, h)
             }
-            for l in all.values {
-                startPair(l)
-            }
+            named.values.forEach(startPair)
         }
 
-        public var on: Bool { !nodes.isEmpty }
+        var r: Records { steps.r }
 
-        public var sceneS: Int { max(1, s) }
+        var frame: Link.Frame { scene.frame }
 
-        public func ref(_ id: String) -> Links.Ref { places[id]?.ref ?? Links.Ref() }
+        public var sceneS: Int { max(1, r[scene.top, Field.Step.s]) }
 
-        public func polar(_ id: String) -> Links.PolarCounts { places[id]?.polar ?? Links.PolarCounts() }
-
-        public func link(_ from: String, _ to: String) -> Link.Link? {
-            links.first { $0.from == from && $0.to == to }
+        public var tickMs: Int {
+            let v = r[Records.root, Field.Frame.tickMs]
+            return v > 0 ? v : clock.msPerTick
         }
 
-        public func linksTo(_ id: String) -> [Link.Link] { links.filter { $0.to == id } }
+        func place(_ id: String) -> Places.Place { r.place(at[id]!) }
     }
 }

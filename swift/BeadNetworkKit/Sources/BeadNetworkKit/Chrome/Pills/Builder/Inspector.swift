@@ -66,21 +66,21 @@ struct StepperCell: View {
 
 struct TurnCard: View {
     let model: Builder.Model
-    let link: Link.Link
+    let turn: Int
     @Environment(Builder.Player.self) var player
 
     func press(_ k: String, _ sign: Int) {
         player.stop()
-        model.press(link, k, sign)
+        model.press(turn, k, sign)
     }
 
     func increment(_ k: String, _ sign: Int, typed: Double? = nil) {
         player.stop()
-        model.steps.increment(link, k, sign, typed: typed)
+        model.increment(turn, k, sign, typed: typed)
     }
 
     var body: some View {
-        let a = model.steps.amount(link)
+        let a = model.r.amount(turn)
         Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
                 Text("")

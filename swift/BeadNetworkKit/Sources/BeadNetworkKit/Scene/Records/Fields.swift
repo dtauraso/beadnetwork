@@ -9,7 +9,7 @@ enum Field {
     }
 
     enum Step {
-        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52
+        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54
     }
 
     enum Turn {
@@ -37,6 +37,57 @@ extension Records {
     func from(_ link: Int) -> Int { self[link, Line.out.owner] }
 
     func to(_ link: Int) -> Int { self[link, Line.into.owner] }
+
+    func up(_ step: Int) -> Int { self[step, Line.steps.owner] }
+
+    func isLeaf(_ step: Int) -> Bool { self[step, Line.steps.first] == 0 }
+
+    func number(_ step: Int) -> Int {
+        var n = 1, at = self[step, Line.steps.before]
+        while at != 0 {
+            n += 1
+            at = self[at, Line.steps.before]
+        }
+        return n
+    }
+
+    func top(_ step: Int) -> Int {
+        if self[Self.root, Line.nodes.first] != 0 {
+            return Self.root
+        }
+        var at = step
+        while at != Self.root && up(at) != Self.root {
+            at = up(at)
+        }
+        return at
+    }
+
+    func place(_ n: Int) -> Places.Place {
+        Places.Place(id: text(n),
+                     polar: Links.PolarCounts(phi: self[real: n, Field.Node.at], theta: self[real: n, Field.Node.at + 1], r: self[real: n, Field.Node.at + 2]),
+                     ref: Links.Ref(phi: self[n, Field.Node.ref], theta: self[n, Field.Node.ref + 1], s: self[n, Field.Node.ref + 2]))
+    }
+
+    func setPlace(_ n: Int, _ p: Places.Place) {
+        self[n, Field.Node.has] = 1
+        self[n, Field.Node.hasRef] = 1
+        self[real: n, Field.Node.at] = p.polar.phi
+        self[real: n, Field.Node.at + 1] = p.polar.theta
+        self[real: n, Field.Node.at + 2] = p.polar.r
+        self[n, Field.Node.ref] = p.ref.phi
+        self[n, Field.Node.ref + 1] = p.ref.theta
+        self[n, Field.Node.ref + 2] = p.ref.s
+    }
+
+    func link(_ l: Int) -> Link.Link {
+        let d = index(l, Field.Link.phi)
+        return Link.Link(from: text(from(l)), to: text(to(l)), delta: Link.Sum(phi: d.phi, theta: d.theta, r: d.r, s: self[l, Field.Link.s]))
+    }
+
+    func setDelta(_ l: Int, _ d: Link.Sum) {
+        setIndex(l, Field.Link.phi, Package.Index(phi: d.phi, theta: d.theta, r: d.r))
+        self[l, Field.Link.s] = d.s
+    }
 
     func ref(_ link: Int) -> Package.LinkRef { Package.LinkRef(from: text(from(link)), to: text(to(link))) }
 

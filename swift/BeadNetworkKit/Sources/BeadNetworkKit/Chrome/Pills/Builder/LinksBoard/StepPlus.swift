@@ -2,7 +2,8 @@ import SwiftUI
 
 struct StepPlus: View {
     let model: Builder.Model
-    let path: [Int]
+    let step: Int
+    let n: Int
     @State var shown = false
 
     var body: some View {
@@ -19,20 +20,22 @@ struct StepPlus: View {
         .popover(isPresented: $shown) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    if model.steps.crosses(path) || !model.steps.doc.numbers(path).isEmpty {
-                        Text(model.steps.crosses(path) ? "open this step first to change its links" : "its inner steps hold the links")
+                    let crosses = model.steps.crosses(step)
+                    if crosses || !model.r.isLeaf(step) {
+                        Text(crosses ? "open this step first to change its links" : "its inner steps hold the links")
                             .font(.system(size: 14)).foregroundStyle(Card.label2)
                     } else {
-                        ForEach(model.linksIn(path), id: \.name) { l in
+                        ForEach(model.r.all(step, .turns), id: \.self) { t in
+                            let l = model.r[t, Line.uses.owner], ref = model.r.ref(l)
                             VStack(alignment: .leading, spacing: 6) {
-                                PairChip(link: l, colour: Builder.stepColour(path.last ?? 1))
+                                PairChip(link: ref, colour: Builder.stepColour(n))
                                 CardGroup {
-                                    LinkRow(label: l.to + " →", chips: model.chips(l.to, after: l, in: model.steps.doc.next(path)))
-                                    ChainTail(model: model, link: l, path: path)
+                                    LinkRow(label: ref.to + " →", chips: model.chips(model.r.to(l), after: l, from: step))
+                                    ChainTail(model: model, link: l, ref: ref, step: step)
                                 }
                             }
                         }
-                        NewLink(model: model, path: path)
+                        NewLink(model: model, step: step)
                     }
                 }
                 .padding(14)

@@ -14,11 +14,11 @@ Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</c
 nothing of their polars or refs. A handle (<code>Pairs.Handle</code>, <code>Places.Handle</code>) holds the sending end of its task's
 inbox privately: you can <code>send</code> to either, and ask a node where it is with <code>read()</code>. <code>Builder.Model</code> keeps the handles in
 <code>pairs</code> and <code>scene.places</code>. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
-give; node b takes it as its polar and saves it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
+give; node b takes it as its polar and publishes it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
 A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
-ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It keeps the newest of each only for the screen, and <code>SceneEntities</code> draws the nodes there and each link's arrow as its own
+ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It writes the newest of each into that node's or link's record, and <code>SceneEntities</code> draws the nodes there and each link's arrow as its own
 vector from a, turned by a's ref: it ends at b only while that link was b's last writer.
-The steps are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards</code>, <code>Builder.Player</code> and <code>Builder.Model</code> call it, and it calls none of them.</p>
+Which step is open, and the step tree, are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards</code>, <code>Builder.Player</code> and <code>Builder.Model</code> call it, and it calls none of them.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What each task holds</h2>
@@ -31,53 +31,44 @@ The steps are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the node does</th></tr>
 <tr><td><code>.read(continuation)</code></td><td>a pair, at a press · adding a node, to the node it is placed from</td><td>answers its polar and ref</td></tr>
-<tr><td><code>.toward(point)</code></td><td>a pair that ends at this node, at a press</td><td>takes the grid polar for the point, not rounded to a grid point (<code>frame.gridNear</code>, keeping the spelling nearer its θ before), saves its file, publishes</td></tr>
-<tr><td><code>.setRef(m)</code></td><td>the Network tab</td><td>sets its ref, saves its file, publishes. Nothing moves.</td></tr>
-<tr><td><code>.setS(v)</code></td><td>Frame popover, to every node</td><td>rescales its ref, saves its file, publishes</td></tr>
+<tr><td><code>.toward(point)</code></td><td>a pair that ends at this node, at a press</td><td>takes the grid polar for the point, not rounded to a grid point (<code>frame.gridNear</code>, keeping the spelling nearer its θ before), publishes</td></tr>
+<tr><td><code>.setRef(m)</code></td><td>the Network tab</td><td>sets its ref, publishes. Nothing moves.</td></tr>
+<tr><td><code>.setS(v)</code></td><td>Frame popover, to every node</td><td>rescales its ref, publishes</td></tr>
 </table>
 <h2>Pairs.Msg, a pair's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), saves its file, then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref. Publishes its counts, or why it refused.</td></tr>
-<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, saves its file, publishes</td></tr>
-<tr><td><code>.followers(links)</code></td><td>a link chip under a step's +, ＋ from b</td><td>keeps the links after it, saves its file</td></tr>
-<tr><td><code>.hold(file)</code></td><td>the Network card's "move a link"</td><td>removes its file and saves to the new place</td></tr>
-<tr><td><code>.remove</code></td><td>unlinking</td><td>removes its file</td></tr>
+<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref. Publishes its counts, or why it refused.</td></tr>
+<tr><td><code>.setS(v)</code></td><td>Frame popover, to every pair</td><td>sets s on the counts, publishes</td></tr>
 </table>
 <h2>What is saved, and by whom</h2>
-<table>
-<tr><th>After</th><th>Task</th><th>File</th></tr>
-<tr><td><code>.amount</code>, unless refused · <code>.setS</code> · <code>.followers</code> · <code>.hold</code></td><td>pair a→b</td><td>b/in/a.json</td></tr>
-<tr><td><code>.toward</code></td><td>node b</td><td>b/node.json</td></tr>
-<tr><td><code>.setRef</code> · <code>.setS</code></td><td>the node</td><td>its node.json</td></tr>
-</table>
-<p>Each task has its own <code>Saver</code> and writes only its own file. A pair's file is in the step that holds its link; a node's is
-in the top-level step.</p>
+<p>A task saves nothing itself. <code>Builder.Model</code> writes what a task publishes into that node's or link's record, and the
+write is the save (see Files). When a scene closes, each task's last value is in its record before the scene is opened again.</p>
 <h2>What is not told</h2>
 <ul class="notes">
 <li>When a pair moves b, nothing else hears of it. A pair that starts at b reads b when it is next pressed.</li>
 <li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
 no longer ends at b, until it is pressed again.</li>
-<li>A step turns the links it refers to (<code>turns</code> in its <code>step.json</code>). Each link's <code>followers</code> are the links after it. Linking or unlinking moves no other link: the links after an unlinked one start their own chain where they are. A step left with no links is deleted, and the steps after it close the gap, unless it is the only one.</li>
-<li>In memory each link also knows the link <code>before</code> it. A link chip is not offered if its reverse is that link or any before it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
+<li>A step turns the links it refers to (its <code>turns</code>). Each link's <code>followers</code> are the links after it. Linking or unlinking moves no other link: the links after an unlinked one start their own chain where they are. A step left with no links is deleted, and the steps after it close the gap, unless it is the only one.</li>
+<li>Each link also points to the link it comes after. A link chip is not offered if its reverse is that link or any before it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
 <li>A new link between two nodes moves neither: b moves when the link is first pressed.</li>
 </ul>
 <h2>Who starts and stops a task</h2>
 <table>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
 <tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node; the scene keeps their handles and tasks</td></tr>
-<tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into <code>places</code>, starts a pair for each a→b of the top-level step, inner steps included, with the two nodes' handles, and keeps its <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
-<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>saves a new node c and the link b→c, adds b→c to the next step's <code>turns</code>, then reloads, which starts c and the pair</td></tr>
-<tr><td>a ＋ chip after b →, under a step's + in the Steps card</td><td><code>Builder.Model.connect</code></td><td>saves b→c after a→b and into the next step's <code>turns</code>, then starts its pair with the two nodes' handles if it has none running</td></tr>
+<tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into its record, starts a pair for each a→b of the top-level step, inner steps included, with the two nodes' handles, and keeps its <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
+<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>makes a new node c and the link b→c, adds b→c to the next step's <code>turns</code>, then reloads, which starts c and the pair</td></tr>
+<tr><td>a ＋ chip after b →, under a step's + in the Steps card</td><td><code>Builder.Model.connect</code></td><td>puts b→c after a→b and into the next step's <code>turns</code>, then starts its pair with the two nodes' handles if it has none running</td></tr>
 <tr><td>a ＋ chip in "in this step", under a step's +</td><td><code>Builder.Model.connect</code></td><td>the same, into that step's own <code>turns</code>, after no other link</td></tr>
-<tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>sends <code>.remove</code>, then calls the pair's <code>stop()</code>, which ends its inbox, so its task removes its file and stops; deletes its step if that leaves it with no links</td></tr>
-<tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>ends every pair's inbox, then every node's, and waits for their last writes</td></tr>
+<tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>calls the pair's <code>stop()</code>, which ends its inbox, so its task stops; frees the link's record and its turns; deletes each step that leaves with no links</td></tr>
+<tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>ends every pair's inbox, then every node's, and waits for their last values</td></tr>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 diagram("d", {
   text: 1.8,
@@ -85,42 +76,35 @@ diagram("d", {
     cards: [0, -305, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
     play: [640, -205, 400, 190, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
     sv: [503, 930, 365, 280, "SceneEntities", "redraws only the\nnode or pair\nit is told of", "view"],
-    bm: [0, 125, 1240, 605, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nfor the screen: places, each node's newest\nall, each pair's newest", "view", 250],
-    st: [905, 930, 350, 630, "Builder.Steps", "the steps, their\namounts and\nthe step tree", "view", 250],
+    bm: [0, 125, 1240, 605, "Builder.Model", "main actor · pairs: one Pairs.Handle a pair\nwrites what each node and pair\npublishes into its record", "view", 250],
+    st: [905, 930, 350, 630, "Builder.Steps", "the open step\nand the\nstep tree", "view", 250],
     p: [0, 1530, 375, 290, "pair a→b", "Δφ Δθ r s\na's and b's\nPlaces.Handle", "task"],
     na: [0, 2190, 375, 220, "node a", "polar · ref", "task"],
     nb: [430, 2640, 437, 220, "node b", "polar · ref", "task"],
-    fp: [0, 3230, 320, 300, "a pair", "in/<from>.json", "file"],
-    fn: [340, 3230, 285, 300, "a node", "node.json", "file"],
-    fs: [645, 3230, 305, 300, "the scene", "scene.json", "file"],
-    ft: [970, 3230, 270, 300, "a step", "step.json\namounts/\n*.json", "file"],
+    file: [0, 3130, 1255, 220, "Records", "nodes.records, mapped:\nevery step, turn, link and node", "file"],
   },
-  groups: [[-20, 3130, 1280, 420, "the scene's files"]],
   sections: [
-    [0, 375, 420, 355, "to pairs", [["PairTasks"], ["StepCards"], ["StepLinks"], ["StepPairs"], ["MoveLink"]]],
+    [0, 375, 420, 355, "to pairs", [["PairTasks"], ["AmountEdits"], ["StepLinks"], ["MoveLink"]]],
     [420, 375, 185, 355, "to nodes", [["PairTasks"], ["NewNode"], ["Chains"]]],
     [605, 375, 275, 355, "to the screen", [["PairTasks"]]],
-    [880, 375, 360, 355, "to files", [["StepPairs"], ["NewNode"], ["FramePopover"]]],
-    [905, 1180, 350, 380, "to files", [["StepAmounts"], ["StepCards"], ["StepTree"], ["StepTreeOps"], ["StepOps"]]],
+    [880, 375, 360, 355, "to records", [["PairTasks"], ["StepPairs"], ["NewNode"], ["FramePopover"]]],
+    [905, 1180, 350, 380, "to records", [["StepAmounts"], ["StepCards"], ["Tree"], ["StepOps"]]],
   ],
   arrows: [
     { p: [[300, -15], [300, 125]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
     { p: [[840, -15], [840, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
     { p: [[600, -260], [1300, -260], [1300, 1130], [1255, 1130]], t: "model.steps.refused", anchor: "start", lx: -330, ly: -6 },
-    { p: [[1040, -135], [1280, -135], [1280, 1060], [1255, 1060]], t: "model.steps\n.leavesUnder", anchor: "start", lx: -108, ly: 44 },
+    { p: [[1040, -135], [1280, -135], [1280, 1060], [1255, 1060]], t: "model.steps\n.leaves", anchor: "start", lx: -108, ly: 44 },
     { p: [[625, 730], [625, 930]], t: "stage?\n.moved(p.id)\n.turned",anchor: "start", lx: 12, ly: -38 },
-    { p: [[20, 730], [20, 1530]], t: "↓ pairs[l.name]?\npairs[name]?\n.send(.amount(d))\nh.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
+    { p: [[20, 730], [20, 1530]], t: "↓ pairs[l]?.handle\n.send(.amount(d))\np.handle\n.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "↑ out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
-    { p: [[490, 730], [490, 2640]], t: "scene.places[id]?\n.send(.setRef(m))\n.send(.setS(v))\nawait node.read()\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
+    { p: [[490, 730], [490, 2640]], t: "scene.places[$0] }?\n.send(.setRef(m))\nh.send(.setS(v))\nawait node.read()\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
     { p: [[450, 2640], [450, 730]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -619 },
     { p: [[40, 1820], [40, 2190]], t: "↓ await a.read()", anchor: "start", lx: 42, ly: -99 },
     { p: [[70, 2190], [70, 1820]], t: "↑ c.resume(\nreturning: place)", anchor: "start", lx: 12, ly: 61, dash: true },
     { p: [[375, 1660], [405, 1660], [405, 2750], [430, 2750]], at: 1, t: "b.send(.toward(\nPairs.end(\nframe, link, p)))", anchor: "end", lx: -12, ly: 281 },
-    { p: [[482, 2860], [482, 3230]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -49 },
-    { p: [[0, 1750], [-40, 1750], [-40, 3380], [0, 3380]], at: 1, t: "saver.send(\n[url: pair.link.file])", anchor: "start", lx: 12, ly: 431 },
-    { p: [[887, 730], [887, 3230]], t: "Package.editScene", anchor: "end", lx: -12, ly: 326 },
-    { p: [[950, 730], [950, 930]], t: "Steps.edit", anchor: "start", lx: 12, ly: -14 },
-    { p: [[1190, 1560], [1190, 3230]], t: "Package.save", anchor: "end", lx: -12, ly: 511 },
+    { p: [[887, 730], [887, 3130]], t: "r.setPlace(n, p)\nr.setDelta(\nl, c.delta)", anchor: "end", lx: -12, ly: 326 },
+    { p: [[1190, 1560], [1190, 3130]], t: "setHead(s, h)", anchor: "end", lx: -12, ly: 511 },
   ],
 });
 legend("lg");
@@ -129,21 +113,21 @@ const PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", PAIR = K + "No
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
   ...CODE,
-  "scene.places[id]?": at(PT, "scene.places[id]?.send(.setRef(m))"),
-  ".send(.setRef(m))": at(PT, "scene.places[id]?.send(.setRef(m))"),
-  ".send(.setS(v))": at(PT, "scene.places[id]?.send(.setS(v))"),
+  "scene.places[$0] }?": at(PT, "scene.places[$0] }?.send(.setRef(m))"),
+  ".send(.setRef(m))": at(PT, "scene.places[$0] }?.send(.setRef(m))"),
+  "p.handle": at(PT, "p.handle.send(.setS(v))"), ".send(.setS(v))": at(PT, "p.handle.send(.setS(v))"),
+  "r.setDelta(": at(PT, "r.setDelta(l, c.delta)"), "l, c.delta)": at(PT, "r.setDelta(l, c.delta)"),
+  "setHead(s, h)": at(K + "Chrome/Pills/Builder/StepCards.swift", "setHead(s, h)"),
   "await node.read()": at(K + "Chrome/Pills/Builder/NewNode.swift", "await node.read()"),
   "model.applyFrame(edits)": at(K + "Chrome/Pills/Builder/Cards.swift", "model.applyFrame(edits)"),
   "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
-  "↓ pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"), "↓ await a.read()": at(PAIR, "await a.read()"),
-  "saver.send(": at(RUN, "saver.send([url: pair.link.file])"), "[url: pair.link.file])": at(RUN, "saver.send([url: pair.link.file])"),
+  "↓ pairs[l]?.handle": at(PT, "pairs[l]?.handle.send(.amount(d))"), "↓ await a.read()": at(PAIR, "await a.read()"),
   "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
-  ".leavesUnder": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leavesUnder("),
+  ".leaves": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leaves("),
   "stage?": at(K + "Chrome/Pills/Builder/Model.swift", "weak var stage"),
   ".moved(p.id)": at(PT, "stage?.moved(p.id)"), ".turned": at(PT, "stage?.turned(c.name)"),
-  "pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"),
-  "pairs[name]?": at(K + "Chrome/Pills/Builder/StepCards.swift", "pairs[name]?.send(.amount(d))"),
-  ".send(.amount(d))": at(PT, "pairs[l.name]?.send(.amount(d))"),
+  ".send(.amount(d))": at(PT, "pairs[l]?.handle.send(.amount(d))"),
+  "AmountEdits": at(K + "Chrome/Pills/Builder/AmountEdits.swift", "extension Builder.Model"),
   "c.resume(": at(PL, "c.resume(returning: place)"), "returning: place)": at(PL, "c.resume(returning: place)"),
   "Pairs.end(": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
   "frame, link, p)))": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
@@ -154,19 +138,16 @@ codeLinks("main code, #d text", {
   "Pairs.Pair": at(K + "Node/Pairs/Pair.swift", "struct Pair:"),
   "Builder.Model": at(PT, "extension Builder.Model"),
   "PairTasks": at(PT, "extension Builder.Model"),
-  "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Builder.Model"),
+  "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Records"),
   "MoveLink": at(K + "Chrome/Pills/Builder/LinksBoard/MoveLink.swift", "extension Builder.Model"),
   "Chains": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "extension Builder.Model"),
   "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Steps"),
-  "StepTree": at(K + "Chrome/Pills/Builder/StepTree.swift", "extension Builder.Steps"),
-  "StepTreeOps": at(K + "Chrome/Pills/Builder/StepTreeOps.swift", "extension Builder.Steps"),
-  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Steps"),
+  "Tree": at(K + "Chrome/Pills/Builder/StepStore/Tree.swift", "extension Builder.Steps"),
+  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Model"),
   "NewNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "extension Builder.Model"),
   "FramePopover": at(K + "Chrome/Pills/Builder/FramePopover.swift", "extension Builder.Model"),
   "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),
   "StepPairs": at(K + "Chrome/Pills/Builder/LinksBoard/StepPairs.swift", "extension Builder.Model"),
-  ".followers": at(RUN, "case .followers(let"), ".followers(links)": at(RUN, "case .followers(let"),
-  ".hold": at(RUN, "case .hold(let"), ".hold(file)": at(RUN, "case .hold(let"), ".remove": at(RUN, "case .remove:"),
   "preconditionFailure": at(RUN, "case .dropped"),
   ".amount": at(RUN, "case .amount(let"), ".amount(d)": at(RUN, "case .amount(let"),
   ".read": at(PL, "case .read(let"), ".read(continuation)": at(PL, "case .read(let"),
@@ -174,9 +155,9 @@ codeLinks("main code, #d text", {
   ".setRef": at(PL, "case .setRef(let"), ".setRef(m)": at(PL, "case .setRef(let"),
   ".setS": at(RUN, "case .setS(let"), ".setS(v)": at(RUN, "case .setS(let"),
   "frame.gridNear": at(K + "Node/Link/Frame.swift", "func gridNear("),
-  "turns": at(K + "Scene/Package/PackageFiles.swift", "public var turns"),
+  "turns": at(K + "Scene/Records/Line.swift", "static let turns"),
   "Builder.Model.listen": at(K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", "func listen("),
-  "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(from"),
+  "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(after"),
   "Builder.Model.connect": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func connect("),
   "Builder.Model.unlink": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func unlink("),
   "StepLinks": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "extension Builder.Model"),

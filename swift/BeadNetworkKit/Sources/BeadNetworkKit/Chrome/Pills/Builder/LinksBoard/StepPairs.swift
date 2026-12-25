@@ -1,137 +1,126 @@
 import Foundation
 
-extension Builder.Steps {
-    var linkHolders: [[Int]] {
-        let p = openPath
-        let b = base.count
-        return [base] + (b < p.count ? (b + 1...p.count).map { Array(p.prefix($0)) } : [])
-    }
-}
-
 extension Builder.Model {
-    var links: [Link.Link] {
-        let on = steps.linkHolders, turned = steps.doc.turns(steps.openPath)
-        return Pairs.sortLinks(all.values.filter { on.contains(steps.holders[$0.name] ?? steps.base) || turned.contains($0.ref) })
+    var links: [Int] {
+        let r = steps.r, shown = steps.shown
+        var out: [Int] = [], at = shown
+        while at != 0 {
+            out += r.all(at, .held)
+            at = at == steps.top ? 0 : r.up(at)
+        }
+        r.each(shown, .turns) { t in
+            let l = r[t, Line.uses.owner]
+            if !steps.here(r[l, Line.held.owner]) {
+                out.append(l)
+            }
+        }
+        return out.map { ($0, r.ref($0)) }.sorted {
+            $0.1.from != $1.1.from ? Pairs.byBytes($0.1.from, $1.1.from) : Pairs.byBytes($0.1.to, $1.1.to)
+        }.map(\.0)
     }
 
-    var shownLinks: Set<String> { Set(pairs.keys.filter(shows)) }
+    var shownLinks: Set<String> { Set(links.map { steps.r.ref($0).name }) }
 
     func shows(_ name: String) -> Bool {
-        pairs[name] != nil && (steps.linkHolders.contains(steps.holders[name] ?? steps.base) || steps.doc.turns(steps.openPath).contains { $0.name == name })
+        guard let l = named[name] else { return false }
+        return steps.here(steps.r[l, Line.held.owner]) || turn(l, in: steps.shown) != 0
     }
 
-    func followers(_ ref: Package.LinkRef) -> [Package.LinkRef] { all[ref.name]?.followers ?? [] }
-
-    func chain(after ref: Package.LinkRef) -> [Package.LinkRef] {
-        var out: [Package.LinkRef] = [], todo = [ref]
-        while let r = todo.popLast() {
-            let new = followers(r).filter { $0 != ref && !out.contains($0) }
-            out += new
-            todo += new
-        }
-        return out
+    func turn(_ l: Int, in step: Int) -> Int {
+        let r = steps.r
+        return r.turn(of: l) { r[$0, Line.turns.owner] == step }
     }
 
-    func setFollowers(_ ref: Package.LinkRef, _ f: [Package.LinkRef]) {
-        let was = followers(ref)
-        if was != f {
-            all[ref.name]?.followers = f
-            for l in was where all[l.name]?.before == ref {
-                all[l.name]?.before = nil
-            }
-            for l in f {
-                all[l.name]?.before = ref
-            }
-            pairs[ref.name]?.send(.followers(f))
+    func leads(_ a: Int, to l: Int) -> Bool {
+        var at = l
+        while at != 0 && at != a {
+            at = steps.r[at, Line.followers.owner]
         }
-    }
-
-    func unhook(_ ref: Package.LinkRef) {
-        if let up = all[ref.name]?.before {
-            setFollowers(up, followers(up).filter { $0 != ref })
-        }
+        return at != 0
     }
 
     static let nodeCap = 10
 
-    func overCap(_ ref: Package.LinkRef, in step: [Int]) -> Bool {
-        let count = Set((steps.doc.turns(step) + [ref]).flatMap { [$0.from, $0.to] }).count
-        if count > Self.nodeCap {
-            steps.refused = "\(ref.name): \(steps.pathLabel(step)) would have \(count) nodes, and a step holds at most \(Self.nodeCap)"
+    func overCap(_ name: String, _ a: Int, _ b: Int, in step: Int) -> Bool {
+        let r = steps.r
+        var on: Set<Int> = [a, b]
+        if step != 0 {
+            r.each(step, .turns) { on.formUnion([r.from(r[$0, Line.uses.owner]), r.to(r[$0, Line.uses.owner])]) }
+        }
+        if on.count > Self.nodeCap {
+            steps.refused = "\(name): \(steps.pathLabel(step)) would have \(on.count) nodes, and a step holds at most \(Self.nodeCap)"
             return true
         }
         return false
     }
 
-    func refuses(_ ref: Package.LinkRef, after ups: [Package.LinkRef], in step: [Int]) -> Bool {
-        if steps.doc.turns(step).contains(where: { $0.to == ref.from || $0.from == ref.to }) {
-            return true
+    func refuses(_ a: Int, _ b: Int, after up: Int, in step: Int) -> Bool {
+        let r = steps.r
+        var t = step == 0 ? 0 : r[step, Line.turns.first]
+        while t != 0 {
+            let l = r[t, Line.uses.owner]
+            if r.to(l) == a || r.from(l) == b || up == 0 && comesBack(a, b, l) {
+                return true
+            }
+            t = r[t, Line.turns.after]
         }
-        let reverse = Package.LinkRef(from: ref.to, to: ref.from)
-        return ups.contains { up in
-            var at: Package.LinkRef? = up, seen: Set<Package.LinkRef> = []
-            while let l = at, seen.insert(l).inserted {
-                if l == reverse {
-                    return true
+        return comesBack(a, b, up)
+    }
+
+    private func comesBack(_ a: Int, _ b: Int, _ up: Int) -> Bool {
+        let r = steps.r
+        var at = up
+        while at != 0 {
+            if r.from(at) == b && r.to(at) == a {
+                return true
+            }
+            at = r[at, Line.followers.owner]
+        }
+        return false
+    }
+
+    private func beside(_ l: Int, _ step: Int) -> Int {
+        let r = steps.r, up = r.up(step)
+        var best = 0, first = Int.max
+        r.each(l, .uses) { t in
+            let s = r[t, Line.turns.owner]
+            if s != 0 && r.up(s) == up && r.number(s) < first {
+                best = t
+                first = r.number(s)
+            }
+        }
+        return best
+    }
+
+    func link(_ l: Int, after up: Int, in step: Int) {
+        let r = steps.r
+        if turn(l, in: step) == 0 {
+            let old = r.turn(of: l) { r[$0, Line.loose.owner] == step }, t = beside(l, step)
+            if t != 0 {
+                let was = r[t, Line.turns.owner]
+                if old != 0 {
+                    r.dropTurn(old)
                 }
-                at = all[l.name]?.before
+                r.moveTurn(t, to: step)
+                dropEmpty(was)
+            } else if old != 0 {
+                r.moveTurn(old, to: step)
+            } else {
+                _ = r.addTurn(step, l)
             }
-            return false
         }
-    }
-
-    func addLink(_ l: Link.Link) {
-        all[l.name] = l
-        steps.holders[l.name] = steps.base
-        startPair(l)
-        if let p = pairs[l.name] {
-            p.send(.followers(l.followers))
-        } else {
-            steps.write { try Package.put(Package.linkFile(Package.dir(scene.path, steps.base), l.from, l.to), l.file) }
+        r.cut(l, .followers)
+        if up != 0 && !leads(l, to: up) {
+            r.append(l, .followers, to: up)
         }
-    }
-
-    func link(_ l: Link.Link, after up: Package.LinkRef?, in step: [Int]) {
-        let ref = l.ref
-        if all[l.name] == nil {
-            addLink(l)
-        }
-        let to = steps.make(step)
-        if !to.turns.contains(ref) {
-            let from = steps.stepsTurning(ref).first { $0.parent === to.parent }
-            let name = StepStore.name(StepStore.Edge(from: ref.from, to: ref.to)), amount = from?.amounts[name]
-            if let from {
-                steps.edit(from) { $0.drop(ref) }
-            }
-            steps.edit(to) { s in
-                s.turn(ref)
-                if from != nil {
-                    s.amounts[name] = amount
+        let next = steps.next(step)
+        if next != 0 {
+            r.each(next, .turns) { t in
+                let f = r[t, Line.uses.owner]
+                if r.from(f) == r.to(l) && r.to(f) != r.from(l) && r[f, Line.followers.owner] == 0 && !leads(f, to: l) {
+                    r.append(f, .followers, to: l)
                 }
             }
         }
-        unhook(ref)
-        if let up {
-            setFollowers(up, followers(up) + [ref])
-        }
-        let next = steps.doc.turns(steps.doc.next(step)).filter {
-            $0.from == ref.to && $0.to != ref.from && all[$0.name] != nil && all[$0.name]?.before == nil
-        }
-        setFollowers(ref, followers(ref) + next)
-    }
-
-    func detach(_ ref: Package.LinkRef) {
-        for s in steps.naming[ref] ?? [] {
-            steps.edit(s) { $0.drop(ref) }
-        }
-        unhook(ref)
-        setFollowers(ref, [])
-    }
-
-    func forget(_ name: String) {
-        pairs[name]?.stop()
-        pairs[name] = nil
-        steps.holders[name] = nil
-        all[name] = nil
     }
 }

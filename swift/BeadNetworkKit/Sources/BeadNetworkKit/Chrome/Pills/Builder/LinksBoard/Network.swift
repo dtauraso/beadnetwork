@@ -2,7 +2,7 @@ import SwiftUI
 
 extension Builder.Model {
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
-        let ref = ref(id)
+        let ref = place(id).ref
         let now = k == Axis.theta ? ref.theta : ref.phi
         var v = now + sign * ref.per
         if let typed {
@@ -28,10 +28,10 @@ struct NetworkCard: View {
             CardGroup {
                 switch sec {
                 case Builder.netNodes:
-                    ref(pick, "φ", Axis.phi, model.ref(pick).ticks.phi)
-                    ref(pick, "θ", Axis.theta, model.ref(pick).ticks.theta)
+                    ref(pick, "φ", Axis.phi, model.place(pick).ref.ticks.phi)
+                    ref(pick, "θ", Axis.theta, model.place(pick).ref.ticks.theta)
                 case Builder.netMove:
-                    if let l = model.links.first(where: { $0.name == pick }) {
+                    if let l = model.named[pick] {
                         MoveRow(model: model, link: l)
                     }
                 default:
@@ -88,7 +88,7 @@ struct NetGraph: View {
 
     var pts: [(Double, Double)] {
         model.nodes.map { id in
-            let c = model.frame.at(model.polar(id))
+            let c = model.frame.at(model.place(id).polar)
             return (c.x, c.y)
         }
     }
@@ -113,7 +113,7 @@ struct NetGraph: View {
         }
     }
 
-    func has(_ a: String, _ b: String) -> Bool { names.map { $0.contains(a + "→" + b) } ?? (model.link(a, b) != nil) }
+    func has(_ a: String, _ b: String) -> Bool { names.map { $0.contains(a + "→" + b) } ?? model.shows(a + "→" + b) }
 
     func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0

@@ -9,76 +9,73 @@
 <div id="tabs"></div>
 <main>
 <h1>Files</h1>
-<p class="lead">The scene is the folder <code>Documents/topology-phi-theta.scene/</code>. <code>Package.open</code> reads it when the scene
-loads and hands each node, pair and step its own part. Nothing keeps the whole scene after that. A press goes to the thing it is
-for; that thing changes, and saves its own file. A top-level step is what runs: only its <code>nodes/</code> become tasks.</p>
-<p>Each node and pair task has its own <code>Saver</code>. It keeps only the newest send, so a fast run of presses can end in one
-write, and a task that is stopped finishes its last write before it ends. <code>Builder.Steps</code> holds the steps as a list of
-<code>StepNode</code>s and changes one with <code>Steps.edit</code>, which writes only that step's files. Each link points back to the
-steps that turn it (<code>naming</code>), so unlinking goes straight to them.</p>
-<p>Moving, adding or deleting a step renames the numbered step folders. When a link's file is in one of them,
-<code>reload()</code> stops the tasks, waits for their last writes, renames the folders, and loads again.</p>
+<p class="lead">A φ, θ scene is one file, <code>nodes.records</code>, in the scene's folder. The file is the scene: its steps, turns,
+links and nodes are records in it, 1024 bytes each, and a pointer is another record's position in the file. The file is mapped into
+memory (<code>Records</code>), so changing a record is the save, and opening the file is the load. Nothing is converted either way,
+and a change touches only the records it changes.</p>
+<p>A step's number is not stored: it is the step's place in its list. Joining a list or leaving one (<code>Records.join</code>,
+<code>Records.cut</code>) changes the record, the ones on each side of it and the list's owner, however large the scene is. A freed
+record goes on a free list and is the next one used (<code>Records.make</code>, <code>Records.free</code>). When every record is in
+use, the file doubles.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
-<h2>The folder</h2>
-<pre>topology-phi-theta.scene/
-├── scene.json                    sphere, rho, constantR, maxIndexPhi/Theta, tickMs (Δt)
-└── steps/
-    └── 7/                        a top-level step: its nodes are the ones that run
-        ├── step.json             name, s, playScale, locks, lockOn, both
-        ├── nodes/
-        │   └── 2/
-        │       ├── node.json     kind "PhiTheta", at {φ, θ, r}, ref {φ, θ, s}
-        │       └── in/
-        │           └── 1.json    the pair 1→2: Δφ, Δθ, r, s, saved by its task; followers, the links after it
-        └── steps/
-            └── 1/                an inner step
-                ├── step.json     also turns: the links it turns, each {from, to}
-                ├── nodes/
-                │   └── 3/
-                │       └── in/
-                │           └── 1.json    a pair 1→3 whose file is kept here
-                └── amounts/
-                    └── 2To3.json from, to, d {φ, θ, r}, inc {φ, θ, r}</pre>
-<p>An inner step holds only links, never a node: its <code>nodes/&lt;b&gt;/</code> has no <code>node.json</code>. Every pair of the
-open top-level step runs, wherever its file is kept. The stage draws the pairs kept in the top-level step or on the path to the
-open one, and the pairs the open step turns. The Network card's "move a link" dropdown lists every step.</p>
-<h2>Who writes what</h2>
+<h2>The lists</h2>
+<p class="lead">Each is a <code>Line</code>: a doubly linked list whose owner holds the first, the last and the count.</p>
 <table>
-<tr><th>File</th><th>Field</th><th>Written by</th><th>Through</th></tr>
-<tr><td><code>in/&lt;from&gt;.json</code></td><td>the whole pair</td><td>that pair's task, which also removes it when the pair is unlinked; ＋ from b writes a new one before the reload</td><td>the pair's <code>Saver</code></td></tr>
-<tr><td><code>step.json</code></td><td><code>turns</code></td><td>＋ from b and the link chips under a step's + in the Steps card (<code>Builder.Model</code>)</td><td><code>Steps.edit</code></td></tr>
-<tr><td><code>node.json</code></td><td><code>at</code>, <code>ref</code></td><td>that node's task</td><td>the node's <code>Saver</code></td></tr>
-<tr><td><code>step.json</code>, <code>amounts/*.json</code></td><td>name, s, playScale, amounts</td><td>the cards (<code>Builder.Steps</code>)</td><td><code>Steps.edit</code></td></tr>
-<tr><td><code>scene.json</code></td><td><code>tickMs</code>, the frame</td><td>the Frame popover</td><td><code>Package.editScene</code></td></tr>
-<tr><td>steps and nodes added or removed</td><td></td><td>the step tree, the New tab, ＋ from under a step's + in the Steps card</td><td>the folders themselves, then <code>reload()</code> when a running node or pair is touched</td></tr>
+<tr><th>List</th><th>Owner</th><th>Holds</th></tr>
+<tr><td><code>steps</code></td><td>a step, or the scene</td><td>its inner steps, in order</td></tr>
+<tr><td><code>turns</code></td><td>a step</td><td>its turns, one for each link it turns, each with its amount and increment</td></tr>
+<tr><td><code>loose</code></td><td>a step</td><td>amounts it keeps for links it does not turn</td></tr>
+<tr><td><code>held</code></td><td>a step</td><td>the links kept in it</td></tr>
+<tr><td><code>nodes</code></td><td>a top-level step, or the scene</td><td>its nodes</td></tr>
+<tr><td><code>uses</code></td><td>a link</td><td>every turn of it, so unlinking goes straight to its steps</td></tr>
+<tr><td><code>followers</code></td><td>a link</td><td>the links after it</td></tr>
+<tr><td><code>out</code>, <code>into</code></td><td>a node</td><td>the links that start at it, and the links that end at it</td></tr>
 </table>
-<h2>Not in the folder</h2>
-<p class="lead">The camera viewpoint, the overlay switches, the open step path and the selected tab are view state. They live in
-<code>UserDefaults</code>, keyed by the scene's folder (<code>ViewState</code>), not in its files.</p>
+<p>An inner step holds only links, never a node. Every pair of the open top-level step runs, whichever step holds its link. The stage
+draws the links held in the top-level step or on the path to the open one, and the links the open step turns. The Network card's
+"move a link" dropdown lists every step.</p>
+<h2>Who writes what</h2>
+<p class="lead">The main actor owns the file and is the only one that writes it. A node or pair task holds its own values and
+publishes them, and <code>Builder.Model</code> writes what it hears into that node's or link's record.</p>
+<table>
+<tr><th>Record</th><th>Values</th><th>Written when</th></tr>
+<tr><td>node</td><td>polar, ref</td><td>its task publishes</td></tr>
+<tr><td>link</td><td>Δφ, Δθ, r, s</td><td>its pair's task publishes</td></tr>
+<tr><td>turn</td><td>amount, increment</td><td>a press on a card</td></tr>
+<tr><td>step</td><td>name, locks, play scale, s, folded or not, which step is open</td><td>a press on a card or the step tree</td></tr>
+<tr><td>the scene</td><td>sphere, rho, constantR, T_φ, T_θ, Δt, the tilt ring</td><td>a press in the Frame or Overlays popover</td></tr>
+</table>
+<h2>What redraws</h2>
+<p class="lead">A view that reads a record watches that record. A record's pointers and its values are watched apart, so a view that
+lists a step's links does not redraw when an amount changes.</p>
+<h2>A scene saved as folders</h2>
+<p class="lead">A scene used to be a folder of JSON files. The first time one is opened, <code>Package.read</code> reads the folders,
+<code>Records.take</code> makes the records, and the new file is put in place only once it is whole. The folders are left where they
+are, and the app does not read or write them again. <code>swift run ReadScene</code> reads either form.</p>
+<h2>Not in the file</h2>
+<p class="lead">The camera viewpoint, the overlay switches, which cards are open and the selected tab are view state. They live in
+<code>UserDefaults</code>, keyed by the scene's folder (<code>ViewState</code>).</p>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=6"></script>
+<script src="code.js?v=7"></script>
 <script>
 diagram("d", {
   boxes: {
-    press: [0, 0, 1020, 108, "a press", "Builder.Model sends it to the thing it is for", "view"],
-    pair: [0, 228, 300, 140, "pair a→b", "Pairs.Runner\nand its Saver", "task"],
-    node: [360, 228, 300, 140, "node", "Places.Runner\nand its Saver", "task"],
-    step: [720, 228, 300, 140, "step", "Builder.Steps\nSteps.edit", "view"],
-    fp: [0, 508, 300, 108, "in/<from>.json", "that pair", "file"],
-    fn: [360, 508, 300, 108, "node.json", "that node", "file"],
-    fs: [720, 508, 300, 140, "step.json", "that step\namounts/*.json", "file"],
+    pair: [0, 0, 300, 140, "pair a→b", "Pairs.Runner", "task"],
+    node: [360, 0, 300, 140, "node", "Places.Runner", "task"],
+    card: [720, 0, 300, 140, "a card", "Builder.Model\nBuilder.Steps", "view"],
+    model: [0, 270, 660, 108, "Builder.Model", "writes what it hears", "view"],
+    file: [0, 510, 1020, 140, "Records", "nodes.records, mapped:\nevery step, turn, link and node", "file"],
   },
   arrows: [
-    { p: [[150, 108], [150, 228]] },
-    { p: [[510, 108], [510, 228]] },
-    { p: [[870, 108], [870, 228]] },
-    { p: [[150, 368], [150, 508]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },
-    { p: [[510, 368], [510, 508]], t: "try put(url, data)", anchor: "start", lx: 14, ly: 8 },
-    { p: [[870, 368], [870, 508]], t: "Package.save", anchor: "end", lx: -14, ly: 8 },
+    { p: [[150, 140], [150, 270]], t: "out.yield(c)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[510, 140], [510, 270]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[150, 378], [150, 510]], t: "r.setDelta(l, c.delta)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[510, 378], [510, 510]], t: "r.setPlace(n, p)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[870, 140], [870, 510]], t: "r.setAmount(t, a)", anchor: "end", lx: -14, ly: 8 },
   ],
 });
 legend("lg");
