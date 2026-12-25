@@ -29,19 +29,13 @@ extension Builder.Model {
         return at == 0 ? 0 : r[at, Line.held.first]
     }
 
-    func shows(_ name: String) -> Bool {
-        guard let l = named[name] else { return false }
-        return steps.here(steps.r[l, Line.held.owner]) || turn(l, in: steps.shown) != 0
+    func shows(_ l: Int) -> Bool {
+        let r = steps.r
+        guard l != 0, r.kind(l) == .link else { return false }
+        return steps.here(r[l, Line.held.owner]) || turn(l, in: steps.shown) != 0
     }
 
-    func turn(_ l: Int, in step: Int) -> Int {
-        let r = steps.r
-        var t = r[step, Line.turns.first]
-        while t != 0 && r[t, Line.uses.owner] != l {
-            t = r[t, Line.turns.after]
-        }
-        return t
-    }
+    func turn(_ l: Int, in step: Int) -> Int { step == 0 ? 0 : steps.r.turn(l, in: step) }
 
     func turn(_ l: Int, under up: Int) -> Int { steps.r.turn(l, under: up) }
 

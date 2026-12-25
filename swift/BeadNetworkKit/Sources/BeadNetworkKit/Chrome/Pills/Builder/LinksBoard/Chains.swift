@@ -26,7 +26,6 @@ extension Builder.Model {
                 return
             }
             let made = r.addLink(from, to, home: steps.top, Package.Index(phi: new.delta.phi, theta: new.delta.theta, r: new.delta.r), s: s)
-            named[new.name] = made
             startPair(made)
             link(made, after: l, in: next != 0 ? next : r.addStep(after: r[r.up(step), Line.steps.last]))
             steps.shape += 1

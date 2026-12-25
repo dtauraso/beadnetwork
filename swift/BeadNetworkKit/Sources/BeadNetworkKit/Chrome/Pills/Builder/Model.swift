@@ -17,11 +17,9 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         let steps: Builder.Steps
-        var at: [String: Int]
-        var named: [String: Int] = [:]
         var pairs: [Int: LivePair] = [:]
         var moving = 0
-        var openLinks: Set<String> = []
+        var openLinks: Set<Int> = []
         @ObservationIgnored var listening = false
 
         struct LivePair {
@@ -32,11 +30,13 @@ public enum Builder {
         public init(scene: Startup.Scene) {
             self.scene = scene
             steps = Builder.Steps(scene)
-            let r = scene.records, ns = r.all(scene.top, .nodes)
-            at = Dictionary(uniqueKeysWithValues: ns.map { (r.text($0), $0) })
-            for n in ns {
-                r.each(n, .out) { named[r.ref($0).name] = $0 }
-            }
+        }
+
+        func node(_ id: String) -> Int { r.node(id, in: scene.top) }
+
+        func link(_ name: String) -> Int {
+            let ends = name.split(separator: "→").map { node(String($0)) }
+            return ends.count == 2 && ends[0] != 0 && ends[1] != 0 ? r.link(from: ends[0], to: ends[1]) : 0
         }
 
         public func listenToPairs() {
@@ -47,7 +47,7 @@ public enum Builder {
             for (n, h) in scene.places {
                 listen(n, h)
             }
-            named.values.forEach(startPair)
+            r.each(scene.top, .nodes) { r.each($0, .out, startPair) }
         }
 
         var r: Records { steps.r }
@@ -74,6 +74,6 @@ public enum Builder {
             return v > 0 ? v : clock.msPerTick
         }
 
-        func place(_ id: String) -> Places.Place { r.place(at[id]!) }
+        func place(_ id: String) -> Places.Place { r.place(node(id)) }
     }
 }

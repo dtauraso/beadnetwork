@@ -5,7 +5,7 @@ extension Builder {
     @Observable
     final class Cards {
         let model: Model
-        var open: Set<String> {
+        var open: Set<Int> {
             get { model.openLinks }
             set { model.openLinks = newValue }
         }
@@ -22,9 +22,9 @@ extension Builder {
             self.model = model
         }
 
-        func flip(_ name: String) {
-            if open.remove(name) == nil {
-                open.insert(name)
+        func flip(_ link: Int) {
+            if open.remove(link) == nil {
+                open.insert(link)
             }
         }
 

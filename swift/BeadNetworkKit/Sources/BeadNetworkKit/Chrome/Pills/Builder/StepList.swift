@@ -12,7 +12,7 @@ struct StepList: View {
             let paint = NetGraph.shows(model) ? model.stepPaint() : [:]
             if NetGraph.shows(model), !paint.isEmpty {
                 CardGroup {
-                    let g = NetGraph(model: model, paint: paint, names: Set(paint.keys))
+                    let g = NetGraph(model: model, paint: paint, painted: true)
                     g.frame(height: min(150, NetGraph.height(g.pts, wide - 12))).padding(6)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }

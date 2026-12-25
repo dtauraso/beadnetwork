@@ -25,7 +25,7 @@ struct LinksPanel: View {
             .controlSize(.large)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if cards.tab == Builder.tabNetwork && !model.nodes.isEmpty {
+                    if cards.tab == Builder.tabNetwork && model.nodeCount > 0 {
                         NetworkHead(model: model).padding(.bottom, 4)
                     }
                     if cards.tab == Builder.tabLinks && empty == nil {
@@ -60,8 +60,8 @@ struct LinksPanel: View {
         guard model.firstLink == 0 else {
             return nil
         }
-        if model.nodes.count == 1 {
-            return ("Node \(model.nodes[0]) has nothing to turn against.", "A link needs two nodes.")
+        if model.nodeCount == 1, let only = model.firstNode {
+            return ("Node \(only) has nothing to turn against.", "A link needs two nodes.")
         }
         return ("No links yet.", "add nodes in New, link them with step 1's + in the Steps card, then come back here to animate them")
     }

@@ -98,7 +98,7 @@ diagram("d", {
     { p: [[625, 730], [625, 930]], t: "stage?\n.moved(p.id)\n.turned",anchor: "start", lx: 12, ly: -38 },
     { p: [[20, 730], [20, 1530]], t: "↓ pairs[l]?.handle\n.send(.amount(d))\np.handle\n.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "↑ out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
-    { p: [[490, 730], [490, 2640]], t: "scene.places[$0] }?\n.send(.setRef(m))\nh.send(.setS(v))\nawait node.read()\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
+    { p: [[490, 730], [490, 2640]], t: "scene.places[node(id)]?\n.send(.setRef(m))\nh.send(.setS(v))\nawait node.read()\nto every node,\na as well", anchor: "start", lx: 12, ly: -369 },
     { p: [[450, 2640], [450, 730]], t: "out.yield(place)\nfor await p in h.out\nfrom every node", anchor: "end", lx: -12, ly: -619 },
     { p: [[40, 1820], [40, 2190]], t: "↓ await a.read()", anchor: "start", lx: 42, ly: -99 },
     { p: [[70, 2190], [70, 1820]], t: "↑ c.resume(\nreturning: place)", anchor: "start", lx: 12, ly: 61, dash: true },
@@ -113,8 +113,8 @@ const PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", PAIR = K + "No
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
   ...CODE,
-  "scene.places[$0] }?": at(PT, "scene.places[$0] }?.send(.setRef(m))"),
-  ".send(.setRef(m))": at(PT, "scene.places[$0] }?.send(.setRef(m))"),
+  "scene.places[node(id)]?": at(PT, "scene.places[node(id)]?.send(.setRef(m))"),
+  ".send(.setRef(m))": at(PT, "scene.places[node(id)]?.send(.setRef(m))"),
   "p.handle": at(PT, "p.handle.send(.setS(v))"), ".send(.setS(v))": at(PT, "p.handle.send(.setS(v))"),
   "r.setDelta(": at(PT, "r.setDelta(l, c.delta)"), "l, c.delta)": at(PT, "r.setDelta(l, c.delta)"),
   "setHead(s, h)": at(K + "Chrome/Pills/Builder/StepCards.swift", "setHead(s, h)"),
@@ -125,7 +125,7 @@ codeLinks("main code, #d text", {
   "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
   ".leaf": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leaf(in:"),
   "stage?": at(K + "Chrome/Pills/Builder/StepStore/Steps.swift", "weak var stage"),
-  ".moved(p.id)": at(PT, "stage?.moved(p.id)"), ".turned": at(PT, "stage?.turned(c.name)"),
+  ".moved(p.id)": at(PT, "stage?.moved(p.id)"), ".turned": at(PT, "stage?.turned(l)"),
   ".send(.amount(d))": at(PT, "pairs[l]?.handle.send(.amount(d))"),
   "AmountEdits": at(K + "Chrome/Pills/Builder/AmountEdits.swift", "extension Builder.Model"),
   "c.resume(": at(PL, "c.resume(returning: place)"), "returning: place)": at(PL, "c.resume(returning: place)"),

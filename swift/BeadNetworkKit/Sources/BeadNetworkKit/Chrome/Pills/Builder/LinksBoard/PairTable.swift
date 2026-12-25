@@ -35,10 +35,9 @@ struct PairTable: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             ForEach(model.r.all(step, .turns), id: \.self) { t in
-                let l = model.r.ref(model.r[t, Line.uses.owner])
                 Divider()
-                PairRow(model: model, turn: t, link: l, colour: colour)
-                if cards.open.contains(l.name) {
+                PairRow(model: model, turn: t, colour: colour)
+                if cards.open.contains(model.r[t, Line.uses.owner]) {
                     TurnCard(model: model, turn: t)
                         .padding(.horizontal, 10)
                         .padding(.bottom, 10)
@@ -64,18 +63,17 @@ struct PairTable: View {
 struct PairRow: View {
     let model: Builder.Model
     let turn: Int
-    let link: Package.LinkRef
     let colour: Color
     @Environment(Builder.Cards.self) var cards
 
     var body: some View {
-        let open = cards.open.contains(link.name), d = model.r.amount(turn).d
+        let link = model.r[turn, Line.uses.owner], open = cards.open.contains(link), d = model.r.amount(turn).d
         HStack(spacing: 0) {
             Image(systemName: open ? "chevron.down" : "chevron.right")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Card.label2)
                 .frame(width: 22)
-            PairChip(link: link, colour: colour)
+            PairChip(link: model.r.ref(link), colour: colour)
             Spacer(minLength: 0)
             ForEach(Builder.axes, id: \.k) { a in
                 Text(d[a.k] == 0 ? "0" : Builder.signed(d[a.k]))
@@ -89,6 +87,6 @@ struct PairRow: View {
         .frame(minHeight: 44)
         .background(open ? Card.lit : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture { cards.flip(link.name) }
+        .onTapGesture { cards.flip(link) }
     }
 }

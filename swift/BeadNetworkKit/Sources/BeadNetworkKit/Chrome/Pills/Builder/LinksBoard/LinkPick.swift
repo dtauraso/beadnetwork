@@ -5,14 +5,21 @@ extension Builder {
 
     public struct Lit: Sendable, Hashable {
         public var nodes: Set<String> = []
-        public var links: Set<String> = []
+        public var links: Set<Int> = []
     }
 }
 
 extension Builder.Model {
-    var linkLit: (nodes: Set<String>, links: Set<String>) {
-        let ls = (steps.shownOrNil.map { r.all($0, .turns) } ?? []).map { r.ref(r[$0, Line.uses.owner]) }
-        return (Set(ls.flatMap { [$0.from, $0.to] }), Set(ls.map(\.name)))
+    var linkLit: Builder.Lit {
+        var out = Builder.Lit()
+        if let s = steps.shownOrNil {
+            r.each(s, .turns) { t in
+                let l = r[t, Line.uses.owner], ends = r.ref(l)
+                out.links.insert(l)
+                out.nodes.formUnion([ends.from, ends.to])
+            }
+        }
+        return out
     }
 }
 
@@ -21,8 +28,7 @@ extension Builder.Cards {
         guard panelShown else {
             return Builder.Lit()
         }
-        let l: (nodes: Set<String>, links: Set<String>) = tab == Builder.tabLinks ? model.linkLit : tab == Builder.tabNetwork ? netLit : ([], [])
-        return Builder.Lit(nodes: l.nodes, links: l.links)
+        return tab == Builder.tabLinks ? model.linkLit : tab == Builder.tabNetwork ? netLit : Builder.Lit()
     }
 }
 
@@ -34,7 +40,7 @@ struct LinksHead: View {
         VStack(alignment: .leading, spacing: 10) {
             if NetGraph.shows(model) {
                 CardGroup {
-                    let g = NetGraph(model: model, lit: ([], []), paint: model.stepPaint(), turns: model.stepTurns())
+                    let g = NetGraph(model: model, paint: model.stepPaint(), turns: model.stepTurns())
                     g.frame(height: NetGraph.height(g.pts, wide - 12)).padding(6)
                 }
             }

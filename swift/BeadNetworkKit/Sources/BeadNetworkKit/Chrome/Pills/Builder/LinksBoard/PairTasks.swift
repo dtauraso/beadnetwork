@@ -3,7 +3,7 @@ import Foundation
 extension Builder.Model {
     func listen(_ n: Int, _ h: Places.Handle) {
         scene.running.listening.append(Task {
-            for await p in h.out where at[p.id] == n {
+            for await p in h.out where node(p.id) == n {
                 if p != shownPlace(n) {
                     r.setPlace(n, p)
                 }
@@ -22,7 +22,7 @@ extension Builder.Model {
                 if c.delta != shownLink(l).delta {
                     r.setDelta(l, c.delta)
                 }
-                stage?.turned(c.name)
+                stage?.turned(l)
                 if !c.refused.isEmpty {
                     steps.refused = c.refused
                 }
@@ -37,19 +37,17 @@ extension Builder.Model {
         pairs[l]?.listener.cancel()
         pairs[l]?.handle.stop()
         pairs[l] = nil
-        let name = r.ref(l).name
-        named[name] = nil
-        openLinks.remove(name)
+        openLinks.remove(l)
         if moving == l {
             moving = 0
         }
-        steps.redraw(l)
+        stage?.dropped(l)
     }
 
     func sendAmount(_ l: Int, _ d: Axis.Ints) { pairs[l]?.handle.send(.amount(d)) }
 
     func sendRef(_ id: String, _ m: Links.SetRef) {
-        at[id].flatMap { scene.places[$0] }?.send(.setRef(m))
+        scene.places[node(id)]?.send(.setRef(m))
     }
 
     func sendS(_ v: Int) {
@@ -62,13 +60,12 @@ extension Builder.Model {
     }
 
     func drawnNode(_ id: String) -> Pairs.DrawnNode? {
-        at[id].map { Pairs.drawn(shownPlace($0), frame, scene.sceneCenter) }
+        let n = node(id)
+        return n == 0 ? nil : Pairs.drawn(shownPlace(n), frame, scene.sceneCenter)
     }
 
-    func drawnArrow(_ name: String) -> Pairs.Arrow? {
-        named[name].map { l in
-            Pairs.drawn(shownLink(l), shownPlace(r.from(l)), frame, scene.sceneCenter)
-        }
+    func drawnArrow(_ l: Int) -> Pairs.Arrow {
+        Pairs.drawn(shownLink(l), shownPlace(r.from(l)), frame, scene.sceneCenter)
     }
 
     func shownLink(_ l: Int) -> Link.Link { Link.normalized(r.link(l), sceneS) }

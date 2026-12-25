@@ -68,7 +68,7 @@ diagram("d", {
     { p: [[260, 108], [260, 248]], t: "model = Builder.Model(scene: try Startup.open(entry.url))\nSceneView(model: model, on: stage3D, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
     { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nplayer.pulse(p)", anchor: "end", lx: -14, ly: 8 },
-    { p: [[260, 566], [260, 724]], t: "pairs[l]?.handle.send(.amount(d))\np.handle.send(.setS(v))\nscene.places[$0] }?.send(.setRef(m))\nh.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
+    { p: [[260, 566], [260, 724]], t: "pairs[l]?.handle.send(.amount(d))\np.handle.send(.setS(v))\nscene.places[node(id)]?.send(.setRef(m))\nh.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
     { p: [[520, 530], [900, 530], [900, 1174]], t: "r.setAmount(t, a)", ly: -10 },
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
     { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nr.setPlace(n, p)", anchor: "start", lx: 14, ly: -6 },

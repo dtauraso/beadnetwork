@@ -27,24 +27,24 @@ extension Builder.Cards {
     func netChosen(_ sec: String) -> String? {
         let p = netItem[sec]
         switch sec {
-        case Builder.netNodes: return p.flatMap { model.at[$0] != nil ? $0 : nil } ?? model.nodes.first
+        case Builder.netNodes: return p.flatMap { model.node($0) != 0 ? $0 : nil } ?? model.firstNode
         case Builder.netMove:
             let l = model.firstLink
-            return p.flatMap { model.shows($0) ? $0 : nil } ?? (l == 0 ? nil : model.r.ref(l).name)
+            return p.flatMap { model.shows(model.link($0)) ? $0 : nil } ?? (l == 0 ? nil : model.r.ref(l).name)
         default: return p ?? "nodes"
         }
     }
 
-    var netLit: (nodes: Set<String>, links: Set<String>) {
+    var netLit: Builder.Lit {
         guard let p = netChosen(netPick) else {
-            return ([], [])
+            return Builder.Lit()
         }
         switch netPick {
-        case Builder.netNodes: return ([p], [])
+        case Builder.netNodes: return Builder.Lit(nodes: [p])
         case Builder.netMove:
-            let l = model.named[p].map(model.r.ref)
-            return (Set([l?.from, l?.to].compactMap { $0 }), [p])
-        default: return ([], [])
+            let l = model.link(p), ends = model.r.ref(l)
+            return Builder.Lit(nodes: [ends.from, ends.to], links: [l])
+        default: return Builder.Lit()
         }
     }
 }

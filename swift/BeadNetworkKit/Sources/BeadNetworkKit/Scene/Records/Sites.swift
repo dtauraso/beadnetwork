@@ -3,84 +3,54 @@ extension Line {
 }
 
 extension Records {
-    private static let slots = 64
-    private static let slotBits = 6
-    private static let shifts = [18, 12, 6, 0]
-    private static let used = 32
+    private func sites(_ o: Int) -> Int { kind(o) == .link ? Field.Link.sites : Field.Step.names }
 
-    private func site(_ link: Int, _ key: Int) -> Int {
-        var at = self[link, Field.Link.sites]
-        for shift in Self.shifts where at != 0 {
-            at = self[at, Self.slots + ((key >> shift) & (Self.slots - 1))]
+    private func sit(_ i: Int, _ o: Int, _ key: Int) {
+        var s = look(o, sites(o), key)
+        if s == 0 {
+            s = make(.site)
+            self[s, Field.Site.owner] = o
+            self[s, Field.Site.key] = key
+            put(o, sites(o), key, s)
         }
-        return at
+        append(i, .kin, to: s)
     }
 
-    private func makeSite(_ link: Int, _ key: Int) -> Int {
-        if key >> (Self.slotBits * Self.shifts.count) != 0 {
-            preconditionFailure("Records.makeSite: key \(key) is past the \(Self.shifts.count) levels a link's sites have")
+    func unseat(_ i: Int) {
+        let s = self[i, Line.kin.owner]
+        if s == 0 {
+            return
         }
-        if self[link, Field.Link.sites] == 0 {
-            self[link, Field.Link.sites] = make(.branch)
+        cut(i, .kin)
+        if self[s, Line.kin.first] == 0 {
+            let o = self[s, Field.Site.owner]
+            clear(o, sites(o), self[s, Field.Site.key])
+            free(s)
         }
-        var at = self[link, Field.Link.sites]
-        for shift in Self.shifts {
-            let w = Self.slots + ((key >> shift) & (Self.slots - 1))
-            if self[at, w] == 0 {
-                let made = make(shift == 0 ? .site : .branch)
-                self[at, w] = made
-                self[at, Self.used] += 1
-            }
-            at = self[at, w]
-        }
-        self[at, Field.Site.link] = link
-        self[at, Field.Site.key] = key
-        return at
-    }
-
-    private func dropSite(_ s: Int) {
-        let link = self[s, Field.Site.link], key = self[s, Field.Site.key]
-        var way = [self[link, Field.Link.sites]]
-        for shift in Self.shifts.dropLast() {
-            way.append(self[way.last!, Self.slots + ((key >> shift) & (Self.slots - 1))])
-        }
-        free(s)
-        for (at, shift) in zip(way, Self.shifts).reversed() {
-            self[at, Self.slots + ((key >> shift) & (Self.slots - 1))] = 0
-            self[at, Self.used] -= 1
-            if self[at, Self.used] > 0 {
-                return
-            }
-            free(at)
-        }
-        self[link, Field.Link.sites] = 0
     }
 
     func seat(_ t: Int) {
         unseat(t)
         let link = self[t, Line.uses.owner], step = self[t, Line.turns.owner], loose = self[t, Line.loose.owner]
-        append(t, .kin, to: makeSite(link, step != 0 ? up(step) * 2 : loose * 2 + 1))
+        sit(t, link, step != 0 ? up(step) * 2 : loose * 2 + 1)
     }
 
-    func unseat(_ t: Int) {
-        let s = self[t, Line.kin.owner]
-        if s != 0 {
-            cut(t, .kin)
-            if self[s, Line.kin.first] == 0 {
-                dropSite(s)
-            }
+    private func firstTurn(_ link: Int, _ key: Int) -> Int {
+        let s = look(link, Field.Link.sites, key)
+        return s == 0 ? 0 : self[s, Line.kin.first]
+    }
+
+    func turn(_ link: Int, under up: Int) -> Int { firstTurn(link, up * 2) }
+
+    func turn(_ link: Int, in step: Int) -> Int {
+        var t = turn(link, under: up(step))
+        while t != 0 && self[t, Line.turns.owner] != step {
+            t = self[t, Line.kin.after]
         }
+        return t
     }
 
-    func turn(_ link: Int, under up: Int) -> Int {
-        let s = site(link, up * 2)
-        return s == 0 ? 0 : self[s, Line.kin.first]
-    }
-
-    func looseTurn(_ link: Int, in step: Int) -> Int {
-        let s = site(link, step * 2 + 1)
-        return s == 0 ? 0 : self[s, Line.kin.first]
-    }
+    func looseTurn(_ link: Int, in step: Int) -> Int { firstTurn(link, step * 2 + 1) }
 
     func moveStep(_ s: Int, to up: Int) {
         append(s, .steps, to: up)
@@ -92,5 +62,51 @@ extension Records {
         each(at, .turns, seat)
         each(at, .loose, seat)
         each(at, .steps, seatInner)
+    }
+
+    private func nameKey(_ id: String) -> Int {
+        if let n = Int(id), n >= 0, n < Self.keys {
+            return n
+        }
+        return id.utf8.reduce(5381) { ($0 * 33 + Int($1)) % Self.keys }
+    }
+
+    func seatNode(_ n: Int) {
+        unseat(n)
+        sit(n, self[n, Line.nodes.owner], nameKey(text(n)))
+    }
+
+    func node(_ id: String, in top: Int) -> Int {
+        let s = look(top, Field.Step.names, nameKey(id))
+        var n = s == 0 ? 0 : self[s, Line.kin.first]
+        while n != 0 && text(n) != id {
+            n = self[n, Line.kin.after]
+        }
+        return n
+    }
+
+    func link(from a: Int, to b: Int) -> Int { look(a, Field.Node.outs, b) }
+
+    func join(_ l: Int, from a: Int, to b: Int) {
+        unjoin(l)
+        append(l, .out, to: a)
+        append(l, .into, to: b)
+        put(a, Field.Node.outs, b, l)
+    }
+
+    func unjoin(_ l: Int) {
+        let a = from(l), b = to(l)
+        if a != 0 && link(from: a, to: b) == l {
+            clear(a, Field.Node.outs, b)
+        }
+        cut(l, .out)
+        cut(l, .into)
+    }
+
+    func seatNodes(_ top: Int) {
+        each(top, .nodes) { n in
+            seatNode(n)
+            each(n, .out) { put(n, Field.Node.outs, to($0), $0) }
+        }
     }
 }

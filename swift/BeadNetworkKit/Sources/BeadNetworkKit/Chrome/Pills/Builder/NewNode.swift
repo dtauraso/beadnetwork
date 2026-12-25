@@ -13,7 +13,7 @@ extension Builder {
 
 extension Builder.Cards {
     var newCenter: String {
-        model.at[newNode.center] != nil ? newNode.center : (model.firstNode ?? "")
+        model.node(newNode.center) != 0 ? newNode.center : (model.firstNode ?? "")
     }
 
     func newEdit(_ k: String, _ sign: Int, typed: Double? = nil) {
@@ -55,7 +55,7 @@ extension Builder.Model {
     }
 
     public func addNode(from center: String, _ at: Link.Angles) {
-        guard let node = self.at[center].flatMap({ scene.places[$0] }) else {
+        guard let node = scene.places[node(center)] else {
             return
         }
         Task {
@@ -75,7 +75,7 @@ extension Builder.Model {
         r.setPlace(n, p)
         r.append(n, .nodes, to: steps.top)
         r[steps.top, Field.Step.nodeMade] += 1
-        self.at[id] = n
+        r.seatNode(n)
         let h = scene.running.start(n, p, s: sceneS, frame: frame)
         stage?.added(id)
         listen(n, h)
@@ -83,7 +83,8 @@ extension Builder.Model {
     }
 
     public func dropNode(_ id: String) {
-        guard let n = at[id] else {
+        let n = node(id)
+        if n == 0 {
             return
         }
         if let why = Dispatch.refuseStructural(scene.path, kind: nil) {
@@ -94,7 +95,6 @@ extension Builder.Model {
         r.each(n, .out, unlink)
         r.each(n, .into, unlink)
         stage?.removed(id)
-        at[id] = nil
         scene.running.stop(n)
         r.dropNode(n)
     }

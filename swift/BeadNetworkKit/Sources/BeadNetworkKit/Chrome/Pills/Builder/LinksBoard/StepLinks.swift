@@ -11,10 +11,9 @@ extension Builder.Model {
             to = r.addStep(after: r[r.up(step), Line.steps.last])
             steps.shape += 1
         }
-        var l = named[name] ?? 0
+        var l = r.link(from: a, to: b)
         if l == 0 {
             l = r.addLink(a, b, home: steps.top, Package.Index(r: 2 * sceneS), s: sceneS)
-            named[name] = l
             startPair(l)
         }
         link(l, after: up, in: to)
@@ -32,11 +31,11 @@ extension Builder.Model {
     func chips(_ a: Int, after up: Int = 0, from step: Int) -> [Chip] {
         let to = up == 0 ? step : steps.next(step)
         return nodes.compactMap { id in
-            let b = at[id]!
+            let b = node(id)
             if b == a {
                 return nil
             }
-            let l = named[r.text(a) + "→" + id] ?? 0
+            let l = r.link(from: a, to: b)
             if l != 0, up == 0 ? turn(l, in: step) != 0 : r[l, Line.followers.owner] == up {
                 return Chip(label: id, lit: true) { self.unlink(l) }
             }
@@ -69,17 +68,17 @@ struct NewLink: View {
     @State var start = ""
 
     var body: some View {
-        let from = model.at[start] != nil ? start : model.nodes.first ?? ""
+        let from = model.node(start) != 0 ? start : model.firstNode ?? ""
         VStack(alignment: .leading, spacing: 6) {
             Text("in this step").font(.system(size: 13)).foregroundStyle(Card.label2).padding(.horizontal, 4)
             CardGroup {
-                if model.nodes.count < 2 {
+                if model.nodeCount < 2 {
                     Text("A link needs two nodes.").font(.system(size: 16)).cardCell()
                 } else {
                     LinkRow(label: "from", chips: model.nodes.map { id in
                         Chip(label: id, lit: id == from) { start = id }
                     })
-                    LinkRow(label: from + " →", chips: model.chips(model.at[from]!, from: step))
+                    LinkRow(label: from + " →", chips: model.chips(model.node(from), from: step))
                 }
             }
         }

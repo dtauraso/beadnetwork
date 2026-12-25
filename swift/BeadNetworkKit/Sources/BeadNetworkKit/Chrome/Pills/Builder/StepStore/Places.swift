@@ -12,27 +12,29 @@ extension Builder {
 }
 
 extension Builder.Model {
-    func stepPaint() -> [String: Builder.Paint] {
+    func stepPaint() -> [Int: Builder.Paint] {
         let shown = steps.shown
-        var out: [String: Builder.Paint] = [:]
-        for (name, l) in named {
-            let own = turn(l, in: shown), t = own != 0 ? own : turn(l, under: steps.level)
-            if t != 0 {
-                out[name] = Builder.Paint(colour: Builder.stepColour(r.number(r[t, Line.turns.owner])), full: own != 0 && !steps.closed)
-            } else if shows(name) {
-                out[name] = Builder.Paint(colour: Card.faint, full: false)
+        var out: [Int: Builder.Paint] = [:]
+        r.each(steps.top, .nodes) { n in
+            r.each(n, .out) { l in
+                let own = turn(l, in: shown), t = own != 0 ? own : turn(l, under: steps.level)
+                if t != 0 {
+                    out[l] = Builder.Paint(colour: Builder.stepColour(r.number(r[t, Line.turns.owner])), full: own != 0 && !steps.closed)
+                } else if shows(l) {
+                    out[l] = Builder.Paint(colour: Card.faint, full: false)
+                }
             }
         }
         return out
     }
 
-    func stepTurns() -> [String: String] {
+    func stepTurns() -> [Int: String] {
         guard let s = steps.shownOrNil, r.isLeaf(s) else { return [:] }
-        var out: [String: String] = [:]
+        var out: [Int: String] = [:]
         r.each(s, .turns) { t in
             let sum = Builder.sum(r.amount(t).d)
             if sum != Builder.notTurned {
-                out[r.ref(r[t, Line.uses.owner]).name] = sum
+                out[r[t, Line.uses.owner]] = sum
             }
         }
         return out

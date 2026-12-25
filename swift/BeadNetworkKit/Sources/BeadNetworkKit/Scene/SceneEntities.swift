@@ -7,8 +7,9 @@ final class SceneEntities {
     var nodeAt: [String: Int] = [:]
     var slots = 0
     var freeSlots: [Int] = []
-    var arrowAt: [String: Int] = [:]
-    var arrowsFrom: [String: [String]] = [:]
+    var arrowAt: [Int: Int] = [:]
+    var arrows = 0
+    var freeArrows: [Int] = []
     var viewpoint: Camera.Viewpoint {
         didSet { placeCamera() }
     }
@@ -129,21 +130,32 @@ final class SceneEntities {
         labels.place(viewpoint, [id])
         litRings.put(i, litRing(n.center, lit.nodes.contains(id)), pad: r * 2)
         guides.poles.move(id, n.center)
-        arrowsFrom[id]?.forEach(turned)
+        if let model {
+            model.r.each(model.node(id), .out, turned)
+        }
     }
 
-    func turned(_ name: String) {
-        let a = model?.shows(name) == true ? model?.drawnArrow(name) : nil
-        if arrowAt[name] == nil, let a {
-            arrowAt[name] = arrowAt.count
-            arrowsFrom[a.a, default: []].append(name)
-        }
-        guard let i = arrowAt[name] else {
+    func turned(_ link: Int) {
+        guard let model, model.shows(link) else {
+            dropped(link)
             return
         }
-        let on = lit.links.contains(name)
-        pairLines.set(i, on ? nil : a?.tilt(r))
-        litLines.set(i, on ? a?.tilt(r * Self.litWiden) : nil)
+        if arrowAt[link] == nil {
+            arrowAt[link] = freeArrows.popLast() ?? arrows
+            arrows = max(arrows, arrowAt[link]! + 1)
+        }
+        let i = arrowAt[link]!, a = model.drawnArrow(link), on = lit.links.contains(link)
+        pairLines.set(i, on ? nil : a.tilt(r))
+        litLines.set(i, on ? a.tilt(r * Self.litWiden) : nil)
+    }
+
+    func dropped(_ link: Int) {
+        guard let i = arrowAt.removeValue(forKey: link) else {
+            return
+        }
+        pairLines.set(i, nil)
+        litLines.set(i, nil)
+        freeArrows.append(i)
     }
 }
 

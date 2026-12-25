@@ -23,8 +23,7 @@ extension Records {
 
     func addLink(_ a: Int, _ b: Int, home: Int, _ d: Package.Index, s: Int) -> Int {
         let l = make(.link)
-        append(l, .out, to: a)
-        append(l, .into, to: b)
+        join(l, from: a, to: b)
         append(l, .held, to: home)
         setIndex(l, Field.Link.phi, d)
         self[l, Field.Link.s] = s
@@ -34,15 +33,16 @@ extension Records {
     func dropLink(_ l: Int) {
         each(l, .uses, dropTurn)
         each(l, .followers) { cut($0, .followers) }
-        for line in [Line.followers, .out, .into, .held] {
-            cut(l, line)
-        }
+        unjoin(l)
+        cut(l, .followers)
+        cut(l, .held)
         free(l)
     }
 
     func dropNode(_ n: Int) {
         each(n, .out, dropLink)
         each(n, .into, dropLink)
+        unseat(n)
         cut(n, .nodes)
         free(n)
     }
@@ -131,6 +131,7 @@ extension Records {
             made[n] = m
             append(m, .nodes, to: c)
             copyValues(n, to: m)
+            seatNode(m)
         }
         for l in all(s, .held) {
             guard let a = made[from(l)], let b = made[to(l)] else { continue }

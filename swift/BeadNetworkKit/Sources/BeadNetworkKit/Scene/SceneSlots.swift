@@ -24,7 +24,6 @@ extension SceneEntities {
         }
         labels.remove(id)
         guides.poles.remove(id)
-        arrowsFrom[id] = nil
         nodeAt[id] = nil
         freeSlots.append(i)
         if selected == id {

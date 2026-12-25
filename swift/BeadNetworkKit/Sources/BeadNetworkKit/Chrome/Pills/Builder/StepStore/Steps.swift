@@ -46,7 +46,7 @@ extension Builder {
             }
         }
 
-        func redraw(_ link: Int) { stage?.turned(r.ref(link).name) }
+        func redraw(_ link: Int) { stage?.turned(link) }
 
         func unmark() { way(shown).forEach { r[$0, Field.Step.here] = 0 } }
 

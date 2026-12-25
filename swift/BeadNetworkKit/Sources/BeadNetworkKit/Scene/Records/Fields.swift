@@ -10,6 +10,7 @@ enum Field {
 
     enum Step {
         static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56, nodeMade = 57
+        static let names = 58
     }
 
     enum Turn {
@@ -21,11 +22,11 @@ enum Field {
     }
 
     enum Site {
-        static let link = 32, key = 33
+        static let owner = 32, key = 33
     }
 
     enum Node {
-        static let has = 32, at = 33, ref = 36, hasRef = 39
+        static let has = 32, at = 33, ref = 36, hasRef = 39, outs = 52
     }
 }
 
@@ -67,6 +68,11 @@ extension Records {
         if self[0, Word.numbered] == 2 {
             seatInner(Self.root)
             self[0, Word.numbered] = 3
+        }
+        if self[0, Word.numbered] == 3 {
+            seatNodes(Self.root)
+            each(Self.root, .steps, seatNodes)
+            self[0, Word.numbered] = 4
         }
     }
 

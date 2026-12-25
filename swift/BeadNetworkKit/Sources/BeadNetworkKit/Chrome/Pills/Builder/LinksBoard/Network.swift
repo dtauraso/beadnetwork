@@ -31,9 +31,7 @@ struct NetworkCard: View {
                     ref(pick, "φ", Axis.phi, model.place(pick).ref.ticks.phi)
                     ref(pick, "θ", Axis.theta, model.place(pick).ref.ticks.theta)
                 case Builder.netMove:
-                    if let l = model.named[pick] {
-                        MoveRow(model: model, link: l)
-                    }
+                    MoveRow(model: model, link: model.link(pick))
                 default:
                     Readout(lines: pick == "pairs" ? model.readoutPairs : model.readoutNodes)
                 }
@@ -70,10 +68,10 @@ struct NetworkCard: View {
 
 struct NetGraph: View {
     let model: Builder.Model
-    var lit: (nodes: Set<String>, links: Set<String>) = ([], [])
-    var paint: [String: Builder.Paint] = [:]
-    var turns: [String: String] = [:]
-    var names: Set<String>?
+    var lit = Builder.Lit()
+    var paint: [Int: Builder.Paint] = [:]
+    var turns: [Int: String] = [:]
+    var painted = false
 
     static let rad: CGFloat = 13
     static let hot = Color(red: 0.88, green: 0.54, blue: 0.12)
@@ -83,7 +81,7 @@ struct NetGraph: View {
     static let most = 10
 
     static func shows(_ model: Builder.Model) -> Bool {
-        model.nodes.count <= most
+        model.nodeCount <= most
     }
 
     var pts: [(Double, Double)] {
@@ -95,11 +93,14 @@ struct NetGraph: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let ids = model.nodes
+            let ids = model.nodes, recs = ids.map(model.node), r = model.r
             let at = Self.spots(pts, size)
-            for (i, from) in ids.enumerated() {
-                for (j, to) in ids.enumerated() where has(from, to) {
-                    arrow(&ctx, at[i], at[j], has(to, from), lit.links.contains(from + "→" + to), paint[from + "→" + to], turns[from + "→" + to])
+            for (i, a) in recs.enumerated() {
+                for (j, b) in recs.enumerated() {
+                    let l = r.link(from: a, to: b)
+                    if has(l) {
+                        arrow(&ctx, at[i], at[j], has(r.link(from: b, to: a)), lit.links.contains(l), paint[l], turns[l])
+                    }
                 }
             }
             for (i, id) in ids.enumerated() {
@@ -113,7 +114,7 @@ struct NetGraph: View {
         }
     }
 
-    func has(_ a: String, _ b: String) -> Bool { names.map { $0.contains(a + "→" + b) } ?? model.shows(a + "→" + b) }
+    func has(_ l: Int) -> Bool { l != 0 && (painted ? paint[l] != nil : model.shows(l)) }
 
     func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0
