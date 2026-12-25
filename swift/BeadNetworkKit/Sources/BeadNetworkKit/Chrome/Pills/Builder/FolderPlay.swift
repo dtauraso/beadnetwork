@@ -3,7 +3,7 @@ import Observation
 extension Builder {
     struct FolderRun: Sendable, Hashable {
         var paths: [[Int]]
-        var leaves: [[Int]]
+        var shape: Int
         var i = 0
     }
 
@@ -27,7 +27,7 @@ extension Builder.Amount {
 
 extension Builder.Steps {
     func leavesUnder(_ p: [Int]) -> [[Int]] {
-        leaves.filter { $0.count > p.count && Array($0.prefix(p.count)) == p }
+        StepStore.leaves(doc, full(p)).map { Array($0.dropFirst(base.count)) }
     }
 
     func scaleAt(_ p: [Int]) -> Int {
@@ -94,7 +94,7 @@ extension Builder {
         func startFolder(_ now: Int64) {
             let paths = model.steps.leavesUnder(model.steps.level)
             guard let first = paths.first else { return }
-            folder = FolderRun(paths: paths, leaves: model.steps.leaves)
+            folder = FolderRun(paths: paths, shape: model.steps.shape)
             startRun(first, now)
         }
 
@@ -135,7 +135,7 @@ extension Builder {
                 now = t
             }
             guard let f = folder else { return }
-            if f.leaves != model.steps.leaves {
+            if f.shape != model.steps.shape {
                 stop()
                 return
             }

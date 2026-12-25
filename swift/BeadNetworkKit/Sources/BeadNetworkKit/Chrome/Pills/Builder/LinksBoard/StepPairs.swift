@@ -6,10 +6,6 @@ extension Builder.Steps {
         let b = base.count
         return [base] + (b < p.count ? (b + 1...p.count).map { Array(p.prefix($0)) } : [])
     }
-
-    func stepsTurning(_ ref: Package.LinkRef) -> [[Int]] {
-        doc.world(base).filter { doc.turns($0).contains(ref) }
-    }
 }
 
 extension Builder.Model {
@@ -96,17 +92,21 @@ extension Builder.Model {
     }
 
     func link(_ l: Link.Link, after up: Package.LinkRef?, in step: [Int]) {
-        let ref = l.ref, level = Array(step.dropLast()), doc = steps.doc
+        let ref = l.ref
         if all[l.name] == nil {
             addLink(l)
         }
-        if !doc.turns(step).contains(ref) {
-            let at = doc.numbers(level).map { level + [$0] }.first { doc.turns($0).contains(ref) }
-            steps.changeSteps { d in
-                if let at {
-                    d.move(ref, from: at, to: step)
-                } else {
-                    d.turn(ref, in: step)
+        let to = steps.make(step)
+        if !to.turns.contains(ref) {
+            let from = steps.stepsTurning(ref).first { $0.parent === to.parent }
+            let name = StepStore.name(StepStore.Edge(from: ref.from, to: ref.to)), amount = from?.amounts[name]
+            if let from {
+                steps.edit(from) { $0.drop(ref) }
+            }
+            steps.edit(to) { s in
+                s.turn(ref)
+                if from != nil {
+                    s.amounts[name] = amount
                 }
             }
         }
@@ -114,22 +114,18 @@ extension Builder.Model {
         if let up {
             setFollowers(up, followers(up) + [ref])
         }
-        let next = steps.doc.turns(steps.doc.step(step, by: 1)).filter {
+        let next = steps.doc.turns(steps.doc.next(step)).filter {
             $0.from == ref.to && $0.to != ref.from && all[$0.name] != nil && all[$0.name]?.before == nil
         }
         setFollowers(ref, followers(ref) + next)
     }
 
     func detach(_ ref: Package.LinkRef) {
-        let turning = steps.stepsTurning(ref)
-        steps.changeSteps { d in
-            for s in turning {
-                d.drop(ref, from: s)
-            }
+        for s in steps.naming[ref] ?? [] {
+            steps.edit(s) { $0.drop(ref) }
         }
         unhook(ref)
         setFollowers(ref, [])
-        steps.removeEdges { $0.from == ref.from && $0.to == ref.to }
     }
 
     func forget(_ name: String) {

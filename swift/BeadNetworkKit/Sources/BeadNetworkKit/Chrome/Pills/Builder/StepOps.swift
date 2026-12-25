@@ -37,12 +37,18 @@ extension Builder.Steps {
         ViewState.setFlag(scene.path, Builder.keyStepOpen, key(step), on)
     }
 
-    func moveSteps(_ level: [Int], from first: Int, _ change: @escaping @MainActor (URL) throws -> Void) {
+    func moveSteps(_ level: [Int], from first: Int, _ to: @escaping @Sendable (Int) -> Int?, new: (at: Int, step: Package.Step)? = nil) {
         let dir = Package.dir(scene.path, level)
+        let change: @MainActor () throws -> Void = {
+            try Package.renumber(dir, to)
+            if let new {
+                try Package.save(Package.stepDir(dir, new.at), nil, new.step)
+            }
+        }
         if let reload, holders.values.contains(where: { $0.count > level.count && $0.starts(with: level) && $0[level.count] >= first }) {
             let path = scene.path, open = full(self.level + [shown]), top = openTop
             reload {
-                try change(dir)
+                try change()
                 Scenes.writeOpenStep(path, open)
                 if top > 0 {
                     Scenes.writeOpenStep(path, Array(open.dropFirst()), top: top)
@@ -51,13 +57,13 @@ extension Builder.Steps {
             return
         }
         write {
-            try change(dir)
-            doc = try Package.read(scene.path, nodes: false)
+            try change()
+            renumber(make(level), to, new: new)
         }
     }
 
-    func dropEmpty(_ was: [[Int]]) {
-        let empty = was.filter { $0.count > base.count && doc.turns($0).isEmpty && doc.numbers($0).isEmpty }
+    func dropEmpty(_ was: [StepNode]) {
+        let empty = Set(was.map(\.path)).filter { $0.count > base.count && doc.turns($0).isEmpty && doc.numbers($0).isEmpty }
         for level in Set(empty.map { Array($0.dropLast()) }).sorted(by: { $0.count > $1.count }) {
             let ns = doc.numbers(level)
             var gone = Set(empty.filter { $0.dropLast() == level[...] }.compactMap(\.last))
@@ -76,7 +82,7 @@ extension Builder.Steps {
                 self.level = Array(open.dropLast())
                 shown = open[open.count - 1]
             }
-            moveSteps(level, from: drop.min()!) { try Package.renumber($0, to) }
+            moveSteps(level, from: drop.min()!, to)
             saveOpen()
         }
     }
@@ -146,23 +152,20 @@ extension Builder.Steps {
             let to = ns[i]
             shown = to
             closed = false
-            moveSteps(lv, from: min(n, to)) { try Package.renumber($0) { $0 == n ? to : $0 == to ? n : $0 } }
+            moveSteps(lv, from: min(n, to), { $0 == n ? to : $0 == to ? n : $0 })
         case .add, .copy:
             shown = n + 1
             setStepOpen(n + 1, true)
-            let new = op == .copy ? doc.step(lv + [n]) : Package.Step()
-            moveSteps(lv, from: n + 1) { dir in
-                try Package.renumber(dir) { $0 > n ? $0 + 1 : $0 }
-                try Package.save(Package.stepDir(dir, n + 1), nil, new)
-            }
+            let new = op == .copy ? doc.step(lv + [n])?.value ?? Package.Step() : Package.Step()
+            moveSteps(lv, from: n + 1, { $0 > n ? $0 + 1 : $0 }, new: (at: n + 1, step: new))
         case .drop:
             if ns.count == 1 {
                 return "step \(n) is the only step, so it stays"
             }
             shown = n
-            moveSteps(lv, from: n) { try Package.renumber($0) { $0 == n ? nil : $0 > n ? $0 - 1 : $0 } }
+            moveSteps(lv, from: n, { $0 == n ? nil : $0 > n ? $0 - 1 : $0 })
         }
-        rereadSteps()
+        readTree()
         return ""
     }
 }

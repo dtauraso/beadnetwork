@@ -116,8 +116,14 @@ only while that pair was b's last writer: after 1→10 moves 10, 9→10's arrow 
 not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
 b moves when a→b is first pressed.
 
-**A step turns the links it refers to.** Its `turns` list holds them. Links form a linked list:
-each link's `followers` are the links after it. Linking or unlinking moves no other link to another
+**A step is a node in a list, and its number is only its place in that list** (`StepNode`). It
+points to its parent, the step before it, the step after it and its inner steps. The steps are
+read from disk once, when the scene opens. After that an edit changes the step in place and
+writes only that step's own files.
+
+**A step turns the links it refers to, and each link points back to its steps.** A step's `turns`
+list holds its links, and `naming` holds each link's steps, so linking and unlinking go straight
+to them. Links form a linked list: each link's `followers` are the links after it. Linking or unlinking moves no other link to another
 step: the links after an unlinked one start their own chain where they are. A step that unlinking
 leaves with no links is deleted, and the steps after it close the gap, unless it is the only one.
 

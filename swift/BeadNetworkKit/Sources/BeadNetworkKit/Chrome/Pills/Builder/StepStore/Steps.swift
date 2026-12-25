@@ -6,15 +6,15 @@ extension Builder {
     @Observable
     final class Steps {
         let scene: Startup.Scene
-        var doc: Package.Doc
+        let doc: StepNode
         var holders: [String: [Int]] = [:]
         var level: [Int] = []
         let openTop: Int
         var shown = 0
         var closed = false
         var open: [String: Bool]
-        var amts: [String: [StepStore.Edge: Builder.Amount]] = [:]
-        var leaves: [[Int]] = []
+        var naming: [Package.LinkRef: [StepNode]] = [:]
+        var shape = 0
         var tree: [StepStore.StepRow] = []
         var treeFind = ""
         var refused = ""
@@ -22,9 +22,12 @@ extension Builder {
 
         init(_ scene: Startup.Scene) {
             self.scene = scene
-            doc = scene.steps
+            doc = StepNode(scene.steps.root)
             openTop = scene.top
             open = ViewState.flags(scene.path, Builder.keyStepOpen)
+            if let s = doc.step(base) {
+                indexAll(s)
+            }
             for h in scene.links {
                 holders[h.link.name] = h.at
             }
@@ -40,7 +43,7 @@ extension Builder {
                 level = Array(p.dropLast())
                 shown = last
             }
-            rereadSteps()
+            readTree()
         }
 
         var base: [Int] { openTop > 0 ? [openTop] : [] }
@@ -54,17 +57,6 @@ extension Builder {
                 Package.log.fault("\(self.scene.path.path, privacy: .public): \(String(describing: error), privacy: .public)")
                 refused = "not saved: \(error)"
             }
-        }
-
-        func changeSteps(_ change: (inout Package.Doc) -> Void) {
-            let was = doc
-            change(&doc)
-            write { try Package.save(scene.path, was.root, doc.root) }
-        }
-
-        func rereadSteps() {
-            readAmounts()
-            readTree()
         }
     }
 }

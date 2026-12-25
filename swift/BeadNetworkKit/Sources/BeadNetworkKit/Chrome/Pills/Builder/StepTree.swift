@@ -21,7 +21,7 @@ extension Builder.Steps {
     func namePath(_ p: [Int], _ name: String) {
         guard let last = p.last else { return }
         let name = Self.cleanName(name, last)
-        changeSteps { $0.edit(p) { $0.file.name = name } }
+        edit(p) { $0.file.name = name }
         readTree()
     }
 
@@ -58,7 +58,7 @@ extension Builder.Steps {
         level = Array(inner.dropLast())
         shown = inner[inner.count - 1]
         closed = false
-        rereadSteps()
+        readTree()
     }
 
     func crossTo(_ p: [Int]) {
@@ -81,16 +81,16 @@ extension Builder.Steps {
     func addInner(_ p: [Int]) -> [Int] {
         let n = (doc.numbers(p).last ?? 0) + 1
         ViewState.setFlag(scene.path, Builder.keyTreeOpen, StepStore.pathKey(p), true)
-        changeSteps { d in
-            d.edit(p) { s in
-                var c = Package.Step()
-                if n == 1 {
-                    c.amounts = s.amounts
-                    s.amounts = [:]
-                    c.file.turns = s.file.turns
-                    s.file.turns = []
-                }
-                s.steps[n] = c
+        let up = make(p), inner = StepNode()
+        if n == 1 {
+            inner.amounts = up.amounts
+            inner.file.turns = up.file.turns
+        }
+        add(inner, at: n, to: up)
+        if n == 1 {
+            edit(up) { s in
+                s.amounts = [:]
+                s.file.turns = []
             }
         }
         return p + [n]
@@ -102,17 +102,15 @@ extension Builder.Steps {
     }
 
     func dropLevel(_ p: [Int]) -> Bool {
-        guard let only = onlyInner(p) else {
+        guard let only = onlyInner(p), let inner = doc.step(only) else {
             return false
         }
-        let up = Array(only.dropLast()), n = only[only.count - 1]
-        changeSteps { d in
-            d.edit(up) { s in
-                s.amounts = s.steps[n]?.amounts ?? [:]
-                s.file.turns = s.steps[n]?.file.turns ?? []
-                s.steps = [:]
-            }
+        let up = Array(only.dropLast())
+        edit(up) { s in
+            s.amounts = inner.amounts
+            s.file.turns = inner.turns
         }
+        remove(inner)
         treeGo(up)
         return true
     }

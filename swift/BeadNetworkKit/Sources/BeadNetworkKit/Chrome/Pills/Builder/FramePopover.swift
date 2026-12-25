@@ -82,7 +82,7 @@ extension Builder.Model {
     func saveS() {
         guard scene.top > 0 else { return }
         let s = s
-        steps.changeSteps { $0.edit([scene.top]) { $0.file.s = s } }
+        steps.edit([scene.top]) { $0.file.s = s }
     }
 }
 

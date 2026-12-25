@@ -10,7 +10,7 @@
 <main>
 <h1>Screen</h1>
 <p class="lead">This is the SwiftUI view tree of the φ, θ tab, from the app down to each card, and what each piece reads and writes. Every
-card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step in <code>Builder.Steps</code>, which saves it with <code>changeSteps</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
+card is draw-and-forward. It reads <code>Builder.Model</code> and sends messages, or changes a step in <code>Builder.Steps</code>, which saves it with <code>Steps.edit</code>. What a card is showing is in <code>Builder.Cards</code>, and a running play is in <code>Builder.Player</code>. It never sets a node's
 state or computes a polar.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -24,7 +24,7 @@ drawing, with nothing read from or sent to the network.</li>
 pair table is a lazy stack, so only the rows on screen are built. The step's all-pairs presses sit above its pair table, so they
 stay in reach however long the table is.</li>
 <li>The open step's pair count and its "mixed" note come from the step's <code>turns</code> and the stored amounts, with no sort and no walk of
-the <code>Doc</code> per pair.</li>
+the other steps.</li>
 <li>The panel graph in the Steps, Network and Links cards is drawn only for a scene of 10 nodes or fewer; above that its layout is
 not computed.</li>
 <li>The Links tab shows only the open step: the chains are not listed one by one. Each step's + in the step tree card opens a dropdown listing the step's pairs, each with

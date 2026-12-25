@@ -54,7 +54,7 @@ extension Builder.Model {
             forget(l.name)
             steps.dropEmpty(was)
         }
-        steps.rereadSteps()
+        steps.readTree()
     }
 }
 

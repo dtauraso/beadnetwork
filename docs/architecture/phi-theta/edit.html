@@ -23,10 +23,10 @@ grid point. Node 2 writes that point back as (φ, θ, r) with <code>frame.gridNe
 or over the pole with θ half a turn on) the one whose θ is nearer its θ before, so it does not jump to the other spelling; on the pole,
 where θ means nothing, it keeps its θ. Node 2 saves it. No other pair is told: one that starts at 2 reads 2 when it is next pressed,
 and one that also ends at 2 writes it in its turn.</li>
-<li><b>The step's amount</b> (how far this step moves the pair): <code>Builder.Steps</code>, which writes the step's files with <code>changeSteps</code>.
+<li><b>The step's amount</b> (how far this step moves the pair): <code>Builder.Steps</code>, which writes the step's files with <code>Steps.edit</code>.
 Play replays it (see Play and time).</li>
 <li><b>Every pair of a step at once</b>: the open step's φ, θ and r presses (<code>Builder.Model.pressAll</code>) set the amount
-of each of the step's pairs in one <code>changeSteps</code>, then send each pair its own <code>.amount</code>. Each pair applies its
+of each of the step's pairs in one <code>Steps.edit</code>, then send each pair its own <code>.amount</code>. Each pair applies its
 turn on its own task, as for one press.</li>
 <li><b>The numbers on the cards</b>: a pair sends its counts (<code>Pairs.Counts</code>) on its own stream when they change, with the
 reason if it refused the press. <code>Builder.Model</code> keeps the newest from each pair in <code>all</code>. Only the pairs that
@@ -52,7 +52,7 @@ diagram("d", {
   },
   arrows: [
     { p: [[280, 108], [280, 290]], t: "sendAmount(l, d)\npairs[l.name]?.send(.amount(d))", anchor: "start", lx: 14, ly: -60 },
-    { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "changeSteps", at: 1, ly: -10 },
+    { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "Steps.edit", at: 1, ly: -10 },
     { p: [[980, 290], [980, 108]], t: "out.yield(c)\nfor await c in h.out\nall[c.name]?.delta = c.delta", anchor: "end", lx: -12, ly: -20 },
     { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
     { p: [[875, 462], [875, 950]], t: "saver.send([url: pair.link.file])", anchor: "end", lx: -12, ly: -170 },

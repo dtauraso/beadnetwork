@@ -10,11 +10,11 @@ extension Builder.Model {
         let was = steps.stepsTurning(l.ref)
         link(l, after: up, in: step)
         steps.dropEmpty(was)
-        steps.rereadSteps()
+        steps.readTree()
     }
 
     func unlink(_ refs: [Package.LinkRef]) {
-        let was = Set(refs.flatMap(steps.stepsTurning))
+        let was = refs.flatMap(steps.stepsTurning)
         for ref in refs {
             pairs[ref.name]?.send(.remove)
             pairs[ref.name]?.stop()
@@ -22,8 +22,8 @@ extension Builder.Model {
             detach(ref)
             forget(ref.name)
         }
-        steps.dropEmpty(Array(was))
-        steps.rereadSteps()
+        steps.dropEmpty(was)
+        steps.readTree()
     }
 
     func linksIn(_ step: [Int]) -> [Link.Link] {

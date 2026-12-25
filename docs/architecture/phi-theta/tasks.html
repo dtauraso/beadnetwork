@@ -119,7 +119,7 @@ diagram("d", {
     { p: [[482, 2860], [482, 3230]], t: "saver.send([url: file])", anchor: "start", lx: 12, ly: -49 },
     { p: [[0, 1750], [-40, 1750], [-40, 3380], [0, 3380]], at: 1, t: "saver.send(\n[url: pair.link.file])", anchor: "start", lx: 12, ly: 431 },
     { p: [[887, 730], [887, 3230]], t: "Package.editScene", anchor: "end", lx: -12, ly: 326 },
-    { p: [[950, 730], [950, 930]], t: "steps\n.changeSteps", anchor: "start", lx: 12, ly: -14 },
+    { p: [[950, 730], [950, 930]], t: "Steps.edit", anchor: "start", lx: 12, ly: -14 },
     { p: [[1190, 1560], [1190, 3230]], t: "Package.save", anchor: "end", lx: -12, ly: 511 },
   ],
 });
@@ -137,7 +137,6 @@ codeLinks("main code, #d text", {
   "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
   "↓ pairs[l.name]?": at(PT, "pairs[l.name]?.send(.amount(d))"), "↓ await a.read()": at(PAIR, "await a.read()"),
   "saver.send(": at(RUN, "saver.send([url: pair.link.file])"), "[url: pair.link.file])": at(RUN, "saver.send([url: pair.link.file])"),
-  ".changeSteps": CODE.changeSteps,
   "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
   ".leavesUnder": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leavesUnder("),
   "stage?": at(K + "Chrome/Pills/Builder/Model.swift", "weak var stage"),

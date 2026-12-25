@@ -14,21 +14,4 @@ extension Package.Doc {
         let j = max(0, i + k)
         return level + [j < ns.count ? ns[j] : (numbers(level).last ?? 0) + j - ns.count + 1]
     }
-
-    mutating func turn(_ ref: Package.LinkRef, in step: [Int]) {
-        edit(step) { $0.file.turns = ($0.file.turns ?? []).filter { $0 != ref } + [ref] }
-    }
-
-    mutating func drop(_ ref: Package.LinkRef, from step: [Int]) {
-        edit(step) { $0.file.turns?.removeAll { $0 == ref } }
-    }
-
-    mutating func move(_ ref: Package.LinkRef, from p: [Int], to q: [Int]) {
-        let name = ref.from + "To" + ref.to
-        let amount = step(p)?.amounts[name]
-        drop(ref, from: p)
-        edit(p) { $0.amounts[name] = nil }
-        turn(ref, in: q)
-        edit(q) { $0.amounts[name] = amount }
-    }
 }

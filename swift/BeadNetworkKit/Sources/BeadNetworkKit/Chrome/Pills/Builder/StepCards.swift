@@ -25,7 +25,7 @@ extension Builder.Steps {
     func editHead(_ step: Int, _ change: (inout StepStore.Step) -> Void) {
         var st = headOf(step)
         change(&st)
-        changeSteps { $0.edit(full(level + [step])) { st.put(&$0.file) } }
+        edit(full(level + [step])) { st.put(&$0.file) }
     }
 
     public func lockGlyph(_ step: Int, _ k: String) -> String {

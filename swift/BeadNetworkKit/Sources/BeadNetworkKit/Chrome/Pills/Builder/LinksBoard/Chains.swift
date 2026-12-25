@@ -74,7 +74,7 @@ struct ChainTail: View {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { cards.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.steps.doc.step(path, by: 1)) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(link.to) → \(model.nextID)") { model.chain(from: link, cards.newNode.at, in: model.steps.doc.next(path)) }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }

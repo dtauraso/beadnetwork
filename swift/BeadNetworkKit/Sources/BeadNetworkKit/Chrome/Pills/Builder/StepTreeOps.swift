@@ -78,7 +78,8 @@ extension Builder.Steps {
         if now == open && k != open {
             write {
                 try change()
-                doc = try Package.read(path, nodes: false)
+                let new = op == .add || op == .copy ? (at: k + 1, step: try Package.readStep(Package.stepDir(path, k + 1), nodes: false)) : nil
+                renumber(doc, to, new: new)
             }
             readTree()
             return

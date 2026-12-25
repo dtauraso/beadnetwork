@@ -17,7 +17,7 @@ extension Builder.Steps {
     func pairCount(_ n: Int) -> Int { turns(n).count }
 
     func mixed(_ step: Int) -> Bool {
-        let held = amts[StepStore.pathKey(stepPath(step))] ?? [:]
+        let held = StepStore.amounts(doc.step(full(stepPath(step))))
         var ds = Set(held.values.map(\.d))
         if held.count < pairCount(step) {
             ds.insert(Builder.Amount().d)

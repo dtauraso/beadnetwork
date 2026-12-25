@@ -19,7 +19,7 @@ extension StepStore {
                            inc: Package.Index(phi: a.inc.phi, theta: a.inc.theta, r: a.inc.r))
     }
 
-    public static func amounts(_ s: Package.Step?) -> [Edge: Builder.Amount] {
+    @MainActor static func amounts(_ s: StepNode?) -> [Edge: Builder.Amount] {
         var out: [Edge: Builder.Amount] = [:]
         for a in s?.amounts.values ?? [:].values {
             out[Edge(from: a.from, to: a.to)] = amount(a)
@@ -27,7 +27,7 @@ extension StepStore {
         return out
     }
 
-    public static func leaves(_ doc: Package.Doc, _ parent: [Int]) -> [[Int]] {
+    @MainActor static func leaves(_ doc: StepNode, _ parent: [Int]) -> [[Int]] {
         var out: [[Int]] = []
         for n in doc.numbers(parent) {
             let p = parent + [n]
