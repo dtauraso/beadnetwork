@@ -5,6 +5,9 @@ extension Builder.Model {
         if s == r[l, Line.held.owner] {
             return "it is here"
         }
+        if isFull(s) {
+            return "\(steps.pathLabel(s)) holds \(Self.heldCap) links, and a step inside another holds no more"
+        }
         let top = r.top(s)
         if top == steps.top {
             return nil

@@ -16,14 +16,6 @@ extension Builder.Model {
 
     func turn(_ l: Int, under up: Int) -> Int { steps.r.turn(l, under: up) }
 
-    func leads(_ a: Int, to l: Int) -> Bool {
-        var at = l
-        while at != 0 && at != a {
-            at = steps.r[at, Line.followers.owner]
-        }
-        return at != 0
-    }
-
     static let nodeCap = 10
 
     func overCap(_ name: String, _ a: Int, _ b: Int, in step: Int) -> Bool {
@@ -44,24 +36,12 @@ extension Builder.Model {
         var t = step == 0 ? 0 : r[step, Line.turns.first]
         while t != 0 {
             let l = r[t, Line.uses.owner]
-            if r.to(l) == a || r.from(l) == b || up == 0 && comesBack(a, b, l) {
+            if r.to(l) == a || r.from(l) == b {
                 return true
             }
             t = r[t, Line.turns.after]
         }
-        return comesBack(a, b, up)
-    }
-
-    private func comesBack(_ a: Int, _ b: Int, _ up: Int) -> Bool {
-        let r = steps.r
-        var at = up
-        while at != 0 {
-            if r.from(at) == b && r.to(at) == a {
-                return true
-            }
-            at = r[at, Line.followers.owner]
-        }
-        return false
+        return up != 0 && r.from(up) == b && r.to(up) == a
     }
 
     func link(_ l: Int, after up: Int, in step: Int) {
@@ -83,14 +63,14 @@ extension Builder.Model {
             }
         }
         r.cut(l, .followers)
-        if up != 0 && !leads(l, to: up) {
+        if up != 0 {
             r.append(l, .followers, to: up)
         }
         let next = steps.next(step)
         if next != 0 {
             r.each(next, .turns) { t in
                 let f = r[t, Line.uses.owner]
-                if r.from(f) == r.to(l) && r.to(f) != r.from(l) && r[f, Line.followers.owner] == 0 && !leads(f, to: l) {
+                if r.from(f) == r.to(l) && r.to(f) != r.from(l) && r[f, Line.followers.owner] == 0 {
                     r.append(f, .followers, to: l)
                 }
             }

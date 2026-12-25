@@ -104,6 +104,20 @@ extension Records {
         _ = setText(c, text(i))
     }
 
+    func lift(_ s: Int) {
+        let o = up(s)
+        join(s, .steps, to: up(o), after: o)
+        copyValues(o, to: s)
+        self[s, Field.Step.fold] = self[o, Field.Step.fold]
+        self[s, Field.Step.number] = number(o)
+        spell(s)
+        each(s, .turns, seat)
+        each(o, .loose) {
+            append($0, .loose, to: s)
+            seat($0)
+        }
+    }
+
     func copyStep(_ s: Int) -> Int {
         let c = addStep(after: s)
         var made: [Int: Int] = [:]
@@ -117,7 +131,7 @@ extension Records {
         var made: [Int: Int] = [:]
         fill(c, from: s, &made, inner: false)
         let one = addInner(c)
-        for (l, _) in all(c, .held).map({ ($0, ref($0)) }).sorted(by: { ($0.1.from, $0.1.to) < ($1.1.from, $1.1.to) }) {
+        for (l, _) in self[c, Line.nodes.count] > Builder.Model.nodeCap ? [] : all(c, .held).map({ ($0, ref($0)) }).sorted(by: { ($0.1.from, $0.1.to) < ($1.1.from, $1.1.to) }) {
             _ = addTurn(one, l)
         }
         joinCopies(made)

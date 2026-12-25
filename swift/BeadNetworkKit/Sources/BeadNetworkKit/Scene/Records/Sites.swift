@@ -22,6 +22,10 @@ extension Records {
             return
         }
         cut(i, .kin)
+        if self[i, Field.Turn.seat] != 0 {
+            clear(s, Field.Site.steps, self[i, Field.Turn.seat])
+            self[i, Field.Turn.seat] = 0
+        }
         if self[s, Line.kin.first] == 0 {
             let o = self[s, Field.Site.owner]
             clear(o, sites(o), self[s, Field.Site.key])
@@ -33,6 +37,11 @@ extension Records {
         unseat(t)
         let link = self[t, Line.uses.owner], step = self[t, Line.turns.owner], loose = self[t, Line.loose.owner]
         sit(t, link, step != 0 ? up(step) * 2 : loose * 2 + 1)
+        let s = self[t, Line.kin.owner]
+        if step != 0 && self[s, Line.kin.first] != t {
+            put(s, Field.Site.steps, step, t)
+            self[t, Field.Turn.seat] = step
+        }
     }
 
     private func firstTurn(_ link: Int, _ key: Int) -> Int {
@@ -43,20 +52,11 @@ extension Records {
     func turn(_ link: Int, under up: Int) -> Int { firstTurn(link, up * 2) }
 
     func turn(_ link: Int, in step: Int) -> Int {
-        var t = turn(link, under: up(step))
-        while t != 0 && self[t, Line.turns.owner] != step {
-            t = self[t, Line.kin.after]
-        }
-        return t
+        let t = turn(link, under: up(step))
+        return t == 0 || self[t, Line.turns.owner] == step ? t : look(self[t, Line.kin.owner], Field.Site.steps, step)
     }
 
     func looseTurn(_ link: Int, in step: Int) -> Int { firstTurn(link, step * 2 + 1) }
-
-    func moveStep(_ s: Int, to up: Int) {
-        append(s, .steps, to: up)
-        giveNumber(s)
-        each(s, .turns, seat)
-    }
 
     func seatInner(_ at: Int) {
         each(at, .turns, seat)

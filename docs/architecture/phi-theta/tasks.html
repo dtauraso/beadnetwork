@@ -49,7 +49,8 @@ write is the save (see Files). When a scene closes, each task's last value is in
 <li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
 no longer ends at b, until it is pressed again.</li>
 <li>A step turns the links it refers to (its <code>turns</code>). Each link's <code>followers</code> are the links after it. Linking or unlinking moves no other link: the links after an unlinked one start their own chain where they are. A step left with no links is deleted, and the steps after it close the gap, unless it is the only one.</li>
-<li>Each link also points to the link it comes after. A link chip is not offered if its reverse is that link or any before it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
+<li>Each link also points to the link it comes after. A link chip is not offered if its reverse is that link, if it already has links after it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
+<li>The next step is the one right after a step. If there is none, or it has inner steps, a new step is made right after it.</li>
 <li>A new link between two nodes moves neither: b moves when the link is first pressed.</li>
 </ul>
 <h2>Who starts and stops a task</h2>

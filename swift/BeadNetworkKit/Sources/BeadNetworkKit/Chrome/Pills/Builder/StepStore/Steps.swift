@@ -67,11 +67,8 @@ extension Builder {
         func isTop(_ s: Int) -> Bool { top != Records.root && r.up(s) == Records.root }
 
         func next(_ s: Int) -> Int {
-            var at = r[s, Line.steps.after]
-            while at != 0 && !r.isLeaf(at) {
-                at = r[at, Line.steps.after]
-            }
-            return at
+            let a = r[s, Line.steps.after]
+            return a != 0 && r.isLeaf(a) ? a : 0
         }
 
         func path(_ s: Int) -> [Int] { s == 0 || s == Records.root ? [] : path(r.up(s)) + [r.number(s)] }

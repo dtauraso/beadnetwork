@@ -14,7 +14,7 @@ enum Field {
     }
 
     enum Turn {
-        static let has = 32, d = 33, inc = 36
+        static let has = 32, d = 33, inc = 36, seat = 53
     }
 
     enum Link {
@@ -22,7 +22,7 @@ enum Field {
     }
 
     enum Site {
-        static let owner = 32, key = 33
+        static let owner = 32, key = 33, steps = 34
     }
 
     enum Node {
@@ -78,6 +78,10 @@ extension Records {
         if self[0, Word.numbered] == 4 {
             spellInner(Self.root)
             self[0, Word.numbered] = 5
+        }
+        if self[0, Word.numbered] == 5 {
+            seatInner(Self.root)
+            self[0, Word.numbered] = 6
         }
     }
 

@@ -8,7 +8,7 @@ extension Builder.Model {
             return
         }
         if to == 0 {
-            to = r.addStep(after: r[r.up(step), Line.steps.last])
+            to = r.addStep(after: step)
             steps.shape += 1
         }
         var l = r.link(from: a, to: b)
@@ -35,7 +35,7 @@ extension Builder.Model {
         if l != 0, up == 0 ? turn(l, in: step) != 0 : r[l, Line.followers.owner] == up {
             return Chip(label: id, lit: true) { self.unlink(l) }
         }
-        if up != 0 && l != 0 && leads(l, to: up) || refuses(a, b, after: up, in: up == 0 ? step : steps.next(step)) {
+        if up != 0 && l != 0 && r[l, Line.followers.first] != 0 || refuses(a, b, after: up, in: up == 0 ? step : steps.next(step)) {
             return nil
         }
         return Chip(label: "＋" + id, lit: false) { self.connect(a, b, after: up, from: step) }

@@ -45,6 +45,10 @@ extension Builder.Model {
         }
         switch op {
         case .inner:
+            if steps.path(s).count >= Self.depthCap {
+                steps.refused = "\(steps.pathLabel(s)) is \(Self.depthCap) steps deep, and steps go no deeper"
+                return
+            }
             let new = r.addInner(s)
             if r[s, Line.steps.count] == 1 {
                 r.each(s, .turns) { r.moveTurn($0, to: new) }
@@ -69,20 +73,29 @@ extension Builder.Model {
             } else if up == steps.top {
                 steps.refused = "step \(r.number(s)) is the only step, so it stays"
                 return
-            } else {
+            } else if r.isLeaf(s) {
                 r.each(s, .turns) { r.moveTurn($0, to: up) }
-                r.each(s, .steps) { r.moveStep($0, to: up) }
                 giveHeld(s, to: up)
                 steps.open(up)
                 r.dropStep(s)
+            } else {
+                steps.open(s)
+                r.lift(s)
+                giveHeld(up, to: s)
+                r.dropStep(up)
             }
         }
         steps.shape += 1
     }
 
+    static let depthCap = 32
+    static let heldCap = 10
+
+    func isFull(_ s: Int) -> Bool { s != r.top(s) && r[s, Line.held.count] >= Self.heldCap }
+
     func giveHeld(_ s: Int, to up: Int) {
         steps.r.each(s, .held) {
-            steps.r.append($0, .held, to: up)
+            steps.r.append($0, .held, to: isFull(up) ? steps.top : up)
             steps.redraw($0)
         }
     }

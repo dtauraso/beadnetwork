@@ -35,7 +35,8 @@ use, the file doubles.</p>
 </table>
 <p>An inner step holds only links, never a node. Every pair of the open top-level step runs, whichever step holds its link. The stage
 draws the links held in the top-level step or on the path to the open one, and the links the open step turns. To move a link to
-another step, pick it up with Move in the Network card and tap Move here on a step in the step list.</p>
+another step, pick it up with Move in the Network card and tap Move here on a step in the step list. A step inside another holds at most 10 links, and steps go at most 32 deep, so
+following a step up to its top-level step has a fixed limit.</p>
 <h2>How a record is found</h2>
 <p class="lead">Nothing is found by looking through a list. Each of these goes through a fixed number of records, whatever the scene holds.</p>
 <table>
@@ -43,6 +44,7 @@ another step, pick it up with Move in the Network card and tap Move here on a st
 <tr><td>a node, by its name</td><td>its top-level step</td><td><code>Slots.swift</code>: four <code>branch</code> records of 64 pointers each, then a <code>site</code> record that holds the nodes at that key</td></tr>
 <tr><td>a link, by its two nodes</td><td>the node it starts at</td><td>four <code>branch</code> records, by the record of the node it ends at</td></tr>
 <tr><td>the step that turns a link, under a given parent step</td><td>the link</td><td>four <code>branch</code> records, by the parent step, then a <code>site</code> record (<code>Sites.swift</code>)</td></tr>
+<tr><td>a link's turn, in a given step</td><td>the link</td><td>the same <code>site</code> record, then four <code>branch</code> records by the step</td></tr>
 <tr><td>a step, by any part of its label</td><td>the scene</td><td><code>Words.swift</code>: one tree over every step's label, entered at each of its letters. Each fork tests one bit of the typed
 text, so finding the first match takes no more forks than the typed text has bits. The next match is the next entry in the tree</td></tr>
 </table>
