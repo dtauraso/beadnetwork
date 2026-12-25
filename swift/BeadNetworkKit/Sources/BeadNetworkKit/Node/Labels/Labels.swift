@@ -56,6 +56,11 @@ final class LabelEntities {
     var labels: [String: Label] = [:]
     var anchors: [String: Vectors.Vec3] = [:]
 
+    func remove(_ id: String) {
+        labels.removeValue(forKey: id)?.entity.removeFromParent()
+        anchors[id] = nil
+    }
+
     func chip(_ id: String, lit: Bool) {
         labels.removeValue(forKey: id)?.entity.removeFromParent()
         guard let chip = LabelChip.image(id, lit: lit),

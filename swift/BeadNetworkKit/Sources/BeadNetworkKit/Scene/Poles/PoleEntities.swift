@@ -63,11 +63,23 @@ final class PoleEntities {
         }
     }
 
-    func move(_ id: String, _ center: Vec3) {
-        for (shape, b) in built where shape.tag == "(\(id))" {
-            b.frame.position = SIMD3<Float>(center)
+    private func own(_ id: String) -> [Frame] {
+        [Frame(center: .zero, scale: Double(SceneEntities.nodeRadius), tag: "(\(id))", octants: false),
+         Frame(center: .zero, scale: Self.poleRingR, tag: "(\(id))", octants: true)]
+    }
+
+    func add(_ n: Node, _ flags: OverlayFlags.State) {
+        if flags["nodePoles"] {
+            put(Frame(center: n.center, scale: n.radius, tag: "(\(n.id))", octants: false))
+        }
+        if flags["nodePoleSphere"] && flags["allPoleSpheres"] {
+            sphere(n.id, at: n.center)
         }
     }
+
+    func remove(_ id: String) { own(id).forEach { built.removeValue(forKey: $0)?.frame.removeFromParent() } }
+
+    func move(_ id: String, _ center: Vec3) { own(id).forEach { built[$0]?.frame.position = SIMD3<Float>(center) } }
 
     func place(_ turn: simd_quatf) {
         for l in built.values.flatMap(\.labels) {

@@ -3,7 +3,7 @@ import Foundation
 extension Builder.Model {
     func listen(_ n: Int, _ h: Places.Handle) {
         scene.running.listening.append(Task {
-            for await p in h.out {
+            for await p in h.out where at[p.id] == n {
                 if p != shownPlace(n) {
                     r.setPlace(n, p)
                 }

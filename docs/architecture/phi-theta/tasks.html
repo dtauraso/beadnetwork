@@ -58,7 +58,7 @@ no longer ends at b, until it is pressed again.</li>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
 <tr><td>a step loads</td><td><code>Startup.load</code></td><td>starts a node for each node; the scene keeps their handles and tasks</td></tr>
 <tr><td>the scene view appears</td><td><code>Builder.Model.listen</code></td><td>reads each node's stream into its record, starts a pair for each a→b of the top-level step, inner steps included, with the two nodes' handles, and keeps its <code>Pairs.Handle</code> in <code>pairs</code></td></tr>
-<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>makes a new node c and the link b→c, adds b→c to the next step's <code>turns</code>, then reloads, which starts c and the pair</td></tr>
+<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>makes a new node c and the link b→c, starts c and the pair, and adds b→c to the next step's <code>turns</code></td></tr>
 <tr><td>a ＋ chip after b →, under a step's + in the Steps card</td><td><code>Builder.Model.connect</code></td><td>puts b→c after a→b and into the next step's <code>turns</code>, then starts its pair with the two nodes' handles if it has none running</td></tr>
 <tr><td>a ＋ chip in "in this step", under a step's +</td><td><code>Builder.Model.connect</code></td><td>the same, into that step's own <code>turns</code>, after no other link</td></tr>
 <tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>calls the pair's <code>stop()</code>, which ends its inbox, so its task stops; frees the link's record and its turns; deletes each step that leaves with no links</td></tr>

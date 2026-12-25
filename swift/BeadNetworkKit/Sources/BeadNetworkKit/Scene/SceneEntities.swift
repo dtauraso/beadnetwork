@@ -5,6 +5,8 @@ import RealityKit
 final class SceneEntities {
     var model: Builder.Model?
     var nodeAt: [String: Int] = [:]
+    var slots = 0
+    var freeSlots: [Int] = []
     var arrowAt: [String: Int] = [:]
     var arrowsFrom: [String: [String]] = [:]
     var viewpoint: Camera.Viewpoint {
@@ -44,14 +46,7 @@ final class SceneEntities {
         model = m
         flags = f
         center.position = SIMD3<Float>(m.scene.sceneCenter)
-        nodeAt = Dictionary(uniqueKeysWithValues: m.nodes.enumerated().map { ($1, $0) })
-        let at = m.nodes.compactMap { m.drawnNode($0)?.center }
-        nodes.show(at, radius: r, kind: "PhiTheta")
-        litRings.show(at.map { litRing($0, false) }, bounds: NodeShape.bounds(at, pad: r * 2))
-        for id in m.nodes {
-            labels.chip(id, lit: lit.nodes.contains(id))
-            moved(id)
-        }
+        m.r.each(m.scene.top, .nodes) { added(m.r.text($0)) }
         OverlayFlags.names.forEach(overlay)
         placeCamera()
     }
@@ -126,13 +121,13 @@ final class SceneEntities {
             return
         }
         nodes.set(i, n.center, radius: r, kind: "PhiTheta")
-        ticks.set(i, n, of: nodeAt.count, nodeRadius: r)
+        ticks.set(i, n, nodeRadius: r)
         for (k, a) in n.refs.enumerated() {
             refArrows.set(n.refs.count * i + k, a.tilt(r))
         }
         labels.anchors[id] = n.center.add(Vectors.Vec3(0, r, 0))
         labels.place(viewpoint, [id])
-        litRings.set(i, litRing(n.center, lit.nodes.contains(id)), pad: r * 2)
+        litRings.put(i, litRing(n.center, lit.nodes.contains(id)), pad: r * 2)
         guides.poles.move(id, n.center)
         arrowsFrom[id]?.forEach(turned)
     }

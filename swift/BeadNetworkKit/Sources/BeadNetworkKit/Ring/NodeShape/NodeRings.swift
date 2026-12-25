@@ -137,8 +137,8 @@ public enum NodeShape {
         func set(_ i: Int, _ center: Vectors.Vec3, radius: Double, kind: String) {
             let (phi, theta) = Ring.torusDefaultAxisAngles()
             let k = shapes(kind), pad = radius * (1 + ringTubeRatio)
-            k.body.set(i, Ring.bodyInstanceMatrix(center, radius), pad: pad)
-            k.ring.set(i, Ring.ringInstanceMatrix(center, radius, phi, theta), pad: pad)
+            k.body.put(i, Ring.bodyInstanceMatrix(center, radius), pad: pad)
+            k.ring.put(i, Ring.ringInstanceMatrix(center, radius, phi, theta), pad: pad)
         }
 
         func show(_ nodes: [(center: Vectors.Vec3, radius: Double, kind: String)]) {

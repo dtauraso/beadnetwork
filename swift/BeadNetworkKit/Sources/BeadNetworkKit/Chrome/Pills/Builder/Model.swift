@@ -16,9 +16,8 @@ public enum Builder {
     @Observable
     public final class Model {
         public let scene: Startup.Scene
-        public let nodes: [String]
         let steps: Builder.Steps
-        let at: [String: Int]
+        var at: [String: Int]
         var named: [String: Int] = [:]
         var pairs: [Int: LivePair] = [:]
         var moving = 0
@@ -34,7 +33,6 @@ public enum Builder {
             self.scene = scene
             steps = Builder.Steps(scene)
             let r = scene.records, ns = r.all(scene.top, .nodes)
-            nodes = ns.map(r.text)
             at = Dictionary(uniqueKeysWithValues: ns.map { (r.text($0), $0) })
             for n in ns {
                 r.each(n, .out) { named[r.ref($0).name] = $0 }
@@ -57,6 +55,15 @@ public enum Builder {
         var stage: SceneEntities? { steps.stage }
 
         var frame: Link.Frame { scene.frame }
+
+        public var nodes: [String] { r.all(scene.top, .nodes).map(r.text) }
+
+        var nodeCount: Int { r[scene.top, Line.nodes.count] }
+
+        var firstNode: String? {
+            let n = r[scene.top, Line.nodes.first]
+            return n == 0 ? nil : r.text(n)
+        }
 
         public var nextID: String { String(r[scene.top, Field.Step.nodeMade] + 1) }
 

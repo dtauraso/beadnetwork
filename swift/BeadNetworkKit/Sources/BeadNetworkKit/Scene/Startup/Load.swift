@@ -13,8 +13,9 @@ public enum Startup {
         let top: Int
         let frame: Link.Frame
         public let sphere: SceneSphere?
-        let places: [Int: Places.Handle]
         let running: Running
+
+        @MainActor var places: [Int: Places.Handle] { running.handles }
 
         var sceneCenter: Link.Vec3 { sphere?.center ?? .zero }
 
@@ -26,6 +27,18 @@ public enum Startup {
         var places: [(Places.Handle, Task<Void, Never>)] = []
         var pairs: [(Pairs.Handle, Task<Void, Never>)] = []
         var listening: [Task<Void, Never>] = []
+        var handles: [Int: Places.Handle] = [:]
+
+        func start(_ n: Int, _ at: Places.Place, s: Int, frame: Link.Frame) -> Places.Handle {
+            var p = at
+            p.ref.rescale(s)
+            let (h, t) = Places.start(p, frame: frame)
+            places.append((h, t))
+            handles[n] = h
+            return h
+        }
+
+        func stop(_ n: Int) { handles.removeValue(forKey: n)?.stop() }
 
         func stop() async {
             for (h, _) in pairs {
@@ -103,18 +116,13 @@ public enum Startup {
         }
         let frame = Link.Frame(rho: f.rho, cr: c.constantR, tphi: c.maxIndexPhi, ttheta: c.maxIndexTheta)
         let running = Running()
-        var places: [Int: Places.Handle] = [:]
         for n in nodes {
             guard r[n, Field.Node.has] == 1 else {
                 throw LoadError(description: "node \"\(r.text(n))\" has no polar — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
             }
             Links.mustBeRefCount(r.text(n), r.place(n).ref)
-            var p = r.place(n)
-            p.ref.rescale(max(1, r[top, Field.Step.s]))
-            let (h, t) = Places.start(p, frame: frame)
-            running.places.append((h, t))
-            places[n] = h
+            _ = running.start(n, r.place(n), s: max(1, r[top, Field.Step.s]), frame: frame)
         }
-        return Scene(path: path, records: r, top: top, frame: frame, sphere: sphere(f), places: places, running: running)
+        return Scene(path: path, records: r, top: top, frame: frame, sphere: sphere(f), running: running)
     }
 }

@@ -49,19 +49,28 @@ final class TickEntities {
         root.addChild(theta)
     }
 
-    func set(_ i: Int, _ n: Pairs.DrawnNode, of nodes: Int, nodeRadius: Double) {
+    func hide(_ i: Int, _ n: Pairs.DrawnNode) {
+        for onTheta in [false, true] {
+            shapes[Shape(count: n.ticks, theta: onTheta)]?.set(i, Ring.bodyInstanceMatrix(n.center, 0), pad: 0)
+        }
+    }
+
+    func set(_ i: Int, _ n: Pairs.DrawnNode, nodeRadius: Double) {
         for onTheta in [false, true] where n.ticks > 0 && shapes[Shape(count: n.ticks, theta: onTheta)] == nil {
             let ticks = TickMarks.ticks(Vectors.Vec3(0, 0, 0), nodeRadius: nodeRadius, count: n.ticks).filter { $0.theta == onTheta }
             guard let mesh = try? Self.lines(ticks) else {
                 continue
             }
             let s = NodeShape.Instanced(mesh: mesh, material: UnlitMaterial(color: Self.color))
-            s.show(Array(repeating: Ring.bodyInstanceMatrix(n.center, 0), count: nodes), bounds: NodeShape.bounds([n.center], pad: nodeRadius))
             (onTheta ? theta : phi).addChild(s.entity)
             shapes[Shape(count: n.ticks, theta: onTheta)] = s
         }
         for (shape, s) in shapes {
-            s.set(i, Ring.bodyInstanceMatrix(n.center, shape.count == n.ticks ? 1 : 0), pad: nodeRadius)
+            if shape.count == n.ticks {
+                s.put(i, Ring.bodyInstanceMatrix(n.center, 1), pad: nodeRadius)
+            } else {
+                s.set(i, Ring.bodyInstanceMatrix(n.center, 0), pad: nodeRadius)
+            }
         }
     }
 

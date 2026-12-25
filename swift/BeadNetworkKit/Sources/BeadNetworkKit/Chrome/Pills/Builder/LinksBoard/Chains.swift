@@ -2,7 +2,7 @@ import SwiftUI
 
 extension Builder.Model {
     func chain(after l: Int, _ at: Link.Angles, from step: Int) {
-        guard let reload = steps.reload, let node = scene.places[r.to(l)] else {
+        guard let node = scene.places[r.to(l)] else {
             return
         }
         let from = r.to(l), next = steps.next(step), ref = "\(r.text(from))→\(nextID)"
@@ -26,8 +26,10 @@ extension Builder.Model {
                 return
             }
             let made = r.addLink(from, to, home: steps.top, Package.Index(phi: new.delta.phi, theta: new.delta.theta, r: new.delta.r), s: s)
+            named[new.name] = made
+            startPair(made)
             link(made, after: l, in: next != 0 ? next : r.addStep(after: r[r.up(step), Line.steps.last]))
-            reload {}
+            steps.shape += 1
         }
     }
 }
@@ -69,7 +71,10 @@ struct ChainTail: View {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
                 Button("Cancel") { cards.tail = nil }.buttonStyle(CardPill(lit: false))
-                Button("Add \(ref.to) → \(model.nextID)") { model.chain(after: link, cards.newNode.at, from: step) }.buttonStyle(CardPill(lit: true))
+                Button("Add \(ref.to) → \(model.nextID)") {
+                    model.chain(after: link, cards.newNode.at, from: step)
+                    cards.tail = nil
+                }.buttonStyle(CardPill(lit: true))
             }
             .cardCell()
         }

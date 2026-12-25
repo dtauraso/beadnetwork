@@ -37,7 +37,7 @@ const CODE = (() => {
     "Places.start": at(PL, "static func start("),
     "a.read()": at(PAIR, "await a.read()"),
     "b.send(.toward)": at(PAIR, "b.send(.toward"),
-    "scene.places": at(LOAD, "let places:"),
+    "scene.places": at(LOAD, "var places: [Int: Places.Handle]"),
     "clock.Source": at(K + "Clock/Source.swift", "final class Source"),
     "clock.Pulse": at(K + "Clock/Pulse.swift", "struct Pulse"),
     "p.humanTick": at(K + "Clock/Pulse.swift", "func humanTick("),

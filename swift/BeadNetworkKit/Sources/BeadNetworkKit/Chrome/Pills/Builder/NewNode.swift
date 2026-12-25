@@ -13,7 +13,7 @@ extension Builder {
 
 extension Builder.Cards {
     var newCenter: String {
-        model.nodes.contains(newNode.center) ? newNode.center : (model.nodes.first ?? "")
+        model.at[newNode.center] != nil ? newNode.center : (model.firstNode ?? "")
     }
 
     func newEdit(_ k: String, _ sign: Int, typed: Double? = nil) {
@@ -55,12 +55,12 @@ extension Builder.Model {
     }
 
     public func addNode(from center: String, _ at: Link.Angles) {
-        guard let reload = steps.reload, let node = self.at[center].flatMap({ scene.places[$0] }) else {
+        guard let node = self.at[center].flatMap({ scene.places[$0] }) else {
             return
         }
         Task {
-            if let c = await node.read(), putNode(newPolar(from: c, at)) != nil {
-                reload {}
+            if let c = await node.read() {
+                _ = putNode(newPolar(from: c, at))
             }
         }
     }
@@ -70,16 +70,20 @@ extension Builder.Model {
             steps.refused = why
             return nil
         }
-        let n = r.make(.node)
-        _ = r.setText(n, nextID)
-        r.setPlace(n, Places.Place(id: nextID, polar: at, ref: Links.Ref(s: sceneS)))
+        let n = r.make(.node), id = nextID, p = Places.Place(id: id, polar: at, ref: Links.Ref(s: sceneS))
+        _ = r.setText(n, id)
+        r.setPlace(n, p)
         r.append(n, .nodes, to: steps.top)
         r[steps.top, Field.Step.nodeMade] += 1
+        self.at[id] = n
+        let h = scene.running.start(n, p, s: sceneS, frame: frame)
+        stage?.added(id)
+        listen(n, h)
         return n
     }
 
     public func dropNode(_ id: String) {
-        guard let reload = steps.reload, let n = at[id] else {
+        guard let n = at[id] else {
             return
         }
         if let why = Dispatch.refuseStructural(scene.path, kind: nil) {
@@ -89,7 +93,10 @@ extension Builder.Model {
         let r = r
         r.each(n, .out, unlink)
         r.each(n, .into, unlink)
-        reload { r.dropNode(n) }
+        stage?.removed(id)
+        at[id] = nil
+        scene.running.stop(n)
+        r.dropNode(n)
     }
 }
 
