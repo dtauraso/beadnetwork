@@ -82,15 +82,5 @@ extension Link {
             let d = delta.angles()
             return Angles(phi: wrap(1, d.phi), theta: wrap(1, d.theta), r: d.r)
         }
-
-        public mutating func setS(_ s: Int) { delta.rescale(s) }
-    }
-
-    public static func shownS(_ s: Int) -> Int { max(1, s) }
-
-    public static func normalized(_ l: Link, _ s: Int) -> Link {
-        var l = l
-        l.setS(s)
-        return l
     }
 }

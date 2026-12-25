@@ -17,15 +17,8 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         let steps: Builder.Steps
-        var pairs: [Int: LivePair] = [:]
         var moving = 0
         var openLinks: Set<Int> = []
-        @ObservationIgnored var listening = false
-
-        struct LivePair {
-            let handle: Pairs.Handle
-            let listener: Task<Void, Never>
-        }
 
         public init(scene: Startup.Scene) {
             self.scene = scene
@@ -37,17 +30,6 @@ public enum Builder {
         func link(_ name: String) -> Int {
             let ends = name.split(separator: "→").map { node(String($0)) }
             return ends.count == 2 && ends[0] != 0 && ends[1] != 0 ? r.link(from: ends[0], to: ends[1]) : 0
-        }
-
-        public func listenToPairs() {
-            if listening {
-                return
-            }
-            listening = true
-            for (n, h) in scene.places {
-                listen(n, h)
-            }
-            r.each(scene.top, .nodes) { r.each($0, .out, startPair) }
         }
 
         var r: Records { steps.r }

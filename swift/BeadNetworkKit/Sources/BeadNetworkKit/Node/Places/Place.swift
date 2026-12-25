@@ -15,7 +15,6 @@ public enum Places {
         case read(CheckedContinuation<Place?, Never>)
         case toward(Link.Vec3)
         case setRef(Links.SetRef)
-        case setS(Int)
     }
 
     public struct Handle: Sendable {
@@ -63,7 +62,6 @@ public enum Places {
 
         func run() async {
             var r = self
-            out.yield(place)
             for await m in inbox {
                 r.take(m)
             }
@@ -79,8 +77,6 @@ public enum Places {
                 place.polar = frame.gridNear(p, place.polar)
             case .setRef(let m):
                 place.ref.set(m)
-            case .setS(let v):
-                place.ref.rescale(v)
             }
             let id = place.id, p = place.polar, what = String(describing: m)
             Places.log.debug("\(id, privacy: .public) \(what, privacy: .public): at \(p.phi) \(p.theta) \(p.r)")

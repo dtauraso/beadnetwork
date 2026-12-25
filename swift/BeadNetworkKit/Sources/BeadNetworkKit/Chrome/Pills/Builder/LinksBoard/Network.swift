@@ -2,7 +2,8 @@ import SwiftUI
 
 extension Builder.Model {
     public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
-        let ref = place(id).ref
+        var ref = place(id).ref
+        ref.rescale(sceneS)
         let now = k == Axis.theta ? ref.theta : ref.phi
         var v = now + sign * ref.per
         if let typed {
@@ -14,7 +15,7 @@ extension Builder.Model {
             }
             v = Int(n)
         }
-        sendRef(id, Links.SetRef(k: k, v: v))
+        sendRef(id, Links.SetRef(k: k, v: v, s: ref.s))
     }
 }
 

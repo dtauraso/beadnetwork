@@ -1,8 +1,11 @@
 import Foundation
 import RealityKit
+import os
 
 public enum TickMarks {
     public typealias Vec3 = Vectors.Vec3
+
+    static let log = Trace.log("TickMarks")
 
     public struct Tick: Sendable, Hashable {
         public var from: Vec3
@@ -33,44 +36,37 @@ public enum TickMarks {
 
 @MainActor
 final class TickEntities {
-    struct Shape: Hashable {
-        var count: Int
-        var theta: Bool
+    static let color = SimpleMaterial.Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255, alpha: 1)
+    static func marks() -> NodeShape.Instanced {
+        NodeShape.Instanced(mesh: .generateSphere(radius: 0), material: UnlitMaterial(color: color))
     }
 
-    static let color = SimpleMaterial.Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255, alpha: 1)
     let root = Entity()
     let phi = Entity()
     let theta = Entity()
-    var shapes: [Shape: NodeShape.Instanced] = [:]
+    let onPhi = marks()
+    let onTheta = marks()
 
     init() {
         root.addChild(phi)
         root.addChild(theta)
+        phi.addChild(onPhi.entity)
+        theta.addChild(onTheta.entity)
     }
 
-    func hide(_ i: Int, _ n: Pairs.DrawnNode) {
-        for onTheta in [false, true] {
-            shapes[Shape(count: n.ticks, theta: onTheta)]?.set(i, Ring.bodyInstanceMatrix(n.center, 0), pad: 0)
+    func show(count: Int, nodeRadius: Double) {
+        let ticks = TickMarks.ticks(Vectors.Vec3(0, 0, 0), nodeRadius: nodeRadius, count: count)
+        do {
+            onPhi.entity.model?.mesh = try Self.lines(ticks.filter { !$0.theta })
+            onTheta.entity.model?.mesh = try Self.lines(ticks.filter(\.theta))
+        } catch {
+            TickMarks.log.fault("TickEntities.show: \(count) marks: \(String(describing: error), privacy: .public)")
         }
     }
 
-    func set(_ i: Int, _ n: Pairs.DrawnNode, nodeRadius: Double) {
-        for onTheta in [false, true] where n.ticks > 0 && shapes[Shape(count: n.ticks, theta: onTheta)] == nil {
-            let ticks = TickMarks.ticks(Vectors.Vec3(0, 0, 0), nodeRadius: nodeRadius, count: n.ticks).filter { $0.theta == onTheta }
-            guard let mesh = try? Self.lines(ticks) else {
-                continue
-            }
-            let s = NodeShape.Instanced(mesh: mesh, material: UnlitMaterial(color: Self.color))
-            (onTheta ? theta : phi).addChild(s.entity)
-            shapes[Shape(count: n.ticks, theta: onTheta)] = s
-        }
-        for (shape, s) in shapes {
-            if shape.count == n.ticks {
-                s.put(i, Ring.bodyInstanceMatrix(n.center, 1), pad: nodeRadius)
-            } else {
-                s.set(i, Ring.bodyInstanceMatrix(n.center, 0), pad: nodeRadius)
-            }
+    func set(_ i: Int, _ center: Vectors.Vec3, nodeRadius: Double, on: Bool = true) {
+        for marks in [onPhi, onTheta] {
+            marks.put(i, Ring.bodyInstanceMatrix(center, on ? 1 : 0), pad: nodeRadius)
         }
     }
 

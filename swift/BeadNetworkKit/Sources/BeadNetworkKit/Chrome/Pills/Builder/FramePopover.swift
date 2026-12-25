@@ -32,7 +32,7 @@ extension Builder.Model {
             return
         }
         r[steps.top, Field.Step.s] = Int(v)
-        sendS(Int(v))
+        stage?.marks()
     }
 
     func applyFrame(_ edits: [String: Double]) {

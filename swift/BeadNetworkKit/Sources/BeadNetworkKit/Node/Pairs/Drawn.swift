@@ -16,7 +16,6 @@ extension Pairs {
     public struct DrawnNode: Sendable, Hashable {
         public var id: String
         public var center: Link.Vec3
-        public var ticks: Int
         public var refs: [Arrow] = []
     }
 
@@ -30,9 +29,9 @@ extension Pairs {
 
     public static func drawn(_ e: Places.Place, _ frame: Link.Frame, _ sceneCenter: Link.Vec3) -> DrawnNode {
         let c = sceneCenter.add(frame.at(e.polar))
-        let (phi, theta) = frame.refVecs(e.ref.s, Links.refTurn(e.ref))
+        let (phi, theta) = frame.refVecs(e.ref.per, Links.refTurn(e.ref))
         let refs = [phi, theta].map { Arrow(from: c, to: c.add($0), kind: .ref) }
-        return DrawnNode(id: e.id, center: c, ticks: Link.turnTicks * e.ref.s, refs: refs)
+        return DrawnNode(id: e.id, center: c, refs: refs)
     }
 
     static func byBytes(_ a: String, _ b: String) -> Bool {

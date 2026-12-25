@@ -14,7 +14,6 @@ extension Builder.Model {
         var l = r.link(from: a, to: b)
         if l == 0 {
             l = r.addLink(a, b, home: steps.top, Package.Index(r: 2 * sceneS), s: sceneS)
-            startPair(l)
         }
         link(l, after: up, in: to)
     }

@@ -47,6 +47,7 @@ final class SceneEntities {
         model = m
         flags = f
         center.position = SIMD3<Float>(m.scene.sceneCenter)
+        marks()
         m.r.each(m.scene.top, .nodes) { added(m.r.text($0)) }
         OverlayFlags.names.forEach(overlay)
         placeCamera()
@@ -122,7 +123,7 @@ final class SceneEntities {
             return
         }
         nodes.set(i, n.center, radius: r, kind: "PhiTheta")
-        ticks.set(i, n, nodeRadius: r)
+        ticks.set(i, n.center, nodeRadius: r)
         for (k, a) in n.refs.enumerated() {
             refArrows.set(n.refs.count * i + k, a.tilt(r))
         }

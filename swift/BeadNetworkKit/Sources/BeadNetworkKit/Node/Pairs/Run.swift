@@ -7,7 +7,6 @@ extension Pairs {
 
     public enum Msg: Sendable {
         case amount(Axis.Ints)
-        case setS(Int)
     }
 
     public struct Counts: Sendable {
@@ -57,7 +56,6 @@ extension Pairs {
 
         func run() async {
             var r = self
-            out.yield(counts)
             for await m in inbox {
                 await r.take(m)
             }
@@ -74,9 +72,6 @@ extension Pairs {
                     c = counts
                 }
                 out.yield(c)
-            case .setS(let v):
-                pair.link.setS(v)
-                out.yield(counts)
             }
             let name = pair.name, what = String(describing: m)
             Pairs.log.debug("\(name, privacy: .public) \(what, privacy: .public)")

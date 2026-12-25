@@ -1,42 +1,50 @@
 import Foundation
 
 extension Builder.Model {
-    func listen(_ n: Int, _ h: Places.Handle) {
-        scene.running.listening.append(Task {
+    func liveNode(_ n: Int) -> Places.Handle? {
+        let running = scene.running
+        if let on = running.nodes[n] {
+            return on.handle
+        }
+        if n == 0 || running.closed {
+            return nil
+        }
+        let (h, t) = Places.start(r.place(n), frame: frame)
+        running.nodes[n] = Startup.Live(handle: h, task: t, listener: Task {
             for await p in h.out where node(p.id) == n {
-                if p != shownPlace(n) {
-                    r.setPlace(n, p)
-                }
+                r.setPlace(n, p)
                 stage?.moved(p.id)
             }
         })
+        return h
     }
 
-    func startPair(_ l: Int) {
-        guard let a = scene.places[r.from(l)], let b = scene.places[r.to(l)] else {
-            return
+    func livePair(_ l: Int) -> Pairs.Handle? {
+        let running = scene.running
+        if let on = running.pairs[l] {
+            return on.handle
         }
-        let (h, t) = Pairs.start(Pairs.Pair(frame: scene.frame, link: shownLink(l), a: a, b: b))
-        let listener = Task {
+        guard l != 0, let a = liveNode(r.from(l)), let b = liveNode(r.to(l)) else {
+            return nil
+        }
+        let (h, t) = Pairs.start(Pairs.Pair(frame: frame, link: r.link(l), a: a, b: b))
+        running.pairs[l] = Startup.Live(handle: h, task: t, listener: Task {
             for await c in h.out where !Task.isCancelled {
-                if c.delta != shownLink(l).delta {
-                    r.setDelta(l, c.delta)
-                }
+                r.setDelta(l, c.delta)
                 stage?.turned(l)
                 if !c.refused.isEmpty {
                     steps.refused = c.refused
                 }
             }
-        }
-        scene.running.pairs.append((h, t))
-        scene.running.listening.append(listener)
-        pairs[l] = LivePair(handle: h, listener: listener)
+        })
+        return h
     }
 
     func stopPair(_ l: Int) {
-        pairs[l]?.listener.cancel()
-        pairs[l]?.handle.stop()
-        pairs[l] = nil
+        if let on = scene.running.pairs.removeValue(forKey: l) {
+            on.listener.cancel()
+            on.handle.stop()
+        }
         openLinks.remove(l)
         if moving == l {
             moving = 0
@@ -44,35 +52,16 @@ extension Builder.Model {
         stage?.dropped(l)
     }
 
-    func sendAmount(_ l: Int, _ d: Axis.Ints) { pairs[l]?.handle.send(.amount(d)) }
+    func sendAmount(_ l: Int, _ d: Axis.Ints) { livePair(l)?.send(.amount(d)) }
 
-    func sendRef(_ id: String, _ m: Links.SetRef) {
-        scene.places[node(id)]?.send(.setRef(m))
-    }
-
-    func sendS(_ v: Int) {
-        for p in pairs.values {
-            p.handle.send(.setS(v))
-        }
-        for h in scene.places.values {
-            h.send(.setS(v))
-        }
-    }
+    func sendRef(_ id: String, _ m: Links.SetRef) { liveNode(node(id))?.send(.setRef(m)) }
 
     func drawnNode(_ id: String) -> Pairs.DrawnNode? {
         let n = node(id)
-        return n == 0 ? nil : Pairs.drawn(shownPlace(n), frame, scene.sceneCenter)
+        return n == 0 ? nil : Pairs.drawn(r.place(n), frame, scene.sceneCenter)
     }
 
     func drawnArrow(_ l: Int) -> Pairs.Arrow {
-        Pairs.drawn(shownLink(l), shownPlace(r.from(l)), frame, scene.sceneCenter)
-    }
-
-    func shownLink(_ l: Int) -> Link.Link { Link.normalized(r.link(l), sceneS) }
-
-    private func shownPlace(_ n: Int) -> Places.Place {
-        var p = r.place(n)
-        p.ref.rescale(sceneS)
-        return p
+        Pairs.drawn(r.link(l), r.place(r.from(l)), frame, scene.sceneCenter)
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 extension Builder.Model {
     func chain(after l: Int, _ at: Link.Angles, from step: Int) {
-        guard let node = scene.places[r.to(l)] else {
+        guard let node = liveNode(r.to(l)) else {
             return
         }
         let from = r.to(l), next = steps.next(step), ref = "\(r.text(from))→\(nextID)"
@@ -26,7 +26,6 @@ extension Builder.Model {
                 return
             }
             let made = r.addLink(from, to, home: steps.top, Package.Index(phi: new.delta.phi, theta: new.delta.theta, r: new.delta.r), s: s)
-            startPair(made)
             link(made, after: l, in: next != 0 ? next : r.addStep(after: r[r.up(step), Line.steps.last]))
             steps.shape += 1
         }

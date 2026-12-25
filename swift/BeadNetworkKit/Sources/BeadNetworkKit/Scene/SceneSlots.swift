@@ -1,6 +1,8 @@
 import RealityKit
 
 extension SceneEntities {
+    func marks() { ticks.show(count: Link.turnTicks * (model?.sceneS ?? 1), nodeRadius: r) }
+
     func added(_ id: String) {
         nodeAt[id] = freeSlots.popLast() ?? slots
         slots = max(slots, nodeAt[id]! + 1)
@@ -17,7 +19,7 @@ extension SceneEntities {
             return
         }
         nodes.set(i, n.center, radius: 0, kind: "PhiTheta")
-        ticks.hide(i, n)
+        ticks.set(i, n.center, nodeRadius: r, on: false)
         litRings.put(i, litRing(n.center, false), pad: r * 2)
         for k in n.refs.indices {
             refArrows.set(n.refs.count * i + k, nil)

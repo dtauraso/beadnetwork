@@ -55,7 +55,7 @@ extension Builder.Model {
     }
 
     public func addNode(from center: String, _ at: Link.Angles) {
-        guard let node = scene.places[node(center)] else {
+        guard let node = liveNode(node(center)) else {
             return
         }
         Task {
@@ -76,9 +76,7 @@ extension Builder.Model {
         r.append(n, .nodes, to: steps.top)
         r[steps.top, Field.Step.nodeMade] += 1
         r.seatNode(n)
-        let h = scene.running.start(n, p, s: sceneS, frame: frame)
         stage?.added(id)
-        listen(n, h)
         return n
     }
 
@@ -95,7 +93,7 @@ extension Builder.Model {
         r.each(n, .out, unlink)
         r.each(n, .into, unlink)
         stage?.removed(id)
-        scene.running.stop(n)
+        scene.running.nodes.removeValue(forKey: n)?.handle.stop()
         r.dropNode(n)
     }
 }

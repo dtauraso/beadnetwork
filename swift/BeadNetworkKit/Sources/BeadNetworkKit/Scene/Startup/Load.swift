@@ -15,46 +15,35 @@ public enum Startup {
         public let sphere: SceneSphere?
         let running: Running
 
-        @MainActor var places: [Int: Places.Handle] { running.handles }
-
         var sceneCenter: Link.Vec3 { sphere?.center ?? .zero }
 
         public func stop() async { await running.stop() }
     }
 
+    struct Live<Handle: Sendable>: Sendable {
+        let handle: Handle
+        let task: Task<Void, Never>
+        let listener: Task<Void, Never>
+    }
+
     @MainActor
     final class Running {
-        var places: [(Places.Handle, Task<Void, Never>)] = []
-        var pairs: [(Pairs.Handle, Task<Void, Never>)] = []
-        var listening: [Task<Void, Never>] = []
-        var handles: [Int: Places.Handle] = [:]
-
-        func start(_ n: Int, _ at: Places.Place, s: Int, frame: Link.Frame) -> Places.Handle {
-            var p = at
-            p.ref.rescale(s)
-            let (h, t) = Places.start(p, frame: frame)
-            places.append((h, t))
-            handles[n] = h
-            return h
-        }
-
-        func stop(_ n: Int) { handles.removeValue(forKey: n)?.stop() }
+        var nodes: [Int: Live<Places.Handle>] = [:]
+        var pairs: [Int: Live<Pairs.Handle>] = [:]
+        var closed = false
 
         func stop() async {
-            for (h, _) in pairs {
-                h.stop()
+            closed = true
+            let pairs = pairs.values, nodes = nodes.values
+            pairs.forEach { $0.handle.stop() }
+            for p in pairs {
+                await p.task.value
+                await p.listener.value
             }
-            for (_, t) in pairs {
-                await t.value
-            }
-            for (h, _) in places {
-                h.stop()
-            }
-            for (_, t) in places {
-                await t.value
-            }
-            for t in listening {
-                await t.value
+            nodes.forEach { $0.handle.stop() }
+            for n in nodes {
+                await n.task.value
+                await n.listener.value
             }
         }
     }
@@ -108,21 +97,12 @@ public enum Startup {
 
     @MainActor
     static func load(_ path: URL, _ r: Records) throws -> Scene {
-        let f = r.frame, top = Scenes.openTop(path, r), nodes = r.all(top, .nodes)
+        let f = r.frame, top = Scenes.openTop(path, r)
         let c = try Scenes.frame(f)
-        _ = try Topology.validateNodeIDs(nodes.map(r.text))
-        if f.rho <= 0 && !nodes.isEmpty {
+        if f.rho <= 0 && r[top, Line.nodes.count] > 0 {
             throw LoadError(description: "the scene has no rho, the length of one unit of r")
         }
         let frame = Link.Frame(rho: f.rho, cr: c.constantR, tphi: c.maxIndexPhi, ttheta: c.maxIndexTheta)
-        let running = Running()
-        for n in nodes {
-            guard r[n, Field.Node.has] == 1 else {
-                throw LoadError(description: "node \"\(r.text(n))\" has no polar — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
-            }
-            Links.mustBeRefCount(r.text(n), r.place(n).ref)
-            _ = running.start(n, r.place(n), s: max(1, r[top, Field.Step.s]), frame: frame)
-        }
-        return Scene(path: path, records: r, top: top, frame: frame, sphere: sphere(f), running: running)
+        return Scene(path: path, records: r, top: top, frame: frame, sphere: sphere(f), running: Running())
     }
 }

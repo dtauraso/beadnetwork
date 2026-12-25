@@ -153,7 +153,6 @@ public struct SceneView: View {
             e.open(links, flags)
             stage3D.show(e.root)
             links.steps.stage = e
-            links.listenToPairs()
         }
         .onDisappear { stage3D.hide(entities.root) }
         .onChange(of: cards.stageLit, initial: true) { _, l in

@@ -105,6 +105,11 @@ never reaches them ([docs/model/entities.md](docs/model/entities.md)).
   b. A press reads a's polar and ref from node a, and sends node b the point a's polar plus the
   pair's vector, turned by a's ref. Node b takes it as its polar and publishes it.
 
+**A task starts the first time it is used.** Opening a scene starts none, however many nodes and links
+it has: they are drawn from their records. The first message to a node or a pair starts its task from its
+record. A ref and a pair's counts each keep the s they were made in, so changing the scene's s changes no
+node and no link.
+
 **Pairs into one node take turns.** Several pairs may end at one node. Each press writes that
 node's one polar through its inbox, one message at a time, so the last write is where the node
 is: 9→10 moves 10, then 1→10 moves it again. A pair's arrow is always its own vector: from a as a

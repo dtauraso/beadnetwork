@@ -10,7 +10,7 @@
 <main>
 <h1>Loading</h1>
 <p class="lead">This is what happens from the moment the φ, θ tab is chosen to the moment the stage draws. It all runs in
-<code>ContentView.open()</code> and <code>Startup.open</code>, on the main actor. Opening the file is the load: its records are used where they are, not read into other objects. <code>Startup.load</code> starts the nodes' tasks, and <code>Builder.Model</code> starts the pairs' when the stage appears.</p>
+<code>ContentView.open()</code> and <code>Startup.open</code>, on the main actor. Opening the file is the load: its records are used where they are, not read into other objects. No task starts here. A node's task starts the first time something is sent to it or asked of it, and so does a pair's (see Tasks and inboxes).</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>What sends it back to the top</h2>
@@ -22,8 +22,8 @@ again, which first makes the change to the records that the reload was asked for
 <li>Opening another top-level step in the step tree (<code>Builder.Model.cross</code>). It marks the open step, then reloads.</li>
 <li>Changing the frame in the Frame popover.</li></ul>
 <p>Moving, adding or deleting a step inside the open top-level step does not reload, and neither does linking or unlinking. They join
-or cut records, and the tasks keep running. Adding a node (<code>Builder.Model.addNode</code>, or ＋ from b, <code>Builder.Model.chain</code>) starts that node's
-task and gives it a place on the stage, and deleting one stops its task and frees its place. The other nodes keep running.</p>
+or cut records, and the tasks keep running. Adding a node (<code>Builder.Model.addNode</code>, or ＋ from b, <code>Builder.Model.chain</code>) makes its
+record and gives it a place on the stage, and deleting one stops its task, if it has one, and frees its place. The other nodes keep running.</p>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
@@ -36,11 +36,8 @@ const { boxes, arrows, ys } = column(0, 600, [
   ["RingFiles.isRing?", "if try RingFiles.isRing(entry.url) {\nno: a φ, θ scene", "plain"],
   ["Startup.open", "model = Builder.Model(scene: try Startup.open(entry.url))\nlet r = try records(path)\ntry load(path, r)\nthen removes the old folders, if any", "view"],
   ["Startup.records", "return try Records(file)\nmaps nodes.records; a scene still saved\nas folders is converted first, once", "file"],
-  ["Startup.load", "Scenes.openTop: which top-level\nstep's nodes to run", "view"],
-  ["a polar for each node", "guard r[n, Field.Node.has] == 1 else {\na LoadError", "plain"],
-  ["Places.start × nodes", "let (h, t) = Places.start(p, frame: frame)\none per node: its inbox\nand its own stream", "task"],
-  ["SceneView", "SceneView(model: model, on: stage3D, reload: reload)\non appear, links.listenToPairs()\nreads each node's stream", "view"],
-  ["Pairs.start × pairs", "let (h, t) = Pairs.start(\nPairs.Pair(frame: scene.frame,\nlink: shownLink(l), a: a, b: b))\none per a→b: its counts and\nthe handles of nodes a and b", "task"],
+  ["Startup.load", "Scenes.openTop: which top-level\nstep to show, and the frame", "view"],
+  ["SceneView", "SceneView(model: model, on: stage3D, reload: reload)\ndraws from the records", "view"],
 ], 0, 50);
 const [ry, rh] = ys[2];
 boxes.net = [680, ry, 360, bh("a\nb\nc"), "Startup.loadNetwork", "network = try\nStartup.loadNetwork(entry.url)\nthe ring, with its own RingFiles", "plain"];

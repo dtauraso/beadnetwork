@@ -28,6 +28,7 @@ extension Records {
 
     private func takeNetwork(_ s: Package.Step, _ at: Int) throws {
         var nodes: [String: Int] = [:], links: [Package.LinkRef: Int] = [:], after: [(Int, [Package.LinkRef])] = []
+        _ = try Topology.validateNodeIDs(Array(s.nodes.keys))
         for id in Topology.sortedIDs(s.nodes) {
             let n = make(.node), f = s.nodes[id]!.file
             nodes[id] = n
@@ -36,13 +37,15 @@ extension Records {
             guard f.kind == Dispatch.kindPhiTheta else {
                 throw Failure(description: "Records.take: node \(id) is a \"\(f.kind)\", and these records hold only \(Dispatch.kindPhiTheta) nodes")
             }
-            if let a = f.at {
-                self[n, Field.Node.has] = 1
-                self[real: n, Field.Node.at] = a.phi
-                self[real: n, Field.Node.at + 1] = a.theta
-                self[real: n, Field.Node.at + 2] = a.r
+            guard let at = f.at else {
+                throw Failure(description: "Records.take: node \"\(id)\" has no polar — a φ, θ node is placed on the scene sphere by its own polar, and has nowhere to stand without one")
             }
+            self[n, Field.Node.has] = 1
+            self[real: n, Field.Node.at] = at.phi
+            self[real: n, Field.Node.at + 1] = at.theta
+            self[real: n, Field.Node.at + 2] = at.r
             if let a = f.ref {
+                Links.mustBeRefCount(id, Links.Ref(phi: a.phi, theta: a.theta, s: a.s))
                 self[n, Field.Node.hasRef] = 1
                 self[n, Field.Node.ref] = a.phi
                 self[n, Field.Node.ref + 1] = a.theta

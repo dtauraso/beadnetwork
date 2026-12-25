@@ -10,7 +10,7 @@
 <main>
 <h1>Overview</h1>
 <p class="lead">The φ, θ tab is a card scene, not a bead network. Its tasks are its nodes and its pairs: one <code>Places.Runner</code> per node,
-holding its polar and ref, and one <code>Pairs.Runner</code> per a→b, holding the a→b counts. There are no beads, and nothing runs on
+holding its polar and ref, and one <code>Pairs.Runner</code> per a→b, holding the a→b counts, each started when it is first used. There are no beads, and nothing runs on
 the pulse. The view reads each node's polar and ref and draws the nodes, and each link's arrow as its own vector from its a. A press goes to the edge, node or step it is for; that thing changes, and the change goes into its record.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -23,12 +23,12 @@ The app has one 3D view, <code>Stage</code>, for as long as it runs: an opened s
 and write <code>Builder.Model</code>. What they are showing (the open tab, picks, open pairs, half-typed forms) is <code>Builder.Cards</code>,
 and a running play is <code>Builder.Player</code>. Both call <code>Builder.Model</code>, which knows neither. The open step and the step tree are <code>Builder.Steps</code>, which
 <code>Builder.Model</code> holds in <code>steps</code> and which knows none of the others.</li>
-<li><b>Network, as tasks.</b> There is one <code>Places.Runner</code> task per node and one <code>Pairs.Runner</code> task per
-pair. <code>Builder.Model</code> keeps one handle per task (<code>pairs</code>, <code>scene.places</code>) and calls its <code>send</code>
+<li><b>Network, as tasks.</b> A node in use has one <code>Places.Runner</code> task and a pair in use has one <code>Pairs.Runner</code> task.
+<code>Builder.Model</code> starts a task the first time it is needed (<code>liveNode</code>, <code>livePair</code>), keeps its handle and calls its <code>send</code>
 with a card's edit: counts to a pair, a ref to a node. Only a handle's <code>send</code> puts a message in that task's inbox, and it
 never waits. A press reads node a (<code>a.read()</code>) and writes node b (<code>b.send(.toward)</code>); pairs into one node take turns, and the last write shows.</li>
 <li><b>Drawing.</b> Each node publishes its polar and ref as a <code>Places.Place</code> on its own stream.
-<code>Builder.Model</code> starts one loop per stream when <code>SceneView</code> appears, once, and writes the newest from each into that node's or link's record.
+<code>Builder.Model</code> starts one loop per stream, with the task, and writes the newest from each into that node's or link's record.
 <code>ContentView</code> makes the model once, when the scene opens. SwiftUI can make <code>SceneView</code> more than once, so making it neither reads nor writes a record.
 Each message is passed on to <code>SceneEntities</code>: <code>moved</code> redraws that one node and the arrows that start at it, <code>turned</code> redraws that one pair's arrow.
 A selection, a highlight, an overlay switch or a link shown or hidden redraws only the items it names, and the camera and labels move only when the view does.
@@ -40,7 +40,7 @@ There is no separate saving or loading (see Files).</li>
 <table>
 <tr><th></th><th>Ring (network scene)</th><th>φ, θ (card scene)</th></tr>
 <tr><td>Loader</td><td><code>Startup.loadNetwork</code></td><td><code>Startup.load</code></td></tr>
-<tr><td>Tasks</td><td>three per node: kind, animation, geometry</td><td>one per node: <code>Places.Runner</code>; one per pair: <code>Pairs.Runner</code></td></tr>
+<tr><td>Tasks</td><td>three per node: kind, animation, geometry</td><td>one per node in use: <code>Places.Runner</code>; one per pair in use: <code>Pairs.Runner</code></td></tr>
 <tr><td>Who places a node</td><td>its own geometry task</td><td>its own task, written by the pairs into it, in turn</td></tr>
 <tr><td>Beads</td><td>yes, stepped by the source's animation task</td><td>none</td></tr>
 <tr><td>Pulse</td><td>paces the kind and animation tasks</td><td>reaches only <code>Builder.Player</code>, for play</td></tr>
@@ -68,7 +68,7 @@ diagram("d", {
     { p: [[260, 108], [260, 248]], t: "model = Builder.Model(scene: try Startup.open(entry.url))\nSceneView(model: model, on: stage3D, reload: reload)", anchor: "start", lx: 14, ly: -32 },
     { p: [[260, 356], [260, 426]] },
     { p: [[830, 356], [830, 446], [520, 446]], t: "for await p in pulses\nplayer.pulse(p)", anchor: "end", lx: -14, ly: 8 },
-    { p: [[260, 566], [260, 724]], t: "pairs[l]?.handle.send(.amount(d))\np.handle.send(.setS(v))\nscene.places[node(id)]?.send(.setRef(m))\nh.send(.setS(v))", anchor: "start", lx: 14, ly: -30 },
+    { p: [[260, 566], [260, 724]], t: "livePair(l)?.send(.amount(d))\nliveNode(node(id))?.send(.setRef(m))", anchor: "start", lx: 14, ly: -30 },
     { p: [[520, 530], [900, 530], [900, 1174]], t: "r.setAmount(t, a)", ly: -10 },
     { p: [[260, 864], [260, 934]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
     { p: [[260, 1074], [260, 1174]], t: "for await p in h.out\nr.setPlace(n, p)", anchor: "start", lx: 14, ly: -6 },
