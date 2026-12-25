@@ -27,35 +27,32 @@ extension Builder.Model {
         }
     }
 
-    func chips(_ a: Int, after up: Int = 0, from step: Int) -> [Chip] {
-        let to = up == 0 ? step : steps.next(step)
-        return nodes.compactMap { id in
-            let b = node(id)
-            if b == a {
-                return nil
-            }
-            let l = r.link(from: a, to: b)
-            if l != 0, up == 0 ? turn(l, in: step) != 0 : r[l, Line.followers.owner] == up {
-                return Chip(label: id, lit: true) { self.unlink(l) }
-            }
-            if up != 0 && l != 0 && leads(l, to: up) || refuses(a, b, after: up, in: to) {
-                return nil
-            }
-            return Chip(label: "＋" + id, lit: false) { self.connect(a, b, after: up, from: step) }
+    func chip(_ a: Int, _ b: Int, after up: Int = 0, from step: Int) -> Chip? {
+        if b == a {
+            return nil
         }
+        let id = r.text(b), l = r.link(from: a, to: b)
+        if l != 0, up == 0 ? turn(l, in: step) != 0 : r[l, Line.followers.owner] == up {
+            return Chip(label: id, lit: true) { self.unlink(l) }
+        }
+        if up != 0 && l != 0 && leads(l, to: up) || refuses(a, b, after: up, in: up == 0 ? step : steps.next(step)) {
+            return nil
+        }
+        return Chip(label: "＋" + id, lit: false) { self.connect(a, b, after: up, from: step) }
     }
 }
 
 struct LinkRow: View {
+    let model: Builder.Model
     let label: String
-    let chips: [Chip]
+    let chip: (Int) -> Chip?
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Text(label)
                 .font(.system(size: 16, weight: .semibold))
                 .frame(minWidth: 48, alignment: .leading).frame(minHeight: Card.touch)
-            FlowChips(chips: chips)
+            NodeStrip(model: model, chip: chip)
         }
         .cardCell()
     }
@@ -74,10 +71,12 @@ struct NewLink: View {
                 if model.nodeCount < 2 {
                     Text("A link needs two nodes.").font(.system(size: 16)).cardCell()
                 } else {
-                    LinkRow(label: "from", chips: model.nodes.map { id in
-                        Chip(label: id, lit: id == from) { start = id }
-                    })
-                    LinkRow(label: from + " →", chips: model.chips(model.node(from), from: step))
+                    let a = model.node(from)
+                    LinkRow(model: model, label: "from") { n in
+                        let id = model.r.text(n)
+                        return Chip(label: id, lit: n == a) { start = id }
+                    }
+                    LinkRow(model: model, label: from + " →") { model.chip(a, $0, from: step) }
                 }
             }
         }

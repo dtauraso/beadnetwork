@@ -109,9 +109,10 @@ struct NewNodeCard: View {
                     Text("center")
                         .font(.system(size: 16))
                         .frame(width: 64, alignment: .leading).frame(minHeight: Card.touch)
-                    FlowChips(chips: model.nodes.map { id in
-                        Chip(label: id, lit: id == cards.newCenter) { cards.newNode.center = id }
-                    })
+                    NodeStrip(model: model) { n in
+                        let id = model.r.text(n)
+                        return Chip(label: id, lit: id == cards.newCenter) { cards.newNode.center = id }
+                    }
                 }
                 .cardCell()
                 at("φ", "ticks from the center's reference", Axis.phi, cards.newNode.at.phi)
@@ -122,9 +123,10 @@ struct NewNodeCard: View {
                     .cardCell()
             }
             NetworkCard.box("remove node", "removes the node and every link to or from it") {
-                FlowChips(chips: model.nodes.map { id in
-                    Chip(label: "✕ " + id, lit: false) { model.dropNode(id) }
-                })
+                NodeStrip(model: model) { n in
+                    let id = model.r.text(n)
+                    return Chip(label: "✕ " + id, lit: false) { model.dropNode(id) }
+                }
                 .cardCell()
             }
         }

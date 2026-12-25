@@ -1,32 +1,9 @@
 import Foundation
 
 extension Builder.Model {
-    var links: [Int] {
-        let r = steps.r, shown = steps.shown
-        var out: [Int] = [], at = shown
-        while at != 0 {
-            out += r.all(at, .held)
-            at = at == steps.top ? 0 : r.up(at)
-        }
-        r.each(shown, .turns) { t in
-            let l = r[t, Line.uses.owner]
-            if !steps.here(r[l, Line.held.owner]) {
-                out.append(l)
-            }
-        }
-        return out
-    }
-
     var firstLink: Int {
-        let r = steps.r, t = r[steps.shown, Line.turns.first]
-        if t != 0 {
-            return r[t, Line.uses.owner]
-        }
-        var at = steps.shown
-        while at != 0 && r[at, Line.held.first] == 0 {
-            at = at == steps.top ? 0 : r.up(at)
-        }
-        return at == 0 ? 0 : r[at, Line.held.first]
+        let t = r[steps.shown, Line.turns.first]
+        return t != 0 ? r[t, Line.uses.owner] : headLink
     }
 
     func shows(_ l: Int) -> Bool {

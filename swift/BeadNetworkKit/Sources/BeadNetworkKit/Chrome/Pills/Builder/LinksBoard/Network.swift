@@ -34,7 +34,7 @@ struct NetworkCard: View {
                 case Builder.netMove:
                     MoveRow(model: model, link: model.link(pick))
                 default:
-                    Readout(lines: pick == "pairs" ? model.readoutPairs : model.readoutNodes)
+                    Readout(model: model, pairs: pick == "pairs")
                 }
             }
         } else {

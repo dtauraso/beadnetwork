@@ -30,7 +30,7 @@ struct StepPlus: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 PairChip(link: ref, colour: Builder.stepColour(n))
                                 CardGroup {
-                                    LinkRow(label: ref.to + " →", chips: model.chips(model.r.to(l), after: l, from: step))
+                                    LinkRow(model: model, label: ref.to + " →") { model.chip(model.r.to(l), $0, after: l, from: step) }
                                     ChainTail(model: model, link: l, ref: ref, step: step)
                                 }
                             }
