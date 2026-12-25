@@ -41,6 +41,7 @@ extension Builder.Model {
         r.append(l, .held, to: s)
         let top = r.top(s)
         if top == steps.top {
+            steps.redraw(l)
             return
         }
         let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
@@ -100,11 +101,11 @@ struct StepTargets: View {
     let under: Int
 
     var body: some View {
-        ForEach(Array(model.r.all(under, .steps).enumerated()), id: \.element) { i, s in
+        ForEach(model.r.all(under, .steps), id: \.self) { s in
             if model.r.isLeaf(s) {
-                MoveTarget(model: model, link: link, to: s, label: model.steps.label(s, i + 1))
+                MoveTarget(model: model, link: link, to: s, label: model.steps.label(s))
             } else {
-                Menu(model.steps.label(s, i + 1)) {
+                Menu(model.steps.label(s)) {
                     MoveTarget(model: model, link: link, to: s, label: "this step · " + model.steps.pathLabel(s))
                     StepTargets(model: model, link: link, under: s)
                 }

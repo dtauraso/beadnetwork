@@ -22,10 +22,11 @@ slider changes <code>scaledMs</code> only, so it never changes how fast a φ, θ
 <li><b>A play is the same edit as a press.</b> Each press is one increment per axis until the step's <code>d</code> is spent, so a
 played step lands where pressing ▲ by hand would, writing its b through b's own task as a press does. <code>playScale</code> (in the step's record) spreads each press over that
 many human ticks.</li>
-<li><b>Folder play</b> (▶ on a folder of steps) runs each leaf step under the open level in order. The next one starts when the
-current one has no presses left.</li>
-<li><b>What stops it.</b> The play button, or a tap that opens, folds or changes a step or sets an amount. A run also remembers the steps it
-started with, and stops itself if they are no longer the scene's steps, such as when unlinking empties one.</li>
+<li><b>Folder play</b> (▶ on a folder of steps) runs each leaf step under the open level in order. When the current
+one has no presses left, the run follows the links from it to the next leaf (<code>leaf(after:under:)</code>), so no list of steps is
+made.</li>
+<li><b>What stops it.</b> The play button, or a tap that opens, folds or changes a step or sets an amount. A run also stops
+itself when a step is added, moved or deleted, such as when unlinking empties one (<code>shape</code> counts those changes).</li>
 <li><b><code>Builder.Player</code> is its own object.</b> It holds the run and the tick, and calls <code>Builder.Model</code> and its
 <code>Builder.Steps</code>. Neither knows about play.</li>
 </ul>
@@ -33,7 +34,7 @@ started with, and stops itself if they are no longer the scene's steps, such as 
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=7"></script>
+<script src="code.js?v=8"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
   ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
@@ -50,7 +51,7 @@ Object.assign(arrows[4], { t: "yes", anchor: "start", lx: 14, ly: 8 });
 Object.assign(arrows[6], { t: "for each pair", anchor: "start", lx: 14, ly: 8 });
 const [y3, h3] = ys[3], [y4, h4] = ys[4], [y5, h5] = ys[5];
 boxes.btn = [700, y3, 330, h3, "▶ play in StepList", "player.folderPlay()\nstartFolder(now)", "view"];
-boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.steps[f.i], now)", "view"];
+boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.step, now)", "view"];
 arrows.push({ p: [[760, y3 + h3], [760, y4 + 30], [600, y4 + 30]], t: "sets play", anchor: "start", lx: 14, ly: 8 });
 arrows.push({ p: [[600, y4 + h4 - 28], [960, y4 + h4 - 28], [960, y5]], t: "folder, no play", ly: -10 });
 arrows.push({ p: [[865, y5 + h5], [865, y5 + h5 + 35], [650, y5 + h5 + 35], [650, y5 + 60], [600, y5 + 60]], t: "next leaf", at: 1, ly: 30 });

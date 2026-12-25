@@ -22,15 +22,15 @@ extension Builder.Steps {
             return
         }
         var now: Set<Int> = []
-        for (i, s) in r.all(Records.root, .steps).enumerated() {
-            _ = find(text, s, i + 1, &now)
+        for s in r.all(Records.root, .steps) {
+            _ = find(text, s, &now)
         }
         found = now
     }
 
-    private func find(_ text: String, _ s: Int, _ n: Int, _ into: inout Set<Int>) -> Bool {
-        var has = label(s, n).lowercased().contains(text)
-        for (i, c) in r.all(s, .steps).enumerated() where find(text, c, i + 1, &into) {
+    private func find(_ text: String, _ s: Int, _ into: inout Set<Int>) -> Bool {
+        var has = label(s).lowercased().contains(text)
+        for c in r.all(s, .steps) where find(text, c, &into) {
             has = true
         }
         if has {
@@ -39,7 +39,19 @@ extension Builder.Steps {
         return has
     }
 
-    func leaves(_ s: Int) -> [Int] {
-        r.isLeaf(s) ? [s] : r.all(s, .steps).flatMap(leaves)
+    func leaf(in s: Int) -> Int {
+        var at = s
+        while !r.isLeaf(at) {
+            at = r[at, Line.steps.first]
+        }
+        return at
+    }
+
+    func leaf(after s: Int, under up: Int) -> Int {
+        var at = s
+        while at != up && r[at, Line.steps.after] == 0 {
+            at = r.up(at)
+        }
+        return at == up ? 0 : leaf(in: r[at, Line.steps.after])
     }
 }

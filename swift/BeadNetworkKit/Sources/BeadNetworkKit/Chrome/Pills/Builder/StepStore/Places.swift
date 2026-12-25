@@ -13,14 +13,14 @@ extension Builder {
 
 extension Builder.Model {
     func stepPaint() -> [String: Builder.Paint] {
-        let shown = steps.shownOrNil
+        let shown = steps.shown
         var out: [String: Builder.Paint] = [:]
-        for l in links {
-            out[r.ref(l).name] = Builder.Paint(colour: Card.faint, full: false)
-        }
-        for (i, s) in r.all(steps.level, .steps).enumerated() {
-            r.each(s, .turns) { t in
-                out[r.ref(r[t, Line.uses.owner]).name] = Builder.Paint(colour: Builder.stepColour(i + 1), full: s == shown)
+        for (name, l) in named {
+            let own = turn(l, in: shown), t = own != 0 ? own : turn(l, under: steps.level)
+            if t != 0 {
+                out[name] = Builder.Paint(colour: Builder.stepColour(r.number(r[t, Line.turns.owner])), full: own != 0 && !steps.closed)
+            } else if shows(name) {
+                out[name] = Builder.Paint(colour: Card.faint, full: false)
             }
         }
         return out

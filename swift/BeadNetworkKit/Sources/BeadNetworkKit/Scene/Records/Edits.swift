@@ -76,6 +76,7 @@ extension Records {
         let s = make(.step)
         self[s, Field.Step.scale] = 1
         join(s, .steps, to: self[b, Line.steps.owner], after: b)
+        giveNumber(s)
         return s
     }
 
@@ -83,6 +84,7 @@ extension Records {
         let s = make(.step)
         self[s, Field.Step.scale] = 1
         append(s, .steps, to: up)
+        giveNumber(s)
         return s
     }
 

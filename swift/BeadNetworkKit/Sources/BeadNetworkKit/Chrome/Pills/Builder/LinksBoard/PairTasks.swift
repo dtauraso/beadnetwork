@@ -38,6 +38,7 @@ extension Builder.Model {
         pairs[l]?.handle.stop()
         pairs[l] = nil
         named[r.ref(l).name] = nil
+        steps.redraw(l)
     }
 
     func sendAmount(_ l: Int, _ d: Axis.Ints) { pairs[l]?.handle.send(.amount(d)) }

@@ -22,7 +22,6 @@ public enum Builder {
         let at: [String: Int]
         var named: [String: Int] = [:]
         var pairs: [Int: LivePair] = [:]
-        @ObservationIgnored weak var stage: SceneEntities?
         @ObservationIgnored var listening = false
 
         struct LivePair {
@@ -54,6 +53,8 @@ public enum Builder {
         }
 
         var r: Records { steps.r }
+
+        var stage: SceneEntities? { steps.stage }
 
         var frame: Link.Frame { scene.frame }
 

@@ -152,7 +152,7 @@ public struct SceneView: View {
             e.lights.light(e.root)
             e.open(links, flags)
             stage3D.show(e.root)
-            links.stage = e
+            links.steps.stage = e
             links.listenToPairs()
         }
         .onDisappear { stage3D.hide(entities.root) }
@@ -160,8 +160,5 @@ public struct SceneView: View {
             entities.light(l)
         }
         .onChange(of: links.pairs.count) { cards.closeGone() }
-        .onChange(of: links.shownLinks) { was, now in
-            was.symmetricDifference(now).forEach(entities.turned)
-        }
     }
 }

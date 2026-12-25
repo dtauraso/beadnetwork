@@ -31,13 +31,13 @@ or cut records, and the tasks keep running.</p>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=7"></script>
+<script src="code.js?v=8"></script>
 <script>
 const { boxes, arrows, ys } = column(0, 600, [
   ["Scenes.list", "entries = Scenes.list()\nthe .scene folders in Documents,\nin Scenes.all order", "view"],
   ["Scenes.selectedIndex", "loaded = Scenes.selectedIndex(entries)\nthe persisted selection → tab", "view"],
   ["RingFiles.isRing?", "if try RingFiles.isRing(entry.url) {\nno: a φ, θ scene", "plain"],
-  ["Startup.open", "model = Builder.Model(scene: try Startup.open(entry.url))\ntry load(path, try records(path))", "view"],
+  ["Startup.open", "model = Builder.Model(scene: try Startup.open(entry.url))\nlet r = try records(path)\ntry load(path, r)\nthen removes the old folders, if any", "view"],
   ["Startup.records", "return try Records(file)\nmaps nodes.records; a scene still saved\nas folders is converted first, once", "file"],
   ["Startup.load", "Scenes.openTop: which top-level\nstep's nodes to run", "view"],
   ["a polar for each node", "guard r[n, Field.Node.has] == 1 else {\na LoadError", "plain"],

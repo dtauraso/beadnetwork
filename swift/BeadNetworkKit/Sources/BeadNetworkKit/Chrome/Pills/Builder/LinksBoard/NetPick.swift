@@ -25,11 +25,14 @@ extension Builder.Cards {
     }
 
     func netChosen(_ sec: String) -> String? {
-        let list = netList(sec)
-        if let p = netItem[sec], list.contains(p) {
-            return p
+        let p = netItem[sec]
+        switch sec {
+        case Builder.netNodes: return p.flatMap { model.at[$0] != nil ? $0 : nil } ?? model.nodes.first
+        case Builder.netMove:
+            let l = model.firstLink
+            return p.flatMap { model.shows($0) ? $0 : nil } ?? (l == 0 ? nil : model.r.ref(l).name)
+        default: return p ?? "nodes"
         }
-        return list.first
     }
 
     var netLit: (nodes: Set<String>, links: Set<String>) {
@@ -64,9 +67,8 @@ struct NetworkHead: View {
                 ForEach(Builder.netSections, id: \.self) { Text($0).tag($0) }
             }
             .pickerStyle(.segmented)
-            let list = cards.netList(cards.netPick)
             if let pick = cards.netChosen(cards.netPick) {
-                ItemPicker(items: list, pick: pick) { cards.netItem[cards.netPick] = $0 }
+                ItemPicker(items: { cards.netList(cards.netPick) }, pick: pick) { cards.netItem[cards.netPick] = $0 }
             }
             Text(Builder.netSub(cards.netPick))
                 .font(.system(size: 13))
@@ -79,7 +81,7 @@ struct NetworkHead: View {
 }
 
 struct ItemPicker: View {
-    let items: [String]
+    let items: () -> [String]
     let pick: String
     let choose: (String) -> Void
     @State var open = false
@@ -96,32 +98,29 @@ struct ItemPicker: View {
             }
             .buttonStyle(CardPill(lit: open))
             .popover(isPresented: $open) { list.presentationCompactAdaptation(.popover) }
-            Text("\(items.count) items").font(.system(size: 13)).foregroundStyle(Card.label2)
         }
     }
 
-    var sorted: [String] { items.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
-    var shown: [String] { find.isEmpty ? sorted : sorted.filter { $0.contains(find) } }
-    var numeric: Bool { items.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isNumber || $0 == "→" } } }
-
     var list: some View {
-        VStack(spacing: 0) {
+        let all = items().sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let shown = find.isEmpty ? all : all.filter { $0.contains(find) }
+        let numeric = all.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isNumber || $0 == "→" } }
+        return VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Card.label2)
                 TextField("Search", text: $find)
                     .focused($focused)
                     .autocorrectionDisabled()
                     .digits(numeric)
-                if !find.isEmpty {
-                    Text("\(shown.count) of \(items.count)").font(.system(size: 13)).foregroundStyle(Card.label2)
-                }
+                Text(find.isEmpty ? "\(all.count) items" : "\(shown.count) of \(all.count)")
+                    .font(.system(size: 13)).foregroundStyle(Card.label2)
             }
             .padding(10)
             .background(Card.fill, in: RoundedRectangle(cornerRadius: 9))
             .padding(8)
             Rectangle().fill(Card.sep).frame(height: 1)
             ScrollView {
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(shown, id: \.self) { x in
                         Button { choose(x); open = false } label: { row(x) }.buttonStyle(.plain)
                         Rectangle().fill(Card.sep).frame(height: 1).padding(.leading, 14)

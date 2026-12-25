@@ -40,10 +40,6 @@ struct StepList: View {
             }
             if steps.found?.isEmpty == true {
                 Text("no step name contains \"\(steps.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)
-            } else {
-                CardGroup {
-                    StepBranches(model: model, under: Records.root, depth: 0)
-                }
             }
         }
     }

@@ -71,7 +71,10 @@ extension Builder.Model {
                 return
             } else {
                 r.each(s, .turns) { r.moveTurn($0, to: up) }
-                r.each(s, .steps) { r.append($0, .steps, to: up) }
+                r.each(s, .steps) {
+                    r.append($0, .steps, to: up)
+                    r.giveNumber($0)
+                }
                 giveHeld(s, to: up)
                 steps.open(up)
                 r.dropStep(s)
@@ -81,7 +84,10 @@ extension Builder.Model {
     }
 
     func giveHeld(_ s: Int, to up: Int) {
-        steps.r.each(s, .held) { steps.r.append($0, .held, to: up) }
+        steps.r.each(s, .held) {
+            steps.r.append($0, .held, to: up)
+            steps.redraw($0)
+        }
     }
 
     func drop(_ s: Int) {

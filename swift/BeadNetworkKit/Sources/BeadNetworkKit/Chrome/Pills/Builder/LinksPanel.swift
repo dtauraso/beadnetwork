@@ -57,7 +57,7 @@ struct LinksPanel: View {
     }
 
     var empty: (title: String, sub: String)? {
-        guard model.links.isEmpty else {
+        guard model.firstLink == 0 else {
             return nil
         }
         if model.nodes.count == 1 {

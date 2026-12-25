@@ -9,7 +9,7 @@ enum Field {
     }
 
     enum Step {
-        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54
+        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56
     }
 
     enum Turn {
@@ -42,13 +42,27 @@ extension Records {
 
     func isLeaf(_ step: Int) -> Bool { self[step, Line.steps.first] == 0 }
 
-    func number(_ step: Int) -> Int {
-        var n = 1, at = self[step, Line.steps.before]
-        while at != 0 {
-            n += 1
-            at = self[at, Line.steps.before]
+    func number(_ step: Int) -> Int { self[step, Field.Step.number] }
+
+    func giveNumber(_ s: Int) {
+        let o = up(s), n = self[o, Field.Step.made] + 1
+        self[o, Field.Step.made] = n
+        self[s, Field.Step.number] = n
+    }
+
+    func numberOnce() {
+        if self[0, Word.numbered] == 0 {
+            numberInner(Self.root)
+            self[0, Word.numbered] = 1
         }
-        return n
+    }
+
+    private func numberInner(_ at: Int) {
+        self[at, Field.Step.made] = 0
+        each(at, .steps) { s in
+            giveNumber(s)
+            numberInner(s)
+        }
     }
 
     func top(_ step: Int) -> Int {

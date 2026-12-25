@@ -10,7 +10,6 @@ struct CornerCards: View {
     @State private var tree = true
     @State private var step = true
     @State private var overlays = false
-    @State private var more = false
     @State private var pole = false
 
     static let treeSize = CGSize(width: 340, height: 470)
@@ -21,7 +20,8 @@ struct CornerCards: View {
             VStack(alignment: .leading, spacing: 12) {
                 Spacer(minLength: 0)
                 if tree {
-                    treeCard
+                    StepCard(model: model)
+                        .cornerCard(Self.treeSize)
                 }
                 CornerButton("Steps", "sidebar.left", on: tree) { flip(&tree, "tree-card") }
             }
@@ -61,31 +61,6 @@ struct CornerCards: View {
             tree = ViewState.bool(path, "tree-card") ?? true
             step = ViewState.bool(path, "step-card") ?? true
         }
-    }
-
-    var treeCard: some View {
-        ScrollView {
-            StepList(model: model)
-                .padding(16)
-        }
-        .onScrollGeometryChange(for: Bool.self) { g in
-            g.contentSize.height - g.contentOffset.y - g.containerSize.height > 4
-        } action: { _, m in
-            more = m
-        }
-        .overlay(alignment: .bottom) {
-            if more {
-                Text("more steps — scroll ↓")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Card.label2)
-                    .frame(maxWidth: .infinity, minHeight: 64, alignment: .bottom)
-                    .padding(.bottom, 10)
-                    .background(LinearGradient(colors: [Card.back.opacity(0), Card.back], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6)))
-                    .allowsHitTesting(false)
-            }
-        }
-        .cardSurface()
-        .cornerCard(Self.treeSize)
     }
 
     @ToolbarContentBuilder var items: some ToolbarContent {

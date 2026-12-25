@@ -68,7 +68,7 @@ no longer ends at b, until it is pressed again.</li>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=7"></script>
+<script src="code.js?v=8"></script>
 <script>
 diagram("d", {
   text: 1.8,
@@ -94,7 +94,7 @@ diagram("d", {
     { p: [[300, -15], [300, 125]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
     { p: [[840, -15], [840, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
     { p: [[600, -260], [1300, -260], [1300, 1130], [1255, 1130]], t: "model.steps.refused", anchor: "start", lx: -330, ly: -6 },
-    { p: [[1040, -135], [1280, -135], [1280, 1060], [1255, 1060]], t: "model.steps\n.leaves", anchor: "start", lx: -108, ly: 44 },
+    { p: [[1040, -135], [1280, -135], [1280, 1060], [1255, 1060]], t: "model.steps\n.leaf", anchor: "start", lx: -108, ly: 44 },
     { p: [[625, 730], [625, 930]], t: "stage?\n.moved(p.id)\n.turned",anchor: "start", lx: 12, ly: -38 },
     { p: [[20, 730], [20, 1530]], t: "↓ pairs[l]?.handle\n.send(.amount(d))\np.handle\n.send(.setS(v))", anchor: "start", lx: 52, ly: -319 },
     { p: [[60, 1530], [60, 730]], t: "↑ out.yield(c)\nfor await c in h.out\nfrom every pair", anchor: "start", lx: 12, ly: 206 },
@@ -123,8 +123,8 @@ codeLinks("main code, #d text", {
   "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
   "↓ pairs[l]?.handle": at(PT, "pairs[l]?.handle.send(.amount(d))"), "↓ await a.read()": at(PAIR, "await a.read()"),
   "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
-  ".leaves": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leaves("),
-  "stage?": at(K + "Chrome/Pills/Builder/Model.swift", "weak var stage"),
+  ".leaf": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leaf(in:"),
+  "stage?": at(K + "Chrome/Pills/Builder/StepStore/Steps.swift", "weak var stage"),
   ".moved(p.id)": at(PT, "stage?.moved(p.id)"), ".turned": at(PT, "stage?.turned(c.name)"),
   ".send(.amount(d))": at(PT, "pairs[l]?.handle.send(.amount(d))"),
   "AmountEdits": at(K + "Chrome/Pills/Builder/AmountEdits.swift", "extension Builder.Model"),

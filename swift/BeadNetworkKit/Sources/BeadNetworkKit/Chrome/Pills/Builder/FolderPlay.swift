@@ -2,9 +2,9 @@ import Observation
 
 extension Builder {
     struct FolderRun: Sendable, Hashable {
-        var steps: [Int]
+        var step: Int
+        var under: Int
         var shape: Int
-        var i = 0
     }
 
     struct Play: Sendable, Hashable {
@@ -66,7 +66,7 @@ extension Builder {
 
         var folderLabel: String {
             guard let f = folder else { return "▶ play" }
-            return "■ step \(f.i + 1)/\(f.steps.count)"
+            return "■ " + model.steps.pathLabel(f.step)
         }
 
         func startRun(_ s: Int, _ now: Int64) {
@@ -79,21 +79,20 @@ extension Builder {
         }
 
         func startFolder(_ now: Int64) {
-            let all = model.steps.leaves(model.steps.level)
-            guard let first = all.first else { return }
-            folder = FolderRun(steps: all, shape: model.steps.shape)
+            let up = model.steps.level, first = model.steps.leaf(in: up)
+            folder = FolderRun(step: first, under: up, shape: model.steps.shape)
             startRun(first, now)
         }
 
         func nextFolderStep(_ now: Int64) -> Bool {
             guard var f = folder, play == nil else { return false }
-            f.i += 1
-            if f.i >= f.steps.count {
+            f.step = model.steps.leaf(after: f.step, under: f.under)
+            if f.step == 0 {
                 folder = nil
                 return false
             }
             folder = f
-            startRun(f.steps[f.i], now)
+            startRun(f.step, now)
             return true
         }
 

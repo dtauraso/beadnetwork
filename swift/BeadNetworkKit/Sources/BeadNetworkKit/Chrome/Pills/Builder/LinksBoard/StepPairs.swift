@@ -14,12 +14,20 @@ extension Builder.Model {
                 out.append(l)
             }
         }
-        return out.map { ($0, r.ref($0)) }.sorted {
-            $0.1.from != $1.1.from ? Pairs.byBytes($0.1.from, $1.1.from) : Pairs.byBytes($0.1.to, $1.1.to)
-        }.map(\.0)
+        return out
     }
 
-    var shownLinks: Set<String> { Set(links.map { steps.r.ref($0).name }) }
+    var firstLink: Int {
+        let r = steps.r, t = r[steps.shown, Line.turns.first]
+        if t != 0 {
+            return r[t, Line.uses.owner]
+        }
+        var at = steps.shown
+        while at != 0 && r[at, Line.held.first] == 0 {
+            at = at == steps.top ? 0 : r.up(at)
+        }
+        return at == 0 ? 0 : r[at, Line.held.first]
+    }
 
     func shows(_ name: String) -> Bool {
         guard let l = named[name] else { return false }
@@ -28,7 +36,16 @@ extension Builder.Model {
 
     func turn(_ l: Int, in step: Int) -> Int {
         let r = steps.r
-        return r.turn(of: l) { r[$0, Line.turns.owner] == step }
+        var t = r[step, Line.turns.first]
+        while t != 0 && r[t, Line.uses.owner] != l {
+            t = r[t, Line.turns.after]
+        }
+        return t
+    }
+
+    func turn(_ l: Int, under up: Int) -> Int {
+        let r = steps.r
+        return r.turn(of: l) { r[$0, Line.turns.owner] != 0 && r.up(r[$0, Line.turns.owner]) == up }
     }
 
     func leads(_ a: Int, to l: Int) -> Bool {
@@ -79,23 +96,11 @@ extension Builder.Model {
         return false
     }
 
-    private func beside(_ l: Int, _ step: Int) -> Int {
-        let r = steps.r, up = r.up(step)
-        var best = 0, first = Int.max
-        r.each(l, .uses) { t in
-            let s = r[t, Line.turns.owner]
-            if s != 0 && r.up(s) == up && r.number(s) < first {
-                best = t
-                first = r.number(s)
-            }
-        }
-        return best
-    }
-
     func link(_ l: Int, after up: Int, in step: Int) {
         let r = steps.r
+        defer { steps.redraw(l) }
         if turn(l, in: step) == 0 {
-            let old = r.turn(of: l) { r[$0, Line.loose.owner] == step }, t = beside(l, step)
+            let old = r.turn(of: l) { r[$0, Line.loose.owner] == step }, t = turn(l, under: r.up(step))
             if t != 0 {
                 let was = r[t, Line.turns.owner]
                 if old != 0 {

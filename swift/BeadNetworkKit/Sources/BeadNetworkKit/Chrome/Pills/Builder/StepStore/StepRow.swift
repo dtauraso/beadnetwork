@@ -1,30 +1,14 @@
 import SwiftUI
 
-struct StepBranches: View {
-    let model: Builder.Model
-    let under: Int
-    let depth: Int
-
-    var body: some View {
-        ForEach(Array(model.r.all(under, .steps).enumerated()), id: \.element) { i, s in
-            if model.steps.finds(s) {
-                StepRow(model: model, step: s, n: i + 1, depth: depth)
-                if model.steps.isUnfolded(s) {
-                    StepBranches(model: model, under: s, depth: depth + 1)
-                }
-            }
-        }
-    }
-}
-
 struct StepRow: View {
     let model: Builder.Model
     let step: Int
-    let n: Int
     let depth: Int
     @Environment(Builder.Player.self) var player
     @State var renaming = false
     @State var draft = ""
+
+    var n: Int { model.r.number(step) }
 
     func op(_ op: Builder.TreeOp) {
         player.stop()
@@ -56,7 +40,7 @@ struct StepRow: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
                         Circle().fill(Builder.stepColour(n)).frame(width: 9, height: 9)
-                        Text(steps.label(step, n))
+                        Text(steps.label(step))
                             .font(.system(size: 15, weight: steps.here(step) ? .semibold : .regular))
                             .lineLimit(1)
                             .truncationMode(.tail)

@@ -121,15 +121,16 @@ step, turn, link and node is a record, and a pointer is another record's positio
 Changing a record is the save, and opening the file is the load. The main actor owns the file; the
 node and pair tasks only publish. Every list is a `Line`: joining or leaving one touches the record,
 its neighbours and the list's owner, however large the scene is. A scene saved as folders is
-converted once, when it is first opened, and its folders are left as they were.
+converted once, when it is first opened, and its folders are then removed.
 
-**A step is a node in a list, and its number is only its place in that list.** It points to its
-parent, the step before it, the step after it and its inner steps.
+**A step is a node in a list, and it keeps its number.** It points to its parent, the step before
+it, the step after it and its inner steps. A new step takes the next number its parent has not
+used, so moving or deleting a step changes no other step's number.
 
 **A step turns the links it refers to, and each link points back to its steps.** A turn is a record
 in its step's `turns` and in its link's `uses`, so linking and unlinking go straight to them. Links form a linked list: each link's `followers` are the links after it. Linking or unlinking moves no other link to another
 step: the links after an unlinked one start their own chain where they are. A step that unlinking
-leaves with no links is deleted, and the steps after it close the gap, unless it is the only one.
+leaves with no links is deleted, unless it is the only one.
 
 ## Drift rule
 

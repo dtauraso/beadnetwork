@@ -48,7 +48,24 @@ public enum Startup {
 
     @MainActor
     public static func open(_ path: URL) throws -> Scene {
-        try load(path, try records(path))
+        let r = try records(path)
+        r.numberOnce()
+        let scene = try load(path, r)
+        dropFolders(path)
+        return scene
+    }
+
+    static func dropFolders(_ path: URL) {
+        let fm = FileManager.default
+        for name in [Package.dirSteps, Package.dirNodes, Package.fileScene] {
+            let old = path.appending(path: name)
+            guard fm.fileExists(atPath: old.path) else { continue }
+            do {
+                try fm.removeItem(at: old)
+            } catch {
+                RingFiles.log.fault("Startup.dropFolders: \(name, privacy: .public): \(String(describing: error), privacy: .public)")
+            }
+        }
     }
 
     @MainActor

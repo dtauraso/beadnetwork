@@ -20,6 +20,7 @@ final class Records: Observable {
         static let mark = 60
         static let free = 61
         static let used = 62
+        static let numbered = 63
     }
 
     struct Failure: Error, CustomStringConvertible {

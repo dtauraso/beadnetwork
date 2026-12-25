@@ -13,7 +13,8 @@
 links and nodes are records in it, 1024 bytes each, and a pointer is another record's position in the file. The file is mapped into
 memory (<code>Records</code>), so changing a record is the save, and opening the file is the load. Nothing is converted either way,
 and a change touches only the records it changes.</p>
-<p>A step's number is not stored: it is the step's place in its list. Joining a list or leaving one (<code>Records.join</code>,
+<p>A step's number is in its record, and its parent's record says how many numbers it has given out (<code>giveNumber</code>). A new step
+takes the next one, so moving or deleting a step changes no other step's number, and nothing is counted to show one. Joining a list or leaving one (<code>Records.join</code>,
 <code>Records.cut</code>) changes the record, the ones on each side of it and the list's owner, however large the scene is. A freed
 record goes on a free list and is the next one used (<code>Records.make</code>, <code>Records.free</code>). When every record is in
 use, the file doubles.</p>
@@ -49,10 +50,14 @@ publishes them, and <code>Builder.Model</code> writes what it hears into that no
 <h2>What redraws</h2>
 <p class="lead">A view that reads a record watches that record. A record's pointers and its values are watched apart, so a view that
 lists a step's links does not redraw when an amount changes.</p>
+<p>On the stage, an edit redraws the links it changes. Opening a step redraws the links held in the steps that left or joined the path to
+it, and the links the old and new open steps turn.</p>
+<p>The step list shows a window of 240 rows (<code>StepWindow.swift</code>). It starts at one step and follows the links to the next row.
+When scrolling stops near an end of the window, the window centers on the row at the top of the card, so the steps outside it are not read.</p>
 <h2>A scene saved as folders</h2>
 <p class="lead">A scene used to be a folder of JSON files. The first time one is opened, <code>Package.read</code> reads the folders,
-<code>Records.take</code> makes the records, and the new file is put in place only once it is whole. The folders are left where they
-are, and the app does not read or write them again. <code>swift run ReadScene</code> reads either form.</p>
+<code>Records.take</code> makes the records, and the new file is put in place only once it is whole. Once the scene has
+loaded from that file, the folders are removed (<code>Startup.dropFolders</code>). <code>swift run ReadScene</code> reads either form.</p>
 <h2>Not in the file</h2>
 <p class="lead">The camera viewpoint, the overlay switches, which cards are open and the selected tab are view state. They live in
 <code>UserDefaults</code>, keyed by the scene's folder (<code>ViewState</code>).</p>
@@ -60,7 +65,7 @@ are, and the app does not read or write them again. <code>swift run ReadScene</c
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=7"></script>
+<script src="code.js?v=8"></script>
 <script>
 diagram("d", {
   boxes: {
