@@ -3,10 +3,12 @@ extension Records {
         let t = make(.turn)
         append(t, .turns, to: step)
         append(t, .uses, to: link)
+        seat(t)
         return t
     }
 
     func dropTurn(_ t: Int) {
+        unseat(t)
         cut(t, .turns)
         cut(t, .loose)
         cut(t, .uses)
@@ -16,14 +18,7 @@ extension Records {
     func moveTurn(_ t: Int, to step: Int) {
         cut(t, .loose)
         append(t, .turns, to: step)
-    }
-
-    func turn(of link: Int, _ fits: (Int) -> Bool) -> Int {
-        var t = self[link, Line.uses.first]
-        while t != 0 && !fits(t) {
-            t = self[t, Line.uses.after]
-        }
-        return t
+        seat(t)
     }
 
     func addLink(_ a: Int, _ b: Int, home: Int, _ d: Package.Index, s: Int) -> Int {
@@ -130,6 +125,7 @@ extension Records {
 
     private func fill(_ c: Int, from s: Int, _ made: inout [Int: Int], inner: Bool) {
         copyValues(s, to: c)
+        self[c, Field.Step.nodeMade] = self[s, Field.Step.nodeMade]
         for n in all(s, .nodes) {
             let m = make(.node)
             made[n] = m

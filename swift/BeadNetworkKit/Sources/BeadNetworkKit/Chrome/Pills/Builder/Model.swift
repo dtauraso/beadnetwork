@@ -17,11 +17,12 @@ public enum Builder {
     public final class Model {
         public let scene: Startup.Scene
         public let nodes: [String]
-        public let nextID: String
         let steps: Builder.Steps
         let at: [String: Int]
         var named: [String: Int] = [:]
         var pairs: [Int: LivePair] = [:]
+        var moving = 0
+        var openLinks: Set<String> = []
         @ObservationIgnored var listening = false
 
         struct LivePair {
@@ -35,7 +36,6 @@ public enum Builder {
             let r = scene.records, ns = r.all(scene.top, .nodes)
             nodes = ns.map(r.text)
             at = Dictionary(uniqueKeysWithValues: ns.map { (r.text($0), $0) })
-            nextID = String((ns.compactMap { Int(r.text($0)) }.max() ?? 0) + 1)
             for n in ns {
                 r.each(n, .out) { named[r.ref($0).name] = $0 }
             }
@@ -57,6 +57,8 @@ public enum Builder {
         var stage: SceneEntities? { steps.stage }
 
         var frame: Link.Frame { scene.frame }
+
+        public var nextID: String { String(r[scene.top, Field.Step.nodeMade] + 1) }
 
         public var sceneS: Int { max(1, r[scene.top, Field.Step.s]) }
 

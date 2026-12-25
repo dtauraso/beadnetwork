@@ -12,7 +12,7 @@ final class Records: Observable {
     static let mark = 0x6265_6164_0001
 
     enum Kind: Int {
-        case free, book, step, turn, link, node
+        case free, book, step, turn, link, node, branch, site
     }
 
     enum Word {

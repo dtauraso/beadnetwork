@@ -5,7 +5,10 @@ extension Builder {
     @Observable
     final class Cards {
         let model: Model
-        var open: Set<String> = []
+        var open: Set<String> {
+            get { model.openLinks }
+            set { model.openLinks = newValue }
+        }
         var panelShown = false
         var framePop = false
         var frameDraft: [String: Double] = [:]
@@ -23,10 +26,6 @@ extension Builder {
             if open.remove(name) == nil {
                 open.insert(name)
             }
-        }
-
-        func closeGone() {
-            open = open.filter { model.named[$0] != nil }
         }
 
         func openFrame(_ on: Bool) {

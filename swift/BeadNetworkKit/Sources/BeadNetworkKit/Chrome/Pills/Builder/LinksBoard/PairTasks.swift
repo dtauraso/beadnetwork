@@ -37,7 +37,12 @@ extension Builder.Model {
         pairs[l]?.listener.cancel()
         pairs[l]?.handle.stop()
         pairs[l] = nil
-        named[r.ref(l).name] = nil
+        let name = r.ref(l).name
+        named[name] = nil
+        openLinks.remove(name)
+        if moving == l {
+            moving = 0
+        }
         steps.redraw(l)
     }
 

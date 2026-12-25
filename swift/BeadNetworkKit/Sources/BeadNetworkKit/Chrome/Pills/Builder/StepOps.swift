@@ -71,10 +71,7 @@ extension Builder.Model {
                 return
             } else {
                 r.each(s, .turns) { r.moveTurn($0, to: up) }
-                r.each(s, .steps) {
-                    r.append($0, .steps, to: up)
-                    r.giveNumber($0)
-                }
+                r.each(s, .steps) { r.moveStep($0, to: up) }
                 giveHeld(s, to: up)
                 steps.open(up)
                 r.dropStep(s)

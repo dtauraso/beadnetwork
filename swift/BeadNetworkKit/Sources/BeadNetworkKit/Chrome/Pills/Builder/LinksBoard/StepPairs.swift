@@ -43,10 +43,7 @@ extension Builder.Model {
         return t
     }
 
-    func turn(_ l: Int, under up: Int) -> Int {
-        let r = steps.r
-        return r.turn(of: l) { r[$0, Line.turns.owner] != 0 && r.up(r[$0, Line.turns.owner]) == up }
-    }
+    func turn(_ l: Int, under up: Int) -> Int { steps.r.turn(l, under: up) }
 
     func leads(_ a: Int, to l: Int) -> Bool {
         var at = l
@@ -100,7 +97,7 @@ extension Builder.Model {
         let r = steps.r
         defer { steps.redraw(l) }
         if turn(l, in: step) == 0 {
-            let old = r.turn(of: l) { r[$0, Line.loose.owner] == step }, t = turn(l, under: r.up(step))
+            let old = r.looseTurn(l, in: step), t = turn(l, under: r.up(step))
             if t != 0 {
                 let was = r[t, Line.turns.owner]
                 if old != 0 {

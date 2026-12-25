@@ -38,6 +38,7 @@ extension Builder.Model {
             steps.refused = "\(ref.name) stays: \(why)"
             return
         }
+        moving = 0
         r.append(l, .held, to: s)
         let top = r.top(s)
         if top == steps.top {
@@ -67,49 +68,19 @@ struct MoveRow: View {
             Text("in " + model.steps.pathLabel(model.r[link, Line.held.owner]))
                 .font(.system(size: 14)).foregroundStyle(Card.label2)
             Spacer()
-            Menu {
-                if model.scene.top == Records.root {
-                    MoveTarget(model: model, link: link, to: Records.root, label: "the scene")
-                }
-                StepTargets(model: model, link: link, under: Records.root)
-            } label: {
-                Text("move to…").font(.system(size: 16)).frame(minHeight: Card.touch)
+            let on = model.moving == link
+            if on && model.scene.top == Records.root {
+                Button("To the scene") { model.moveLink(link, to: Records.root) }
+                    .buttonStyle(CardPill(lit: false))
             }
+            Button(on ? "Cancel" : "Move") { model.moving = on ? 0 : link }
+                .buttonStyle(CardPill(lit: on))
         }
         .cardCell()
-    }
-}
-
-struct MoveTarget: View {
-    let model: Builder.Model
-    let link: Int
-    let to: Int
-    let label: String
-
-    var body: some View {
-        let why = model.cannotMove(link, to: to)
-        Button(why.map { label + " — " + $0 } ?? label) {
-            model.moveLink(link, to: to)
-        }
-        .disabled(why != nil)
-    }
-}
-
-struct StepTargets: View {
-    let model: Builder.Model
-    let link: Int
-    let under: Int
-
-    var body: some View {
-        ForEach(model.r.all(under, .steps), id: \.self) { s in
-            if model.r.isLeaf(s) {
-                MoveTarget(model: model, link: link, to: s, label: model.steps.label(s))
-            } else {
-                Menu(model.steps.label(s)) {
-                    MoveTarget(model: model, link: link, to: s, label: "this step · " + model.steps.pathLabel(s))
-                    StepTargets(model: model, link: link, under: s)
-                }
-            }
+        if model.moving == link {
+            Text("tap Move here on a step in the Steps card")
+                .font(.system(size: 14)).foregroundStyle(Card.label2)
+                .cardCell()
         }
     }
 }

@@ -74,6 +74,7 @@ extension Builder.Model {
         _ = r.setText(n, nextID)
         r.setPlace(n, Places.Place(id: nextID, polar: at, ref: Links.Ref(s: sceneS)))
         r.append(n, .nodes, to: steps.top)
+        r[steps.top, Field.Step.nodeMade] += 1
         return n
     }
 

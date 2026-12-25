@@ -9,7 +9,7 @@ enum Field {
     }
 
     enum Step {
-        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56
+        static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56, nodeMade = 57
     }
 
     enum Turn {
@@ -17,7 +17,11 @@ enum Field {
     }
 
     enum Link {
-        static let phi = 32, theta = 33, r = 34, s = 35
+        static let phi = 32, theta = 33, r = 34, s = 35, sites = 36
+    }
+
+    enum Site {
+        static let link = 32, key = 33
     }
 
     enum Node {
@@ -54,6 +58,21 @@ extension Records {
         if self[0, Word.numbered] == 0 {
             numberInner(Self.root)
             self[0, Word.numbered] = 1
+        }
+        if self[0, Word.numbered] == 1 {
+            numberNodes(Self.root)
+            each(Self.root, .steps, numberNodes)
+            self[0, Word.numbered] = 2
+        }
+        if self[0, Word.numbered] == 2 {
+            seatInner(Self.root)
+            self[0, Word.numbered] = 3
+        }
+    }
+
+    private func numberNodes(_ top: Int) {
+        each(top, .nodes) { n in
+            self[top, Field.Step.nodeMade] = max(self[top, Field.Step.nodeMade], Int(text(n)) ?? 0)
         }
     }
 

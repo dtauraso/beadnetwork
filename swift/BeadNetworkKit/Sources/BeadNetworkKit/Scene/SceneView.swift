@@ -159,6 +159,5 @@ public struct SceneView: View {
         .onChange(of: cards.stageLit, initial: true) { _, l in
             entities.light(l)
         }
-        .onChange(of: links.pairs.count) { cards.closeGone() }
     }
 }
