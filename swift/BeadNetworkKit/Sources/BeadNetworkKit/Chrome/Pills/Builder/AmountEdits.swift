@@ -51,12 +51,8 @@ extension Builder.Model {
         var a = r.amount(t)
         a.step(k, sign)
         r.setAmount(t, a)
-        let n = sign * a.inc[k]
-        if n != 0 {
-            var d = Axis.Ints()
-            d[k] = n
-            sendAmount(r[t, Line.uses.owner], d)
-        }
+        r[t, Field.Turn.applied] = 0
+        steps.redraw(r[t, Line.uses.owner])
     }
 
     func pressAll(_ s: Int, _ k: String, _ sign: Int) {

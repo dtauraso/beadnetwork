@@ -2,7 +2,6 @@ import SwiftUI
 
 struct OpenStep: View {
     let model: Builder.Model
-    @Environment(Builder.Player.self) var player
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -38,22 +37,12 @@ struct OpenStep: View {
                 HStack {
                     Text(a.label).font(.system(size: 16))
                     Spacer()
-                    CardStepper(value: a.label + h.glyph(a.k), lit: h.isOn(a.k), tap: {
-                        player.stop()
-                        r.cycleLock(step, a.k)
-                    }) {
-                        player.stop()
+                    CardStepper(value: a.label + h.glyph(a.k), lit: h.isOn(a.k), tap: { r.cycleLock(step, a.k) }) {
                         model.pressAll(step, a.k, $0)
                     }
                 }
                 .cardCell()
             }
-            HStack {
-                Text("Repeat").font(.system(size: 16))
-                Spacer()
-                CardStepper(value: "×\(h.playScale)") { r.scaleBy(step, $0) }
-            }
-            .cardCell()
             if turns {
                 PairTable(model: model, step: step)
             }

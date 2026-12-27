@@ -1,6 +1,6 @@
 import Foundation
 
-extension Pairs {
+public enum Pairs {
     public enum ArrowKind: UInt8, Sendable {
         case start = 2
         case ref = 4

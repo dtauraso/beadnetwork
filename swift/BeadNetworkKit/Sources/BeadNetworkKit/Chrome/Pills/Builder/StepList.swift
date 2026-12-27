@@ -2,7 +2,6 @@ import SwiftUI
 
 struct StepList: View {
     let model: Builder.Model
-    @Environment(Builder.Player.self) var player
     @State var wide: CGFloat = 300
 
     var body: some View {
@@ -27,15 +26,13 @@ struct StepList: View {
             .padding(.horizontal, 10)
             .frame(height: 36)
             .background(Card.fill, in: RoundedRectangle(cornerRadius: 10))
-            HStack(spacing: 8) {
-                Text("showing " + steps.crumbs)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Card.label2)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: 0)
-                Button(player.folderLabel) { player.folderPlay() }
-                    .buttonStyle(CardPill(lit: player.folder != nil))
+            Text("showing " + steps.crumbs)
+                .font(.system(size: 12))
+                .foregroundStyle(Card.label2)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            if steps.top == Records.root {
+                PlayRow(model: model)
             }
             if steps.finding && steps.rows(from: 0, 1).isEmpty {
                 Text("no step name contains \"\(steps.treeFind)\"").font(.system(size: 14)).foregroundStyle(Card.label2)

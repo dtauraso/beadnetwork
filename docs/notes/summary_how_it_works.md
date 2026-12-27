@@ -23,8 +23,8 @@ What a step does to each link is held by the UI, not by the link. Each leaf step
 for each link, an amount: a whole-number Δ and the increment one press adds to it. A
 parent step holds no amounts; it is the sum of the steps under it. To show a step, the UI
 sums the amounts of every step up to it, and sends each link's node only the difference
-from what it sent before. The node adds that to its link's Δ sum and nothing else. A play
-is the UI sending a step's amount a press at a time.
+from what it sent before. The node adds that to its link's Δ sum and nothing else. In Swift,
+an amount is only planned until play adds it to its link's Δ sum.
 
 - **To read it:**
   - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/AmountEdits.swift`, `Amount.step`: a press adds
@@ -55,9 +55,8 @@ move until one of those two happens. Places are never turned back into links; th
 is the only thing a link stores.
 
 - **To read it:** this section was written against the Go editor, where each node moved
-  itself. In Swift the places are kept by one task, `Pairs.Runner`
-  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Pairs/Pairs.swift`, `take` and `move`), which
-  each node tells of its changes.
+  itself. In Swift, play and reset place each end node
+  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/Play.swift`, `placeEnd`).
 
 ## The network
 
@@ -78,11 +77,9 @@ Each change is checked where it is made:
 - Nothing ties the angles of different links together. Each link turns by its own amount.
 
 - **To read it:**
-  - The round was the Go editor's. In Swift, `Pairs.Runner`
-    (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Pairs/Run.swift`) takes each node's change
-    and places the nodes it moves.
-  - `swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/AmountEdits.swift`: a length below
-    zero is refused.
+  - The round was the Go editor's. In Swift, `visit`
+    (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/Play.swift`) visits every step, then
+    places the end nodes. A length below zero is refused there.
   - `Peer+Edits.swift`, `connect`: one link in.
 
 ## Time
@@ -90,7 +87,7 @@ Each change is checked where it is made:
 Every node counts ticks from one shared clock, each with its own copy. The tick length is
 set from the UI, and a step is shown a couple of ticks after it is sent.
 
-- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Clock/Pulse.swift`, `humanTick`: every node counts ticks
+- **To read it:** `swift/BeadNetworkKit/Sources/BeadNetworkKit/Clock/Pulse.swift`, `tick`: every node counts ticks
   from one shared start.
 
 ## Top steps

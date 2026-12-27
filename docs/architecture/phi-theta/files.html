@@ -51,15 +51,15 @@ text, so finding the first match takes no more forks than the typed text has bit
 <p>A step's entries in that tree are in <code>word</code> records of its own, 15 to a record, and hold a place in the label, not a copy of it. They
 are made again when the step's name or number changes, and removed with the step.</p>
 <h2>Who writes what</h2>
-<p class="lead">The main actor owns the file and is the only one that writes it. A node or pair task holds its own values and
-publishes them, and <code>Builder.Model</code> writes what it hears into that node's or link's record.</p>
+<p class="lead">The main actor owns the file and is the only one that writes it. A node's task holds its own values and
+publishes them, and <code>Builder.Model</code> writes what it hears into that node's record.</p>
 <table>
 <tr><th>Record</th><th>Values</th><th>Written when</th></tr>
-<tr><td>node</td><td>polar, ref</td><td>its task publishes</td></tr>
-<tr><td>link</td><td>Δφ, Δθ, r, s</td><td>its pair's task publishes</td></tr>
-<tr><td>turn</td><td>amount, increment</td><td>a press on a card</td></tr>
-<tr><td>step</td><td>name, locks, play scale, s, folded or not, which step is open</td><td>a press on a card or the step tree</td></tr>
-<tr><td>the scene</td><td>sphere, rho, constantR, T_φ, T_θ, Δt, the tilt ring</td><td>a press in the Frame or Overlays popover</td></tr>
+<tr><td>node</td><td>polar, ref</td><td>its task publishes, or play or reset</td></tr>
+<tr><td>link</td><td>Δφ, Δθ, r, s</td><td>play or reset</td></tr>
+<tr><td>turn</td><td>delta, increment, applied or not</td><td>a press on a card, play or reset</td></tr>
+<tr><td>step</td><td>name, locks, s, folded or not, which step is open; the top one's count of plays</td><td>a press on a card or the step tree, play or reset</td></tr>
+<tr><td>the scene</td><td>sphere, rho, constantR, T_φ, T_θ, the tilt ring</td><td>a press in the Frame or Overlays popover</td></tr>
 </table>
 <h2>What redraws</h2>
 <p class="lead">A view that reads a record watches that record. A record's pointers and its values are watched apart, so a view that
@@ -79,20 +79,19 @@ loaded from that file, the folders are removed (<code>Startup.dropFolders</code>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=8"></script>
+<script src="code.js?v=9"></script>
 <script>
 diagram("d", {
   boxes: {
-    pair: [0, 0, 300, 140, "pair a→b", "Pairs.Runner", "task"],
+    play: [0, 0, 300, 140, "play, reset", "Builder.Model.visit", "view"],
     node: [360, 0, 300, 140, "node", "Places.Runner", "task"],
     card: [720, 0, 300, 140, "a card", "Builder.Model\nBuilder.Steps", "view"],
-    model: [0, 270, 660, 108, "Builder.Model", "writes what it hears", "view"],
+    model: [360, 270, 300, 108, "Builder.Model", "writes what it hears", "view"],
     file: [0, 510, 1020, 140, "Records", "nodes.records, mapped:\nevery step, turn, link and node", "file"],
   },
   arrows: [
-    { p: [[150, 140], [150, 270]], t: "out.yield(c)", anchor: "start", lx: 14, ly: 8 },
+    { p: [[150, 140], [150, 510]], t: "r.setDelta(", anchor: "start", lx: 14, ly: 8 },
     { p: [[510, 140], [510, 270]], t: "out.yield(place)", anchor: "start", lx: 14, ly: 8 },
-    { p: [[150, 378], [150, 510]], t: "r.setDelta(l, c.delta)", anchor: "start", lx: 14, ly: 8 },
     { p: [[510, 378], [510, 510]], t: "r.setPlace(n, p)", anchor: "start", lx: 14, ly: 8 },
     { p: [[870, 140], [870, 510]], t: "r.setAmount(t, a)", anchor: "end", lx: -14, ly: 8 },
   ],

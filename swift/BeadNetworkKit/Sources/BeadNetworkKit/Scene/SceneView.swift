@@ -12,8 +12,6 @@ public struct SceneView: View {
     @State var resume = false
     @State private var links: Builder.Model
     @State private var cards: Builder.Cards
-    @State private var player: Builder.Player
-    @State private var source = clock.Source()
     @State private var flags: OverlayFlags.State
 
     public init(model links: Builder.Model, on stage3D: Stage, reload: Startup.Reload? = nil) {
@@ -26,7 +24,6 @@ public struct SceneView: View {
         links.steps.reload = reload
         _links = State(initialValue: links)
         _cards = State(initialValue: Builder.Cards(links))
-        _player = State(initialValue: Builder.Player(links))
     }
 
     func home() {
@@ -125,7 +122,6 @@ public struct SceneView: View {
         .overlay {
             CornerCards(path: scene.path, scene: Scenes.scene(for: scene.path), model: links, flags: $flags, home: home)
                 .environment(cards)
-                .environment(player)
         }
     }
 
@@ -134,18 +130,9 @@ public struct SceneView: View {
             .onChange(of: flags) { _, f in
                 entities.switched(f)
             }
-        .task {
-            let (pulses, inbox) = AsyncStream.makeStream(of: clock.Pulse.self)
-            source.add(inbox) { $0 }
-            source.start()
-            defer { source.stop() }
-            for await p in pulses {
-                player.pulse(p)
-            }
-        }
         .onAppear {
             let e = entities
-            for c in [e.center, e.pairLines.root, e.refArrows.root, e.litLines.root, e.litRings.entity, e.ticks.root,
+            for c in [e.center, e.pairLines.root, e.nextLines.root, e.refArrows.root, e.rings.root, e.ticks.root,
                       e.labels.root, e.guides.root, e.nodes.root, e.camera, e.lights.root] {
                 e.root.addChild(c)
             }

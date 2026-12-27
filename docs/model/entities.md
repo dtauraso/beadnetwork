@@ -48,11 +48,9 @@
   dragged. All timing is counted in ticks or slots, never in wall time, and no task sleeps
   (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Clock/check-swift-no-time-wait.sh`).
 
-  **Exception: the φ, θ nodes and pairs (`Places.Runner`, `Pairs.Runner`).** They do not take the
+  **Exception: the φ, θ nodes (`Places.Runner`).** They do not take the
   pulse at all. Each blocks on its own inbox and applies, persists and publishes a change when a message arrives,
-  so with nothing happening it never wakes. The scene's Δt (`tickMs`, from the scene's own file) is the
-  human tick: the builder's play counts whole Δt periods of `ms` with `humanTick`, which speed
-  does not change.
+  so with nothing happening it never wakes. Play is not timed: it visits every step and draws once.
 
 ## Position is arithmetic, and no position waits on the pulse
 

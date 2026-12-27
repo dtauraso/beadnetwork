@@ -4,27 +4,19 @@ struct StepRow: View {
     let model: Builder.Model
     let step: Int
     let depth: Int
-    @Environment(Builder.Player.self) var player
     @State var renaming = false
     @State var draft = ""
 
     var n: Int { model.r.number(step) }
 
-    func op(_ op: Builder.TreeOp) {
-        player.stop()
-        model.treeStepOp(op, step)
-    }
+    func op(_ op: Builder.TreeOp) { model.treeStepOp(op, step) }
 
-    func open() {
-        player.stop()
-        model.treeOpen(step)
-    }
+    func open() { model.treeOpen(step) }
 
     var body: some View {
         let steps = model.steps, kids = model.r[step, Line.steps.count], folds = kids > 0 && !steps.finding
         HStack(spacing: 4) {
             Button {
-                player.stop()
                 steps.toggleFold(step)
             } label: {
                 Image(systemName: steps.isUnfolded(step) ? "chevron.down" : "chevron.right")

@@ -20,7 +20,7 @@ extension SceneEntities {
         }
         nodes.set(i, n.center, radius: 0, kind: "PhiTheta")
         ticks.set(i, n.center, nodeRadius: r, on: false)
-        litRings.put(i, litRing(n.center, false), pad: r * 2)
+        rings.set(i, n.center, radius: 0, colour: nil)
         for k in n.refs.indices {
             refArrows.set(n.refs.count * i + k, nil)
         }

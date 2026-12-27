@@ -2,62 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>φ, θ · Play and time</title>
+<title>φ, θ · Play and reset</title>
 <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="tabs"></div>
 <main>
-<h1>Play and time</h1>
-<p class="lead">The φ, θ nodes never see a pulse. A node wakes only when a message arrives, so with nothing happening it never wakes.
-Time reaches this scene in one place: <code>SceneView</code> feeds each display-link pulse to <code>Builder.Player.pulse</code>, which
-counts <b>human ticks</b> of Δt and, while a step plays, replays that step's amounts as ordinary <code>.amount</code> sends.</p>
+<h1>Play and reset</h1>
+<p class="lead">A vector has a <b>now</b>, drawn solid, and a <b>next</b>, drawn dotted from the same start node. The next is the now
+plus its step's delta. A press changes only the delta, so only the dotted vector moves. <b>Play</b> visits each step, first to last,
+and makes each next the now. <b>Reset</b> visits each step, last to first, and takes its delta off as many times as it was played.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
 <h2>Why it is built this way</h2>
 <ul class="notes">
-<li><b>Human tick, not network tick.</b> <code>humanTick</code> divides <code>ms</code>, not <code>scaledMs</code>. The ring's speed
-slider changes <code>scaledMs</code> only, so it never changes how fast a φ, θ step plays.</li>
-<li><b>Δt is the scene's own.</b> It is in the scene's own record, and the Frame popover writes it there.</li>
-<li><b>A play is the same edit as a press.</b> Each press is one increment per axis until the step's <code>d</code> is spent, so a
-played step lands where pressing ▲ by hand would, writing its b through b's own task as a press does. <code>playScale</code> (in the step's record) spreads each press over that
-many human ticks.</li>
-<li><b>Folder play</b> (▶ on a folder of steps) runs each leaf step under the open level in order. When the current
-one has no presses left, the run follows the links from it to the next leaf (<code>leaf(after:under:)</code>), so no list of steps is
-made.</li>
-<li><b>What stops it.</b> The play button, or a tap that opens, folds or changes a step or sets an amount. A run also stops
-itself when a step is added, moved or deleted, such as when unlinking empties one (<code>shape</code> counts those changes).</li>
-<li><b><code>Builder.Player</code> is its own object.</b> It holds the run and the tick, and calls <code>Builder.Model</code> and its
-<code>Builder.Steps</code>. Neither knows about play.</li>
+<li><b>One count.</b> The top-level step's record holds how many times it was played. Play adds 1. Reset uses it, then sets it to 0.</li>
+<li><b>The screen is drawn once,</b> after every step has been visited.</li>
+<li><b>Nothing is timed.</b> The φ, θ scene never sees a pulse. A play is one loop on the main actor.</li>
+<li><b>End nodes.</b> After the vectors change, each edge, first to last, puts its end node at the end of its vector. Reset brings every
+vector back exactly. In a loop of edges whose deltas do not bring its first node back round, the shape comes back in a different place.</li>
+<li><b>When a dotted vector is not drawn.</b> After its step is played, until its delta changes or reset; and while its delta is 0.</li>
+<li><b>r below 0.</b> If a play or reset would take any r below 0, nothing moves and the Links card says which pair.</li>
 </ul>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=8"></script>
+<script src="code.js?v=9"></script>
 <script>
-const { boxes, arrows, ys } = column(0, 600, [
-  ["clock.Source", "a CADisplayLink on the main actor\none pulse a frame", "clock"],
-  ["clock.Pulse", "frame · ms · scaledMs · speed", "state"],
-  ["SceneView .task", "for await p in pulses {\nplayer.pulse(p)", "view"],
-  ["Builder.Player.pulse", "let t = p.humanTick(model.tickMs)\nthe human tick: ms ÷ tickMs", "view"],
-  ["a run going?", "guard let f = folder else { return }\nif f.shape != model.steps.shape {\nno, or its steps changed → stops", "plain"],
-  ["playTick", "_ = nextFolderStep(now) || playTick(now)\nonce per human tick:\np.k += 1", "view"],
-  ["sendPress", "if p.k % max(1, p.scale) == 0 {\nmodel.sendPress(p.step, p.k / max(1, p.scale))", "view"],
-  ["sendAmount, for each pair", "sendAmount(r[t, Line.uses.owner], d)\npairs[l]?.handle.send(.amount(d))\nto each pair's task", "task"],
-  ["the same path as a press", "see An edit, end to end", "plain"],
+const { boxes, arrows } = column(0, 600, [
+  ["PlayRow", "▶ play: model.play()\n↺ reset: model.reset()", "view"],
+  ["Builder.Model.visit", "each step's turns, in order\nr.setDelta: the delta, times n", "view"],
+  ["placeEnd", "each edge's end node\ngoes to the end of its vector", "view"],
+  ["Records", "vectors, places and the count", "file"],
+  ["SceneEntities", "stage?.redraw()\nonce, at the end", "view"],
 ], 0, 70);
-Object.assign(arrows[4], { t: "yes", anchor: "start", lx: 14, ly: 8 });
-Object.assign(arrows[6], { t: "for each pair", anchor: "start", lx: 14, ly: 8 });
-const [y3, h3] = ys[3], [y4, h4] = ys[4], [y5, h5] = ys[5];
-boxes.btn = [700, y3, 330, h3, "▶ play in StepList", "player.folderPlay()\nstartFolder(now)", "view"];
-boxes.next = [700, y5, 330, h5, "nextFolderStep", "when play is done:\nstartRun(f.step, now)", "view"];
-arrows.push({ p: [[760, y3 + h3], [760, y4 + 30], [600, y4 + 30]], t: "sets play", anchor: "start", lx: 14, ly: 8 });
-arrows.push({ p: [[600, y4 + h4 - 28], [960, y4 + h4 - 28], [960, y5]], t: "folder, no play", ly: -10 });
-arrows.push({ p: [[865, y5 + h5], [865, y5 + h5 + 35], [650, y5 + h5 + 35], [650, y5 + 60], [600, y5 + 60]], t: "next leaf", at: 1, ly: 30 });
 diagram("d", { boxes, arrows });
 legend("lg");
-codeLinks("main code, #d text", { ...CODE, "sendAmount(r[t, Line.uses.owner], d)": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/FolderPlay.swift", "sendAmount(r[t, Line.uses.owner], d)"] });
+codeLinks("main code, #d text", CODE);
 </script>
 </body>
 </html>

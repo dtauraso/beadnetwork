@@ -8,7 +8,9 @@ extension Builder {
         @ObservationIgnored let r: Records
         let top: Int
         var closed = false
-        var shape = 0
+        var shape = 0 {
+            didSet { stage?.redraw() }
+        }
         var treeFind = ""
         var refused = ""
         @ObservationIgnored var reload: Startup.Reload?

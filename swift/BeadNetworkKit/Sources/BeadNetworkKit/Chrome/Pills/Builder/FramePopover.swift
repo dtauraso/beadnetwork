@@ -11,21 +11,6 @@ extension Builder {
 }
 
 extension Builder.Model {
-    public func setTickMs(_ sign: Int, typed: Double? = nil) {
-        var v = tickMs + sign
-        if let typed {
-            if !Builder.whole(typed) || typed < 1 {
-                steps.refused = "Δt \(Scenes.goV(typed)): not a whole number of milliseconds of at least 1, so it stays at \(tickMs)"
-                return
-            }
-            v = Int(typed)
-        }
-        if v < 1 {
-            return
-        }
-        r[Records.root, Field.Frame.tickMs] = v
-    }
-
     public func setSceneS(_ v: Double) {
         if !Builder.whole(v) || v < 1 {
             steps.refused = "s \(Scenes.goV(v)): not a whole number of at least 1, so it stays at \(sceneS)"
@@ -89,9 +74,6 @@ struct FramePopover: View {
                 drafted("T_φ", Builder.frameTphi, String(f.tphi), "index steps a turn in φ")
                 drafted("T_θ", Builder.frameTtheta, String(f.ttheta), "index steps a turn in θ")
                 drafted("c_r", Builder.frameCr, Builder.num(f.cr), "one radial index step")
-                row("Δt", "ms a human tick lasts · applies now") {
-                    StepperCell(value: String(model.tickMs), down: { model.setTickMs(-1) }, up: { model.setTickMs(1) }, typed: { model.setTickMs(0, typed: $0) })
-                }
             }
             HStack {
                 Spacer()

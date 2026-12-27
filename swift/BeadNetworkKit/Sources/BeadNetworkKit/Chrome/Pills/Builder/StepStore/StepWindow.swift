@@ -148,6 +148,9 @@ struct StepRows: View {
                         Rectangle().fill(Card.sep).frame(height: 1).padding(.leading, 14)
                     }
                     StepRow(model: model, step: row.id, depth: row.depth)
+                    if row.id == model.steps.top {
+                        PlayRow(model: model)
+                    }
                 }
             }
         }

@@ -1,9 +1,11 @@
 import SwiftUI
 
 extension Builder {
-    static let stepColours: [Color] = [Color(rgb: 0x007aff), Color(rgb: 0xe08a1e), Color(rgb: 0x34c759), Color(rgb: 0xaf52de)]
+    static let stepHexes: [UInt32] = [0x007aff, 0xe08a1e, 0x34c759, 0xaf52de]
 
-    static func stepColour(_ n: Int) -> Color { stepColours[max(0, n - 1) % stepColours.count] }
+    static func stepColourAt(_ n: Int) -> Int { max(0, n - 1) % stepHexes.count }
+
+    static func stepColour(_ n: Int) -> Color { Color(rgb: stepHexes[stepColourAt(n)]) }
 
     struct Paint {
         var colour: Color

@@ -67,24 +67,27 @@ struct StepperCell: View {
 struct TurnCard: View {
     let model: Builder.Model
     let turn: Int
-    @Environment(Builder.Player.self) var player
 
-    func press(_ k: String, _ sign: Int) {
-        player.stop()
-        model.press(turn, k, sign)
-    }
+    func press(_ k: String, _ sign: Int) { model.press(turn, k, sign) }
 
-    func increment(_ k: String, _ sign: Int, typed: Double? = nil) {
-        player.stop()
-        model.increment(turn, k, sign, typed: typed)
-    }
+    func increment(_ k: String, _ sign: Int, typed: Double? = nil) { model.increment(turn, k, sign, typed: typed) }
 
     var body: some View {
+        VStack(spacing: 10) {
+            deltas
+            NowNext(model: model, turn: turn)
+        }
+        .padding(10)
+        .background(Board.white, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Board.guide))
+    }
+
+    var deltas: some View {
         let a = model.r.amount(turn)
-        Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
+        return Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 6) {
             GridRow {
                 Text("")
-                Text("this step turns")
+                Text("this step adds")
                 Text("")
                 Text("one press")
             }
@@ -109,8 +112,5 @@ struct TurnCard: View {
                 }
             }
         }
-        .padding(10)
-        .background(Board.white, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Board.guide))
     }
 }

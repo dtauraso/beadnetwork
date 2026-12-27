@@ -4,7 +4,7 @@ const TABS = [
   ["tasks.html", "Tasks and inboxes"],
   ["edit.html", "An edit, end to end"],
   ["math.html", "From a's polar to b's: one link, step by step"],
-  ["play.html", "Play and time"],
+  ["play.html", "Play and reset"],
   ["files.html", "Files"],
   ["chrome.html", "Screen"],
 ];

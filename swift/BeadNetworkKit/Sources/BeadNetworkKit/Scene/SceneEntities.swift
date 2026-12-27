@@ -23,8 +23,8 @@ final class SceneEntities {
     let nodes = NodeShape.Nodes()
     let pairLines = ArrowEntities(color: ArrowEntities.startVector)
     let refArrows = ArrowEntities(color: ArrowEntities.refVector)
-    let litLines = ArrowEntities(color: ArrowEntities.litVector)
-    let litRings = NodeShape.Instanced(mesh: (try? NodeShape.ringMesh(name: "lit-ring")) ?? .generateSphere(radius: 0), material: UnlitMaterial(color: ArrowEntities.litVector))
+    let nextLines = ArrowEntities(color: ArrowEntities.startVector, dot: Double(nodeRadius) * 0.3)
+    let rings = StepRings()
     let ticks = TickEntities()
     let labels = LabelEntities()
     let lights = SceneEnvironment.Lights()
@@ -66,10 +66,15 @@ final class SceneEntities {
         guides.place(v)
     }
 
-    func litRing(_ center: Vectors.Vec3, _ on: Bool) -> simd_float4x4 {
-        let (phi, theta) = Ring.torusDefaultAxisAngles()
-        return Ring.ringInstanceMatrix(center, on ? r * Self.litWiden : 0, phi, theta)
+    func ring(_ id: String) {
+        guard let model, let i = nodeAt[id], let n = model.drawnNode(id) else {
+            return
+        }
+        let on = lit.nodes.contains(id), colour = model.colour(ofNode: id)
+        rings.set(i, n.center, radius: on ? r * Self.litWiden : r, colour: colour ?? (on ? Builder.stepColourAt(model.r.number(model.steps.shown)) : nil))
     }
+
+    func redraw() { nodeAt.keys.forEach(moved) }
 
     func switched(_ now: OverlayFlags.State) {
         let was = flags
@@ -81,7 +86,9 @@ final class SceneEntities {
         switch name {
         case "labelsGlobal": labels.root.isEnabled = flags[name]
         case "nodeBody": nodes.showBody = flags[name]
-        case "nodeRing": nodes.showRing = flags[name]
+        case "nodeRing":
+            nodes.showRing = flags[name]
+            rings.root.isEnabled = flags[name]
         case "phiTicks": ticks.phi.isEnabled = flags[name]
         case "thetaTicks": ticks.theta.isEnabled = flags[name]
         case "edgeVectors": break
@@ -108,10 +115,10 @@ final class SceneEntities {
         let was = lit
         lit = now
         for id in was.nodes.symmetricDifference(now.nodes) {
-            guard let i = nodeAt[id], let n = model?.drawnNode(id) else {
+            guard nodeAt[id] != nil else {
                 continue
             }
-            litRings.set(i, litRing(n.center, now.nodes.contains(id)), pad: r * 2)
+            ring(id)
             labels.chip(id, lit: now.nodes.contains(id))
             labels.place(viewpoint, [id])
         }
@@ -129,7 +136,7 @@ final class SceneEntities {
         }
         labels.anchors[id] = n.center.add(Vectors.Vec3(0, r, 0))
         labels.place(viewpoint, [id])
-        litRings.put(i, litRing(n.center, lit.nodes.contains(id)), pad: r * 2)
+        ring(id)
         guides.poles.move(id, n.center)
         if let model {
             model.r.each(model.node(id), .out, turned)
@@ -146,8 +153,9 @@ final class SceneEntities {
             arrows = max(arrows, arrowAt[link]! + 1)
         }
         let i = arrowAt[link]!, a = model.drawnArrow(link), on = lit.links.contains(link)
-        pairLines.set(i, on ? nil : a.tilt(r))
-        litLines.set(i, on ? a.tilt(r * Self.litWiden) : nil)
+        pairLines.set(i, a.tilt(on ? r * Self.litWiden : r), colour: model.colour(link))
+        nextLines.set(i, model.nextArrow(link)?.tilt(r), colour: model.colour(link))
+        ring(a.a)
     }
 
     func dropped(_ link: Int) {
@@ -155,7 +163,7 @@ final class SceneEntities {
             return
         }
         pairLines.set(i, nil)
-        litLines.set(i, nil)
+        nextLines.set(i, nil)
         freeArrows.append(i)
     }
 }

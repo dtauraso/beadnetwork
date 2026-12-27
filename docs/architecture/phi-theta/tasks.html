@@ -9,156 +9,68 @@
 <div id="tabs"></div>
 <main>
 <h1>Tasks and inboxes</h1>
-<p class="lead">There are two kinds of task. Each node is one <code>Places.Runner</code> task holding that node's polar and ref, once.
-Each a→b is one <code>Pairs.Runner</code> task holding one <code>Pairs.Pair</code>: the a→b counts and the handles of nodes a and b,
-nothing of their polars or refs. A handle (<code>Pairs.Handle</code>, <code>Places.Handle</code>) holds the sending end of its task's
-inbox privately: you can <code>send</code> to either, and ask a node where it is with <code>read()</code>. <code>Builder.Model</code> starts a task
-the first time it is needed and keeps its handle in <code>Startup.Running</code>, so opening a scene starts none, however many nodes it has. A press on a→b reads a's polar and ref from node a and sends node b the point they and the counts
-give; node b takes it as its polar and publishes it. Pairs that end at one node take turns at its inbox, and the last write is where it is.
-A send never waits, and a full bounded inbox is a <code>preconditionFailure</code> with a site tag. Each node publishes its polar and
-ref, and each pair its counts, on its own stream to <code>Builder.Model</code>. It writes the newest of each into that node's or link's record, and <code>SceneEntities</code> draws the nodes there and each link's arrow as its own
-vector from a, turned by a's ref: it ends at b only while that link was b's last writer.
-Which step is open, and the step tree, are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards</code>, <code>Builder.Player</code> and <code>Builder.Model</code> call it, and it calls none of them.</p>
+<p class="lead">There is one kind of task: each node is one <code>Places.Runner</code> holding that node's polar and ref. A pair a→b is a
+record, not a task. A handle (<code>Places.Handle</code>) holds the sending end of its task's inbox privately: you can <code>send</code> to it, and ask
+the node where it is with <code>read()</code>. <code>Builder.Model</code> starts a task the first time it is needed and keeps its handle in
+<code>Startup.Running</code>, so opening a scene starts none, however many nodes it has. A send never waits, and a full bounded inbox is a
+<code>preconditionFailure</code> with a site tag. Each node publishes its polar and ref on its own stream to <code>Builder.Model</code>, which
+writes the newest into that node's record.
+Which step is open, and the step tree, are a separate object, <code>Builder.Steps</code>. <code>Builder.Cards</code> and <code>Builder.Model</code> call it, and it calls neither.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
-<h2>What each task holds</h2>
-<table>
-<tr><th>Task</th><th>Fields</th><th>Changed by</th></tr>
-<tr><td>node</td><td>polar · ref (Δφ, Δθ in 1/s ticks, 12s a turn)</td><td><code>.toward</code> (the polar) · <code>.setRef</code> (the ref)</td></tr>
-<tr><td>pair a→b</td><td>Δφ · Δθ · r · s · node a's handle · node b's handle</td><td><code>.amount</code></td></tr>
-</table>
-<p>Changing s in the Frame popover sends no task anything. A ref and a pair's counts each say which s they are in. The next edit
-of a ref turns it to the scene's s first. A press adds whole units, so a pair multiplies them by the s its own counts are in.</p>
 <h2>Places.Msg, a node's inbox</h2>
 <table>
 <tr><th>Message</th><th>Sent by</th><th>What the node does</th></tr>
-<tr><td><code>.read(continuation)</code></td><td>a pair, at a press · adding a node, to the node it is placed from</td><td>answers its polar and ref</td></tr>
-<tr><td><code>.toward(point)</code></td><td>a pair that ends at this node, at a press</td><td>takes the grid polar for the point, not rounded to a grid point (<code>frame.gridNear</code>, keeping the spelling nearer its θ before), publishes</td></tr>
+<tr><td><code>.read(continuation)</code></td><td>adding a node, to the node it is placed from</td><td>answers its polar and ref</td></tr>
+<tr><td><code>.toward(point)</code></td><td>play and reset, to an end node that has a task</td><td>takes the grid polar for the point, not rounded to a grid point (<code>frame.gridNear</code>, keeping the spelling nearer its θ before), publishes</td></tr>
 <tr><td><code>.setRef(m)</code></td><td>an opened pair that starts at this node, in the Links tab</td><td>turns its ref to the message's s, sets it, publishes. Nothing moves.</td></tr>
 </table>
-<h2>Pairs.Msg, a pair's inbox</h2>
-<table>
-<tr><th>Message</th><th>Sent by</th><th>What the pair does</th></tr>
-<tr><td><code>.amount(d)</code></td><td>a Links card press · play</td><td>adds <code>d</code> to Δφ, Δθ, r (refuses r &lt; 0), then applies: reads node a and sends node b <code>.toward</code> a's polar plus the pair's vector, turned by a's ref. Publishes its counts, or why it refused.</td></tr></table>
-<h2>What is saved, and by whom</h2>
-<p>A task saves nothing itself. <code>Builder.Model</code> writes what a task publishes into that node's or link's record, and the
-write is the save (see Files). When a scene closes, each task's last value is in its record before the scene is opened again.</p>
+<p>Changing s in the Frame popover sends no task anything. A ref and a pair's counts each say which s they are in. The next edit
+of a ref turns it to the scene's s first. A delta is in whole units, so play multiplies it by the s the pair's own counts are in.</p>
 <h2>What is not told</h2>
 <ul class="notes">
-<li>When a pair moves b, nothing else hears of it. A pair that starts at b reads b when it is next pressed.</li>
-<li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair writes b, it
-no longer ends at b, until it is pressed again.</li>
+<li>A ref edit moves no node. A pair's arrow is always its own vector from a; once another pair puts b elsewhere, it
+no longer ends at b.</li>
 <li>A step turns the links it refers to (its <code>turns</code>). Each link's <code>followers</code> are the links after it. Linking or unlinking moves no other link: the links after an unlinked one start their own chain where they are. A step left with no links is deleted, and the steps after it close the gap, unless it is the only one.</li>
 <li>Each link also points to the link it comes after. A link chip is not offered if its reverse is that link, if it already has links after it, or if the step has a link that ends where it starts or starts where it ends. A link that would give a step more than 10 nodes is refused, with a message.</li>
 <li>The next step is the one right after a step. If there is none, or it has inner steps, a new step is made right after it.</li>
-<li>A new link between two nodes moves neither: b moves when the link is first pressed.</li>
+<li>A new link between two nodes moves neither: b moves when the link is first played.</li>
 </ul>
 <h2>Who starts and stops a task</h2>
 <table>
 <tr><th>When</th><th>Who</th><th>What</th></tr>
 <tr><td>a node is first asked or sent something</td><td><code>liveNode</code></td><td>starts it from its record, and a loop that reads its stream back into the record</td></tr>
-<tr><td>a pair is first pressed, by a card or by play</td><td><code>livePair</code></td><td>starts the pair with its two nodes' handles, starting those nodes too if they have no task, and a loop that reads its stream into the link's record</td></tr>
-<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>asks b where it is, makes a new node c and the link b→c, and adds b→c to the next step's <code>turns</code>; c and the pair start when they are first used</td></tr>
-<tr><td>a ＋ chip after b →, under a step's + in the Steps card</td><td><code>Builder.Model.connect</code></td><td>puts b→c after a→b and into the next step's <code>turns</code>; it starts no task</td></tr>
-<tr><td>a ＋ chip in "in this step", under a step's +</td><td><code>Builder.Model.connect</code></td><td>the same, into that step's own <code>turns</code>, after no other link</td></tr>
-<tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>calls the pair's <code>stop()</code>, if it has a task, which ends its inbox, so its task stops; frees the link's record and its turns; deletes each step that leaves with no links</td></tr>
-<tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>ends the inbox of each pair that has a task, then of each node that has one, and waits for their last values</td></tr>
+<tr><td>＋ from b, under a step's + in the Steps card</td><td><code>Builder.Model.chain</code></td><td>asks b where it is, makes a new node c and the link b→c, and adds b→c to the next step's <code>turns</code>; c starts when it is first used</td></tr>
+<tr><td>a ＋ chip, under a step's +</td><td><code>Builder.Model.connect</code></td><td>makes the link and puts it into the step's <code>turns</code>; it starts no task</td></tr>
+<tr><td>a blue chip, under a step's + in the Steps card</td><td><code>Builder.Model.unlink</code></td><td>frees the link's record and its turns; deletes each step that leaves with no links</td></tr>
+<tr><td>reload or a tab switch</td><td><code>ContentView</code></td><td>ends the inbox of each node that has a task, and waits for their last values</td></tr>
 </table>
 </main>
 <script src="tabs.js?v=8"></script>
 <script src="diagram.js?v=5"></script>
 <script src="../../vscode-open/open.js?v=3"></script>
-<script src="code.js?v=8"></script>
+<script src="code.js?v=9"></script>
 <script>
-diagram("d", {
-  text: 1.8,
-  boxes: {
-    cards: [0, -305, 600, 290, "Builder.Cards", "what the cards show:\nopen tab, picks, open pairs,\nFrame draft, new node", "view"],
-    play: [640, -205, 400, 190, "Builder.Player", "▶ play: the run\nand the human tick", "view"],
-    sv: [503, 930, 365, 280, "SceneEntities", "redraws only the\nnode or pair\nit is told of", "view"],
-    bm: [0, 125, 1240, 605, "Builder.Model", "main actor · a handle for each task in use\nwrites what each node and pair\npublishes into its record", "view", 250],
-    st: [905, 930, 350, 630, "Builder.Steps", "the open step\nand the\nstep tree", "view", 250],
-    p: [0, 1530, 375, 290, "pair a→b", "Δφ Δθ r s\na's and b's\nPlaces.Handle", "task"],
-    na: [0, 2190, 375, 220, "node a", "polar · ref", "task"],
-    nb: [430, 2640, 437, 220, "node b", "polar · ref", "task"],
-    file: [0, 3130, 1255, 220, "Records", "nodes.records, mapped:\nevery step, turn, link and node", "file"],
-  },
-  sections: [
-    [0, 375, 420, 355, "to pairs", [["PairTasks"], ["AmountEdits"], ["StepLinks"], ["MoveLink"]]],
-    [420, 375, 185, 355, "to nodes", [["PairTasks"], ["NewNode"], ["Chains"]]],
-    [605, 375, 275, 355, "to the screen", [["PairTasks"]]],
-    [880, 375, 360, 355, "to records", [["PairTasks"], ["StepPairs"], ["NewNode"], ["FramePopover"]]],
-    [905, 1180, 350, 380, "to records", [["StepAmounts"], ["StepCards"], ["Tree"], ["StepOps"]]],
-  ],
-  arrows: [
-    { p: [[300, -15], [300, 125]], t: "model.applyFrame(edits)", anchor: "start", lx: 12, ly: 8 },
-    { p: [[840, -15], [840, 125]], t: "model.sendPress", anchor: "start", lx: 12, ly: 8 },
-    { p: [[600, -260], [1300, -260], [1300, 1130], [1255, 1130]], t: "model.steps.refused", anchor: "start", lx: -330, ly: -6 },
-    { p: [[1040, -135], [1280, -135], [1280, 1060], [1255, 1060]], t: "model.steps\n.leaf", anchor: "start", lx: -108, ly: 44 },
-    { p: [[625, 730], [625, 930]], t: "stage?\n.moved(p.id)\n.turned",anchor: "start", lx: 12, ly: -38 },
-    { p: [[20, 730], [20, 1530]], t: "↓ livePair(l)?\n.send(.amount(d))", anchor: "start", lx: 52, ly: -319 },
-    { p: [[60, 1530], [60, 730]], t: "↑ out.yield(c)\nfor await c in h.out\nfrom each pair", anchor: "start", lx: 12, ly: 206 },
-    { p: [[490, 730], [490, 2640]], t: "liveNode(node(id))?\n.send(.setRef(m))\nawait node.read()\nto any node,\na as well", anchor: "start", lx: 12, ly: -369 },
-    { p: [[450, 2640], [450, 730]], t: "out.yield(place)\nfor await p in h.out\nfrom each node", anchor: "end", lx: -12, ly: -619 },
-    { p: [[40, 1820], [40, 2190]], t: "↓ await a.read()", anchor: "start", lx: 42, ly: -99 },
-    { p: [[70, 2190], [70, 1820]], t: "↑ c.resume(\nreturning: place)", anchor: "start", lx: 12, ly: 61, dash: true },
-    { p: [[375, 1660], [405, 1660], [405, 2750], [430, 2750]], at: 1, t: "b.send(.toward(\nPairs.end(\nframe, link, p)))", anchor: "end", lx: -12, ly: 281 },
-    { p: [[887, 730], [887, 3130]], t: "r.setPlace(n, p)\nr.setDelta(\nl, c.delta)", anchor: "end", lx: -12, ly: 326 },
-    { p: [[1190, 1560], [1190, 3130]], t: "setHead(s, h)", anchor: "end", lx: -12, ly: 511 },
-  ],
-});
+const { boxes, arrows } = column(0, 600, [
+  ["Builder.Model", "main actor · a handle for each node in use\nliveNode(node(id))?.send(.setRef(m))", "view"],
+  ["Places.Runner", "one node: polar · ref\nout.yield(place)", "task"],
+  ["Builder.Model · its loop", "for await p in h.out\nr.setPlace(n, p)", "view"],
+  ["SceneEntities", "stage?.moved(p.id)\nredraws that node and its arrows", "view"],
+], 0, 70);
+diagram("d", { boxes, arrows });
 legend("lg");
-const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", RUN = K + "Node/Pairs/Run.swift", PL = K + "Node/Places/Place.swift";
-const PT = K + "Chrome/Pills/Builder/LinksBoard/PairTasks.swift", PAIR = K + "Node/Pairs/Pair.swift";
+const K = "swift/BeadNetworkKit/Sources/BeadNetworkKit/", PL = K + "Node/Places/Place.swift";
 const at = (file, find) => [file, find];
 codeLinks("main code, #d text", {
   ...CODE,
-  "liveNode(node(id))?": at(PT, "liveNode(node(id))?.send(.setRef(m))"),
-  ".send(.setRef(m))": at(PT, "liveNode(node(id))?.send(.setRef(m))"),
-  "r.setDelta(": at(PT, "r.setDelta(l, c.delta)"), "l, c.delta)": at(PT, "r.setDelta(l, c.delta)"),
-  "setHead(s, h)": at(K + "Chrome/Pills/Builder/StepCards.swift", "setHead(s, h)"),
-  "await node.read()": at(K + "Chrome/Pills/Builder/NewNode.swift", "await node.read()"),
-  "model.applyFrame(edits)": at(K + "Chrome/Pills/Builder/Cards.swift", "model.applyFrame(edits)"),
-  "model.sendPress": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.sendPress("),
-  "↓ livePair(l)?": at(PT, "livePair(l)?.send(.amount(d))"), "↓ await a.read()": at(PAIR, "await a.read()"),
-  "model.steps.refused": at(K + "Chrome/Pills/Builder/NewNode.swift", "model.steps.refused ="),
-  ".leaf": at(K + "Chrome/Pills/Builder/FolderPlay.swift", "model.steps.leaf(in:"),
-  "stage?": at(K + "Chrome/Pills/Builder/StepStore/Steps.swift", "weak var stage"),
-  ".moved(p.id)": at(PT, "stage?.moved(p.id)"), ".turned": at(PT, "stage?.turned(l)"),
-  ".send(.amount(d))": at(PT, "livePair(l)?.send(.amount(d))"),
-  "AmountEdits": at(K + "Chrome/Pills/Builder/AmountEdits.swift", "extension Builder.Model"),
-  "c.resume(": at(PL, "c.resume(returning: place)"), "returning: place)": at(PL, "c.resume(returning: place)"),
-  "Pairs.end(": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
-  "frame, link, p)))": at(PAIR, "b.send(.toward(Pairs.end(frame, link, p)))"),
-  "a's and b's": at(PAIR, "let a: Places.Handle"),
-  "Pairs.Runner": at(RUN, "struct Runner"), "pair a→b": at(RUN, "struct Runner"),
-  "Places.Runner": at(PL, "struct Runner"), "node a": at(PL, "struct Runner"), "node b": at(PL, "struct Runner"),
-  "Places.Place": at(PL, "struct Place:"),
-  "Pairs.Pair": at(K + "Node/Pairs/Pair.swift", "struct Pair:"),
-  "Builder.Model": at(PT, "extension Builder.Model"),
-  "PairTasks": at(PT, "extension Builder.Model"),
-  "StepCards": at(K + "Chrome/Pills/Builder/StepCards.swift", "extension Records"),
-  "MoveLink": at(K + "Chrome/Pills/Builder/LinksBoard/MoveLink.swift", "extension Builder.Model"),
-  "Chains": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "extension Builder.Model"),
-  "StepAmounts": at(K + "Chrome/Pills/Builder/StepAmounts.swift", "extension Builder.Steps"),
-  "Tree": at(K + "Chrome/Pills/Builder/StepStore/Tree.swift", "extension Builder.Steps"),
-  "StepOps": at(K + "Chrome/Pills/Builder/StepOps.swift", "extension Builder.Model"),
-  "NewNode": at(K + "Chrome/Pills/Builder/NewNode.swift", "extension Builder.Model"),
-  "FramePopover": at(K + "Chrome/Pills/Builder/FramePopover.swift", "extension Builder.Model"),
-  "SceneView": at(K + "Scene/SceneView.swift", "struct SceneView"),
-  "StepPairs": at(K + "Chrome/Pills/Builder/LinksBoard/StepPairs.swift", "extension Builder.Model"),
-  "preconditionFailure": at(RUN, "case .dropped"),
-  ".amount": at(RUN, "case .amount(let"), ".amount(d)": at(RUN, "case .amount(let"),
-  ".read": at(PL, "case .read(let"), ".read(continuation)": at(PL, "case .read(let"),
-  ".toward": at(PL, "case .toward(let"), ".toward(point)": at(PL, "case .toward(let"),
-  ".setRef": at(PL, "case .setRef(let"), ".setRef(m)": at(PL, "case .setRef(let"),
+  "preconditionFailure": at(PL, "case .dropped"),
+  ".read(continuation)": at(PL, "case .read(let"),
+  ".toward(point)": at(PL, "case .toward(let"),
+  ".setRef(m)": at(PL, "case .setRef(let"),
   "frame.gridNear": at(K + "Node/Link/Frame.swift", "func gridNear("),
   "turns": at(K + "Scene/Records/Line.swift", "static let turns"),
-  "Builder.Model.chain": at(K + "Chrome/Pills/Builder/LinksBoard/Chains.swift", "func chain(after"),
   "Builder.Model.connect": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func connect("),
   "Builder.Model.unlink": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "func unlink("),
-  "StepLinks": at(K + "Chrome/Pills/Builder/LinksBoard/StepLinks.swift", "extension Builder.Model"),
-  "ContentView": at("swift/BeadNetwork/BeadNetwork/ContentView.swift", "func reload("),
 });
 </script>
 </body>

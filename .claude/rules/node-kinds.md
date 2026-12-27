@@ -27,4 +27,4 @@ port, and a helper struct that merely held one grew a phantom port on every kind
 `ports` list is the one declaration.
 
 The φ, θ node type (`PhiTheta` in a scene file) is not a `Kind`: it has no beads, no pulse and
-no task of its own. Its tasks are its pairs (`Pairs.Runner`), loaded by `Startup.load`.
+no kind task. Its one task (`Places.Runner`) starts the first time the node is used.

@@ -9,12 +9,13 @@ enum Field {
     }
 
     enum Step {
+        static let played = 32
         static let lock = 43, on = 46, both = 49, scale = 50, s = 51, fold = 52, open = 53, here = 54, number = 55, made = 56, nodeMade = 57
         static let names = 58, spelling = 59
     }
 
     enum Turn {
-        static let has = 32, d = 33, inc = 36, seat = 53
+        static let has = 32, d = 33, inc = 36, applied = 39, seat = 53
     }
 
     enum Link {
