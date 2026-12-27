@@ -37,10 +37,8 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 .fix { margin: 34px 0; }
 .sides { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .sides .state { flex: 1 1 220px; width: auto; min-width: 0; max-width: 330px; }
-.sides .cap { min-height: 62px; line-height: 1.4; }
+.sides .cap { min-height: 42px; line-height: 1.4; }
 .sides .card { width: auto; margin-bottom: 14px; }
-.bad { color: #c4271b; }
-.good { color: #1f7a37; }
 #allstage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
 </style>
 </head>
@@ -49,8 +47,7 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 <div class="tabs" role="tablist"><button class="pill" role="tab" data-tab="plan">Plan</button><button class="pill" role="tab" data-tab="corrections">Corrections</button></div>
 
 <div id="tab-corrections">
-<p class="lede">Every correction you made to the plan, with what I had wrong beside what you asked for. The first picture works: it
-has all of them together.</p>
+<p class="lede">Every correction to the plan, as it should work. The first picture works: it has all of them together.</p>
 <div class="live"><div id="allstage"></div><div class="side" id="allside"></div></div>
 <div id="fixes"></div>
 </div>
@@ -194,6 +191,6 @@ frames.push(["After reset. Everything is back where it began", copy(f)]);
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="corrections.js?v=1"></script>
+<script src="corrections.js?v=2"></script>
 </body>
 </html>
