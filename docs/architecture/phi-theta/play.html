@@ -21,7 +21,8 @@ and makes each next the now. <b>Reset</b> visits each step, last to first, and t
 <li><b>Nothing is timed.</b> The φ, θ scene never sees a pulse. A play is one loop on the main actor.</li>
 <li><b>End nodes.</b> After the vectors change, each edge, first to last, puts its end node at the end of its vector. Reset brings every
 vector back exactly. In a loop of edges whose deltas do not bring its first node back round, the shape comes back in a different place.</li>
-<li><b>When a dotted vector is not drawn.</b> After its step is played, until its delta changes or reset; and while its delta is 0.</li>
+<li><b>After a play, the dotted vectors show the next round.</b> Each is the new now plus the same delta. One is not drawn while its
+delta is 0, or if its r would be below 0.</li>
 <li><b>r below 0.</b> If a play or reset would take any r below 0, nothing moves and the Links card says which pair.</li>
 </ul>
 </main>

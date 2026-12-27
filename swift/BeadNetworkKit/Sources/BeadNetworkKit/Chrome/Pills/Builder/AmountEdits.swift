@@ -51,7 +51,6 @@ extension Builder.Model {
         var a = r.amount(t)
         a.step(k, sign)
         r.setAmount(t, a)
-        r[t, Field.Turn.applied] = 0
         steps.redraw(r[t, Line.uses.owner])
     }
 

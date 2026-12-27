@@ -32,7 +32,6 @@ extension Builder.Model {
         steps.refused = ""
         for t in order {
             r.setDelta(r[t, Line.uses.owner], next(t, times: n).delta)
-            r[t, Field.Turn.applied] = n > 0 ? 1 : 0
         }
         for t in turns {
             placeEnd(r[t, Line.uses.owner])
@@ -56,7 +55,7 @@ extension Builder.Model {
 
     func nextArrow(_ l: Int) -> Pairs.Arrow? {
         let t = turn(of: l)
-        if t == 0 || r[t, Field.Turn.applied] == 1 || r.amount(t).d.isZero || next(t).delta.r < 0 {
+        if t == 0 || r.amount(t).d.isZero || next(t).delta.r < 0 {
             return nil
         }
         return Pairs.drawn(next(t), r.place(r.from(l)), frame, scene.sceneCenter)

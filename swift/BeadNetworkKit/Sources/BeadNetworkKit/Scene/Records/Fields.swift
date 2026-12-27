@@ -15,7 +15,7 @@ enum Field {
     }
 
     enum Turn {
-        static let has = 32, d = 33, inc = 36, applied = 39, seat = 53
+        static let has = 32, d = 33, inc = 36, seat = 53
     }
 
     enum Link {
