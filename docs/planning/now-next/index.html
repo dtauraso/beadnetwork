@@ -56,7 +56,7 @@ nodes' outlines are thicker. Nothing solid moves until play. Changing a delta mo
 <tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
 <tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own start node; removed when play makes it the now</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene</td></tr>
-<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, takes whatever its delta is, and undoes it that many times; then the count is ×0</td></tr>
+<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, last to first, and undoes whatever its delta is; does that as many times as it was played, then the count is ×0</td></tr>
 </table>
 
 <h2>What I chose where you didn't say</h2>
@@ -93,9 +93,15 @@ const visit = (s, i) => {
   set(s, i, nextOf(s, i));
   s.shown[i] = false;
 };
+const unvisit = (s, i) => {
+  s.now[i] = s.now[i].map((x, k) => x - s.d[i][k]);
+  const out = LINKS.findIndex(([a]) => a === LINKS[i][1]), v = vec(...s.now[out]), end = s.at[LINKS[out][1]];
+  s.at[LINKS[i][1]] = [end[0] - v[0], end[1] - v[1]];
+};
 const reset = (s) => {
-  LINKS.forEach((_, i) => set(s, i, s.now[i].map((x, k) => x - s.played * s.d[i][k])));
-  s.played = 0;
+  for (; s.played > 0; s.played -= 1) {
+    for (let i = LINKS.length - 1; i >= 0; i -= 1) unvisit(s, i);
+  }
   s.shown = [true, true, true];
   s.open = 0;
 };
