@@ -24,8 +24,6 @@
 .was { border-left: 3px solid var(--blue); }
 .mark { font-size: 11px; color: var(--blue); font-weight: 600; margin-left: auto; }
 .gone { text-decoration: line-through; color: var(--g2); }
-.stepdot { width: 9px; height: 9px; border-radius: 5px; background: var(--blue); }
-.ind { padding-left: 40px; }
 .sel { background: #e3f0ff; }
 table { max-width: 900px; }
 </style>
@@ -72,28 +70,17 @@ const nums = `<div class="in was">${cols("where it is now")}
   ${[["2 → 3", "10", "0", "2"], ["node 2", "2.81", "0", "1.98"], ["node 3", "9.11", "6", "3.98"]].map(([n, ...x]) => cell(`${n}${x.map((y) => v(y, "n")).join("")}`)).join("")}</div>`;
 const ref = `<div class="in was">${cell("node 2's ref · turns every link out of 2", "th")}
   ${cell(`<span class="ax">φ</span><span class="push"></span>${stp("4.96")}`)}${cell(`<span class="ax">θ</span><span class="push"></span>${stp("0")}`)}</div>`;
-const move = (on) => `<div class="in was">${cell(on
-  ? `<span class="note">tap Move here on another top-level step</span><span class="pill lit push">Cancel</span>`
-  : `<span>to another network</span><span class="pill push">Move 2 → 3</span>`)}</div>`;
+const move = `<div class="in was">${cell(`<span>to another network</span><span class="pill push">Move 2 → 3</span>`)}</div>`;
 
-const opened = (moving) => `<div class="group" style="overflow:hidden">${cols("each pair · tap to set")}
+const opened = `<div class="group" style="overflow:hidden">${cols("each pair · tap to set")}
   ${row("5 → 9", ["+29", "0", "+2"])}${row("2 → 3", ["−2", "0", "0"], true)}
-  <div class="open">${turn}${nums}${ref}${move(moving)}</div></div>`;
-
-const here = `<span class="pill push">Move here</span>`;
-const steps = `<div class="card"><div class="head"><b>Steps</b></div><div class="group" style="margin-top:12px">
-  ${cell(`<span class="stepdot"></span><b>step 1 · rotate 1, rotate2</b>`)}
-  ${cell("step 1", "ind")}${cell("<b>step 2</b>", "ind sel")}${cell("step 3", "ind")}
-  ${cell(`<span class="stepdot"></span>step 2 · rotate 3, rotate 2${here}`)}
-  ${cell(`<span class="stepdot"></span>step 3 · rotate 2, rotate 1${here}`)}</div></div>`;
+  <div class="open">${turn}${nums}${ref}${move}</div></div>`;
 
 document.getElementById("mocks").innerHTML = [
   state("1 · step 1/2 open. The same card as today, without the Network tab",
     `<div class="card">${head}<div class="group">${top5}${cols("each pair · tap to set")}${row("5 → 9", ["+29", "0", "+2"])}${row("2 → 3", ["−2", "0", "0"])}</div></div>`),
   state("2 · tap 2 → 3 (scrolled down). Its turn, as today, then what Network had",
-    `<div class="card">${head}${opened(false)}</div>`),
-  state("3 · tap Move 2 → 3. The other networks offer Move here in the Steps card",
-    `${steps}<div style="height:16px"></div><div class="card"><div class="group"><div class="open" style="padding-top:10px;border-radius:14px">${move(true)}</div></div></div>`),
+    `<div class="card">${head}${opened}</div>`),
 ].join("");
 </script>
 </body>
