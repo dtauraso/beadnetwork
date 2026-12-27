@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now and next vectors</title>
+<link rel="stylesheet" href="../chain-link/mock.css?v=10">
+<style>
+.live { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+* { box-sizing: border-box; }
+body { margin: 20px; overflow-wrap: break-word; }
+.stage { display: block; width: 100%; height: auto; background: #fff; border-radius: 22px; box-shadow: 0 2px 10px #0001; }
+#stage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
+.side { flex: 1 1 260px; min-width: 0; max-width: 350px; display: flex; flex-direction: column; gap: 16px; }
+.side .cell { flex-wrap: wrap; }
+.frames .state { flex: 1 1 130px; width: auto; min-width: 0; max-width: 215px; }
+ul { padding-left: 20px; }
+@media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
+.frames .cap { min-height: 52px; }
+button { font: inherit; border: 0; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+.bar { gap: 8px; }
+.bar .note { margin-right: auto; }
+.pair { border: 1.5px solid; border-radius: 14px; padding: 2px 9px; font-size: 14px; white-space: nowrap; }
+.stp button { background: none; color: var(--blue); padding: 6px 12px; }
+.stp em { min-width: 30px; text-align: center; }
+.sel { background: #e3f0ff; }
+.push { margin-left: auto; }
+.pick { cursor: pointer; }
+.v { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.v:first-of-type { margin-left: auto; }
+.th { min-height: 28px; font-size: 12px; color: var(--g2); }
+.key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 4px 16px; font-size: 14px; color: var(--label2); }
+.key svg { vertical-align: middle; margin-right: 6px; }
+table { max-width: 900px; }
+li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
+</style>
+</head>
+<body>
+<h1>Now and next vectors</h1>
+<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
+φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
+card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
+nodes' outlines are thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play runs
+every step, turning each next into the now, and then the screen changes once. Press the buttons: this one works. It uses the
+4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
+
+<div class="key" id="key"></div>
+<div class="live"><div id="stage"></div><div class="side"><div id="steps"></div><div id="open"></div></div></div>
+
+<h2>One play and a reset</h2>
+<div class="row frames" id="frames"></div>
+
+<h2>What each part does</h2>
+<table class="grid">
+<tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
+<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits every step, 1 to n, making each next the now; then the screen is updated once</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own start node; removed when play makes it the now</td></tr>
+<tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene</td></tr>
+<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, last to first, and undoes whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
+</table>
+
+<h2>What I chose where you didn't say</h2>
+<ul>
+<li><b>When next vectors come back.</b> After a play they stay gone. They all come back on reset. Changing a delta brings
+back that vector's.</li>
+</ul>
+
+<h2>Your saved scene</h2>
+<p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
+would show that same delta added once more. Reset could not go back to before those old presses.</p>
+
+<script>
+const COL = { 1: "#007aff", 2: "#e08a1e", 3: "#34a853" };
+const U = 44, R = 19, C = 205;
+const LINKS = [["4", "5"], ["5", "9"], ["9", "4"]];
+const vec = (p, r) => [Math.sin(p * Math.PI / 6) * r * U, -Math.cos(p * Math.PI / 6) * r * U];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const fresh = () => {
+  const at = { 4: [C, C] };
+  at[5] = add(at[4], vec(1, 3));
+  at[9] = add(at[5], vec(5, 3));
+  return { at, now: [[1, 3], [5, 3], [9, 3]], d: [[1, 0], [1, 0], [1, 0]], played: 0, shown: [true, true, true], open: 0 };
+};
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const nextOf = (s, i) => [s.now[i][0] + s.d[i][0], s.now[i][1] + s.d[i][1]];
+const set = (s, i, now) => {
+  s.now[i] = now;
+  s.at[LINKS[i][1]] = add(s.at[LINKS[i][0]], vec(...now));
+};
+const play = (s) => {
+  LINKS.forEach((_, i) => {
+    set(s, i, nextOf(s, i));
+    s.shown[i] = false;
+  });
+  s.played += 1;
+};
+const unvisit = (s, i) => {
+  s.now[i] = s.now[i].map((x, k) => x - s.d[i][k]);
+  const out = LINKS.findIndex(([a]) => a === LINKS[i][1]), v = vec(...s.now[out]), end = s.at[LINKS[out][1]];
+  s.at[LINKS[i][1]] = [end[0] - v[0], end[1] - v[1]];
+};
+const reset = (s) => {
+  for (; s.played > 0; s.played -= 1) {
+    for (let i = LINKS.length - 1; i >= 0; i -= 1) unvisit(s, i);
+  }
+  s.shown = [true, true, true];
+};
+
+const arrow = (p, v, colour, dotted, w) => {
+  const len = Math.hypot(...v) || 1, u = [v[0] / len, v[1] / len], q = add(p, v);
+  const b = [q[0] - u[0] * 17, q[1] - u[1] * 17];
+  const head = [q, [b[0] - u[1] * 6, b[1] + u[0] * 6], [b[0] + u[1] * 6, b[1] - u[0] * 6]].map((x) => x.map((y) => y.toFixed(1)).join(",")).join(" ");
+  return `<line x1="${p[0]}" y1="${p[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${colour}" stroke-width="${w}" ${dotted ? `stroke-dasharray="1 9" stroke-linecap="round"` : ""}/>`
+    + `<polygon points="${head}" fill="${dotted ? "#fff" : colour}" stroke="${colour}" stroke-width="2"/>`;
+};
+const draw = (s, size) => {
+  const nodes = Object.entries(s.at).map(([id, p]) => {
+    const lit = LINKS[s.open].includes(id);
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="#e3e7ea" fill-opacity=".85" stroke="${COL[LINKS.findIndex(([a]) => a === id) + 1]}" stroke-width="${lit ? 5 : 3}"/>`;
+  }).join("");
+  const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
+    font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
+  const now = LINKS.map(([a], i) => arrow(s.at[a], vec(...s.now[i]), COL[i + 1], false, i === s.open ? 6 : 3)).join("");
+  const next = LINKS.map(([a], i) => s.shown[i] && (s.d[i][0] || s.d[i][1])
+    ? arrow(s.at[a], vec(...nextOf(s, i)), COL[i + 1], true, 5) : "").join("");
+  return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
+};
+
+const cell = (inner, cls = "", at = "") => `<div class="cell ${cls}" ${at}>${inner}</div>`;
+const signed = (x) => x > 0 ? "+" + x : String(x).replace("-", "−");
+const name = (i) => LINKS[i].join(" → ");
+const s = fresh();
+
+const show = () => {
+  const el = (id) => document.getElementById(id);
+  el("stage").innerHTML = draw(s, 480);
+  el("steps").innerHTML = `<div class="card"><div class="head" style="margin-bottom:12px"><b>Steps</b></div><div class="group">
+    ${cell(`<span class="dot"></span><b>step 1 · rotate 1, rotate2</b>`)}
+    ${cell(`<span class="note">played ×${s.played}</span><button class="pill" data-do="reset" ${s.played ? "" : "disabled"}>↺ reset</button>
+      <button class="pill lit" data-do="play">▶ play</button>`, "bar")}
+    ${LINKS.map((_, i) => cell(`<span class="dot" style="background:${COL[i + 1]}"></span>step ${i + 1}
+      <span class="pair" style="border-color:${COL[i + 1]}">${name(i)}</span>`,
+      "sub pick" + (i === s.open ? " sel" : ""), `data-open="${i}"`)).join("")}</div></div>`;
+  const row = (t, [p, r]) => cell(`${t}<span class="v">${p}</span><span class="v">${r}</span>`);
+  const stp = (k, l) => cell(`${l}<span class="stp"><button data-k="${k}" data-by="-1">−</button><em>${signed(s.d[s.open][k])}</em><button data-k="${k}" data-by="1">+</button></span>`);
+  el("open").innerHTML = `<div class="card"><div class="head" style="margin-bottom:12px"><b>Open step</b><span class="note">step 1 / step ${s.open + 1}</span></div><div class="group">
+    ${cell(`<b>${name(s.open)}</b><span class="note push">this step adds</span>`)}${stp(0, "φ")}${stp(1, "r")}
+    ${cell(`<span class="v">φ</span><span class="v">r</span>`, "th")}${row("now", s.now[s.open])}${row("next", nextOf(s, s.open))}</div></div>`;
+};
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-do],[data-k],[data-open]");
+  if (!b) return;
+  if (b.dataset.do === "play") play(s);
+  if (b.dataset.do === "reset") reset(s);
+  if (b.dataset.open) s.open = Number(b.dataset.open);
+  if (b.dataset.k) {
+    const k = Number(b.dataset.k), v = s.d[s.open][k] + Number(b.dataset.by);
+    if (k === 0 || s.now[s.open][1] + v >= 0) s.d[s.open][k] = v;
+    s.shown[s.open] = true;
+  }
+  show();
+});
+
+const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" y2="5" stroke="${c}" stroke-width="4" ${d ? `stroke-dasharray="1 8" stroke-linecap="round"` : ""}/></svg>`;
+document.getElementById("key").innerHTML = LINKS.map((_, i) => `<span>${line(COL[i + 1])}${line(COL[i + 1], true)}${name(i)}, now and next</span>`).join("");
+
+const f = fresh(), frames = [["Before. Each next is dotted from its own start node: 4, 5 and 9", copy(f)]];
+play(f);
+frames.push(["After play. Steps 1, 2 and 3 have all run, and nothing is dotted", copy(f)]);
+reset(f);
+frames.push(["After reset. Everything is back where it began", copy(f)]);
+document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
+show();
+</script>
+</body>
+</html>
