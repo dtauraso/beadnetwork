@@ -69,10 +69,12 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 ticks let one step finish before the next began. This play has no timer. It visits step 1, then 2, up to n, so the order of the
 steps is settled. These are not:</p>
 <ol>
-<li><b>In what order do the pairs inside one step go?</b> Your step 1 / step 1 has five pairs. Main sends them all at once, so a pair can read its
-start node before or after another pair moves it. The app now goes through them one at a time, in the order the step lists them.</li>
+<li><b>In what order do the pairs inside one step go?</b> In your step 12 / step 1, 8 → 11 moves 11, and 11 → 12 starts at 11. Main sends all
+the pairs at once, so 12 can be placed from 11's old place or its new one. The app now goes one pair at a time in the order the step
+lists them. There, 11 → 12 is listed before 8 → 11, so 12 is placed from 11's old place.</li>
 <li><b>When two pairs end at the same node, which one places it?</b> 4 → 5 and 9 → 5 are both in step 1 / step 1. A node can only be in one
-place. The app now uses the later pair.</li>
+place. On main, 4 → 5 places it, because it has 25 presses to send and 9 → 5 has 1, so it finishes last. The app now uses the pair
+listed later, 9 → 5.</li>
 <li><b>Should a dotted vector's tip be where its end node lands?</b> 5 → 9's dotted vector starts where 5 is now, but step 1 moves 5 before
 step 2 places 9. So 9 lands somewhere else, and only 5 lands on its dotted tip. The app now draws each one from where its start node is now.</li>
 <li><b>Do Repeat and Δt stay?</b> They only set the timer's speed, so now they do nothing. They are still in the app.</li>
