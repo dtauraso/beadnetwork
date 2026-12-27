@@ -62,8 +62,10 @@ struct StepRow: View {
             }
             .buttonStyle(.plain)
             if model.moving != 0 {
-                Button("Move here") { model.moveLink(model.moving, to: step) }
-                    .buttonStyle(CardPill(lit: false))
+                if steps.isTop(step) {
+                    Button("Move here") { model.moveLink(model.moving, to: step) }
+                        .buttonStyle(CardPill(lit: false))
+                }
             } else {
                 StepPlus(model: model, step: step, n: n)
                 menu

@@ -9,7 +9,7 @@ extension Builder {
     static func netSub(_ sec: String) -> String {
         switch sec {
         case netNodes: "each node's reference Δφ and Δθ, which turn every link out of it"
-        case netMove: "to any step; it runs while that step or one inside it is open"
+        case netMove: "to another top-level step, which has its own network"
         default: "each node's polar and ref, and each pair"
         }
     }

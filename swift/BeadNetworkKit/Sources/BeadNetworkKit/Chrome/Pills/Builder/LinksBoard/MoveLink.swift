@@ -1,16 +1,9 @@
 import SwiftUI
 
 extension Builder.Model {
-    func cannotMove(_ l: Int, to s: Int) -> String? {
-        if s == r[l, Line.held.owner] {
-            return "it is here"
-        }
-        if isFull(s) {
-            return "\(steps.pathLabel(s)) holds \(Self.heldCap) links, and a step inside another holds no more"
-        }
-        let top = r.top(s)
+    func cannotMove(_ l: Int, to top: Int) -> String? {
         if top == steps.top {
-            return nil
+            return "it is here"
         }
         let ref = r.ref(l), a = r.node(ref.from, in: top), b = r.node(ref.to, in: top)
         if a == 0 || b == 0 {
@@ -19,19 +12,14 @@ extension Builder.Model {
         return r.link(from: a, to: b) != 0 ? "\(steps.pathLabel(top)) already has \(ref.name)" : nil
     }
 
-    func moveLink(_ l: Int, to s: Int) {
+    func moveLink(_ l: Int, to top: Int) {
         let ref = r.ref(l)
-        if let why = cannotMove(l, to: s) {
+        if let why = cannotMove(l, to: top) {
             steps.refused = "\(ref.name) stays: \(why)"
             return
         }
         moving = 0
-        r.append(l, .held, to: s)
-        let top = r.top(s)
-        if top == steps.top {
-            steps.redraw(l)
-            return
-        }
+        r.append(l, .held, to: top)
         let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
         stopPair(l)
         r.each(l, .uses, r.dropTurn)
@@ -55,16 +43,14 @@ struct MoveRow: View {
                 .font(.system(size: 14)).foregroundStyle(Card.label2)
             Spacer()
             let on = model.moving == link
-            if on && model.scene.top == Records.root {
-                Button("To the scene") { model.moveLink(link, to: Records.root) }
-                    .buttonStyle(CardPill(lit: false))
+            if model.scene.top != Records.root {
+                Button(on ? "Cancel" : "Move") { model.moving = on ? 0 : link }
+                    .buttonStyle(CardPill(lit: on))
             }
-            Button(on ? "Cancel" : "Move") { model.moving = on ? 0 : link }
-                .buttonStyle(CardPill(lit: on))
         }
         .cardCell()
         if model.moving == link {
-            Text("tap Move here on a step in the Steps card")
+            Text("tap Move here on a top-level step in the Steps card")
                 .font(.system(size: 14)).foregroundStyle(Card.label2)
                 .cardCell()
         }

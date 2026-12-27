@@ -64,7 +64,7 @@ extension Records {
                     let l = make(.link)
                     links[ref] = l
                     join(l, from: a, to: b)
-                    append(l, .held, to: i)
+                    append(l, .held, to: at)
                     setIndex(l, Field.Link.phi, Package.Index(phi: f.phi, theta: f.theta, r: f.r))
                     self[l, Field.Link.s] = f.s
                     after.append((l, f.followers ?? []))

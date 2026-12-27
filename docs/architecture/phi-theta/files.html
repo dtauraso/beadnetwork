@@ -27,15 +27,15 @@ use, the file doubles.</p>
 <tr><td><code>steps</code></td><td>a step, or the scene</td><td>its inner steps, in order</td></tr>
 <tr><td><code>turns</code></td><td>a step</td><td>its turns, one for each link it turns, each with its amount and increment</td></tr>
 <tr><td><code>loose</code></td><td>a step</td><td>amounts it keeps for links it does not turn</td></tr>
-<tr><td><code>held</code></td><td>a step</td><td>the links kept in it</td></tr>
+<tr><td><code>held</code></td><td>a top-level step, or the scene</td><td>its links</td></tr>
 <tr><td><code>nodes</code></td><td>a top-level step, or the scene</td><td>its nodes</td></tr>
 <tr><td><code>uses</code></td><td>a link</td><td>every turn of it, so unlinking goes straight to its steps</td></tr>
 <tr><td><code>followers</code></td><td>a link</td><td>the links after it</td></tr>
 <tr><td><code>out</code>, <code>into</code></td><td>a node</td><td>the links that start at it, and the links that end at it</td></tr>
 </table>
-<p>An inner step holds only links, never a node. Every pair of the open top-level step runs, whichever step holds its link. The stage
+<p>A top-level step is a network: it holds the nodes and the links. An inner step holds neither, only its turns: which links it turns, and by how much. The stage
 draws every link of the open top-level step, whichever inner step is open, and highlights the ones the open step turns. To move a link to
-another step, pick it up with Move in the Network card and tap Move here on a step in the step list. A step inside another holds at most 10 links, and steps go at most 32 deep, so
+another network, pick it up with Move in the Network card and tap Move here on a top-level step in the step list. Steps go at most 32 deep, so
 following a step up to its top-level step has a fixed limit.</p>
 <h2>How a record is found</h2>
 <p class="lead">Nothing is found by looking through a list. Each of these goes through a fixed number of records, whatever the scene holds.</p>

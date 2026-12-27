@@ -26,39 +26,9 @@ extension Builder.Model {
         Builder.Page(from: exists(s) ? s : headLink, n, after: nextLink)
     }
 
-    var headLink: Int {
-        let l = firstHeld(steps.shown)
-        return l != 0 ? l : firstTurned(r[steps.shown, Line.turns.first])
-    }
+    var headLink: Int { r[scene.top, Line.held.first] }
 
-    func nextLink(_ l: Int) -> Int {
-        let home = r[l, Line.held.owner]
-        if !steps.here(home) {
-            return firstTurned(r[turn(l, in: steps.shown), Line.turns.after])
-        }
-        let a = r[l, Line.held.after]
-        if a != 0 {
-            return a
-        }
-        let up = home == steps.top ? 0 : firstHeld(r.up(home))
-        return up != 0 ? up : firstTurned(r[steps.shown, Line.turns.first])
-    }
-
-    private func firstHeld(_ s: Int) -> Int {
-        var at = s
-        while at != 0 && r[at, Line.held.first] == 0 {
-            at = at == steps.top ? 0 : r.up(at)
-        }
-        return at == 0 ? 0 : r[at, Line.held.first]
-    }
-
-    private func firstTurned(_ t: Int) -> Int {
-        var t = t
-        while t != 0 && steps.here(r[r[t, Line.uses.owner], Line.held.owner]) {
-            t = r[t, Line.turns.after]
-        }
-        return t == 0 ? 0 : r[t, Line.uses.owner]
-    }
+    func nextLink(_ l: Int) -> Int { r[l, Line.held.after] }
 
     func typedLink(_ s: String) -> Int {
         let ends = s.split { "→->, ".contains($0) }.map { node(String($0)) }

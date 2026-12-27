@@ -75,13 +75,11 @@ extension Builder.Model {
                 return
             } else if r.isLeaf(s) {
                 r.each(s, .turns) { r.moveTurn($0, to: up) }
-                giveHeld(s, to: up)
                 steps.open(up)
                 r.dropStep(s)
             } else {
                 steps.open(s)
                 r.lift(s)
-                giveHeld(up, to: s)
                 r.dropStep(up)
             }
         }
@@ -89,16 +87,6 @@ extension Builder.Model {
     }
 
     static let depthCap = 32
-    static let heldCap = 10
-
-    func isFull(_ s: Int) -> Bool { s != r.top(s) && r[s, Line.held.count] >= Self.heldCap }
-
-    func giveHeld(_ s: Int, to up: Int) {
-        steps.r.each(s, .held) {
-            steps.r.append($0, .held, to: isFull(up) ? steps.top : up)
-            steps.redraw($0)
-        }
-    }
 
     func drop(_ s: Int) {
         let r = steps.r
@@ -106,20 +94,13 @@ extension Builder.Model {
             let a = r[s, Line.steps.after]
             steps.open(a != 0 ? a : r[s, Line.steps.before])
         }
-        forgetHeld(s)
         r.dropStep(s)
         steps.shape += 1
-    }
-
-    private func forgetHeld(_ s: Int) {
-        steps.r.each(s, .held, stopPair)
-        steps.r.each(s, .steps, forgetHeld)
     }
 
     func dropEmpty(_ s: Int) {
         let r = steps.r, up = r.up(s)
         if r.isLeaf(s), r[s, Line.turns.first] == 0, up != 0, r[up, Line.steps.count] > 1, !steps.isTop(s) {
-            giveHeld(s, to: up)
             drop(s)
         }
     }
