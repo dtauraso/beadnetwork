@@ -37,8 +37,9 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 </head>
 <body>
 <h1>Now and next vectors</h1>
-<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is now with the step's delta added, drawn dotted. Changing a delta moves
-only the dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is now with the step's delta added, drawn dotted. It
+starts where its node will be when its step runs, so the dotted vectors show where the play ends up. Changing a delta moves only
+dotted vectors. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
@@ -50,7 +51,7 @@ only the dotted vector. Play turns each next into the now, one step at a time. P
 <h2>What each part does</h2>
 <table class="grid">
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
-<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only the dotted next vector</td></tr>
+<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves its dotted next vector, and the later dotted ones that start from its end node</td></tr>
 <tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
 <tr><td><b>next vectors</b></td><td>none</td><td>removed from the drawing as their step is visited</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times each step has been applied, saved with the scene</td></tr>
@@ -60,7 +61,6 @@ only the dotted vector. Play turns each next into the now, one step at a time. P
 <h2>What I chose where you didn't say</h2>
 <ul>
 <li><b>When next vectors come back.</b> After a play they stay gone. They come back when you press play again or reset.</li>
-<li><b>What a next vector starts from.</b> Its start node's place now. If an earlier step moves that node, the dotted vector moves with it.</li>
 <li><b>Stopping partway.</b> Each step has its own count, so reset is right even if you stop a play in the middle.</li>
 <li><b>A played step's delta is locked until reset.</b> Reset takes off count × delta, so changing the delta after it was applied would
 take off the wrong amount.</li>
@@ -118,7 +118,13 @@ const draw = (s, size) => {
   const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
     font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
   const now = LINKS.map(([a], i) => arrow(s.at[a], vec(...s.now[i]), i === s.open ? COL[2] : NOW, false, 4)).join("");
-  const next = LINKS.map(([a], i) => s.shown[i] && (s.d[i][0] || s.d[i][1]) ? arrow(s.at[a], vec(...nextOf(s, i)), COL[i + 1], true, 5) : "").join("");
+  const will = copy(s.at);
+  const next = LINKS.map(([a, b], i) => {
+    if (!s.shown[i]) return "";
+    const from = will[a], v = vec(...nextOf(s, i));
+    will[b] = add(from, v);
+    return arrow(from, v, COL[i + 1], true, 5);
+  }).join("");
   return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
 };
 
@@ -177,7 +183,7 @@ const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" 
 document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[1], true)}next, in its step's colour</span>`;
 
 const f = fresh(), frames = [["Before. Three now vectors, three dotted next vectors", copy(f)]];
-["Step 1. 4 → 5 takes its next, which is no longer drawn. Node 5 moves, and 5 → 9 starts from it",
+["Step 1. 4 → 5 takes its next, which is no longer drawn. Node 5 moves to where the next 5 → 9 starts",
   "Step 2. 5 → 9 takes its next. Node 9 moves", "Step 3. 9 → 4 takes its next. No next vectors are left"].forEach((t, i) => {
   visit(f, i);
   frames.push([t, copy(f)]);
