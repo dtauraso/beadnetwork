@@ -33,10 +33,29 @@ button:disabled { opacity: .4; cursor: default; }
 .key svg { vertical-align: middle; margin-right: 6px; }
 table { max-width: 900px; }
 li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.fix { margin: 34px 0; }
+.sides { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.sides .state { flex: 1 1 220px; width: auto; min-width: 0; max-width: 330px; }
+.sides .cap { min-height: 62px; line-height: 1.4; }
+.sides .card { width: auto; margin-bottom: 14px; }
+.bad { color: #c4271b; }
+.good { color: #1f7a37; }
+#allstage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
 </style>
 </head>
 <body>
 <h1>Now and next vectors</h1>
+<div class="tabs" role="tablist"><button class="pill" role="tab" data-tab="plan">Plan</button><button class="pill" role="tab" data-tab="corrections">Corrections</button></div>
+
+<div id="tab-corrections">
+<p class="lede">Every correction you made to the plan, with what I had wrong beside what you asked for. The first picture works: it
+has all of them together.</p>
+<div class="live"><div id="allstage"></div><div class="side" id="allside"></div></div>
+<div id="fixes"></div>
+</div>
+
+<div id="tab-plan" hidden>
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
 φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
 card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
@@ -69,6 +88,7 @@ back that vector's.</li>
 <h2>Your saved scene</h2>
 <p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
 would show that same delta added once more. Reset could not go back to before those old presses.</p>
+</div>
 
 <script>
 const COL = { 1: "#007aff", 2: "#e08a1e", 3: "#34a853" };
@@ -174,5 +194,6 @@ frames.push(["After reset. Everything is back where it began", copy(f)]);
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
+<script src="corrections.js?v=1"></script>
 </body>
 </html>
