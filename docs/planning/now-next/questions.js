@@ -21,23 +21,26 @@ const tips = (moved) => {
 };
 
 const QUESTIONS = [
-  ["1. In what order do the pairs inside one step go?",
-    `The order matters when one pair moves a node that another pair in the same step starts from. In your step 12 / step 1, 8 → 11 moves 11, and
-    11 → 12 starts at 11. If 11 → 12 goes first, 12 is placed from 11's old place. Then 11 moves, and the arrow no longer ends at 12.
-    The pictures use φ +1 on both pairs.`,
-    [["Before the play", chain(false)], ["11 → 12 goes first: 12 is left behind", chain(true, "old")], ["8 → 11 goes first: the arrow ends at 12", chain(true, "new")]],
-    `It sends all of a step's pairs at once. Nothing sets which goes first, so it can come out differently from one play to the next.`,
-    `It goes one pair at a time, in the order the step lists them. Step 12 lists 11 → 12 before 8 → 11, so it gives the middle picture, every time.`,
-    ["Keep the listed order. A new pair goes at the end of its step, and the app has no way to reorder them.", "Do the pair that moves a node before the pairs that start from it. In a loop, as in your step 4, there is no such order, so it needs another rule there."],
-    `The listed order. It is one plain rule, and a pair that must go later can go in a later step.`],
-  ["2. When two pairs end at the same node, which one places it?",
-    `A node can only be in one place. In your step 1 / step 1, 4 → 5 and 9 → 5 both end at 5. Once their deltas turn them to different places, one of
+  ["1. Should the app follow this rule: order matters between steps, but not inside one?",
+    `<b>Same step:</b> every pair starts from where the nodes were before the step, so the order of its pairs does not matter.
+    <b>Different steps:</b> a later step starts from where the earlier one left the nodes, so the order of the steps does matter. The pictures use
+    8 → 11 and 11 → 12 with φ +1 on both. In the same step, 11 → 12 starts from 11's old place, so its arrow, drawn from 11's new place, goes past 12.`,
+    [["Before the play", chain(false)], ["Same step, in either order", chain(true, "old")], ["Different steps: 8 → 11, then 11 → 12", chain(true, "new")]],
+    `It keeps the rule between steps, but not always inside one. A step's pairs run at the same time, and 11 → 12 may ask where 11 is before or after
+    8 → 11 moves it. So the same play can give the second picture one time and the third the next.`,
+    `It keeps the rule between steps, but not inside one. It goes through a step's pairs in the order they are listed, and each one sees what the pairs
+    before it moved. So the result depends on that order.`,
+    ["Follow the rule: in each step, read where every start node is first, then move the end nodes.", "Leave it as it is, so the listed order matters."],
+    `Follow the rule. It changes nothing in a step with one pair, such as each step of the 4, 5, 9 triangle.`],
+  ["2. When two pairs in the same step end at the same node, which one places it?",
+    `In different steps, the later step places it. In the same step, the rule in question 1 does not say, because a node can only be in one place.
+    In your step 1 / step 1, 4 → 5 and 9 → 5 both end at 5. Once their deltas turn them to different places, one of
     the two arrows cannot end at 5. The pictures use φ +1 and φ −1.`,
     [["Before the play", twoInto()], ["4 → 5 places it: 9 → 5's arrow misses", twoInto("4")], ["9 → 5 places it: 4 → 5's arrow misses", twoInto("9")]],
     `The pair whose last press arrives last. 4 → 5 has 25 presses to send and 9 → 5 has 1, so 4 → 5 places it.`,
     `The pair listed later, so 9 → 5 places it. This is why 4, 5 and 9 land somewhere else than on main in your step 1.`,
-    ["The later pair places it.", "The earlier pair places it.", "A step may not have two pairs that end at the same node."],
-    `The later pair, the same rule as question 1. For 4 → 5 to place it, as on main, 4 → 5 would have to be listed after 9 → 5.`],
+    ["A step may not have two pairs that end at the same node. They go in different steps, and the later step places it.", "The pair listed later places it, so the order inside a step matters in this one case."],
+    `Different steps. Then order never matters inside a step. In your step 1 / step 1, 4 → 5 or 9 → 5 would have to move to another step.`],
   ["3. Should a dotted vector's tip be where its end node lands?",
     `You said 4 → 5's next starts at 4, and that the dotted vectors show where the nodes will be. For the first pair both are true. For 5 → 9 they
     are not: its dotted vector starts where 5 is now, but step 1 moves 5 before step 2 places 9.`,
