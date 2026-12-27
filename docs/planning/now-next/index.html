@@ -6,10 +6,15 @@
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
 <style>
 .live { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
-.stage { background: #fff; border-radius: 22px; box-shadow: 0 2px 10px #0001; }
-.side { width: 350px; display: flex; flex-direction: column; gap: 16px; }
-.frames .stage { width: 215px; height: 215px; }
-.frames .state { width: 215px; }
+* { box-sizing: border-box; }
+body { margin: 20px; overflow-wrap: break-word; }
+.stage { display: block; width: 100%; height: auto; background: #fff; border-radius: 22px; box-shadow: 0 2px 10px #0001; }
+#stage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
+.side { flex: 1 1 260px; min-width: 0; max-width: 350px; display: flex; flex-direction: column; gap: 16px; }
+.side .cell { flex-wrap: wrap; }
+.frames .state { flex: 1 1 130px; width: auto; min-width: 0; max-width: 215px; }
+ul { padding-left: 20px; }
+@media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
 .frames .cap { min-height: 52px; }
 button { font: inherit; border: 0; cursor: pointer; }
 button:disabled { opacity: .4; cursor: default; }
@@ -24,7 +29,7 @@ button:disabled { opacity: .4; cursor: default; }
 .v { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
 .v:first-of-type { margin-left: auto; }
 .th { min-height: 28px; font-size: 12px; color: var(--g2); }
-.key { display: flex; gap: 22px; margin: 10px 4px 16px; font-size: 14px; color: var(--label2); }
+.key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 4px 16px; font-size: 14px; color: var(--label2); }
 .key svg { vertical-align: middle; margin-right: 6px; }
 table { max-width: 900px; }
 li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
