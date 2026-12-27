@@ -38,8 +38,8 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 <body>
 <h1>Now and next vectors</h1>
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
-φ, θ and r, drawn dotted from the same start node. Only the open step's next is drawn: with 4 → 5 open, there is one dotted
-vector and it starts at 4. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+φ, θ and r, drawn dotted from the same start node. Each dotted vector has the colour of its own solid one: 4 → 5's
+starts at 4, 5 → 9's at 5, and 9 → 4's at 9. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
@@ -53,7 +53,7 @@ vector and it starts at 4. Nothing solid moves until play. Changing a delta move
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector</td></tr>
 <tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
-<tr><td><b>dotted next vectors</b></td><td>none</td><td>drawn for the open step only, and removed when play makes it the now</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own start node; removed when play makes it the now</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times each step has been applied, saved with the scene</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>takes each step's delta back off as many times as its count says, then sets every count to ×0</td></tr>
 </table>
@@ -119,8 +119,8 @@ const draw = (s, size) => {
   const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
     font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
   const now = LINKS.map(([a], i) => arrow(s.at[a], vec(...s.now[i]), i === s.open ? COL[2] : NOW, false, 4)).join("");
-  const o = s.open;
-  const next = s.shown[o] && (s.d[o][0] || s.d[o][1]) ? arrow(s.at[LINKS[o][0]], vec(...nextOf(s, o)), COL[2], true, 5) : "";
+  const next = LINKS.map(([a], i) => s.shown[i] && (s.d[i][0] || s.d[i][1])
+    ? arrow(s.at[a], vec(...nextOf(s, i)), i === s.open ? COL[2] : NOW, true, 5) : "").join("");
   return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
 };
 
@@ -182,11 +182,11 @@ document.addEventListener("click", (e) => {
 });
 
 const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" y2="5" stroke="${c}" stroke-width="4" ${d ? `stroke-dasharray="1 8" stroke-linecap="round"` : ""}/></svg>`;
-document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[2], true)}next, for the open step</span>`;
+document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(NOW, true)}its next</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[2], true)}its next</span>`;
 
-const f = fresh(), frames = [["Step 1 is open. The next 4 → 5 is dotted from 4", copy(f)]];
-["4 → 5 became its next, so 5 moved. Step 2 opens: the next 5 → 9 is dotted from 5",
-  "5 → 9 became its next, so 9 moved. Step 3 opens: the next 9 → 4 is dotted from 9", "9 → 4 became its next. The play is done and nothing is dotted"].forEach((t, i) => {
+const f = fresh(), frames = [["Before. Each next is dotted from its own start node: 4, 5 and 9", copy(f)]];
+["4 → 5 became its next, so 5 moved. Step 2 opens. 5 → 9 and 9 → 4 still have theirs",
+  "5 → 9 became its next, so 9 moved. Step 3 opens. Only 9 → 4 still has one", "9 → 4 became its next. The play is done and nothing is dotted"].forEach((t, i) => {
   visit(f, i);
   if (i + 1 < LINKS.length) f.open = i + 1;
   frames.push([t, copy(f)]);
