@@ -37,9 +37,9 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 </head>
 <body>
 <h1>Now and next vectors</h1>
-<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is now with the step's delta added. Only the delta
-part is dotted: it starts where the solid vector will end when its step runs, and points to where the delta takes it. Changing a
-delta moves only dotted vectors. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
+φ, θ and r, drawn dotted from the same start node. Nothing solid moves until play. Changing a delta moves only its dotted
+vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
@@ -51,16 +51,16 @@ delta moves only dotted vectors. Play turns each next into the now, one step at 
 <h2>What each part does</h2>
 <table class="grid">
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
-<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves its dotted delta, and the later dotted ones that depend on its end node</td></tr>
+<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector</td></tr>
 <tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
-<tr><td><b>dotted deltas</b></td><td>none</td><td>removed from the drawing as their step is visited</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>removed from the drawing as their step is visited</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times each step has been applied, saved with the scene</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>takes each step's delta back off as many times as its count says, then sets every count to ×0</td></tr>
 </table>
 
 <h2>What I chose where you didn't say</h2>
 <ul>
-<li><b>When dotted deltas come back.</b> After a play they stay gone. They come back when you press play again or reset.</li>
+<li><b>When next vectors come back.</b> After a play they stay gone. They come back when you press play again or reset.</li>
 <li><b>Stopping partway.</b> Each step has its own count, so reset is right even if you stop a play in the middle.</li>
 <li><b>A played step's delta is locked until reset.</b> Reset takes off count × delta, so changing the delta after it was applied would
 take off the wrong amount.</li>
@@ -70,7 +70,7 @@ saves the nodes' places, and reset puts the nodes back there.</li>
 </ul>
 
 <h2>Your saved scene</h2>
-<p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted part
+<p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
 would show that same delta added once more. Reset could not go back to before those old presses.</p>
 
 <script>
@@ -118,14 +118,7 @@ const draw = (s, size) => {
   const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
     font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
   const now = LINKS.map(([a], i) => arrow(s.at[a], vec(...s.now[i]), i === s.open ? COL[2] : NOW, false, 4)).join("");
-  const will = copy(s.at);
-  const next = LINKS.map(([a, b], i) => {
-    if (!s.shown[i]) return "";
-    const end = add(will[a], vec(...s.now[i]));
-    will[b] = add(will[a], vec(...nextOf(s, i)));
-    const delta = [will[b][0] - end[0], will[b][1] - end[1]];
-    return Math.hypot(...delta) < 1 ? "" : arrow(end, delta, COL[i + 1], true, 5);
-  }).join("");
+  const next = LINKS.map(([a], i) => s.shown[i] && (s.d[i][0] || s.d[i][1]) ? arrow(s.at[a], vec(...nextOf(s, i)), COL[i + 1], true, 5) : "").join("");
   return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
 };
 
@@ -181,11 +174,11 @@ document.addEventListener("click", (e) => {
 });
 
 const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" y2="5" stroke="${c}" stroke-width="4" ${d ? `stroke-dasharray="1 8" stroke-linecap="round"` : ""}/></svg>`;
-document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[1], true)}the delta, in its step's colour</span>`;
+document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[1], true)}next, in its step's colour</span>`;
 
-const f = fresh(), frames = [["Before. Three solid now vectors, three dotted deltas", copy(f)]];
-["Step 1. 4 → 5 takes its delta, which is no longer drawn. 5 → 9 now ends where its delta starts",
-  "Step 2. 5 → 9 takes its delta. Node 9 moves, and 9 → 4 ends where its delta starts", "Step 3. 9 → 4 takes its delta. No dotted vectors are left"].forEach((t, i) => {
+const f = fresh(), frames = [["Before. Each dotted next starts at the same node as its solid now", copy(f)]];
+["Step 1. 4 → 5 becomes its next. Node 5 moves, and both 5 → 9 vectors move with it",
+  "Step 2. 5 → 9 becomes its next. Node 9 moves, and both 9 → 4 vectors move with it", "Step 3. 9 → 4 becomes its next. No dotted vectors are left"].forEach((t, i) => {
   visit(f, i);
   frames.push([t, copy(f)]);
 });
