@@ -20,6 +20,10 @@ public enum clock {
             Int64(scaledMs / Double(msPerTick))
         }
 
+        public func humanTick(_ tickMs: Int) -> Int64 {
+            Int64(ms / Double(max(tickMs, 1)))
+        }
+
         func next(atMs: Double, speed: Double) -> Pulse {
             let dt = max(atMs - ms, 0)
             return Pulse(frame: frame + 1, ms: max(atMs, ms), scaledMs: scaledMs + dt * self.speed, speed: speed)

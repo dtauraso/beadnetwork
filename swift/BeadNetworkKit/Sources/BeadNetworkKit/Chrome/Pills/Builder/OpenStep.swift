@@ -43,6 +43,12 @@ struct OpenStep: View {
                 }
                 .cardCell()
             }
+            HStack {
+                Text("Repeat").font(.system(size: 16))
+                Spacer()
+                CardStepper(value: "×\(h.playScale)") { r.scaleBy(step, $0) }
+            }
+            .cardCell()
             if turns {
                 PairTable(model: model, step: step)
             }

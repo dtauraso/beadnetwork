@@ -9,8 +9,8 @@
 <div id="tabs"></div>
 <main>
 <h1>Tasks and inboxes</h1>
-<p class="lead">There is one kind of task: each node is one <code>Places.Runner</code> holding that node's polar and ref. A pair a→b is a
-record, not a task. A handle (<code>Places.Handle</code>) holds the sending end of its task's inbox privately: you can <code>send</code> to it, and ask
+<p class="lead">One kind of task runs: each node is one <code>Places.Runner</code> holding that node's polar and ref. A pair a→b is a
+record. Its task, <code>Pairs.Runner</code>, is still in the code, but nothing sends to it, so none is started. A handle (<code>Places.Handle</code>) holds the sending end of its task's inbox privately: you can <code>send</code> to it, and ask
 the node where it is with <code>read()</code>. <code>Builder.Model</code> starts a task the first time it is needed and keeps its handle in
 <code>Startup.Running</code>, so opening a scene starts none, however many nodes it has. A send never waits, and a full bounded inbox is a
 <code>preconditionFailure</code> with a site tag. Each node publishes its polar and ref on its own stream to <code>Builder.Model</code>, which

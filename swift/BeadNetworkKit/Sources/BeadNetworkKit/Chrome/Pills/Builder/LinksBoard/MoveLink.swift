@@ -22,7 +22,7 @@ extension Builder.Model {
         steps.refused = ""
         r.append(l, .held, to: top)
         let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
-        closePair(l)
+        stopPair(l)
         r.each(l, .uses, r.dropTurn)
         r.each(l, .followers) { r.cut($0, .followers) }
         r.cut(l, .followers)

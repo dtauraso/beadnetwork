@@ -101,8 +101,9 @@ never reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
 - **The node** (`Places.Runner`): one task per node, holding that node's polar and ref, once.
   It publishes them, and they are written into its record. A Δφ or Δθ edit goes to the node it names.
-- **The pair**: a record, not a task. Its now vector is its counts, drawn solid from a. Its next
-  vector is the now plus its step's delta, drawn dotted from a. A press changes only the delta.
+- **The pair**: its now vector is its counts, drawn solid from a. Its next vector is the now plus its
+  step's delta, drawn dotted from a. A press changes only the delta. `Pairs.Runner`, the pair's task, is
+  still in the code, but nothing sends to it now, so none is started.
 
 **Play and reset.** Play visits each step, first to last, and makes each next the now. Reset visits
 each step, last to first, and takes its delta off as many times as it was played. The top step's
@@ -222,7 +223,7 @@ Guard: `check-swift-panic-site.sh` (the site tag). It enforces the shape, not th
 - bead, in-flight, held (node-local) state, bead line
 - inbox, node input, node output (one edge per input, no fan-in)
 - slot, slot length (`slotR`), pulses per slot, step count
-- tick, the display's pulse (`clock.Pulse`), speed
+- tick, the display's pulse (`clock.Pulse`), speed, human tick (`humanTick`)
 - task: kind task, animation task, geometry task
 - publish, published value (`Block.Value`, `Block.Latest`)
 - node receives, node holds, node fires, the node advances its beads, delivers, and publishes

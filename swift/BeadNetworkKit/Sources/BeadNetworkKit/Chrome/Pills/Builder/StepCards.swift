@@ -34,4 +34,10 @@ extension Records {
         h.both = h.both && !h.isOn(k)
         setHead(s, h)
     }
+
+    func scaleBy(_ s: Int, _ sign: Int) {
+        var h = head(s)
+        h.scale = max(1, h.playScale + sign)
+        setHead(s, h)
+    }
 }

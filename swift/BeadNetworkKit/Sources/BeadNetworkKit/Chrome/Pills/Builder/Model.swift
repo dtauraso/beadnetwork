@@ -51,6 +51,11 @@ public enum Builder {
 
         public var sceneS: Int { max(1, r[scene.top, Field.Step.s]) }
 
+        public var tickMs: Int {
+            let v = r[Records.root, Field.Frame.tickMs]
+            return v > 0 ? v : clock.msPerTick
+        }
+
         func place(_ id: String) -> Places.Place { r.place(node(id)) }
     }
 }

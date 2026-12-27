@@ -29,11 +29,17 @@ public enum Startup {
     @MainActor
     final class Running {
         var nodes: [Int: Live<Places.Handle>] = [:]
+        var pairs: [Int: Live<Pairs.Handle>] = [:]
         var closed = false
 
         func stop() async {
             closed = true
-            let nodes = nodes.values
+            let pairs = pairs.values, nodes = nodes.values
+            pairs.forEach { $0.handle.stop() }
+            for p in pairs {
+                await p.task.value
+                await p.listener.value
+            }
             nodes.forEach { $0.handle.stop() }
             for n in nodes {
                 await n.task.value

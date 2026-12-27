@@ -20,7 +20,7 @@ extension Builder.Model {
 
     func unlink(_ l: Int) {
         let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
-        closePair(l)
+        stopPair(l)
         r.dropLink(l)
         for s in was.reversed() where s != 0 {
             dropEmpty(s)

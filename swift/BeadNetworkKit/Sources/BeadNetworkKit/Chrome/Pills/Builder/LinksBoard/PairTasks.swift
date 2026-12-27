@@ -19,13 +19,40 @@ extension Builder.Model {
         return h
     }
 
-    func closePair(_ l: Int) {
+    func livePair(_ l: Int) -> Pairs.Handle? {
+        let running = scene.running
+        if let on = running.pairs[l] {
+            return on.handle
+        }
+        guard l != 0, let a = liveNode(r.from(l)), let b = liveNode(r.to(l)) else {
+            return nil
+        }
+        let (h, t) = Pairs.start(Pairs.Pair(frame: frame, link: r.link(l), a: a, b: b))
+        running.pairs[l] = Startup.Live(handle: h, task: t, listener: Task {
+            for await c in h.out where !Task.isCancelled {
+                r.setDelta(l, c.delta)
+                stage?.turned(l)
+                if !c.refused.isEmpty {
+                    steps.refused = c.refused
+                }
+            }
+        })
+        return h
+    }
+
+    func stopPair(_ l: Int) {
+        if let on = scene.running.pairs.removeValue(forKey: l) {
+            on.listener.cancel()
+            on.handle.stop()
+        }
         openLinks.remove(l)
         if moving == l {
             moving = 0
         }
         stage?.dropped(l)
     }
+
+    func sendAmount(_ l: Int, _ d: Axis.Ints) { livePair(l)?.send(.amount(d)) }
 
     func sendRef(_ id: String, _ m: Links.SetRef) { liveNode(node(id))?.send(.setRef(m)) }
 
