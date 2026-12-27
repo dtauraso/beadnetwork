@@ -20,47 +20,55 @@ const tips = (moved) => {
     "165 55 230 285", [[after.at[9], "9 lands here"]]);
 };
 
+const apart = (turned) => {
+  const a = [70, 330], b = [250, 330], v = vec(turned ? 2 : 1, 3);
+  return sketch({ 1: a, 2: add(a, v), 4: b, 5: add(b, v) }, [[a, v, 1], [b, v, 2]], "35 170 360 200");
+};
+const row = (pics) => `<div class="row frames">${pics.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${x}</div>`).join("")}</div>`;
+document.getElementById("independent").innerHTML = row([["Before the play", apart(false)], ["After, in either order", apart(true)]]);
+document.getElementById("dependent").innerHTML = row([["Before the play", chain(false)], ["8 → 11 in the earlier step: 12 is placed from 11's new place", chain(true, "new")], ["11 → 12 in the earlier step: 12 is placed from 11's old place", chain(true, "old")]]);
+
 const QUESTIONS = [
-  ["1. Does the order of the pairs inside one step matter?",
-    `The pictures use 8 → 11 and 11 → 12, with φ +1 on both.`,
-    [["Before the play", chain(false)], ["Same step, in either order: 12 is placed from 11's old place", chain(true, "old")], ["Different steps, 8 → 11 first: 12 is placed from 11's new place", chain(true, "new")]],
-    `It is left to chance. A step's pairs run at the same time, so 11 → 12 may ask where 11 is before or after 8 → 11 moves it. The same play can give
-    the second picture one time and the third the next.`,
-    `No. Each step first reads where all its start nodes are, then moves its end nodes. The same step always gives the second picture. To make 12 follow
-    11, put 11 → 12 in a later step.`,
-    `Yes: do the pairs in the order the step lists them, each one seeing what the ones before it moved.`],
-  ["2. Can two pairs in the same step end at the same node?",
-    `A node can only be in one place. In your step 1 / step 1, 4 → 5 and 9 → 5 both end at 5. If their deltas turn them to different places, only one
-    of the arrows can end at 5. The pictures use φ +1 and φ −1.`,
-    [["Before the play", twoInto()], ["4 → 5 places it: 9 → 5's arrow misses", twoInto("4")], ["9 → 5 places it: 4 → 5's arrow misses", twoInto("9")]],
-    `Yes. The pair whose last press arrives last places the node. In your step 1 / step 1 that is 4 → 5, because its delta is φ +25 and so it sends more
-    presses than 9 → 5.`,
-    `No. They go in different steps, and the later step places the node. In your step 1, 4 → 5 or 9 → 5 would have to move to another step.`,
-    `Yes, and the pair listed later places the node. Then the order inside a step matters in this one case.`],
-  ["3. Does a dotted vector end where its end node will land?",
-    `5 → 9 is in step 2. Step 1 moves 5 before step 2 places 9, so 9 is placed from 5's new place.`,
-    [["Dotted 5 → 9 starts at 5: 9 lands somewhere else", tips(false)], ["Dotted 5 → 9 starts where 5 will be: 9 lands on its tip", tips(true)]],
-    `There are no dotted vectors. A press turns the solid vector and moves its end node together.`,
-    `Not always. It starts at its own pair's start node, as you asked for 4 → 5, so it shows that pair's own now + delta, as in the first picture. The end
-    node lands on its tip only if no earlier step moves the start node.`,
-    `Yes: it starts where its start node will be by then, as in the second picture. Then it is not attached to its start node.`],
-  ["4. What does play do when a delta would take a length below 0?",
-    `In your step 1, 6 → 7 has r 0.6 and a delta of r −5.`, [],
-    `It refuses that press, says why, and goes on with the rest.`,
-    `Nothing moves, the count stays the same, and it says which pair is the reason. Every play that is counted then ran every step, so reset can undo it.`,
-    `Skip that pair and play the rest, as on main. Reset would then have to know which pairs were skipped, or it would take away a delta that was never added.`],
-  ["5. Do Repeat and Δt stay?",
-    `Repeat is in Open step. Δt is in Frame.`, [],
-    `They set the speed of play: Repeat is how many ticks each press lasts, and Δt is how long a tick is.`,
-    `They go. This play has no ticks, so they would change a number and nothing else.`,
-    `They stay, in case a timed play comes back.`],
-  ["6. Does each pair keep its own task?",
-    `This is about the code only. Nothing on the screen changes either way.`, [],
-    `Yes. − and + and play send a pair's task its delta. The task adds it, asks the start node where it is, and tells the end node where to go.`,
-    `No. − and + change only the delta, and play moves the nodes in one loop, so nothing would send to the tasks. They go.`,
-    `The tasks stay in the code, unused.`],
+  ["1. Can dependent pairs be in the same step?",
+    `<b>Independent pairs:</b> settled. They can share a step.<br><b>Dependent pairs:</b> open. In your scene, the first inner step of steps 1, 2, 3, 4, 9
+    and 12 has some together. There are two kinds. One pair can move the node the other starts from, like 8 → 11 and 11 → 12 in the pictures above. Or both can
+    end at the same node, like 4 → 5 and 9 → 5 in the pictures here, with φ +1 on 4 → 5 and φ −1 on 9 → 5.`,
+    [["Before the play", twoInto()], ["4 → 5 goes last and places 5", twoInto("4")], ["9 → 5 goes last and places 5", twoInto("9")]],
+    `Yes. A step's pairs run at the same time, so the step does not say which dependent pair goes first. 11 → 12 may read 11's place before or after 8 → 11 moves
+    it. For 4 → 5 and 9 → 5, the one whose last press arrives last places 5.`,
+    `No. They go in different steps, and the order of the steps says which goes first. Order then never matters inside a step. Those six steps would have
+    to be split. When two pairs end at the same node, the later step places it, and the earlier pair's arrow can still miss it.`,
+    `Yes. The step does its pairs in the order it lists them. Order then matters inside a step when its pairs are dependent.`],
+  ["2. Where does the dotted vector of a dependent pair start?",
+    `<b>Independent pairs:</b> settled. The dotted vector starts at the pair's start node, and the end node lands on its tip.<br><b>Dependent pairs:</b> open. In
+    the triangle, 4 → 5 is in step 1 and 5 → 9 is in step 2. Step 1 moves 5, and then step 2 places 9 from 5's new place. So 5 → 9's dotted vector cannot both
+    start at 5 now and end where 9 lands.`,
+    [["Starts where 5 is now: 9 does not land on the tip", tips(false)], ["Starts where 5 will be: 9 lands on the tip", tips(true)]],
+    `Nowhere. There are no dotted vectors.`,
+    `Where its start node is now, as in the first picture. This is the same rule as for independent pairs, and what you asked for with 4 → 5. It shows the pair's
+    own now + delta, but not always where the end node lands.`,
+    `Where its start node will be when its step runs, as in the second picture. It shows where 9 lands, but it is not attached to 5.`],
+  ["3. What does play do when a delta would take a pair's r below 0?",
+    `<b>Independent and dependent pairs:</b> the same question, because each pair has its own r. In your step 1, 6 → 7 has r 0.6 and a delta of r −5.`, [],
+    `It refuses each press that would do that, says why, and plays the rest.`,
+    `It does not run. No node moves, the count stays the same, and it says which pair is the reason. Reset does the same if taking a delta away would put r below 0.
+    Every play that is counted then ran every pair, so reset can undo it.`,
+    `It leaves that pair out and plays the rest. Reset would then need to know which pairs were left out of which play, or it would take away a delta that was
+    never added.`],
+  ["4. Do Repeat and Δt stay?",
+    `<b>Independent and dependent pairs:</b> the same question, because these are about the speed of play, not about any pair. Repeat is in Open step, and Δt is in
+    Frame.`, [],
+    `Yes. Repeat is how many ticks each press lasts, and Δt is how long a tick is.`,
+    `No. This play has no ticks, so they would change a number and nothing else.`,
+    `Yes. They do nothing for now, and are there if a timed play comes back.`],
+  ["5. Does each pair keep its own task in the code?",
+    `<b>Independent and dependent pairs:</b> the same question. It is about the code only, and nothing on the screen changes either way.`, [],
+    `Yes. − and +, and play, send the pair's task a delta. The task adds it, reads the start node's place, and tells the end node where to go. The tasks run at the
+    same time, which is why main does not say which dependent pair in a step goes first.`,
+    `No. − and + change only the delta, and play goes through the pairs in one loop, so nothing sends to the tasks.`,
+    `Yes. They stay in the code, unused.`],
 ];
 
 document.getElementById("questions").innerHTML = QUESTIONS.map(([q, why, pics, main, proposed, other]) => `<section class="q"><h3>${q}</h3><p class="lede">${why}</p>
-  ${pics.length ? `<div class="row frames">${pics.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${x}</div>`).join("")}</div>` : ""}
+  ${pics.length ? row(pics) : ""}
   <ul><li><b>On main:</b> ${main}</li><li><b>Proposed:</b> ${proposed}</li><li><b>Or:</b> ${other}</li></ul></section>`).join("");

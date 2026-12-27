@@ -15,7 +15,7 @@ body { margin: 20px; overflow-wrap: break-word; }
 .frames .state { flex: 1 1 130px; width: auto; min-width: 0; max-width: 215px; }
 ul, ol { padding-left: 24px; }
 .q { margin: 26px 0 34px; }
-.q h3 { margin: 0 0 8px; font-size: 18px; color: inherit; text-transform: none; letter-spacing: 0; }
+h3, .q h3 { margin: 0 0 8px; font-size: 18px; color: inherit; text-transform: none; letter-spacing: 0; }
 @media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
 .frames .cap { min-height: 52px; }
 button { font: inherit; border: 0; cursor: pointer; }
@@ -57,25 +57,33 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 <table class="grid">
 <tr><th>Part</th><th>On main</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector; the solid vector and the nodes stay still until play; a delta can always be changed</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each step's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once</td></tr>
-<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; question 3 is when it cannot run</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 2 is about dependent pairs</td></tr>
 <tr><td><b>colours</b></td><td>the open step's vectors and the outlines of their nodes are orange; the other vectors are purple</td><td>each vector's solid line, dotted line and start node's outline are its step's colour</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene; the only count</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, n to 1, and does now = now − delta, whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
-<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; question 1 is about pairs in the same step</td></tr>
-<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 5 is whether they stay</td></tr>
+<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; question 1 is about dependent pairs in the same step</td></tr>
+<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 4 is whether they stay</td></tr>
 </table>
 
 <h2>Open questions</h2>
-<p class="lede"><b>Already settled:</b> play does step 1, then step 2, up to n, and each step starts from where the one before it left the
-nodes. Main does this too, but only because its timer leaves a gap between steps. Play has no timer: each step finishes before the next one
-begins, so there is nothing to wait for.</p>
-<p class="lede"><b>Still open:</b> six questions. Each one says what main does, what I propose, and the other choice.</p>
+<h3>Already settled: when order matters</h3>
+<p class="lede"><b>Independent pairs:</b> neither one moves a node the other uses, like 1 → 2 and 4 → 5. Order does not matter, so they can be in the
+same step.</p>
+<div id="independent"></div>
+<p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
+order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
+<div id="dependent"></div>
+<p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
+one begins, so there is nothing to wait for.</p>
+<h3>Still open</h3>
+<p class="lede">Five questions. Each one says which pairs it is about, what main does, what I propose, and the other choice.</p>
 <div id="questions"></div>
 
 <h2>Your saved scene</h2>
-<p class="lede">Its deltas have already moved its vectors, because on main each press does both. They would start at ×0, so each dotted vector
-would show that same delta added once more. Reset could not go back to before those old presses.</p>
+<p class="lede"><b>On main:</b> pressing − or + changes the delta and moves the solid vector too, so your saved deltas are already in your solid vectors.<br>
+<b>Proposed:</b> every step starts at ×0 with its solid vectors where they are. Its dotted vectors show the same deltas added once more. Reset goes
+back to that start, not to before those old presses.</p>
 
 <script>
 const COL = { 1: "#007aff", 2: "#e08a1e", 3: "#34a853" };
@@ -181,6 +189,6 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=3"></script>
+<script src="questions.js?v=5"></script>
 </body>
 </html>
