@@ -13,7 +13,7 @@ body { margin: 20px; overflow-wrap: break-word; }
 .side { flex: 1 1 260px; min-width: 0; max-width: 350px; display: flex; flex-direction: column; gap: 16px; }
 .side .cell { flex-wrap: wrap; }
 .frames .state { flex: 1 1 130px; width: auto; min-width: 0; max-width: 215px; }
-ul { padding-left: 20px; }
+ol { padding-left: 24px; }
 @media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
 .frames .cap { min-height: 52px; }
 button { font: inherit; border: 0; cursor: pointer; }
@@ -63,6 +63,21 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 <tr><td><b>how the nodes rotate</b></td><td>one pair at a time; with no r in the deltas, every side stays 3</td><td>the same</td></tr>
 <tr><td><b>Repeat and Δt</b></td><td>set the speed of the timed play</td><td>they stay, but have nothing to do with this play</td></tr>
 </table>
+
+<h2>Open questions</h2>
+<p class="lede">On main, the timer did two jobs. It paced the presses so you could watch them, and it kept the steps in order: the gap between
+ticks let one step finish before the next began. This play has no timer. It visits step 1, then 2, up to n, so the order of the
+steps is settled. These are not:</p>
+<ol>
+<li><b>In what order do the pairs inside one step go?</b> Your step 1 / step 1 has five pairs. Main sends them all at once, so a pair can read its
+start node before or after another pair moves it. The app now goes through them one at a time, in the order the step lists them.</li>
+<li><b>When two pairs end at the same node, which one places it?</b> 4 → 5 and 9 → 5 are both in step 1 / step 1. A node can only be in one
+place. The app now uses the later pair.</li>
+<li><b>Should a dotted vector's tip be where its end node lands?</b> 5 → 9's dotted vector starts where 5 is now, but step 1 moves 5 before
+step 2 places 9. So 9 lands somewhere else, and only 5 lands on its dotted tip. The app now draws each one from where its start node is now.</li>
+<li><b>Do Repeat and Δt stay?</b> They only set the timer's speed, so now they do nothing. They are still in the app.</li>
+<li><b>Does main's pair task stay in the code?</b> Only the timed play and the old − and + used it. It is still there, and nothing uses it.</li>
+</ol>
 
 <h2>Your saved scene</h2>
 <p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
