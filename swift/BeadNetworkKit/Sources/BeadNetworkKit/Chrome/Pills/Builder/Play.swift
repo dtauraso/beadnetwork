@@ -24,11 +24,11 @@ extension Builder.Model {
         if refuses(1) {
             return
         }
-        turnAll(1)
-        move(turns.map { t in
+        for t in turns {
             let l = r[t, Line.uses.owner]
-            return (r.to(l), tip(l))
-        })
+            r.setDelta(l, next(t).delta)
+            move(r.to(l), tip(l))
+        }
         finish(played + 1)
     }
 
@@ -37,22 +37,26 @@ extension Builder.Model {
             return
         }
         var into: [Int: Int] = [:]
+        for _ in 0..<played {
+            for t in turns.reversed() {
+                let l = r[t, Line.uses.owner], a = r.from(l), b = r.to(l)
+                if into[b] == nil {
+                    move(a, point(b).sub(tip(l).sub(point(a))))
+                    into[a] = nil
+                }
+                r.setDelta(l, next(t, times: -1).delta)
+                into[b] = l
+            }
+        }
         for t in turns {
             let l = r[t, Line.uses.owner]
-            into[r.to(l)] = l
-        }
-        var back = Set(into.keys)
-        for _ in 0..<played {
-            let starts = into.values.filter { back.contains(r.to($0)) && into[r.from($0)] != nil }.map { l in
-                (r.from(l), point(r.to(l)).sub(tip(l).sub(point(r.from(l)))))
+            if into[r.to(l)] != nil {
+                into[r.to(l)] = l
             }
-            move(starts)
-            back = Set(starts.map { $0.0 })
-            turnAll(-1)
         }
-        while let l = into.values.first(where: { !back.contains(r.to($0)) && (back.contains(r.from($0)) || into[r.from($0)] == nil) }) {
-            move([(r.to(l), tip(l))])
-            back.insert(r.to(l))
+        while let (b, l) = into.first(where: { into[r.from($0.value)] == nil }) {
+            move(b, tip(l))
+            into[b] = nil
         }
         finish(0)
     }
@@ -63,23 +67,15 @@ extension Builder.Model {
         return bad != nil
     }
 
-    private func turnAll(_ n: Int) {
-        for t in n < 0 ? turns.reversed() : turns {
-            r.setDelta(r[t, Line.uses.owner], next(t, times: n).delta)
-        }
-    }
-
     private func point(_ n: Int) -> Link.Vec3 { frame.at(r.place(n).polar) }
 
     private func tip(_ l: Int) -> Link.Vec3 { Pairs.end(frame, r.link(l), r.place(r.from(l))) }
 
-    private func move(_ to: [(Int, Link.Vec3)]) {
-        for (n, at) in to {
-            var p = r.place(n)
-            p.polar = frame.gridNear(at, p.polar)
-            r.setPlace(n, p)
-            scene.running.nodes[n]?.handle.send(.toward(at))
-        }
+    private func move(_ n: Int, _ at: Link.Vec3) {
+        var p = r.place(n)
+        p.polar = frame.gridNear(at, p.polar)
+        r.setPlace(n, p)
+        scene.running.nodes[n]?.handle.send(.toward(at))
     }
 
     private func finish(_ count: Int) {

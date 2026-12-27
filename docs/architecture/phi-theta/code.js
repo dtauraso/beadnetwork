@@ -12,7 +12,7 @@ const CODE = (() => {
   return {
     "Builder.Model": at(MODEL, "final class Model"),
     "Builder.Cards": at(K + "Chrome/Pills/Builder/Cards.swift", "final class Cards"),
-    "turnAll": at(PLAY, "func turnAll("),
+    "Builder.Model.play": at(PLAY, "func play("),
     "move": at(PLAY, "func move("),
     "PlayRow": at(K + "Chrome/Pills/Builder/PlayRow.swift", "struct PlayRow"),
     "Package.read": at(READ, "static func read("),
