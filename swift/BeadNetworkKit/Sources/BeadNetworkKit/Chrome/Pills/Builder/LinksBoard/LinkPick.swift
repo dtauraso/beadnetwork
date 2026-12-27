@@ -25,10 +25,7 @@ extension Builder.Model {
 
 extension Builder.Cards {
     var stageLit: Builder.Lit {
-        guard panelShown else {
-            return Builder.Lit()
-        }
-        return tab == Builder.tabLinks ? model.linkLit : tab == Builder.tabNetwork ? netLit : Builder.Lit()
+        panelShown && tab == Builder.tabLinks ? model.linkLit : Builder.Lit()
     }
 }
 

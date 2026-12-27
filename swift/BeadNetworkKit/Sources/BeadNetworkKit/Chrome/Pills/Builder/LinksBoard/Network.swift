@@ -1,81 +1,12 @@
 import SwiftUI
 
-extension Builder.Model {
-    public func setRef(_ id: String, _ k: String, _ sign: Int, typed: Double? = nil) {
-        var ref = place(id).ref
-        ref.rescale(sceneS)
-        let now = k == Axis.theta ? ref.theta : ref.phi
-        var v = now + sign * ref.per
-        if let typed {
-            let n = typed * Double(ref.per)
-            if !Builder.whole(n) {
-                let shown = Builder.num(Double(now) / Double(ref.per))
-                steps.refused = "ref \(id) \(Scenes.goV(typed)): not a whole number of 1/\(ref.per) ticks, so it stays at \(shown)"
-                return
-            }
-            v = Int(n)
-        }
-        sendRef(id, Links.SetRef(k: k, v: v, s: ref.s))
-    }
-}
-
-struct NetworkCard: View {
-    let model: Builder.Model
-    @Environment(Builder.Cards.self) var cards
-
-    var body: some View {
-        let sec = cards.netPick
-        if let pick = cards.netChosen(sec) {
-            CardGroup {
-                switch sec {
-                case Builder.netNodes:
-                    ref(pick, "φ", Axis.phi, model.place(pick).ref.ticks.phi)
-                    ref(pick, "θ", Axis.theta, model.place(pick).ref.ticks.theta)
-                case Builder.netMove:
-                    MoveRow(model: model, link: model.link(pick))
-                default:
-                    Readout(model: model, pairs: pick == "pairs")
-                }
-            }
-        } else {
-            Text("No links yet.").font(.system(size: 16)).foregroundStyle(Card.label2).padding(.horizontal, 4)
-        }
-    }
-
-    func ref(_ id: String, _ label: String, _ k: String, _ v: Double) -> some View {
-        HStack {
-            Text("node \(id)  ref \(label)").font(.system(size: 16))
-            Spacer()
-            StepperCell(value: Builder.num(v), down: { model.setRef(id, k, -1) }, up: { model.setRef(id, k, 1) },
-                        typed: { model.setRef(id, k, 0, typed: $0) })
-        }
-        .cardCell()
-    }
-
-    static func box<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            CardHeader(title: title)
-            Text(sub)
-                .font(.system(size: 13))
-                .foregroundStyle(Card.label2)
-                .padding(.horizontal, 4)
-            CardGroup {
-                body()
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 struct NetGraph: View {
     let model: Builder.Model
-    var lit = Builder.Lit()
     var paint: [Int: Builder.Paint] = [:]
     var turns: [Int: String] = [:]
     var painted = false
 
     static let rad: CGFloat = 13
-    static let hot = Color(red: 0.88, green: 0.54, blue: 0.12)
     static let head: CGFloat = 6
     static let turn = 0.45
     static let twin: CGFloat = 3
@@ -100,24 +31,23 @@ struct NetGraph: View {
                 for (j, b) in recs.enumerated() {
                     let l = r.link(from: a, to: b)
                     if has(l) {
-                        arrow(&ctx, at[i], at[j], has(r.link(from: b, to: a)), lit.links.contains(l), paint[l], turns[l])
+                        arrow(&ctx, at[i], at[j], has(r.link(from: b, to: a)), paint[l], turns[l])
                     }
                 }
             }
             for (i, id) in ids.enumerated() {
                 let p = at[i]
-                let on = lit.nodes.contains(id)
                 let box = CGRect(x: p.x - Self.rad, y: p.y - Self.rad, width: 2 * Self.rad, height: 2 * Self.rad)
-                ctx.fill(Path(ellipseIn: box), with: .color(on ? Self.hot : .white))
+                ctx.fill(Path(ellipseIn: box), with: .color(.white))
                 ctx.stroke(Path(ellipseIn: box), with: .color(.primary))
-                ctx.draw(Text(id).font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? .white : .black), at: p)
+                ctx.draw(Text(id).font(.system(size: 13, weight: .semibold)).foregroundStyle(.black), at: p)
             }
         }
     }
 
     func has(_ l: Int) -> Bool { l != 0 && (!painted || paint[l] != nil) }
 
-    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
+    func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0
         let dx = q.x - p.x, dy = q.y - p.y
         let d = hypot(dx, dy)
@@ -139,9 +69,8 @@ struct NetGraph: View {
             path.move(to: b)
             path.addLine(to: CGPoint(x: b.x - (ux * c - uy * s) * Self.head, y: b.y - (ux * s + uy * c) * Self.head))
         }
-        let hot = on || pt?.full == true
-        let c = pt.map { $0.full ? $0.colour : $0.colour.opacity(0.35) } ?? (on ? Self.hot : .accentColor)
-        ctx.stroke(path, with: .color(c), lineWidth: hot ? 4 : 2)
+        let c = pt.map { $0.full ? $0.colour : $0.colour.opacity(0.35) } ?? .accentColor
+        ctx.stroke(path, with: .color(c), lineWidth: pt?.full == true ? 4 : 2)
         if let turn, let pt {
             ctx.draw(Text(turn).font(.system(size: 12, weight: .bold)).foregroundStyle(pt.colour), at: CGPoint(x: (a.x + b.x) / 2 + uy * 16, y: (a.y + b.y) / 2 - ux * 16))
         }

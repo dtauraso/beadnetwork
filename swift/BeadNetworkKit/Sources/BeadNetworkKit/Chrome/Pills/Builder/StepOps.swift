@@ -8,6 +8,7 @@ extension Builder {
 
 extension Builder.Model {
     func treeOpen(_ s: Int) {
+        moving = 0
         if s == steps.shown {
             steps.closed.toggle()
         } else if s == steps.top {

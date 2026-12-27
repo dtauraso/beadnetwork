@@ -1,10 +1,7 @@
 import Foundation
 
 extension Builder.Model {
-    var firstLink: Int {
-        let t = r[steps.shown, Line.turns.first]
-        return t != 0 ? r[t, Line.uses.owner] : headLink
-    }
+    var firstLink: Int { r[scene.top, Line.held.first] }
 
     func exists(_ l: Int) -> Bool {
         l != 0 && r.kind(l) == .link && r[r.from(l), Line.nodes.owner] == scene.top

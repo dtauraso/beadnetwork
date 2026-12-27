@@ -2,7 +2,6 @@ import SwiftUI
 
 extension Builder {
     public static let tabLinks = "links"
-    public static let tabNetwork = "network"
     public static let tabNew = "new"
 
     public struct NewNode: Sendable, Hashable {
@@ -104,7 +103,7 @@ struct NewNodeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            NetworkCard.box("new node", "placed from a center node, as a link from it would be") {
+            box("new node", "placed from a center node, as a link from it would be") {
                 HStack(alignment: .top, spacing: 8) {
                     Text("center")
                         .font(.system(size: 16))
@@ -122,7 +121,7 @@ struct NewNodeCard: View {
                     .buttonStyle(CardPill(lit: true))
                     .cardCell()
             }
-            NetworkCard.box("remove node", "removes the node and every link to or from it") {
+            box("remove node", "removes the node and every link to or from it") {
                 NodeStrip(model: model) { n in
                     let id = model.r.text(n)
                     return Chip(label: "✕ " + id, lit: false) { model.dropNode(id) }
@@ -130,6 +129,20 @@ struct NewNodeCard: View {
                 .cardCell()
             }
         }
+    }
+
+    func box<C: View>(_ title: String, _ sub: String, @ViewBuilder _ body: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            CardHeader(title: title)
+            Text(sub)
+                .font(.system(size: 13))
+                .foregroundStyle(Card.label2)
+                .padding(.horizontal, 4)
+            CardGroup {
+                body()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     func at(_ label: String, _ note: String, _ k: String, _ v: Double) -> some View {

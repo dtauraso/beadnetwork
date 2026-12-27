@@ -38,10 +38,13 @@ struct PairTable: View {
                 Divider()
                 PairRow(model: model, turn: t, colour: colour)
                 if cards.open.contains(model.r[t, Line.uses.owner]) {
-                    TurnCard(model: model, turn: t)
-                        .padding(.horizontal, 10)
-                        .padding(.bottom, 10)
-                        .background(Card.lit)
+                    VStack(spacing: 8) {
+                        TurnCard(model: model, turn: t)
+                        PairNetwork(model: model, link: model.r[t, Line.uses.owner])
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 10)
+                    .background(Card.lit)
                 }
             }
         }

@@ -18,23 +18,17 @@ struct LinksPanel: View {
             }
             Picker("", selection: $cards.tab) {
                 Text(Builder.linksLabel).tag(Builder.tabLinks)
-                Text("Network").tag(Builder.tabNetwork)
                 Text("New").tag(Builder.tabNew)
             }
             .pickerStyle(.segmented)
             .controlSize(.large)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if cards.tab == Builder.tabNetwork && model.nodeCount > 0 {
-                        NetworkHead(model: model).padding(.bottom, 4)
-                    }
                     if cards.tab == Builder.tabLinks && empty == nil {
                         LinksHead(model: model).padding(.bottom, 4)
                     }
                     if cards.tab == Builder.tabNew {
                         NewNodeCard(model: model)
-                    } else if cards.tab == Builder.tabNetwork {
-                        NetworkCard(model: model)
                     } else if let e = empty {
                         Text(e.title).font(.system(size: 17, weight: .semibold))
                         Text(e.sub).font(.system(size: 14)).foregroundStyle(Card.label2)
@@ -53,7 +47,11 @@ struct LinksPanel: View {
         .padding(16)
         .cardSurface()
         .onAppear { cards.panelShown = true }
-        .onDisappear { cards.panelShown = false }
+        .onDisappear {
+            cards.panelShown = false
+            model.moving = 0
+        }
+        .onChange(of: cards.tab) { model.moving = 0 }
     }
 
     var empty: (title: String, sub: String)? {

@@ -19,6 +19,7 @@ extension Builder.Model {
             return
         }
         moving = 0
+        steps.refused = ""
         r.append(l, .held, to: top)
         let was = r.all(l, .uses).map { r[$0, Line.turns.owner] }
         stopPair(l)
@@ -28,31 +29,6 @@ extension Builder.Model {
         r.join(l, from: r.node(ref.from, in: top), to: r.node(ref.to, in: top))
         for s in was.reversed() where s != 0 {
             dropEmpty(s)
-        }
-    }
-}
-
-struct MoveRow: View {
-    let model: Builder.Model
-    let link: Int
-
-    var body: some View {
-        HStack {
-            Text(model.r.ref(link).name).font(.system(size: 16, weight: .semibold))
-            Text("in " + model.steps.pathLabel(model.r[link, Line.held.owner]))
-                .font(.system(size: 14)).foregroundStyle(Card.label2)
-            Spacer()
-            let on = model.moving == link
-            if model.scene.top != Records.root {
-                Button(on ? "Cancel" : "Move") { model.moving = on ? 0 : link }
-                    .buttonStyle(CardPill(lit: on))
-            }
-        }
-        .cardCell()
-        if model.moving == link {
-            Text("tap Move here on a top-level step in the Steps card")
-                .font(.system(size: 14)).foregroundStyle(Card.label2)
-                .cardCell()
         }
     }
 }

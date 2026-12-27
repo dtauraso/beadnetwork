@@ -13,8 +13,6 @@ extension Builder {
         var framePop = false
         var frameDraft: [String: Double] = [:]
         var tab = Builder.tabLinks
-        var netPick = Builder.netNodes
-        var netItem: [String: String] = [:]
         var newNode = Builder.NewNode()
         var tail: String?
 
@@ -25,6 +23,8 @@ extension Builder {
         func flip(_ link: Int) {
             if open.remove(link) == nil {
                 open.insert(link)
+            } else if model.moving == link {
+                model.moving = 0
             }
         }
 
