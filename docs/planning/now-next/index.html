@@ -40,30 +40,30 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
 φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
 card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
-nodes' outlines are thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+nodes' outlines are thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play runs
+every step, turning each next into the now, and then the screen changes once. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
 <div class="live"><div id="stage"></div><div class="side"><div id="steps"></div><div id="open"></div></div></div>
 
-<h2>One play, step by step</h2>
+<h2>One play and a reset</h2>
 <div class="row frames" id="frames"></div>
 
 <h2>What each part does</h2>
 <table class="grid">
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits every step, 1 to n, making each next the now; then the screen is updated once</td></tr>
 <tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own start node; removed when play makes it the now</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene</td></tr>
-<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, last to first, and undoes whatever its delta is; does that as many times as it was played, then the count is ×0</td></tr>
+<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, last to first, and undoes whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
 </table>
 
 <h2>What I chose where you didn't say</h2>
 <ul>
-<li><b>When next vectors come back.</b> After a play they stay gone. They come back when you press play again or reset. Changing
-a delta brings back that vector's.</li>
-<li><b>A play always runs to its last step.</b> There is one count for the whole play, so it has no stop button.</li>
+<li><b>When next vectors come back.</b> After a play they stay gone. They all come back on reset. Changing a delta brings
+back that vector's.</li>
 </ul>
 
 <h2>Your saved scene</h2>
@@ -80,7 +80,7 @@ const fresh = () => {
   const at = { 4: [C, C] };
   at[5] = add(at[4], vec(1, 3));
   at[9] = add(at[5], vec(5, 3));
-  return { at, now: [[1, 3], [5, 3], [9, 3]], d: [[1, 0], [1, 0], [1, 0]], played: 0, shown: [true, true, true], open: 0, playing: false };
+  return { at, now: [[1, 3], [5, 3], [9, 3]], d: [[1, 0], [1, 0], [1, 0]], played: 0, shown: [true, true, true], open: 0 };
 };
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const nextOf = (s, i) => [s.now[i][0] + s.d[i][0], s.now[i][1] + s.d[i][1]];
@@ -88,10 +88,12 @@ const set = (s, i, now) => {
   s.now[i] = now;
   s.at[LINKS[i][1]] = add(s.at[LINKS[i][0]], vec(...now));
 };
-const visit = (s, i) => {
-  s.open = i;
-  set(s, i, nextOf(s, i));
-  s.shown[i] = false;
+const play = (s) => {
+  LINKS.forEach((_, i) => {
+    set(s, i, nextOf(s, i));
+    s.shown[i] = false;
+  });
+  s.played += 1;
 };
 const unvisit = (s, i) => {
   s.now[i] = s.now[i].map((x, k) => x - s.d[i][k]);
@@ -103,7 +105,6 @@ const reset = (s) => {
     for (let i = LINKS.length - 1; i >= 0; i -= 1) unvisit(s, i);
   }
   s.shown = [true, true, true];
-  s.open = 0;
 };
 
 const arrow = (p, v, colour, dotted, w) => {
@@ -129,15 +130,15 @@ const draw = (s, size) => {
 const cell = (inner, cls = "", at = "") => `<div class="cell ${cls}" ${at}>${inner}</div>`;
 const signed = (x) => x > 0 ? "+" + x : String(x).replace("-", "−");
 const name = (i) => LINKS[i].join(" → ");
-let s = fresh(), timer = 0;
+const s = fresh();
 
 const show = () => {
   const el = (id) => document.getElementById(id);
   el("stage").innerHTML = draw(s, 480);
   el("steps").innerHTML = `<div class="card"><div class="head" style="margin-bottom:12px"><b>Steps</b></div><div class="group">
     ${cell(`<span class="dot"></span><b>step 1 · rotate 1, rotate2</b>`)}
-    ${cell(`<span class="note">played ×${s.played}</span><button class="pill" data-do="reset" ${s.played && !s.playing ? "" : "disabled"}>↺ reset</button>
-      <button class="pill lit" data-do="play" ${s.playing ? "disabled" : ""}>▶ play</button>`, "bar")}
+    ${cell(`<span class="note">played ×${s.played}</span><button class="pill" data-do="reset" ${s.played ? "" : "disabled"}>↺ reset</button>
+      <button class="pill lit" data-do="play">▶ play</button>`, "bar")}
     ${LINKS.map((_, i) => cell(`<span class="dot" style="background:${COL[i + 1]}"></span>step ${i + 1}
       <span class="pair" style="border-color:${COL[i + 1]}">${name(i)}</span>`,
       "sub pick" + (i === s.open ? " sel" : ""), `data-open="${i}"`)).join("")}</div></div>`;
@@ -148,31 +149,10 @@ const show = () => {
     ${cell(`<span class="v">φ</span><span class="v">r</span>`, "th")}${row("now", s.now[s.open])}${row("next", nextOf(s, s.open))}</div></div>`;
 };
 
-const play = () => {
-  s.playing = true;
-  s.shown = [true, true, true];
-  s.open = 0;
-  let i = 0, opened = true;
-  timer = setInterval(() => {
-    if (opened) {
-      visit(s, i);
-      i += 1;
-      if (i === LINKS.length) {
-        clearInterval(timer);
-        s.playing = false;
-        s.played += 1;
-      }
-    } else {
-      s.open = i;
-    }
-    opened = !opened;
-    show();
-  }, 700);
-};
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-do],[data-k],[data-open]");
-  if (!b || s.playing) return;
-  if (b.dataset.do === "play") play();
+  if (!b) return;
+  if (b.dataset.do === "play") play(s);
   if (b.dataset.do === "reset") reset(s);
   if (b.dataset.open) s.open = Number(b.dataset.open);
   if (b.dataset.k) {
@@ -187,15 +167,10 @@ const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" 
 document.getElementById("key").innerHTML = LINKS.map((_, i) => `<span>${line(COL[i + 1])}${line(COL[i + 1], true)}${name(i)}, now and next</span>`).join("");
 
 const f = fresh(), frames = [["Before. Each next is dotted from its own start node: 4, 5 and 9", copy(f)]];
-["4 → 5 became its next, so 5 moved. Step 2 opens. 5 → 9 and 9 → 4 still have theirs",
-  "5 → 9 became its next, so 9 moved. Step 3 opens. Only 9 → 4 still has one", "9 → 4 became its next. The play is done and nothing is dotted"].forEach((t, i) => {
-  visit(f, i);
-  if (i + 1 < LINKS.length) f.open = i + 1;
-  frames.push([t, copy(f)]);
-});
-f.played = 1;
+play(f);
+frames.push(["After play. Steps 1, 2 and 3 have all run, and nothing is dotted", copy(f)]);
 reset(f);
-frames.push(["Reset. Everything is back where it began", copy(f)]);
+frames.push(["After reset. Everything is back where it began", copy(f)]);
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
