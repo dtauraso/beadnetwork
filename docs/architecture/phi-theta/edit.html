@@ -10,7 +10,7 @@
 <main>
 <h1>An edit, end to end</h1>
 <p class="lead">This follows one press of ▲ on <b>r</b> for the pair 1→2 in the Links card, top to bottom. Time runs down the page. Solid
-arrows are sends that do not wait. The one wait is the pair's: it asks node 1 where it is. The screen asks nobody: the pair and
+arrows are sends that do not wait. The one wait is the pair's, dashed: it asks node 1 where it is, and node 1 replies. The screen asks nobody: the pair and
 node 2 each send it what changed.</p>
 <div class="fig"><div id="d"></div></div>
 <div class="legend" id="lg"></div>
@@ -47,6 +47,7 @@ diagram("d", {
     read: [720, 0, 310, 108, "Builder.Model", "the card's numbers", "view"],
     pair: [0, 290, 1030, 172, "pair 1→2 · Pairs.Runner", "delta += d (refused if r < 0)\nawait a.read() from node 1 · point = its\npolar + pair vector turned by its ref", "task"],
     parts: [0, 650, 560, 120, "node 2 · Places.Runner", "polar = gridNear(point)\npublishes", "task"],
+    from: [600, 650, 360, 120, "node 1 · Places.Runner", "replies: its polar and ref\ndoes not move", "task"],
     ent: [0, 950, 560, 172, "SceneEntities", "redraws node 2 and the\narrows that start at it", "view"],
     disk: [720, 950, 310, 172, "Records", "the turn's amount\nthe link's counts\nnode 2's polar and ref", "file"],
   },
@@ -55,14 +56,18 @@ diagram("d", {
     { p: [[400, 0], [400, -60], [1070, -60], [1070, 1036], [1030, 1036]], t: "r.setAmount(t, a)", at: 1, ly: -10 },
     { p: [[980, 290], [980, 108]], t: "out.yield(c)\nfor await c in h.out", anchor: "end", lx: -12, ly: -20 },
     { p: [[280, 462], [280, 650]], t: "b.send(.toward(\nPairs.end(frame, link, p)))", anchor: "start", lx: 14, ly: -40 },
-    { p: [[875, 462], [875, 950]], t: "r.setDelta(l, c.delta)", anchor: "end", lx: -12, ly: -170 },
-    { p: [[520, 770], [520, 830], [780, 830], [780, 950]], t: "r.setPlace(n, p)", at: 1, ly: -10 },
+    { p: [[660, 462], [660, 650]], t: "a.read()", anchor: "end", lx: -12, ly: 10, dash: true },
+    { p: [[870, 650], [870, 462]], t: "c.resume(\nreturning: place)", anchor: "end", lx: -12, ly: -4, dash: true },
+    { p: [[995, 462], [995, 950]], t: "r.setDelta(l, c.delta)", anchor: "end", lx: -12, ly: 190 },
+    { p: [[520, 770], [520, 830], [740, 830], [740, 950]], t: "r.setPlace(n, p)", at: 1, ly: -10 },
     { p: [[280, 770], [280, 950]], t: "out.yield(place)\nfor await p in h.out\nstage?.moved(p.id)", anchor: "start", lx: 14, ly: -60 },
   ],
 });
 legend("lg");
 codeLinks("main code, #d text", {
   ...CODE,
+  "c.resume(": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Places/Place.swift", "c.resume(returning: place)"],
+  "returning: place)": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Node/Places/Place.swift", "c.resume(returning: place)"],
   "SceneEntities": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneEntities.swift", "final class SceneEntities"],
   "SceneView": ["swift/BeadNetworkKit/Sources/BeadNetworkKit/Scene/SceneView.swift", "struct SceneView"],});
 </script>
