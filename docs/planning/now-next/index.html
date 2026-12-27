@@ -37,9 +37,9 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 </head>
 <body>
 <h1>Now and next vectors</h1>
-<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is now with the step's delta added, drawn dotted. It
-starts where its node will be when its step runs, so the dotted vectors show where the play ends up. Changing a delta moves only
-dotted vectors. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+<p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is now with the step's delta added. Only the delta
+part is dotted: it starts where the solid vector will end when its step runs, and points to where the delta takes it. Changing a
+delta moves only dotted vectors. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
@@ -51,16 +51,16 @@ dotted vectors. Play turns each next into the now, one step at a time. Press the
 <h2>What each part does</h2>
 <table class="grid">
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
-<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves its dotted next vector, and the later dotted ones that start from its end node</td></tr>
+<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves its dotted delta, and the later dotted ones that depend on its end node</td></tr>
 <tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits each step, and its next becomes its now in one move</td></tr>
-<tr><td><b>next vectors</b></td><td>none</td><td>removed from the drawing as their step is visited</td></tr>
+<tr><td><b>dotted deltas</b></td><td>none</td><td>removed from the drawing as their step is visited</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times each step has been applied, saved with the scene</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>takes each step's delta back off as many times as its count says, then sets every count to ×0</td></tr>
 </table>
 
 <h2>What I chose where you didn't say</h2>
 <ul>
-<li><b>When next vectors come back.</b> After a play they stay gone. They come back when you press play again or reset.</li>
+<li><b>When dotted deltas come back.</b> After a play they stay gone. They come back when you press play again or reset.</li>
 <li><b>Stopping partway.</b> Each step has its own count, so reset is right even if you stop a play in the middle.</li>
 <li><b>A played step's delta is locked until reset.</b> Reset takes off count × delta, so changing the delta after it was applied would
 take off the wrong amount.</li>
@@ -70,7 +70,7 @@ saves the nodes' places, and reset puts the nodes back there.</li>
 </ul>
 
 <h2>Your saved scene</h2>
-<p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
+<p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted part
 would show that same delta added once more. Reset could not go back to before those old presses.</p>
 
 <script>
@@ -105,7 +105,7 @@ const reset = (s) => {
 
 const arrow = (p, v, colour, dotted, w) => {
   const len = Math.hypot(...v) || 1, u = [v[0] / len, v[1] / len], q = add(p, v);
-  const b = [q[0] - u[0] * 12, q[1] - u[1] * 12];
+  const b = [q[0] - u[0] * 17, q[1] - u[1] * 17];
   const head = [q, [b[0] - u[1] * 6, b[1] + u[0] * 6], [b[0] + u[1] * 6, b[1] - u[0] * 6]].map((x) => x.map((y) => y.toFixed(1)).join(",")).join(" ");
   return `<line x1="${p[0]}" y1="${p[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${colour}" stroke-width="${w}" ${dotted ? `stroke-dasharray="1 9" stroke-linecap="round"` : ""}/>`
     + `<polygon points="${head}" fill="${dotted ? "#fff" : colour}" stroke="${colour}" stroke-width="2"/>`;
@@ -121,9 +121,10 @@ const draw = (s, size) => {
   const will = copy(s.at);
   const next = LINKS.map(([a, b], i) => {
     if (!s.shown[i]) return "";
-    const from = will[a], v = vec(...nextOf(s, i));
-    will[b] = add(from, v);
-    return arrow(from, v, COL[i + 1], true, 5);
+    const end = add(will[a], vec(...s.now[i]));
+    will[b] = add(will[a], vec(...nextOf(s, i)));
+    const delta = [will[b][0] - end[0], will[b][1] - end[1]];
+    return Math.hypot(...delta) < 1 ? "" : arrow(end, delta, COL[i + 1], true, 5);
   }).join("");
   return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
 };
@@ -180,11 +181,11 @@ document.addEventListener("click", (e) => {
 });
 
 const line = (c, d) => `<svg width="46" height="10"><line x1="3" y1="5" x2="43" y2="5" stroke="${c}" stroke-width="4" ${d ? `stroke-dasharray="1 8" stroke-linecap="round"` : ""}/></svg>`;
-document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[1], true)}next, in its step's colour</span>`;
+document.getElementById("key").innerHTML = `<span>${line(NOW)}now</span><span>${line(COL[2])}now, in the open step</span><span>${line(COL[1], true)}the delta, in its step's colour</span>`;
 
-const f = fresh(), frames = [["Before. Three now vectors, three dotted next vectors", copy(f)]];
-["Step 1. 4 → 5 takes its next, which is no longer drawn. Node 5 moves to where the next 5 → 9 starts",
-  "Step 2. 5 → 9 takes its next. Node 9 moves", "Step 3. 9 → 4 takes its next. No next vectors are left"].forEach((t, i) => {
+const f = fresh(), frames = [["Before. Three solid now vectors, three dotted deltas", copy(f)]];
+["Step 1. 4 → 5 takes its delta, which is no longer drawn. 5 → 9 now ends where its delta starts",
+  "Step 2. 5 → 9 takes its delta. Node 9 moves, and 9 → 4 ends where its delta starts", "Step 3. 9 → 4 takes its delta. No dotted vectors are left"].forEach((t, i) => {
   visit(f, i);
   frames.push([t, copy(f)]);
 });
