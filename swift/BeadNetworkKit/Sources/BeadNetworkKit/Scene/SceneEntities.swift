@@ -137,7 +137,7 @@ final class SceneEntities {
     }
 
     func turned(_ link: Int) {
-        guard let model, model.shows(link) else {
+        guard let model, model.exists(link) else {
             dropped(link)
             return
         }

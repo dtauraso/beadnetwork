@@ -22,7 +22,7 @@ extension Builder.Cards {
         case Builder.netNodes: return p.flatMap { model.node($0) != 0 ? $0 : nil } ?? model.firstNode
         case Builder.netMove:
             let l = model.firstLink
-            return p.flatMap { model.shows(model.link($0)) ? $0 : nil } ?? (l == 0 ? nil : model.r.ref(l).name)
+            return p.flatMap { model.exists(model.link($0)) ? $0 : nil } ?? (l == 0 ? nil : model.r.ref(l).name)
         default: return p ?? "nodes"
         }
     }

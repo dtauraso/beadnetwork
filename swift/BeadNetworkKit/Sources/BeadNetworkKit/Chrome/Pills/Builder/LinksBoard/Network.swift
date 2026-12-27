@@ -115,7 +115,7 @@ struct NetGraph: View {
         }
     }
 
-    func has(_ l: Int) -> Bool { l != 0 && (painted ? paint[l] != nil : model.shows(l)) }
+    func has(_ l: Int) -> Bool { l != 0 && (!painted || paint[l] != nil) }
 
     func arrow(_ ctx: inout GraphicsContext, _ p0: CGPoint, _ q0: CGPoint, _ twin: Bool, _ on: Bool, _ pt: Builder.Paint? = nil, _ turn: String? = nil) {
         var p = p0, q = q0

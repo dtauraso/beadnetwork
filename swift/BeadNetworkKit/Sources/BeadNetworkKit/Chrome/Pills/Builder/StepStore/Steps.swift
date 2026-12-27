@@ -31,18 +31,11 @@ extension Builder {
         var level: Int { r.up(shown) }
 
         func open(_ s: Int) {
-            let old = shown, was = way(old), now = way(s)
-            was.forEach { r[$0, Field.Step.here] = 0 }
+            unmark()
             r[top, Field.Step.open] = s
-            now.forEach { r[$0, Field.Step.here] = 1 }
+            way(s).forEach { r[$0, Field.Step.here] = 1 }
             r[s, Field.Step.here] = 2
             closed = false
-            for p in Set(was).symmetricDifference(now) {
-                r.each(p, .held, redraw)
-            }
-            for p in Set([old, s]) where p != 0 {
-                r.each(p, .turns) { redraw(r[$0, Line.uses.owner]) }
-            }
         }
 
         func redraw(_ link: Int) { stage?.turned(link) }

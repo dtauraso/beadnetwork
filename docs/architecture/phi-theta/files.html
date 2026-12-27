@@ -34,7 +34,7 @@ use, the file doubles.</p>
 <tr><td><code>out</code>, <code>into</code></td><td>a node</td><td>the links that start at it, and the links that end at it</td></tr>
 </table>
 <p>An inner step holds only links, never a node. Every pair of the open top-level step runs, whichever step holds its link. The stage
-draws the links held in the top-level step or on the path to the open one, and the links the open step turns. To move a link to
+draws every link of the open top-level step, whichever inner step is open, and highlights the ones the open step turns. To move a link to
 another step, pick it up with Move in the Network card and tap Move here on a step in the step list. A step inside another holds at most 10 links, and steps go at most 32 deep, so
 following a step up to its top-level step has a fixed limit.</p>
 <h2>How a record is found</h2>
@@ -64,8 +64,7 @@ publishes them, and <code>Builder.Model</code> writes what it hears into that no
 <h2>What redraws</h2>
 <p class="lead">A view that reads a record watches that record. A record's pointers and its values are watched apart, so a view that
 lists a step's links does not redraw when an amount changes.</p>
-<p>On the stage, an edit redraws the links it changes. Opening a step redraws the links held in the steps that left or joined the path to
-it, and the links the old and new open steps turn.</p>
+<p>On the stage, an edit redraws the links it changes. Opening a step changes only the highlight.</p>
 <p>The step list shows a window of 240 rows (<code>StepWindow.swift</code>). It starts at one step and follows the links to the next row.
 When scrolling stops near an end of the window, the window centers on the row at the top of the card, so the steps outside it are not read.
 While a search is typed, the window's rows are the steps that match, in the order of the label from the match on, each with the step it is in.</p>

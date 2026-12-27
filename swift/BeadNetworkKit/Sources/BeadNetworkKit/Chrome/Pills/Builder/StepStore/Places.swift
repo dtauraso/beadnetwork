@@ -20,7 +20,7 @@ extension Builder.Model {
                 let own = turn(l, in: shown), t = own != 0 ? own : turn(l, under: steps.level)
                 if t != 0 {
                     out[l] = Builder.Paint(colour: Builder.stepColour(r.number(r[t, Line.turns.owner])), full: own != 0 && !steps.closed)
-                } else if shows(l) {
+                } else {
                     out[l] = Builder.Paint(colour: Card.faint, full: false)
                 }
             }

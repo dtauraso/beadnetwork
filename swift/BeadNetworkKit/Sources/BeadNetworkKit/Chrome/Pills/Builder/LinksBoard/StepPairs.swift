@@ -6,10 +6,8 @@ extension Builder.Model {
         return t != 0 ? r[t, Line.uses.owner] : headLink
     }
 
-    func shows(_ l: Int) -> Bool {
-        let r = steps.r
-        guard l != 0, r.kind(l) == .link else { return false }
-        return steps.here(r[l, Line.held.owner]) || turn(l, in: steps.shown) != 0
+    func exists(_ l: Int) -> Bool {
+        l != 0 && r.kind(l) == .link && r[r.from(l), Line.nodes.owner] == scene.top
     }
 
     func turn(_ l: Int, in step: Int) -> Int { step == 0 ? 0 : steps.r.turn(l, in: step) }

@@ -23,7 +23,7 @@ extension Builder.Model {
     }
 
     func linkPage(from s: Int, _ n: Int) -> Builder.Page {
-        Builder.Page(from: shows(s) ? s : headLink, n, after: nextLink)
+        Builder.Page(from: exists(s) ? s : headLink, n, after: nextLink)
     }
 
     var headLink: Int {
@@ -66,6 +66,6 @@ extension Builder.Model {
             return 0
         }
         let l = ends.count == 1 ? r[a, Line.out.first] : r.link(from: a, to: ends[1])
-        return shows(l) ? l : 0
+        return exists(l) ? l : 0
     }
 }
