@@ -12,8 +12,8 @@ const CODE = (() => {
   return {
     "Builder.Model": at(MODEL, "final class Model"),
     "Builder.Cards": at(K + "Chrome/Pills/Builder/Cards.swift", "final class Cards"),
-    "Builder.Model.visit": at(PLAY, "func visit("),
-    "placeEnd": at(PLAY, "func placeEnd("),
+    "turnAll": at(PLAY, "func turnAll("),
+    "move": at(PLAY, "func move("),
     "PlayRow": at(K + "Chrome/Pills/Builder/PlayRow.swift", "struct PlayRow"),
     "Package.read": at(READ, "static func read("),
     "Builder.Steps": at(STEPS, "final class Steps"),

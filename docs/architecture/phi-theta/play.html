@@ -19,8 +19,12 @@ and makes each next the now. <b>Reset</b> visits each step, last to first, and t
 <li><b>One count.</b> The top-level step's record holds how many times it was played. Play adds 1. Reset uses it, then sets it to 0.</li>
 <li><b>The screen is drawn once,</b> after every step has been visited.</li>
 <li><b>Nothing is timed.</b> The φ, θ scene never sees a pulse. A play is one loop on the main actor.</li>
-<li><b>End nodes.</b> After the vectors change, each edge, first to last, puts its end node at the end of its vector. Reset brings every
-vector back exactly. In a loop of edges whose deltas do not bring its first node back round, the shape comes back in a different place.</li>
+<li><b>A dotted vector's tip is where its end node goes.</b> Play reads every tip from where the nodes are before it, then moves the
+nodes. So no node is held still, and the order of the steps changes nothing unless two vectors end at one node: then the later step's is used.</li>
+<li><b>Reset runs those moves backwards,</b> a round at a time: a start node goes back to its end node's place minus the vector between them.
+A node at the end of a chain then goes to the tip of its restored vector.</li>
+<li><b>Arrows can end off their nodes after a play.</b> Every node moved at once, so a vector drawn from its start node's new place need not
+reach its end node.</li>
 <li><b>After a play, the dotted vectors show the next round.</b> Each is the new now plus the same delta. One is not drawn while its
 delta is 0, or if its r would be below 0.</li>
 <li><b>r below 0.</b> If a play or reset would take any r below 0, nothing moves and the Links card says which pair.</li>
@@ -33,8 +37,8 @@ delta is 0, or if its r would be below 0.</li>
 <script>
 const { boxes, arrows } = column(0, 600, [
   ["PlayRow", "▶ play: model.play()\n↺ reset: model.reset()", "view"],
-  ["Builder.Model.visit", "each step's turns, in order\nr.setDelta: the delta, times n", "view"],
-  ["placeEnd", "each edge's end node\ngoes to the end of its vector", "view"],
+  ["turnAll", "each step's turns, in order\nr.setDelta: now becomes next", "view"],
+  ["move", "every end node goes\nto its dotted tip, together", "view"],
   ["Records", "vectors, places and the count", "file"],
   ["SceneEntities", "stage?.redraw()\nonce, at the end", "view"],
 ], 0, 70);

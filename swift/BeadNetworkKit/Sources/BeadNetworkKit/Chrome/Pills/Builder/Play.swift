@@ -20,32 +20,71 @@ extension Builder.Model {
         return l
     }
 
-    func play() { visit(turns, times: 1, played: played + 1) }
-
-    func reset() { visit(turns.reversed(), times: -played, played: 0) }
-
-    private func visit(_ order: [Int], times n: Int, played: Int) {
-        if let bad = order.first(where: { next($0, times: n).delta.r < 0 }) {
-            steps.refused = "\(next(bad).name): its r would go below 0, so nothing moves"
+    func play() {
+        if refuses(1) {
             return
         }
-        steps.refused = ""
-        for t in order {
-            r.setDelta(r[t, Line.uses.owner], next(t, times: n).delta)
-        }
-        for t in turns {
-            placeEnd(r[t, Line.uses.owner])
-        }
-        r[steps.top, Field.Step.played] = played
-        stage?.redraw()
+        turnAll(1)
+        move(turns.map { t in
+            let l = r[t, Line.uses.owner]
+            return (r.to(l), tip(l))
+        })
+        finish(played + 1)
     }
 
-    private func placeEnd(_ l: Int) {
-        let b = r.to(l), at = Pairs.end(frame, r.link(l), r.place(r.from(l)))
-        var p = r.place(b)
-        p.polar = frame.gridNear(at, p.polar)
-        r.setPlace(b, p)
-        scene.running.nodes[b]?.handle.send(.toward(at))
+    func reset() {
+        if refuses(-played) {
+            return
+        }
+        var into: [Int: Int] = [:]
+        for t in turns {
+            let l = r[t, Line.uses.owner]
+            into[r.to(l)] = l
+        }
+        var back = Set(into.keys)
+        for _ in 0..<played {
+            let starts = into.values.filter { back.contains(r.to($0)) && into[r.from($0)] != nil }.map { l in
+                (r.from(l), point(r.to(l)).sub(tip(l).sub(point(r.from(l)))))
+            }
+            move(starts)
+            back = Set(starts.map { $0.0 })
+            turnAll(-1)
+        }
+        while let l = into.values.first(where: { !back.contains(r.to($0)) && (back.contains(r.from($0)) || into[r.from($0)] == nil) }) {
+            move([(r.to(l), tip(l))])
+            back.insert(r.to(l))
+        }
+        finish(0)
+    }
+
+    private func refuses(_ n: Int) -> Bool {
+        let bad = turns.first { next($0, times: n).delta.r < 0 }
+        steps.refused = bad.map { "\(next($0).name): its r would go below 0, so nothing moves" } ?? ""
+        return bad != nil
+    }
+
+    private func turnAll(_ n: Int) {
+        for t in n < 0 ? turns.reversed() : turns {
+            r.setDelta(r[t, Line.uses.owner], next(t, times: n).delta)
+        }
+    }
+
+    private func point(_ n: Int) -> Link.Vec3 { frame.at(r.place(n).polar) }
+
+    private func tip(_ l: Int) -> Link.Vec3 { Pairs.end(frame, r.link(l), r.place(r.from(l))) }
+
+    private func move(_ to: [(Int, Link.Vec3)]) {
+        for (n, at) in to {
+            var p = r.place(n)
+            p.polar = frame.gridNear(at, p.polar)
+            r.setPlace(n, p)
+            scene.running.nodes[n]?.handle.send(.toward(at))
+        }
+    }
+
+    private func finish(_ count: Int) {
+        r[steps.top, Field.Step.played] = count
+        stage?.redraw()
     }
 
     func turn(of l: Int) -> Int {

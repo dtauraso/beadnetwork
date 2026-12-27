@@ -56,7 +56,7 @@ is the only thing a link stores.
 
 - **To read it:** this section was written against the Go editor, where each node moved
   itself. In Swift, play and reset place each end node
-  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/Play.swift`, `placeEnd`).
+  (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/Play.swift`, `move`).
 
 ## The network
 
@@ -77,7 +77,7 @@ Each change is checked where it is made:
 - Nothing ties the angles of different links together. Each link turns by its own amount.
 
 - **To read it:**
-  - The round was the Go editor's. In Swift, `visit`
+  - The round was the Go editor's. In Swift, `play`
     (`swift/BeadNetworkKit/Sources/BeadNetworkKit/Chrome/Pills/Builder/Play.swift`) visits every step, then
     places the end nodes. A length below zero is refused there.
   - `Peer+Edits.swift`, `connect`: one link in.

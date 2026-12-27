@@ -106,18 +106,18 @@ never reaches it ([docs/model/entities.md](docs/model/entities.md)).
 
 **Play and reset.** Play visits each step, first to last, and makes each next the now. Reset visits
 each step, last to first, and takes its delta off as many times as it was played. The top step's
-record holds that one count. Each edge then puts b at the end of its vector: a's polar plus the
-vector, turned by a's ref. The screen is drawn once, at the end.
+record holds that one count. A dotted vector's tip is where b is after the play: every tip is read
+from where the nodes are before it, then the nodes move, so no node is held still. Reset runs the
+same moves backwards. The screen is drawn once, at the end.
 
 **A task starts the first time it is used.** Opening a scene starts none, however many nodes and links
 it has: they are drawn from their records. The first message to a node starts its task from its
 record. A ref and a pair's counts each keep the s they were made in, so changing the scene's s changes no
 node and no link.
 
-**Pairs into one node take turns.** Several pairs may end at one node. Play and reset visit them in
-step order, so the last one is where the node is: 9→10 moves 10, then 1→10 moves it again. A pair's
-arrow is always its own vector: from a as a is now, along the pair's counts turned by a's ref. So it
-touches b only while that pair was the last to place b.
+**The last pair into a node places it.** Several pairs may end at one node, and it can go to only one
+tip: the one of the last pair in step order. A pair's arrow is always its own vector: from a as a is
+now, along the pair's counts turned by a's ref. So after a play that moved a, it need not touch b.
 
 **Adding a link between two nodes moves neither.** A link's φ, θ, r say where play puts b,
 not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
