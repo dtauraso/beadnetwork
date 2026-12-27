@@ -33,59 +33,40 @@ button:disabled { opacity: .4; cursor: default; }
 .key svg { vertical-align: middle; margin-right: 6px; }
 table { max-width: 900px; }
 li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
-.fix { margin: 34px 0; }
-.sides { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
-.sides .state { flex: 1 1 220px; width: auto; min-width: 0; max-width: 330px; }
-.sides .cap { min-height: 42px; line-height: 1.4; }
-.sides .card { width: auto; margin-bottom: 14px; }
-#allstage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
 </style>
 </head>
 <body>
 <h1>Now and next vectors</h1>
-<div class="tabs" role="tablist"><button class="pill" role="tab" data-tab="plan">Plan</button><button class="pill" role="tab" data-tab="corrections">Corrections</button></div>
-
-<div id="tab-corrections">
-<p class="lede">Every correction to the plan, as it should work. The first picture works: it has all of them together.</p>
-<div class="live"><div id="allstage"></div><div class="side" id="allside"></div></div>
-<div id="fixes"></div>
-</div>
-
-<div id="tab-plan" hidden>
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
 φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
 card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
 nodes' outlines are thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play runs
-every step, turning each next into the now, and then the screen changes once. Press the buttons: this one works. It uses the
-4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
+every step, turning each next into the now, and then the screen changes once. The dotted vectors then show the next round.
+Reset is play in reverse. How the nodes rotate does not change. Press the buttons: this one works. It uses the 4, 5, 9 triangle
+from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
 <div class="live"><div id="stage"></div><div class="side"><div id="steps"></div><div id="open"></div></div></div>
 
-<h2>One play and a reset</h2>
+<h2>Two plays and a reset</h2>
 <div class="row frames" id="frames"></div>
 
 <h2>What each part does</h2>
 <table class="grid">
 <tr><th>Part</th><th>Today</th><th>Proposed</th></tr>
-<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits every step, 1 to n, making each next the now; then the screen is updated once</td></tr>
-<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own start node; removed when play makes it the now</td></tr>
-<tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene</td></tr>
-<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, last to first, and undoes whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
+<tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector; the solid vector and the nodes stay still until play; a delta can always be changed</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; repeats each step's presses one by one</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round</td></tr>
+<tr><td><b>colours</b></td><td>every vector is one colour</td><td>each vector's solid line, dotted line and start node's outline are its step's colour</td></tr>
+<tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene; the only count</td></tr>
+<tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, n to 1, and does now = now − delta, whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
+<tr><td><b>how the nodes rotate</b></td><td>one pair at a time; with no r in the deltas, every side stays 3</td><td>the same</td></tr>
+<tr><td><b>Repeat and Δt</b></td><td>set the speed of the timed play</td><td>they stay, but have nothing to do with this play</td></tr>
 </table>
-
-<h2>What I chose where you didn't say</h2>
-<ul>
-<li><b>When next vectors come back.</b> After a play they stay gone. They all come back on reset. Changing a delta brings
-back that vector's.</li>
-</ul>
 
 <h2>Your saved scene</h2>
 <p class="lede">Its deltas have already moved its vectors, because today each press does both. They would start at ×0, so each dotted vector
 would show that same delta added once more. Reset could not go back to before those old presses.</p>
-</div>
 
 <script>
 const COL = { 1: "#007aff", 2: "#e08a1e", 3: "#34a853" };
@@ -97,7 +78,7 @@ const fresh = () => {
   const at = { 4: [C, C] };
   at[5] = add(at[4], vec(1, 3));
   at[9] = add(at[5], vec(5, 3));
-  return { at, now: [[1, 3], [5, 3], [9, 3]], d: [[1, 0], [1, 0], [1, 0]], played: 0, shown: [true, true, true], open: 0 };
+  return { at, now: [[1, 3], [5, 3], [9, 3]], d: [[1, 0], [1, 0], [1, 0]], played: 0, open: 0 };
 };
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const nextOf = (s, i) => [s.now[i][0] + s.d[i][0], s.now[i][1] + s.d[i][1]];
@@ -106,9 +87,9 @@ const set = (s, i, now) => {
   s.at[LINKS[i][1]] = add(s.at[LINKS[i][0]], vec(...now));
 };
 const play = (s) => {
+  if (LINKS.some((_, i) => nextOf(s, i)[1] < 0)) return;
   LINKS.forEach((_, i) => {
     set(s, i, nextOf(s, i));
-    s.shown[i] = false;
   });
   s.played += 1;
 };
@@ -121,7 +102,6 @@ const reset = (s) => {
   for (; s.played > 0; s.played -= 1) {
     for (let i = LINKS.length - 1; i >= 0; i -= 1) unvisit(s, i);
   }
-  s.shown = [true, true, true];
 };
 
 const arrow = (p, v, colour, dotted, w) => {
@@ -139,7 +119,7 @@ const draw = (s, size) => {
   const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
     font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
   const now = LINKS.map(([a], i) => arrow(s.at[a], vec(...s.now[i]), COL[i + 1], false, i === s.open ? 6 : 3)).join("");
-  const next = LINKS.map(([a], i) => s.shown[i] && (s.d[i][0] || s.d[i][1])
+  const next = LINKS.map(([a], i) => (s.d[i][0] || s.d[i][1]) && nextOf(s, i)[1] >= 0
     ? arrow(s.at[a], vec(...nextOf(s, i)), COL[i + 1], true, 5) : "").join("");
   return `<svg class="stage" width="${size}" height="${size}" viewBox="0 0 420 420">${nodes}${now}${next}${ids}</svg>`;
 };
@@ -175,7 +155,6 @@ document.addEventListener("click", (e) => {
   if (b.dataset.k) {
     const k = Number(b.dataset.k), v = s.d[s.open][k] + Number(b.dataset.by);
     if (k === 0 || s.now[s.open][1] + v >= 0) s.d[s.open][k] = v;
-    s.shown[s.open] = true;
   }
   show();
 });
@@ -185,12 +164,13 @@ document.getElementById("key").innerHTML = LINKS.map((_, i) => `<span>${line(COL
 
 const f = fresh(), frames = [["Before. Each next is dotted from its own start node: 4, 5 and 9", copy(f)]];
 play(f);
-frames.push(["After play. Steps 1, 2 and 3 have all run, and nothing is dotted", copy(f)]);
+frames.push(["After play ×1. Steps 1, 2 and 3 have all run, and the dotted vectors show round 2", copy(f)]);
+play(f);
+frames.push(["After play ×2. Every side is still 3, and the dotted vectors show round 3", copy(f)]);
 reset(f);
-frames.push(["After reset. Everything is back where it began", copy(f)]);
+frames.push(["After reset. ×0, and everything is back where it began", copy(f)]);
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="corrections.js?v=2"></script>
 </body>
 </html>
