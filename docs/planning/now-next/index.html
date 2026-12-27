@@ -39,7 +39,8 @@ li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
 <h1>Now and next vectors</h1>
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
 φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
-card, for both its solid and its dotted line. The open step's solid vector is thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
+card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
+nodes' outlines are thicker. Nothing solid moves until play. Changing a delta moves only its dotted vector. Play turns each next into the now, one step at a time. Press the buttons: this one works. It uses the
 4, 5, 9 triangle from your step 1, with small deltas so the turns are easy to see.</p>
 
 <div class="key" id="key"></div>
@@ -114,7 +115,7 @@ const arrow = (p, v, colour, dotted, w) => {
 const draw = (s, size) => {
   const nodes = Object.entries(s.at).map(([id, p]) => {
     const lit = LINKS[s.open].includes(id);
-    return `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="#e3e7ea" fill-opacity=".85" stroke="${lit ? COL[s.open + 1] : "#8a94a3"}" stroke-width="${lit ? 5 : 3}"/>`;
+    return `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="#e3e7ea" fill-opacity=".85" stroke="${COL[LINKS.findIndex(([a]) => a === id) + 1]}" stroke-width="${lit ? 5 : 3}"/>`;
   }).join("");
   const ids = Object.entries(s.at).map(([id, p]) => `<text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="16"
     font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`).join("");
