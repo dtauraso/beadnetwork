@@ -79,6 +79,6 @@ const UP = 1.5 * Math.sqrt(3), STEP1 = { four: [0, 0, 0], nine: [3, 0, 0], five:
 document.getElementById("cone-pictures").innerHTML = `<div class="cones">${[
   picture("Refs up, equal sides", "Δφ₉ = −Δφ₄, Δθ₉ = −Δθ₄, Δr = 0", STEP1, 3),
   picture("Refs along the line from 4 to 9", "Δφ₄ = Δφ₉ = 0, Δθ₄ = Δθ₉, Δr = 0", { ...STEP1, refs4: [3, 0], refs9: [3, 0], was9: [4, 6] }, 3),
-  picture("Different refs, 9 lower than 4", "Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0", { ...STEP1, nine: [2.4, -1.8, 0], five: [2.76, 1.18, 0], refs4: [1, 0], refs9: [-1, 2], was9: [1, 0] }, 3),
-  picture("Sides that are not equal", "Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0", { ...STEP1, five: [0.8, 2.2, 0], refs4: [0, 0], refs9: [2, 0] }, 3),
+  picture("Different refs, 9 lower than 4", "φ and θ change by different amounts on each, Δr = 0", { ...STEP1, nine: [2.4, -1.8, 0], five: [2.76, 1.18, 0], refs4: [1, 0], refs9: [-1, 2], was9: [1, 0] }, 3),
+  picture("Sides that are not equal", "φ and θ change by different amounts on each, Δr = 0", { ...STEP1, five: [0.8, 2.2, 0], refs4: [0, 0], refs9: [2, 0] }, 3),
 ].join("")}</div>`;

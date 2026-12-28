@@ -61,30 +61,21 @@ back to that start, not to before those old presses.</p>
 </div>
 <div data-tab="cones" hidden>
 <h2>Two pairs that move their end node together</h2>
-<p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. Every play has to keep this true:</p>
-<p class="math">P₄ + A(φ₄ + Δφ₄, θ₄ + Δθ₄, r₄ + Δr₄; α₄, β₄) = P₉ + A(φ₉ + Δφ₉, θ₉ + Δθ₉, r₉ + Δr₉; α₉, β₉)</p>
-<p class="lede">P₄ and P₉ are the places of 4 and 9, α and β are a start node's ref φ and ref θ, and A is the pair's arrow:</p>
-<p class="math">A(φ, θ, r; α, β) = (x, y, z)<br>
-x = r (sin φ cos(θ + β) cos α + cos φ sin α)<br>
-y = r (cos φ cos α − sin φ cos(θ + β) sin α)<br>
-z = r sin φ sin(θ + β)</p>
-<p class="lede">If the two sides are equal, it is played and 5 goes to that place. If they are not, it is not played, and a message says so.</p>
-<p class="lede">When r stays the same, the changes that keep the two sides equal move 5 along one curve. 5 is now at P₅ and turns by t around the line from 4 to 9:</p>
-<p class="math">u = (P₉ − P₄) ÷ |P₉ − P₄|<br>
-M = P₄ + ((P₅ − P₄) · u) u<br>
-P₅(t) = M + cos t (P₅ − M) + sin t (u × (P₅ − M))</p>
-<p class="lede">φ and θ change together to stay on it. For each pair, with P its start node's place:</p>
-<p class="math">(x, y, z) = P₅(t) − P<br>
-r = √(x² + y² + z²)<br>
-φ(t) = acos((x sin α + y cos α) ÷ r)<br>
-θ(t) = atan2(z, x cos α − y sin α) − β</p>
-<p class="math">Δφ = φ(t) − φ(0), &nbsp; Δθ = θ(t) − θ(0), &nbsp; Δr = 0</p>
-<p class="lede">The refs make this easy. With both refs along the line from 4 to 9, it is only this, and the same changes work on every play. (A ref points along
-(sin α, cos α, 0), so this needs 4 and 9 to have the same z.)</p>
-<p class="math">Δφ₄ = Δφ₉ = 0, &nbsp; Δθ₄ = Δθ₉, &nbsp; Δr₄ = Δr₉ = 0</p>
-<p class="lede">A pair with a negative φ is the same arrow as −φ with θ + half a turn, and its Δφ is reversed.</p>
-<p class="lede">This holds for any refs, any angle between 4 and 9, and any side lengths, as long as 5 is not on the line through 4 and 9. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5
-goes, and the small yellow arrows are the refs.</p>
+<p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. Before each play, this test says whether the
+changes would separate them. It reads each pair's φ, θ, r and changes, and its start node's ref.φ and ref.θ. Each pair's arrow is:</p>
+<p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
+y = r (cos φ cos ref.φ − sin φ cos(θ + ref.θ) sin ref.φ)<br>
+z = r sin φ sin(θ + ref.θ)</p>
+<p class="lede">Now uses φ, θ and r. Next uses φ + Δφ, θ + Δθ and r + Δr. All of these have to be true:</p>
+<p class="math">x₄(next) − x₄(now) = x₉(next) − x₉(now)<br>
+AND &nbsp; y₄(next) − y₄(now) = y₉(next) − y₉(now)<br>
+AND &nbsp; z₄(next) − z₄(now) = z₉(next) − z₉(now)<br>
+AND &nbsp; Δr₄ = 0<br>
+AND &nbsp; Δr₉ = 0</p>
+<p class="lede">The first three keep both arrows on 5. The last two keep each arrow on its cone, so 5 stays on the one curve the two cones share. If any is false, it is not
+played, and a message says so. 4 and 9 do not move in the step.</p>
+<p class="lede">The test is the same for any refs and any angle between 4 and 9. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5 goes, and the
+small yellow arrows are the refs. The test is true in all four.</p>
 <div id="cone-pictures"></div>
 </div>
 
@@ -193,7 +184,7 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=14"></script>
-<script src="cones.js?v=17"></script>
+<script src="cones.js?v=18"></script>
 <script>
 const openTab = () => {
   const name = location.hash === "#cones" ? "cones" : "plan";
