@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Now and next vectors</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="plan.css?v=1">
+<link rel="stylesheet" href="plan.css?v=2">
 </head>
 <body>
 <h1>Now and next vectors</h1>
@@ -72,6 +72,8 @@ along the line from 4 to 9, whatever angle that line has. The two cones then sha
 <p class="lede">Turning the refs does not move any node: each arrow stays where it is, and its φ and θ are read again from the new refs. 4 and 9 do not move in the step. 9 → 5's
 φ has to stay larger than 4 → 5's, because at the same φ the arrows are parallel and never meet.</p>
 <h2>The same rule at different angles</h2>
+<p class="lede">Solid arrows are now and dotted arrows are next. The black line is the way from 5's place now to its place next, the dashed 5. Each grey curve is
+where 5 would go if only θ changed. It goes round the dashed line between 4 and 9, and its far side is dashed.</p>
 <div id="cone-pictures"></div>
 <h2>What the app has to change</h2>
 <p class="lede">A ref has a φ and a θ, but only its φ moves the axis. So refs can point any way in the flat picture, and not toward or away from
@@ -184,7 +186,7 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=12"></script>
-<script src="cones.js?v=12"></script>
+<script src="cones.js?v=13"></script>
 <script>
 const openTab = () => {
   const name = location.hash === "#cones" ? "cones" : "plan";
