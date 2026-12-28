@@ -26,7 +26,7 @@ document.getElementById("dependent").innerHTML = row([["Before the play", chain(
 
 const QUESTIONS = [
   ["1. Can a pair move the node that another pair in the same step starts from?",
-    `<b>Independent pairs:</b> settled. They can share a step.<br><b>Dependent pairs that end at the same node:</b> settled by your rule above.<br><b>Dependent pairs
+    `<b>Independent pairs:</b> settled. They can share a step.<br><b>Dependent pairs that end at the same node:</b> settled by your rule, in <a href="#cones">Cones</a>.<br><b>Dependent pairs
     where one moves the node the other starts from:</b> open. An example is 8 → 11 and 11 → 12, in the pictures above. In your scene, the first inner step of
     steps 2, 3, 4, 9 and 12 has some together.`, [],
     `Yes. A step's pairs run at the same time, so the step does not say which goes first. 11 → 12 may read 11's place before or after 8 → 11 moves it.`,

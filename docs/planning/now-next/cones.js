@@ -60,7 +60,7 @@ const example = (title, tilt, p4, p9) => {
     <div class="cones">${[["Before the play", a, b], ["After: 5 is on both arrows", a2, b2]].map(([c, x, y]) => `<div><div class="cap">${c}</div>${picture(o, x, y, box)}</div>`).join("")}</div>`;
 };
 
-document.getElementById("cones").innerHTML = [
+document.getElementById("cone-pictures").innerHTML = [
   example("9 beside 4.", 3, 2, 4),
   example("9 below and to the side of 4.", 4.2, 2, 4),
   example("9 above 4.", 0, 2, 4),

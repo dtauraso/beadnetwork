@@ -4,43 +4,12 @@
 <meta charset="utf-8">
 <title>Now and next vectors</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<style>
-.live { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
-* { box-sizing: border-box; }
-body { margin: 20px; overflow-wrap: break-word; }
-.stage { display: block; width: 100%; height: auto; background: #fff; border-radius: 22px; box-shadow: 0 2px 10px #0001; }
-#stage { flex: 1 1 260px; min-width: 0; max-width: 480px; }
-.side { flex: 1 1 260px; min-width: 0; max-width: 350px; display: flex; flex-direction: column; gap: 16px; }
-.side .cell { flex-wrap: wrap; }
-.frames .state { flex: 1 1 130px; width: auto; min-width: 0; max-width: 215px; }
-ul, ol { padding-left: 24px; }
-.q { margin: 26px 0 34px; }
-h3, .q h3 { margin: 0 0 8px; font-size: 18px; color: inherit; text-transform: none; letter-spacing: 0; }
-@media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
-.frames .cap { min-height: 52px; }
-.cones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; margin: 20px 0 22px; }
-.cones .cap { font-size: 13px; color: #6b6b70; margin: 0 4px 8px; }
-button { font: inherit; border: 0; cursor: pointer; }
-button:disabled { opacity: .4; cursor: default; }
-.bar { gap: 8px; }
-.bar .note { margin-right: auto; }
-.pair { border: 1.5px solid; border-radius: 14px; padding: 2px 9px; font-size: 14px; white-space: nowrap; }
-.stp button { background: none; color: var(--blue); padding: 6px 12px; }
-.stp em { min-width: 30px; text-align: center; }
-.sel { background: #e3f0ff; }
-.push { margin-left: auto; }
-.pick { cursor: pointer; }
-.v { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
-.v:first-of-type { margin-left: auto; }
-.th { min-height: 28px; font-size: 12px; color: var(--g2); }
-.key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 4px 16px; font-size: 14px; color: var(--label2); }
-.key svg { vertical-align: middle; margin-right: 6px; }
-table { max-width: 900px; }
-li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
-</style>
+<link rel="stylesheet" href="plan.css?v=1">
 </head>
 <body>
 <h1>Now and next vectors</h1>
+<nav class="tabs"><a href="#plan">Plan</a><a href="#cones">Cones</a></nav>
+<div data-tab="plan">
 <p class="lede"><b>Now</b> is the vector as it is. <b>Next</b> is the same vector with the step's delta added to its
 φ, θ and r, drawn dotted from the same start node. Each vector has its own colour, the same as its step's in the Steps
 card, for its solid line, its dotted line and the outline of the node it starts from. The open step's solid vector and its two
@@ -76,19 +45,8 @@ same step.</p>
 <p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
 order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
 <div id="dependent"></div>
-<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. The refs make this easy. Point 4's and 9's refs
-along the line from 4 to 9, whatever angle that line has. The two cones then share one curve with 5 on it, and the rule is the same at every angle:</p>
-<table class="grid">
-<tr><th></th><th>4 → 5</th><th>9 → 5</th><th>What 5 does</th></tr>
-<tr><td><b>θ</b></td><td>+ any amount</td><td>the same</td><td>goes round the curve</td></tr>
-<tr><td><b>φ</b></td><td>+ any amount, up to the limit below</td><td>the reverse</td><td>the curve gets smaller or larger</td></tr>
-<tr><td><b>r</b></td><td colspan="2">long enough to reach where the arrows meet; when the sides are equal, the r change is the same on both</td><td>stays on both arrows</td></tr>
-</table>
-<p class="lede">Turning the refs does not move any node: each arrow stays where it is, and its φ and θ are read again from the new refs. 4 and 9 do not move in the step. 9 → 5's
-φ has to stay larger than 4 → 5's, because at the same φ the arrows are parallel and never meet.</p>
-<div id="cones"></div>
-<p class="lede"><b>What the app has to change:</b> a ref has a φ and a θ, but only its φ moves the axis. So refs can point any way in the flat picture, and not toward or away from
-you. If the ref's θ swings the axis after its φ tips it, refs can point along any line.</p>
+<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. With 4's and 9's refs along the line from 4 to
+9, θ changes the same, φ is reversed, and r reaches where the arrows meet. The whole rule, with pictures, is in <a href="#cones">Cones</a>.</p>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
@@ -99,6 +57,27 @@ one begins, so there is nothing to wait for.</p>
 <p class="lede"><b>On main:</b> pressing − or + changes the delta and moves the solid vector too, so your saved deltas are already in your solid vectors.<br>
 <b>Proposed:</b> every step starts at ×0 with its solid vectors where they are. Its dotted vectors show the same deltas added once more. Reset goes
 back to that start, not to before those old presses.</p>
+
+</div>
+<div data-tab="cones" hidden>
+<h2>Two pairs that move their end node together</h2>
+<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. The refs make this easy. Point 4's and 9's refs
+along the line from 4 to 9, whatever angle that line has. The two cones then share one curve with 5 on it, and the rule is the same at every angle:</p>
+<table class="grid">
+<tr><th></th><th>4 → 5</th><th>9 → 5</th><th>What 5 does</th></tr>
+<tr><td><b>θ</b></td><td>+ any amount</td><td>the same</td><td>goes round the curve</td></tr>
+<tr><td><b>φ</b></td><td>+ any amount, up to the limit below</td><td>the reverse</td><td>the curve gets smaller or larger</td></tr>
+<tr><td><b>r</b></td><td colspan="2">long enough to reach where the arrows meet; when the sides are equal, the r change is the same on both</td><td>stays on both arrows</td></tr>
+</table>
+<p class="lede">Turning the refs does not move any node: each arrow stays where it is, and its φ and θ are read again from the new refs. 4 and 9 do not move in the step. 9 → 5's
+φ has to stay larger than 4 → 5's, because at the same φ the arrows are parallel and never meet.</p>
+<h2>The same rule at different angles</h2>
+<div id="cone-pictures"></div>
+<h2>What the app has to change</h2>
+<p class="lede">A ref has a φ and a θ, but only its φ moves the axis. So refs can point any way in the flat picture, and not toward or away from
+you. If the ref's θ swings the axis after its φ tips it, refs can point along any line. Question 2 in the plan is who points the refs
+and sets r.</p>
+</div>
 
 <script>
 const COL = { 1: "#007aff", 2: "#e08a1e", 3: "#34a853" };
@@ -204,7 +183,17 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=11"></script>
-<script src="cones.js?v=11"></script>
+<script src="questions.js?v=12"></script>
+<script src="cones.js?v=12"></script>
+<script>
+const openTab = () => {
+  const name = location.hash === "#cones" ? "cones" : "plan";
+  document.querySelectorAll("[data-tab]").forEach((x) => { x.hidden = x.dataset.tab !== name; });
+  document.querySelectorAll(".tabs a").forEach((x) => { x.toggleAttribute("aria-current", x.hash === "#" + name); });
+  scrollTo(0, 0);
+};
+addEventListener("hashchange", openTab);
+openTab();
+</script>
 </body>
 </html>
