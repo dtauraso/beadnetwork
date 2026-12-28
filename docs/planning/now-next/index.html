@@ -69,7 +69,7 @@ The dotted arrows show the same deltas added once more.</p>
 
 <section data-tab="try" hidden>
 <h2>Try it</h2>
-<p class="lede">The buttons work. This is the triangle from your step 1: 4 → 5, 5 → 9 and 9 → 4, with a delta of φ +1 each. It uses what is proposed in questions 1 and 3: play does
+<p class="lede">The buttons work. This is the triangle from your step 1: 4 → 5, 5 → 9 and 9 → 4, with a delta of φ +1 each. In this one, play does
 nothing, and says why, when a pair would stop pointing to its end node or an r would go below 0.</p>
 <div class="demo" id="demo"><div id="demo-stage"></div><div><div id="demo-steps"></div><div id="demo-open"></div><p id="demo-message" role="status"></p></div></div>
 
@@ -122,7 +122,7 @@ deleted. Tasks are not in the file, so a pair's task gives itself to 5 when it s
 
 <section data-tab="test" hidden>
 <h2>The test for 4 → 5 and 9 → 5</h2>
-<p class="lede">It runs before anything moves. For each pair it reads the start node's φ, θ, r, ref.φ and ref.θ, and the pair's φ + Δφ, θ + Δθ and r + Δr. If an earlier step moves
+<p class="lede">It runs before 5 moves, and only on the pairs that end at 5. For each pair it reads the start node's φ, θ, r, ref.φ and ref.θ, and the pair's φ + Δφ, θ + Δθ and r + Δr. If an earlier step moves
 4 or 9, it uses where that step leaves them. The arrow, from the pair's next φ, θ, r:</p>
 <p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
 y = r (cos φ cos ref.φ − sin φ cos(θ + ref.θ) sin ref.φ)<br>
@@ -131,7 +131,7 @@ z = r sin φ sin(θ + ref.θ)</p>
 <p class="math">X = r sin φ cos θ<br>
 Y = r cos φ<br>
 Z = r sin φ sin θ</p>
-<p class="lede">It is played only if all of these are true:</p>
+<p class="lede">4 → 5 and 9 → 5 are played only if all of these are true. If not, those two are not played and a message says why; the other pairs are not affected.</p>
 <p class="math">X₄ + x₄ = X₉ + x₉<br>
 AND &nbsp; Y₄ + y₄ = Y₉ + y₉<br>
 AND &nbsp; Z₄ + z₄ = Z₉ + z₉<br>
@@ -149,22 +149,11 @@ arrows end.</p>
 <section data-tab="questions" hidden>
 <h2>Open questions</h2>
 <ul>
-<li><b>1. Does every pair have to stay pointing to its end node, or only pairs that share one?</b> In the triangle, 9 → 4 moves 4 after 4 → 5 has run. Unless the changes
-close the triangle, 4 → 5 no longer points to 5.<br>
-<b>Proposed:</b> every pair. It is the same rule for all of them, and reset stays simple: take the deltas off, then place each end node from its start node, 1 to n.<br>
-<b>Or:</b> only pairs that share an end node. Then reset also has to work out where a moved start node was.
-<div class="pics" id="open-triangle"></div></li>
-<li><b>2. A pair can be in several steps, each with its own delta. Which one are its dotted arrow and colour from?</b><br>
-<b>Proposed:</b> the open step, or the first step that has the pair when the open one does not. The same for the outline of a node that starts pairs in different steps.</li>
-<li><b>3. What if a delta would take r below 0?</b> On main that press is refused and the rest play.<br>
-<b>Proposed:</b> play does nothing, and a message says which pair.</li>
-<li><b>4. Do Repeat and Δt stay?</b> They only set the speed of main's timed play.<br>
-<b>Proposed:</b> remove them.</li>
-<li><b>5. How does play know that every step passes before anything moves?</b> A task can ask 4 and 9 where they are, but not where an earlier step in the same play will leave
-them. And if step 3 fails the test, steps 1 and 2 must not have moved anything.<br>
-<b>Proposed:</b> play visits 1 to n, and each step's tasks answer before the next step starts. Nodes and pairs keep their old φ, θ, r until every step has passed; if one fails, the
-new ones are dropped. Play has no timer, but it does wait for those answers.<br>
-<b>Or:</b> play works out every step itself from the values in the scene's file, with no waiting. Then the pairs' tasks have nothing to do in a play.</li></ul>
+<li><b>1. When 5 → 9 asks 5 where it is, has 5 already been moved by 4 → 5?</b> A pair's task reads its start node when it runs. 4 → 5 and 5 → 9 have different tasks, so 5 → 9 can
+ask first and start from 5's old place. On main the timer between presses keeps them apart, and the plan has no timer.
+<span class="file">Node/Pairs/Pair.swift, apply; Builder/FolderPlay.swift, playTick</span></li>
+<li><b>2. When 4 → 5's delta reaches the shared task, has 9 → 5's?</b> Each delta is its own message, one for each pair. The test needs both, so the shared task has to know that both
+have come. <span class="file">Builder/FolderPlay.swift, sendPress</span></li></ul>
 </section>
 <script src="tabs.js"></script>
 <script src="pictures.js"></script>

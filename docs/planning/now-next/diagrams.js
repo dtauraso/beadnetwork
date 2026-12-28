@@ -45,7 +45,7 @@ const steps = (names, y, more = "") => names.map((n, i) => box(14 + i * 128, y, 
 show("d-play", [
   main("the steps at the open step's level, 1 to n, one press at a time on a timer; the screen shows each press", steps(["press", "press", "press"], 50) + [60, 188, 316].map((x) => go([x, 96], [x, 146]) + box(x - 46, 148, 92, 44, ["screen"], COL[0])).join("")
     + say(124, 40, "timer", GREY) + say(252, 40, "timer", GREY), "Builder/FolderPlay.swift"),
-  next("on the top step's row; visits every step in it, 1 to n; each pair's φ, θ, r become its next, and its end node goes to the arrow's end; no timer; then the screen updates once",
+  next("on the top step's row; visits every step in it, 1 to n; each pair's φ, θ, r become its next, and its end node goes to the arrow's end; no timer, so Repeat and Δt have nothing to set; an r that would go below 0 is refused for that pair only, as on main; then the screen updates once",
     steps(["step 1", "step 2", "step n"], 50) + go([316, 96], [316, 146]) + box(236, 148, 150, 44, ["screen, once"], COL[0])),
 ]);
 show("d-reset", [
@@ -57,7 +57,7 @@ show("d-reset", [
 
 show("d-colours", [
   main("the open step's arrows and node outlines are orange; other arrows are purple", chain(false, LIT, REST, LIT) + say(82, 125, "open step", LIT, "end"), "Vectors/Drawn/PairLines.swift"),
-  next("a pair's solid arrow, dotted arrow and start node's outline are its step's colour, the one already used in the Steps card<span class=file>Builder/StepStore/Places.swift, stepColour</span>", chain(true) + say(82, 125, "step 1", COL[0], "end")
+  next("a pair's solid arrow, dotted arrow and start node's outline are its step's colour, the one already used in the Steps card; a pair in several steps uses the open step, or another at its level when the open one does not have it<span class=file>Builder/StepStore/Places.swift, stepPaint</span>", chain(true) + say(82, 125, "step 1", COL[0], "end")
     + say(205, 105, "step 2", COL[1], "start")),
 ]);
 const TURNED = at([130, 180], 1, 75);
@@ -67,7 +67,7 @@ show("d-turn", [pic("On main and proposed: the same", "its φ, θ, r, turned by 
 const OFF = [120, 70], ON = [250, 60];
 show("d-pairs", [
   main("each sends the node to its own end, and the last one to arrive places it; the other arrow can be left off the node", line(FOUR, OFF, COL[0], false, 4) + line(NINE, ON, COL[1], false, 4) + node(FOUR, "4", COL[0]) + node(NINE, "9", COL[1])
-    + node(ON, "5", GREY) + say(120, 50, "off 5", RED), "MODEL.md, “Pairs into one node take turns”"),
+    + node(ON, "5", GREY) + say(120, 50, "off 5", RED), "Node/Places/Place.swift, toward"),
   next("both stay pointing to it", both() + trio()),
-  next("play does nothing, and a message says why", both() + line(FOUR, OFF, COL[0], true, 4) + line(NINE, [290, 80], COL[1], true, 4) + node(OFF, "5", GREY, true) + node([290, 80], "5", GREY, true) +trio() + say(200, 228, "not played: 4 → 5 would not stay pointing to 5", RED, "middle", 14), "Proposed, when they would not"),
+  next("the pairs into 5 are not played, and a message says why; the other pairs are", both() + line(FOUR, OFF, COL[0], true, 4) + line(NINE, [290, 80], COL[1], true, 4) + node(OFF, "5", GREY, true) + node([290, 80], "5", GREY, true) +trio() + say(200, 228, "not played: 4 → 5 would not stay pointing to 5", RED, "middle", 14), "Proposed, when they would not"),
 ]);

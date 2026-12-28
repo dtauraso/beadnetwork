@@ -84,10 +84,6 @@ reset(s);
 frames.push(drawTriangle(s, "After reset", "both deltas taken off, ×0"));
 show("rounds", frames);
 
-const open = triangle([[0, 0, 0], [0, 0, 0], [1, 0, 0]]), before = drawTriangle(open, "Before", "only 9 → 4 has a delta");
-play(open);
-show("open-triangle", [before, drawTriangle(open, "After play", "4 moved, so 4 → 5 does not end at 5", false)]);
-
 const back = (bend, end) => `<path d="M200 74 Q${bend} ${end}" fill="none" stroke="#6b6b70" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${end.split(" ")[0]}" cy="${end.split(" ")[1]}" r="5" fill="#6b6b70"/>`;
 const word = (x, y, t, colour, side) => `<text x="${x}" y="${y}" text-anchor="${side}" font-size="15" font-weight="600" fill="${colour}">${t}</text>`;
 show("asks", [card("Node 5's links to 4 and 9", "arrows are the pairs, dashed grey lines are 5's links back, each with its pair's task", "0 20 400 260",
