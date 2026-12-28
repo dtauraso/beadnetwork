@@ -167,13 +167,8 @@ arrows end.</p>
 <section data-tab="questions" hidden>
 <h2>Open questions</h2>
 <ul>
-<li><b>1. When 5 → 9 asks 5 where it is, has 5 already been moved by 4 → 5?</b> A pair's task reads its start node when it runs. 4 → 5 and 5 → 9 have different tasks, so 5 → 9 can
-ask first and start from 5's old place. On main the timer between presses keeps them apart, and the plan has no timer.
-<span class="file">Node/Pairs/Pair.swift, apply; Builder/FolderPlay.swift, playTick</span></li>
-<li><b>2. How does the task that is left get the other pair's φ, θ, r and delta?</b> 5 waits for both tasks, so both deltas have come. But each one went to its own pair's task, and
-the test needs both. <span class="file">Builder/FolderPlay.swift, sendPress; Node/Pairs/Pair.swift</span></li>
-<li><b>3. When 4 → 5 was not played in one of the plays, how does reset know?</b> There is one count for the top step. If it is ×2 and 4 → 5 was played once, taking its delta off twice
-is once too many.</li></ul>
+<li><b>How does the task that is left get the other pair's φ, θ, r and delta?</b> 5 waits for both tasks, so both deltas have come. But each one went to its own pair's task, and
+the test needs both. <span class="file">Builder/FolderPlay.swift, sendPress; Node/Pairs/Pair.swift</span></li></ul>
 </section>
 <script src="tabs.js"></script>
 <script src="pictures.js"></script>
