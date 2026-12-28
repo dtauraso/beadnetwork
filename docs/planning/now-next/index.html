@@ -47,7 +47,7 @@ h3 { text-transform: none; letter-spacing: 0; color: #1c1c1e; }
 <p class="lede"><b>▶ play</b> visits the steps from 1 to n and moves each pair from its now to its next.<br>
 <b>↺ reset</b> is new. It visits the steps from n to 1 and undoes every play.<br>
 The rest of this plan is what those two buttons need.</p>
-<nav class="tabs"><a href="#plan">Plan</a><a href="#buttons">Buttons</a><a href="#try">Try it</a><a href="#shared">Shared node</a><a href="#test">The test</a></nav>
+<nav class="tabs"><a href="#plan">Main and plan</a><a href="#buttons">Try the buttons</a><a href="#try">Triangles</a><a href="#shared">Two pairs into 5</a><a href="#test">Cone test</a></nav>
 
 <section data-tab="plan">
 <h2>What the app holds</h2>
@@ -57,7 +57,7 @@ The rest of this plan is what those two buttons need.</p>
 <h2>What changes</h2>
 <h3>− and +</h3>
 <div class="pics wide" id="d-press"></div>
-<h3>Dotted next</h3>
+<h3 data-name="Dotted arrows">Dotted next</h3>
 <div class="pics wide" id="d-next"></div>
 <h3>▶ Play</h3>
 <div class="pics wide" id="d-play"></div>
@@ -67,29 +67,29 @@ The rest of this plan is what those two buttons need.</p>
 <div class="pics wide" id="d-colours"></div>
 <h3>How a pair turns</h3>
 <div class="pics wide" id="d-turn"></div>
-<h3>Two pairs into one node</h3>
+<h3 data-name="Pairs that share a node">Two pairs into one node</h3>
 <div class="pics small" id="d-pairs"></div>
 <h3>Tasks</h3>
 <div class="pics wide" id="d-tasks"></div>
 
-<h2>Your saved scene</h2>
+<h2 data-name="Saved scene">Your saved scene</h2>
 <p class="lede">On main − and + already turned the pairs, so your saved deltas are already in the solid arrows. Proposed: the solid arrows stay where they are and the count starts at 0.
 The dotted arrows show the same deltas added once more.</p>
 </section>
 
 <section data-tab="buttons" hidden>
-<h2>The buttons</h2>
+<h2 data-name="Working buttons">The buttons</h2>
 <p class="lede">They work. 4 → 5 and 9 → 5 are in step 1 and both end at 5; 5 → 6 is in step 2. To see the difference, change one delta in step 1: play then leaves both pairs into 5 where
 they are and says why, and apply turns them anyway.</p>
 <div class="demo" id="ui"><div id="ui-stage"></div><div><div id="ui-steps"></div><div id="ui-open"></div><p id="ui-message" role="status"></p></div></div>
 
-<h2 data-name="What changes">What the plan changes for each button</h2>
+<h2 data-name="What each button does">What the plan changes for each button</h2>
 <div class="pics wide" id="ui-changes"></div>
 
 </section>
 
 <section data-tab="try" hidden>
-<h2>Try it</h2>
+<h2 data-name="Your step 1">Try it</h2>
 <p class="lede">The buttons work. This is the triangle from your step 1: 4 → 5, 5 → 9 and 9 → 4, with a delta of φ +1 each. In this one, play does
 nothing, and says why, when a pair would stop pointing to its end node or an r would go below 0.</p>
 <div class="demo" id="demo"><div id="demo-stage"></div><div><div id="demo-steps"></div><div id="demo-open"></div><p id="demo-message" role="status"></p></div></div>
@@ -98,20 +98,20 @@ nothing, and says why, when a pair would stop pointing to its end node or an r w
 <p class="lede">The same triangle, step by step.</p>
 <div class="pics" id="rounds"></div>
 
-<h2 data-name="1 and 2 rotations">4 does 1 rotation, 5 does 2</h2>
+<h2 data-name="4 turns 1, 5 turns 2">4 does 1 rotation, 5 does 2</h2>
 <p class="lede">4 → 5 turns by φ +1 on each play, and 5 → 9 and 9 → 4 by φ +2.</p>
 <div class="demo" id="version"><div id="version-stage"></div><div id="version-steps"></div></div>
 
-<h2 data-name="By the refs">4 does 1 rotation, 5 does 2, rotated by the refs</h2>
+<h2 data-name="Same, by the refs">4 does 1 rotation, 5 does 2, rotated by the refs</h2>
 <p class="lede">The deltas are applied to the refs. On each play 4's ref turns by φ +1, 5's and 9's by φ +2, then 4's by φ +1 again. The pairs' φ, θ, r do not change.</p>
 <div class="demo" id="refs"><div id="refs-stage"></div><div id="refs-steps"></div></div>
 
-<h2 data-name="To the other node">Each rotates to the other node</h2>
+<h2 data-name="Each to the other node">Each rotates to the other node</h2>
 <p class="lede">On each play every ref turns by φ +2, all from where the nodes are now: 4 → 5 turns to where 9 is, 5 → 9 to where 4 is, and 9 → 4 to where 5 is. That moves 5, 9 and 4 there.
 Every ref then turns by φ +2 again, so each pair points to its end node. The pairs' φ, θ, r do not change.</p>
 <div class="demo" id="other"><div id="other-stage"></div><div id="other-steps"></div></div>
 
-<h2>With a central node</h2>
+<h2 data-name="Central node">With a central node</h2>
 <p class="lede">Six pairs: c → 4, c → 5 and c → 9 from the middle, and the three edges. On each play a radial turns by φ +2, halfway to the next node, then the edge that starts where the radial ends turns by
 φ +2, one after another.</p>
 <div class="demo" id="radial"><div id="radial-stage"></div><div id="radial-steps"></div></div>
@@ -119,7 +119,7 @@ Every ref then turns by φ +2 again, so each pair points to its end node. The pa
 </section>
 
 <section data-tab="shared" hidden>
-<h2 data-name="Touching 5">How 5 brings 4 → 5 and 9 → 5 together</h2>
+<h2 data-name="Touch, wait, remove">How 5 brings 4 → 5 and 9 → 5 together</h2>
 <p class="lede"><b>On main:</b> each pair's task sends 5 its own end, and 4 → 5 and 9 → 5 never know about each other.<br>
 <b>Proposed:</b> in a play or a reset, a pair's task that sees 5 has two or more incoming pairs touches 5 and does not move it. 5's own task waits for both. If b has no other incoming
 pair, the pair just plays. Apply works as on main. <span class="file">Node/Pairs/Pair.swift, apply; Node/Places/Place.swift</span></p>
@@ -131,17 +131,17 @@ come from the scene's file, and a pair's task gives itself to 5 when it starts. 
 <h2>What sharing one task changes in the code</h2>
 <h3>Finding a pair's task</h3>
 <div class="pics wide" id="d-find"></div>
-<h3>Its messages</h3>
+<h3 data-name="Task messages">Its messages</h3>
 <div class="pics wide" id="d-messages"></div>
 <h3>Removing a task</h3>
 <div class="pics wide" id="d-cancel"></div>
-<h3 data-name="Adding, deleting">Adding or deleting a pair into 5</h3>
+<h3 data-name="Adding or deleting a pair">Adding or deleting a pair into 5</h3>
 <div class="pics small" id="d-add"></div>
 
 </section>
 
 <section data-tab="test" hidden>
-<h2 data-name="The arrows">The test for 4 → 5 and 9 → 5: where the arrows end</h2>
+<h2 data-name="Math: where arrows end">The test for 4 → 5 and 9 → 5: where the arrows end</h2>
 <p class="lede">It is only for play and reset. It runs before 5 moves, and only on the pairs that end at 5. A reset takes the deltas off instead of adding them. For each pair it reads the start node's φ, θ, r, ref.φ and ref.θ, and the pair's φ + Δφ, θ + Δθ and r + Δr. If an earlier step moves
 4 or 9, it uses where that step leaves them. The arrow, from the pair's next φ, θ, r:</p>
 <p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
@@ -151,7 +151,7 @@ z = r sin φ sin(θ + ref.θ)</p>
 <p class="math">X = r sin φ cos θ<br>
 Y = r cos φ<br>
 Z = r sin φ sin θ</p>
-<h2 data-name="The test">The test for 4 → 5 and 9 → 5: what has to be true</h2>
+<h2 data-name="Math: what must be true">The test for 4 → 5 and 9 → 5: what has to be true</h2>
 <p class="lede">4 → 5 and 9 → 5 are played only if all of these are true. If not, those two are not played and a message says why; the other pairs are not affected.</p>
 <p class="math">X₄ + x₄ = X₉ + x₉<br>
 AND &nbsp; Y₄ + y₄ = Y₉ + y₉<br>
@@ -161,15 +161,15 @@ AND &nbsp; Δr₉ = 0</p>
 <p class="lede">The first three put both arrows on 5. The last two keep 5 on one curve. Two details from the code: a node's r and a pair's r are in different units, so each is
 multiplied by its own length first (constantR and rho); and when a pair's φ is over half a turn and its θ is equal to it, the app uses −θ for θ.
 <span class="file">Node/Link/Frame.swift, at and cart</span></p>
-<h2 data-name="Pictures">The test in pictures</h2>
+<h2 data-name="Cones: played or not">The test in pictures</h2>
 <p class="lede">Solid is now, dotted is next, yellow is a ref, and grey is the one curve 5 can be on. Each picture runs the test on its φ, θ, r, refs and changes, and draws where the
 arrows end.</p>
 <div class="pics small" id="tests"></div>
-<h2 data-name="Refs across the line">More orientations: refs across the line from 4 to 9</h2>
+<h2 data-name="Cones: refs across the line">More orientations: refs across the line from 4 to 9</h2>
 <p class="lede">4 → 5 and 9 → 5 have the same r, and 5 starts in the flat plane that holds the refs and the line. In all three, Δr = 0 and 5 stays on its curve when:</p>
 <p class="math">sin(φ₄ + Δφ₄) cos Δθ₄ = sin φ₄</p>
 <div class="pics small" id="tests-across"></div>
-<h2 data-name="Refs along the line">More orientations: a ref along the line from 4 to 9</h2>
+<h2 data-name="Cones: refs along the line">More orientations: a ref along the line from 4 to 9</h2>
 <p class="lede">A pair whose ref is along the line only turns in θ. In all three, Δr = 0, the line is level, and 5 starts straight above it. φ′ is φ + Δφ and θ′ is θ + Δθ. In the last one, a is how far 5 is along the line from 4 and h is how
 far it is from the line, both divided by r₄, and both from before the play:</p>
 <p class="math">a = sin f cos φ₄ + cos f sin φ₄ cos θ₄<br>
