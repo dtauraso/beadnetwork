@@ -58,11 +58,8 @@ const camera = (four, nine) => {
 const points = (ps) => ps.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
 const dot = (p, t, next) => `<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="${next ? "#fff" : "#e3e7ea"}" stroke="${next ? "#1c1c1e" : "#6b6b70"}" stroke-width="2.5" ${next ? `stroke-dasharray="4 3"` : ""}/>
   <text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#1c1c1e">${t}</text>`;
-const num = (x) => String(Math.round(x * 100) / 100 || 0).replace("-", "−");
-const plusNum = (x) => (Math.round(x * 100) > 0 ? "+" : "") + num(x);
-const changed = (a, b) => `φ ${plusNum(b[0] - a[0])}, θ ${plusNum(b[1] - a[1])}, r ${plusNum(b[2] - a[2])}`;
 
-const picture = (title, o, end) => {
+const picture = (title, math, o, end) => {
   const way = walk(o, end, 60), first = way[0], last = way.at(-1), { flat, depth } = camera(o.four, o.nine), { m, at } = curveOf(o.four, o.nine, o.five);
   const rim = Array.from({ length: 73 }, (_, i) => at(i / 6)), middle = depth(m);
   const side = (p) => (depth(p) >= middle ? `stroke-width="2.5"` : `stroke-width="1.5" stroke-dasharray="4 4"`);
@@ -71,7 +68,7 @@ const picture = (title, o, end) => {
   const mid = [xs, ys].map((v) => (Math.min(...v) + Math.max(...v)) / 2 - 195);
   const refs = [[o.four, o.refs4], [o.nine, o.refs9]].map(([n, r]) => [n, plus(n, refsTurn(r, [0, 1, 0]))].map(flat)).map(([a, b]) => arrow(a, less(b, a), "#c9a400", false, 2)).join("");
   const arms = (five, next) => [[o.four, COL[1]], [o.nine, COL[2]]].map(([n, c]) => arrow(flat(n), less(flat(five), flat(n)), c, next, 4)).join("");
-  return `<div><div class="cap"><b>${title}</b><br>4 → 5: ${changed(first.p4, last.p4)}<br>9 → 5: ${changed(first.p9, last.p9)}</div>
+  return `<div><div class="cap"><b>${title}</b><br>${math}</div>
     <svg class="stage" viewBox="${mid.map((v) => v.toFixed(0)).join(" ")} 390 390" role="img" aria-label="${title}: 5 moves along the one curve">
     ${round}<polyline points="${points([o.four, o.nine].map(flat))}" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="2 5"/>${refs}
     ${arms(first.now, false)}${arms(last.now, true)}<polyline points="${points(way.map((w) => flat(w.now)))}" fill="none" stroke="#1c1c1e" stroke-width="4"/>
@@ -80,8 +77,8 @@ const picture = (title, o, end) => {
 
 const UP = 1.5 * Math.sqrt(3), STEP1 = { four: [0, 0, 0], nine: [3, 0, 0], five: [1.5, UP, 0], refs4: [0, 0], refs9: [0, 0], was9: [-1, 0] };
 document.getElementById("cone-pictures").innerHTML = `<div class="cones">${[
-  picture("Refs up, as in your step 1", STEP1, 3),
-  picture("Refs along the line from 4 to 9", { ...STEP1, refs4: [3, 0], refs9: [3, 0], was9: [4, 6] }, 3),
-  picture("Different refs, 9 lower than 4", { ...STEP1, nine: [2.4, -1.8, 0], five: [2.76, 1.18, 0], refs4: [1, 0], refs9: [-1, 2], was9: [1, 0] }, 3),
-  picture("Sides that are not equal", { ...STEP1, five: [0.8, 2.2, 0], refs4: [0, 0], refs9: [2, 0] }, 3),
+  picture("Refs up, equal sides", "Δφ₉ = −Δφ₄, Δθ₉ = −Δθ₄, Δr = 0", STEP1, 3),
+  picture("Refs along the line from 4 to 9", "Δφ₄ = Δφ₉ = 0, Δθ₄ = Δθ₉ = −t, Δr = 0", { ...STEP1, refs4: [3, 0], refs9: [3, 0], was9: [4, 6] }, 3),
+  picture("Different refs, 9 lower than 4", "Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0", { ...STEP1, nine: [2.4, -1.8, 0], five: [2.76, 1.18, 0], refs4: [1, 0], refs9: [-1, 2], was9: [1, 0] }, 3),
+  picture("Sides that are not equal", "Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0", { ...STEP1, five: [0.8, 2.2, 0], refs4: [0, 0], refs9: [2, 0] }, 3),
 ].join("")}</div>`;
