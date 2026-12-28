@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Now and next vectors</title>
 <link rel="stylesheet" href="../chain-link/mock.css?v=10">
-<link rel="stylesheet" href="plan.css?v=2">
+<link rel="stylesheet" href="plan.css?v=3">
 </head>
 <body>
 <h1>Now and next vectors</h1>
@@ -62,19 +62,19 @@ back to that start, not to before those old presses.</p>
 <div data-tab="cones" hidden>
 <h2>Two pairs that move their end node together</h2>
 <p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. If the changes would not do this, they are not played, and a message says so.</p>
-<table class="grid">
-<tr><td><b>line from 4 to 9</b></td><td>u = (P₉ − P₄) ÷ |P₉ − P₄|</td></tr>
-<tr><td><b>middle of the curve</b></td><td>M = P₄ + ((P₅ − P₄) · u) u</td></tr>
-<tr><td><b>5 after turning by t</b></td><td>P₅(t) = M + cos t (P₅ − M) + sin t (u × (P₅ − M))</td></tr>
-<tr><td><b>arrow to 5</b></td><td>(x, y, z) = P₅(t) − P</td></tr>
-<tr><td><b>r</b></td><td>r = √(x² + y² + z²), the same for every t</td></tr>
-<tr><td><b>φ</b></td><td>φ(t) = acos((x sin α + y cos α) ÷ r)</td></tr>
-<tr><td><b>θ</b></td><td>θ(t) = atan2(z, x cos α − y sin α) − β</td></tr>
-<tr><td><b>changes</b></td><td>Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0</td></tr>
-</table>
-<p class="lede">P₄, P₉ and P₅ are the places of the nodes now. The last five rows are the same for both pairs: for 4 → 5, P is P₄ and α, β are 4's ref φ and ref θ; for 9 → 5, P
-is P₉ and α, β are 9's. Both use the same t, so both point to the same 5. A pair with a negative φ is the same arrow as −φ with θ + half a turn, and its Δφ is reversed.</p>
-<p class="lede">These hold for any refs, any angle between 4 and 9, and any side lengths. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5
+<p class="lede">With 4, 9 and 5 now at P₄, P₉ and P₅, 5 turns by t around the line from 4 to 9:</p>
+<p class="math">u = (P₉ − P₄) ÷ |P₉ − P₄|<br>
+M = P₄ + ((P₅ − P₄) · u) u<br>
+P₅(t) = M + cos t (P₅ − M) + sin t (u × (P₅ − M))</p>
+<p class="lede">Both pairs point to that same P₅(t). For a pair that starts at P, with that node's ref φ = α and ref θ = β:</p>
+<p class="math">(x, y, z) = P₅(t) − P<br>
+r = √(x² + y² + z²)<br>
+φ(t) = acos((x sin α + y cos α) ÷ r)<br>
+θ(t) = atan2(z, x cos α − y sin α) − β</p>
+<p class="lede">So the changes that keep both pointing to 5 are:</p>
+<p class="math">Δφ = φ(t) − φ(0), &nbsp; Δθ = θ(t) − θ(0), &nbsp; Δr = 0</p>
+<p class="lede">A pair with a negative φ is the same arrow as −φ with θ + half a turn, and its Δφ is reversed.</p>
+<p class="lede">This holds for any refs, any angle between 4 and 9, and any side lengths, as long as 5 is not on the line through 4 and 9. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5
 goes, and the small yellow arrows are the refs.</p>
 <div id="cone-pictures"></div>
 </div>

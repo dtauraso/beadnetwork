@@ -31,5 +31,6 @@ button:disabled { opacity: .4; cursor: default; }
 .th { min-height: 28px; font-size: 12px; color: var(--g2); }
 .key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 4px 16px; font-size: 14px; color: var(--label2); }
 .key svg { vertical-align: middle; margin-right: 6px; }
+.math { margin: 12px 0 16px 24px; font: 18px/1.7 "STIX Two Text", "Times New Roman", serif; }
 table { max-width: 900px; }
 li { margin: 6px 0; line-height: 1.45; max-width: 880px; color: var(--label2); }
