@@ -4,9 +4,10 @@ const touch = (title, text, five, four, nine, inner = "") => pic(title, text, fo
 const taskOf4 = box(20, 30, 130, 56, ["4 → 5's task"], COL[0]), taskOf9 = box(20, 150, 130, 56, ["9 → 5's task"], COL[1]);
 const from4 = (colour) => go([152, 62], [247, 108], colour), from9 = (colour) => go([152, 174], [247, 130], colour);
 show("d-touch", [
-  touch("1. One task touches 5", "5 has two incoming pairs, so it waits", "waits, 1 of 2", taskOf4, taskOf9, from4(COL[0]) + say(205, 70, "touched", COL[0], "start")),
-  touch("2. The other task touches 5", "either one can be first", "has 2 of 2", taskOf4, taskOf9, from4(COL[0]) + from9(COL[1]) + say(205, 70, "touched", COL[0], "start") + say(205, 178, "touched", COL[1], "start")),
-  touch("3. 5 picks one to remove", "it can be either one; here it is 9 → 5's", "picks", taskOf4, ended(20, 150, 130, 56, "9 → 5's task", "removed"), go([247, 130], [152, 174], RED) + say(205, 178, "remove", RED, "start")),
+  touch("1. One task touches 5", "the touch carries 4 → 5's φ, θ, r and Δ; 5 has two incoming pairs, so it waits", "waits, 1 of 2", taskOf4, taskOf9, from4(COL[0]) + say(205, 70, "touched", COL[0], "start")),
+  touch("2. The other task touches 5", "with 9 → 5's φ, θ, r and Δ; either one can be first", "has 2 of 2", taskOf4, taskOf9, from4(COL[0]) + from9(COL[1]) + say(205, 70, "touched", COL[0], "start") + say(205, 178, "touched", COL[1], "start")),
+  touch("3. 5 picks one to remove", "it can be either one; here it is 9 → 5's, and 5 gives its φ, θ, r and Δ to the one left", "picks", taskOf4, ended(20, 150, 130, 56, "9 → 5's task", "removed"), go([247, 108], [152, 62], COL[1])
+    + say(205, 70, "9 → 5: φ, θ, r, Δ", COL[1], "start") + go([247, 130], [152, 174], RED) + say(205, 178, "remove", RED, "start")),
   touch("4. The one left does both", "it runs the test and sends 5 one new place", "moves once", shared(20, 26), "", from4(COL[0]) + say(205, 70, "new place", COL[0], "start")),
 ]);
 

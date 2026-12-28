@@ -42,7 +42,7 @@ h3 { margin: 26px 0 0; font-size: 17px; text-transform: none; letter-spacing: 0;
 <b>↺ reset</b> is new. It visits the steps from n to 1 and undoes every play.</p>
 <p class="lede">The rest is what those two buttons need: − and + set the delta they use, the dotted arrows show what the next play will do, and the test decides whether pairs that end at the
 same node are played or reset. The test is only for play and reset. A new button, <b>apply</b>, turns the solid arrows by their deltas without a play and without the test.</p>
-<nav class="tabs"><a href="#plan">Plan</a><a href="#buttons">Buttons</a><a href="#try">Try it</a><a href="#shared">Shared node</a><a href="#test">The test</a><a href="#questions">Open questions</a></nav>
+<nav class="tabs"><a href="#plan">Plan</a><a href="#buttons">Buttons</a><a href="#try">Try it</a><a href="#shared">Shared node</a><a href="#test">The test</a></nav>
 
 <section data-tab="plan">
 <h2>What the app holds</h2>
@@ -119,8 +119,8 @@ Every ref then turns by φ +2 again, so each pair points to its end node. The pa
 node 5's task holds only its own φ, θ, r and refs. So 4 → 5 and 9 → 5 never know about each other.
 <span class="file">Node/Pairs/Pair.swift, apply; Node/Places/Place.swift</span></p>
 <p class="lede"><b>Proposed:</b> node 5 also holds a link for each pair that ends at it: the start node (4 or 9) and that pair's task. 5 has its own task. In a play or a reset, each pair's task that reaches 5 and
-sees that 5 has two or more incoming pairs tells 5 that it touched it, and does not move 5. 5's task waits until both incoming tasks have touched it, then picks one of the two to remove. The
-one that is left does the work for both pairs: it asks 4 and 9 where they are, runs <a href="#test">the test</a>, and sends 5 one new place. 5 holds only its own incoming
+sees that 5 has two or more incoming pairs tells 5 that it touched it, and does not move 5. The touch carries the pair's φ, θ, r and delta. 5's task waits until both incoming tasks have touched it, then picks one of the two to
+remove and gives the removed pair's φ, θ, r and delta to the one that is left. That one does the work for both pairs: it asks 4 and 9 where they are, runs <a href="#test">the test</a>, and sends 5 one new place. 5 holds only its own incoming
 pairs, so nothing is searched or filtered. If b has no other incoming pair, nothing changes. Apply does not touch and wait: it turns one pair and sends 5 that pair's end, as on main.</p>
 <div class="pics wide" id="d-touch"></div>
 <p class="lede">The scene's file already lists the pairs that end at each node, so node 5 can start with its links from there, and is told when a pair is added or
@@ -164,12 +164,6 @@ arrows end.</p>
 
 </section>
 
-<section data-tab="questions" hidden>
-<h2>Open questions</h2>
-<ul>
-<li><b>How does the task that is left get the other pair's φ, θ, r and delta?</b> 5 waits for both tasks, so both deltas have come. But each one went to its own pair's task, and
-the test needs both. <span class="file">Builder/FolderPlay.swift, sendPress; Node/Pairs/Pair.swift</span></li></ul>
-</section>
 <script src="tabs.js"></script>
 <script src="pictures.js"></script>
 <script src="diagrams.js"></script>

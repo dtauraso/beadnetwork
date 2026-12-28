@@ -120,8 +120,9 @@ node and no link.
 
 **In a play or a reset, pairs into one node stay pointing to it.** Several pairs may end at one node. When
 a pair is played or reset and b has no other incoming pair, the pair turns. If b has two or more, each
-pair's task tells b that it touched it, and does not move it. Node b's task waits until its incoming
-tasks have touched it, then keeps one and removes the other. The one left does the work for all of them.
+pair's task tells b that it touched it, and does not move it. The touch carries the pair's φ, θ, r and
+delta. Node b's task waits until its incoming tasks have touched it, then keeps one, removes the other,
+and gives the removed pair's φ, θ, r and delta to the one left, which does the work for all of them.
 They turn only if all their arrows then end at the same point and none of their r changes, and b is sent
 that one point. If not, those pairs do not turn, b stays where it is, and a message says why. No other
 pair is affected: nothing checks a whole step or a whole play. For example, 4→5 and 9→5 both touch 5.
