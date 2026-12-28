@@ -119,11 +119,12 @@ record. A ref and a pair's counts each keep the s they were made in, so changing
 node and no link.
 
 **In a play or a reset, pairs into one node stay pointing to it.** Several pairs may end at one node. When
-a pair is played or reset, its task asks b which other pairs end there. If there are none, the pair turns.
-If there are some, one task does the work for all of them and the others' tasks are cancelled. They turn
-only if all their arrows then end at the same point and none of their r changes, and b is sent that one
-point. If not, those pairs do not turn, b stays where it is, and a message says why. No other pair is
-affected: nothing checks a whole step or a whole play. For example, 4→5 asks 5 and finds 9→5.
+a pair is played or reset and b has no other incoming pair, the pair turns. If b has two or more, each
+pair's task tells b that it touched it, and does not move it. Node b's task waits until its incoming
+tasks have touched it, then keeps one and removes the other. The one left does the work for all of them.
+They turn only if all their arrows then end at the same point and none of their r changes, and b is sent
+that one point. If not, those pairs do not turn, b stays where it is, and a message says why. No other
+pair is affected: nothing checks a whole step or a whole play. For example, 4→5 and 9→5 both touch 5.
 
 **Apply does not check that.** It turns one pair and sends b that pair's end, so pairs into one node take
 turns: the last one applied is where b is, and another pair's arrow can end off b.

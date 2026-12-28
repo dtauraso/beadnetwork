@@ -114,13 +114,15 @@ Every ref then turns by φ +2 again, so each pair points to its end node. The pa
 </section>
 
 <section data-tab="shared" hidden>
-<h2>How 4 → 5 finds 9 → 5</h2>
+<h2>How 5 brings 4 → 5 and 9 → 5 together</h2>
 <p class="lede"><b>On main:</b> the pair 4 → 5 has a task that holds a (node 4) and b (node 5). It asks a where it is, and sends b its new place. It does not ask b anything, and
 node 5's task holds only its own φ, θ, r and refs. So 4 → 5 and 9 → 5 never know about each other.
 <span class="file">Node/Pairs/Pair.swift, apply; Node/Places/Place.swift</span></p>
-<p class="lede"><b>Proposed:</b> node 5 also holds a link for each pair that ends at it: the start node (4 or 9) and that pair's task. In a play or a reset, a pair's task asks b for them. If b has other incoming pairs, that one
-task cancels the tasks 5 gave it and does the work for all of them: it asks 4 and 9 where they are, runs <a href="#test">the test</a>, and sends 5 one new place. 5 holds only its own incoming
-pairs, so nothing is searched or filtered. If b has no other incoming pair, nothing changes. Apply does not ask b: it turns one pair and sends 5 that pair's end, as on main.</p>
+<p class="lede"><b>Proposed:</b> node 5 also holds a link for each pair that ends at it: the start node (4 or 9) and that pair's task. 5 has its own task. In a play or a reset, each pair's task that reaches 5 and
+sees that 5 has two or more incoming pairs tells 5 that it touched it, and does not move 5. 5's task waits until both incoming tasks have touched it, then picks one of the two to remove. The
+one that is left does the work for both pairs: it asks 4 and 9 where they are, runs <a href="#test">the test</a>, and sends 5 one new place. 5 holds only its own incoming
+pairs, so nothing is searched or filtered. If b has no other incoming pair, nothing changes. Apply does not touch and wait: it turns one pair and sends 5 that pair's end, as on main.</p>
+<div class="pics wide" id="d-touch"></div>
 <p class="lede">The scene's file already lists the pairs that end at each node, so node 5 can start with its links from there, and is told when a pair is added or
 deleted. Tasks are not in the file, so a pair's task gives itself to 5 when it starts. <span class="file">Scene/Records/Line.swift, into; Builder/LinksBoard/PairTasks.swift, liveNode</span></p>
 <div class="pics wide" id="asks"></div>
@@ -129,7 +131,7 @@ deleted. Tasks are not in the file, so a pair's task gives itself to 5 when it s
 <div class="pics wide" id="d-find"></div>
 <h3>Its messages</h3>
 <div class="pics wide" id="d-messages"></div>
-<h3>Cancelling</h3>
+<h3>Removing a task</h3>
 <div class="pics wide" id="d-cancel"></div>
 <h3>Adding or deleting a pair into 5</h3>
 <div class="pics wide" id="d-add"></div>
@@ -168,8 +170,8 @@ arrows end.</p>
 <li><b>1. When 5 → 9 asks 5 where it is, has 5 already been moved by 4 → 5?</b> A pair's task reads its start node when it runs. 4 → 5 and 5 → 9 have different tasks, so 5 → 9 can
 ask first and start from 5's old place. On main the timer between presses keeps them apart, and the plan has no timer.
 <span class="file">Node/Pairs/Pair.swift, apply; Builder/FolderPlay.swift, playTick</span></li>
-<li><b>2. When 4 → 5's delta reaches the shared task, has 9 → 5's?</b> Each delta is its own message, one for each pair. The test needs both, so the shared task has to know that both
-have come. <span class="file">Builder/FolderPlay.swift, sendPress</span></li>
+<li><b>2. How does the task that is left get the other pair's φ, θ, r and delta?</b> 5 waits for both tasks, so both deltas have come. But each one went to its own pair's task, and
+the test needs both. <span class="file">Builder/FolderPlay.swift, sendPress; Node/Pairs/Pair.swift</span></li>
 <li><b>3. When 4 → 5 was not played in one of the plays, how does reset know?</b> There is one count for the top step. If it is ×2 and 4 → 5 was played once, taking its delta off twice
 is once too many.</li></ul>
 </section>
