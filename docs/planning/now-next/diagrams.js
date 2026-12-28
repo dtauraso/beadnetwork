@@ -29,7 +29,7 @@ const S4 = [110, 190], OLD = at(S4, 1, 140), NEW = at(S4, 2.5, 140), plusKey = b
 show("d-press", [
   main("changes the delta, and also turns the pair and moves its end node at once", plusKey + faint(line(S4, OLD, COL[0], false, 4) + node(OLD, "5", GREY)) + line(S4, NEW, COL[0], false, 4)
     + node(S4, "4", COL[0]) + node(NEW, "5", GREY), "Builder/AmountEdits.swift, press"),
-  next("changes only the delta, so only the dotted arrow moves", plusKey + line(S4, OLD, COL[0], false, 4) + line(S4, NEW, COL[0], true, 4) + node(NEW, "5", GREY, true) +node(S4, "4", COL[0]) + node(OLD, "5", GREY)),
+  next("changes only the delta, so only the dotted arrow moves; apply, a new button, then turns the solid one", plusKey + line(S4, OLD, COL[0], false, 4) + line(S4, NEW, COL[0], true, 4) + node(NEW, "5", GREY, true) +node(S4, "4", COL[0]) + node(OLD, "5", GREY)),
 ]);
 
 const C4 = [60, 190], C5 = at(C4, 1, 130), C9 = at(C5, 4, 150), N5 = at(C4, 2, 130), N9 = at(N5, 3, 150);
@@ -68,6 +68,6 @@ const OFF = [120, 70], ON = [250, 60];
 show("d-pairs", [
   main("each sends the node to its own end, and the last one to arrive places it; the other arrow can be left off the node", line(FOUR, OFF, COL[0], false, 4) + line(NINE, ON, COL[1], false, 4) + node(FOUR, "4", COL[0]) + node(NINE, "9", COL[1])
     + node(ON, "5", GREY) + say(120, 50, "off 5", RED), "Node/Places/Place.swift, toward"),
-  next("both stay pointing to it", both() + trio()),
+  next("in a play or a reset, both stay pointing to it; apply works as on main", both() + trio()),
   next("the pairs into 5 are not played, and a message says why; the other pairs are", both() + line(FOUR, OFF, COL[0], true, 4) + line(NINE, [290, 80], COL[1], true, 4) + node(OFF, "5", GREY, true) + node([290, 80], "5", GREY, true) +trio() + say(200, 228, "not played: 4 → 5 would not stay pointing to 5", RED, "middle", 14), "Proposed, when they would not"),
 ]);

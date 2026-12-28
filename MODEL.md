@@ -103,12 +103,13 @@ never reaches them ([docs/model/entities.md](docs/model/entities.md)).
   It publishes them, and they are written into its record. A Δφ or Δθ edit goes to the node it names.
   It also holds a link for each pair that ends at it: that pair's start node and its task.
 - **The pair** (`Pairs.Runner`): one task per a→b, or one shared by all the pairs that end at the same
-  b. It holds its pairs' counts and nothing of a or b. When a pair is played, its task adds the delta,
+  b. It holds its pairs' counts and nothing of a or b. When a pair is played or applied, its task adds the delta,
   reads a's polar and ref from node a, and sends node b the point a's polar plus the pair's vector,
   turned by a's ref. Node b takes it as its polar and publishes it.
 
 **A pair has a now and a next.** Its φ, θ, r are its now, and its now plus its step's delta is its next.
-− and + change only the delta. Play visits the steps from 1 to n, and each pair's next becomes its now.
+− and + change only the delta. Apply adds the open step's deltas to its pairs, each on its own; it is not
+a play, so it is not counted and reset does not undo it. Play visits the steps from 1 to n, and each pair's next becomes its now.
 Reset visits them from n to 1 and takes the deltas off, as many times as play was pressed. Neither has a
 timer, and the screen is updated once, after the last step.
 
@@ -117,16 +118,19 @@ it has: they are drawn from their records. The first message to a node or a pair
 record. A ref and a pair's counts each keep the s they were made in, so changing the scene's s changes no
 node and no link.
 
-**Pairs into one node stay pointing to it.** Several pairs may end at one node. When a pair is played,
-its task asks b which other pairs end there. If there are none, the pair is played. If there are some, one
-task does the work for all of them and the others' tasks are cancelled. They are played only if all their
-arrows end at the same point after their deltas and none of their r changes, and b is sent that one point.
-If not, those pairs are not played, b stays where it is, and a message says why. No other pair is
+**In a play or a reset, pairs into one node stay pointing to it.** Several pairs may end at one node. When
+a pair is played or reset, its task asks b which other pairs end there. If there are none, the pair turns.
+If there are some, one task does the work for all of them and the others' tasks are cancelled. They turn
+only if all their arrows then end at the same point and none of their r changes, and b is sent that one
+point. If not, those pairs do not turn, b stays where it is, and a message says why. No other pair is
 affected: nothing checks a whole step or a whole play. For example, 4→5 asks 5 and finds 9→5.
 
-**Adding a link between two nodes moves neither.** A link's φ, θ, r say where a play puts b,
+**Apply does not check that.** It turns one pair and sends b that pair's end, so pairs into one node take
+turns: the last one applied is where b is, and another pair's arrow can end off b.
+
+**Adding a link between two nodes moves neither.** A link's φ, θ, r say where a play or an apply puts b,
 not where b is, so a new a→b is never checked against b's place, aimed at it or fitted to it.
-b moves when a→b is first played.
+b moves when a→b is first played or applied.
 
 **The scene is one mapped file of records** (`Records`; `nodes.records` in the scene's folder). Every
 step, turn, link and node is a record, and a pointer is another record's position in the file.
