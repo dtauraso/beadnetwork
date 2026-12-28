@@ -40,14 +40,14 @@ const QUESTIONS = [
     `Yes. A step's pairs run at the same time, so the step does not say which goes first. 11 → 12 may read 11's place before or after 8 → 11 moves it.`,
     `No. They go in different steps, and the order of the steps says which goes first. Those five steps would have to be split.`,
     `Yes. The step does its pairs in the order it lists them. Order then matters inside a step when its pairs are dependent.`],
-  ["2. When two pairs that end at the same node are allowed to run, where does the node go?",
-    `<b>Independent pairs:</b> settled. Each one places its own end node.<br><b>Dependent pairs that end at the same node:</b> open. Take 4 → 5 with φ +1 and
-    9 → 5 with φ −1, which your rule allows. The arrows are mirror images, but with 4 and 9 still and both sides 3, their tips are 2.2 apart. Node 5 can only be at
-    one of them. With θ, the tips meet only if the refs' axis runs along the line from 4 to 9. It does not in your step 1.`,
-    [["Before the play", twoInto()], ["Sides stay 3: 5 is at one tip", twoInto("9")], ["Both sides become 1.7: the tips meet at 5", meet()]],
+  ["2. When your rule allows two pairs but their tips do not meet, where does the node go?",
+    `<b>Independent pairs:</b> settled. Each one places its own end node.<br><b>Dependent pairs that end at the same node:</b> open. Take φ +1 on 4 → 5 and φ −1
+    on 9 → 5, with both sides 3. The same r change keeps the arrows mirror images, but their tips meet only when that change is −1.27. r changes are whole numbers,
+    so the tips are 2.2 apart at r 0 and 0.5 apart at r −1. Node 5 can only be at one tip.`,
+    [["Before the play", twoInto()], ["r 0 on both: 5 is at one tip", twoInto("9")], ["r −1.27 on both: the tips meet at 5", meet()]],
     `To the tip of the pair whose last press arrives last.`,
-    `To the tip of the pair listed later. The sides change only by their r deltas, so they stay 3 here, and the other arrow misses 5.`,
-    `To where the two arrows meet. Play would change both sides to fit, even with no r in the deltas.`],
+    `To the tip of the pair listed later. The sides change only by their r deltas, and the other arrow misses 5.`,
+    `To where the two arrows meet. Play would work out the r change itself, the same on both, in place of their r deltas.`],
   ["3. Where does the dotted vector of a dependent pair start?",
     `<b>Independent pairs:</b> settled. The dotted vector starts at the pair's start node, and the end node lands on its tip.<br><b>Dependent pairs:</b> open. In
     the triangle, 4 → 5 is in step 1 and 5 → 9 is in step 2. Step 1 moves 5, and then step 2 places 9 from 5's new place. So 5 → 9's dotted vector cannot both

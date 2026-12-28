@@ -30,7 +30,7 @@ const arm = (at, along, [r, phi, theta], colour) => {
   const o = flat(at), e = flat(plus(at, link(along, r, phi, theta)));
   return arrow(o, [e[0] - o[0], e[1] - o[1]], colour, false, 4);
 };
-const FOUR = [0, 0, 0], NINE = [3, 0, 0];
+const FOUR = [0, 0, 0], NINE = [3, 0, 0], FIT = 1.5 / Math.sin(2 * TICK);
 const pairOf = (along, a, b) => {
   const p = plus(FOUR, link(along, ...a)), q = plus(NINE, link(along, ...b)), gap = Math.hypot(...p.map((x, i) => x - q[i]));
   const five = gap < 0.01 ? ball(flat(p), "5") : `${label([flat(p)[0], flat(p)[1] - 9], "4 → 5", COL[1], 13)}${label([flat(q)[0], flat(q)[1] - 9], "9 → 5", COL[2], 13)}`;
@@ -55,9 +55,10 @@ document.getElementById("cones").innerHTML = `
   the arrow points, and r is how long the arrow is.</p>
   ${cards([["One pair's cone", parts()]])}
   <p class="lede"><b>Same refs, pointing along the line from 4 to 9.</b> The two cones face each other and share one rim, and 5 is on it. The same θ on both moves
-  5 round that rim, so the arrows still meet and both sides stay 3. Reversed φ closes or opens both cones by the same amount. The rims then move apart, so
-  the arrows meet only if r changes too.</p>
-  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["θ +2 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 on 4 → 5, φ +1 on 9 → 5", pairOf(true, [3, 1, 6], [3, 5, 6])]])}
+  5 round that rim, so the arrows still meet and both sides stay 3. Reversed φ closes or opens both cones by the same amount. With no r change the
+  rims move apart. With the same r change on both, the cones stay the same size, and at one amount their rims meet again.</p>
+  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["θ +2 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 on 4 → 5, φ +1 on 9 → 5", pairOf(true, [3, 1, 6], [3, 5, 6])], ["The same, and r −1.27 on both", pairOf(true, [FIT, 1, 6], [FIT, 5, 6])]])}
   <p class="lede"><b>Same refs, pointing up, as in your step 1.</b> The two cones stand side by side, and their rims touch only at 5. The same θ on both moves the two
-  tips round different rims, so they come apart. Reversed φ opens both cones by the same amount, and the tips cross over.</p>
-  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["θ +2 on both", pairOf(false, [3, 1, 2], [3, -1, 2])], ["φ +1 on 4 → 5, φ −1 on 9 → 5", pairOf(false, [3, 2, 0], [3, -2, 0])]])}`;
+  tips round different rims, so they come apart. Reversed φ opens both cones by the same amount, and with no r change the tips cross
+  over. The same r change on both brings the tips together at one amount.</p>
+  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["θ +2 on both", pairOf(false, [3, 1, 2], [3, -1, 2])], ["φ +1 on 4 → 5, φ −1 on 9 → 5", pairOf(false, [3, 2, 0], [3, -2, 0])], ["The same, and r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])]])}`;
