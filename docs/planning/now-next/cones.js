@@ -9,19 +9,8 @@ const turned = ([p, t], [x, y, z]) => {
   const c = Math.cos(t * TICK), s = Math.sin(t * TICK), C = Math.cos(p * TICK), S = Math.sin(p * TICK), u = x * c - z * s;
   return [u * C + y * S, y * C - u * S, x * s + z * c];
 };
-const turnedBack = ([p, t], [x, y, z]) => {
-  const c = Math.cos(t * TICK), s = Math.sin(t * TICK), C = Math.cos(p * TICK), S = Math.sin(p * TICK), u = x * C - y * S;
-  return [u * c + z * s, x * S + y * C, z * c - u * s];
-};
 const link = (refs, r, phi, theta) => turned(refs, [
   r * Math.sin(phi * TICK) * Math.cos(theta * TICK), r * Math.cos(phi * TICK), r * Math.sin(phi * TICK) * Math.sin(theta * TICK)]);
-const near = (x) => ((x + 6) % 12 + 12) % 12 - 6;
-const read = (refs, w, was) => {
-  const v = turnedBack(refs, w), r = Math.hypot(...v), p = Math.acos(v[1] / r) / TICK, t = Math.atan2(v[2], v[0]) / TICK;
-  const far = (q) => Math.abs(near(q[0] - was[1])) + Math.abs(near(q[1] - was[2]));
-  const [q] = [[p, t], [-p, t + 6]].sort((x, y) => far(x) - far(y));
-  return [r, was[1] + near(q[0] - was[1]), was[2] + near(q[1] - was[2])];
-};
 const path = (ps) => ps.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
 const hull = (ps) => {
   const s = [...ps].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -62,16 +51,18 @@ const around = (o, sides) => {
   const w = Math.max(...xs) + 20 - x, h = Math.max(...ys) + 20 - y, wide = Math.max(w, h * 1.25, 330);
   return [x - (wide - w) / 2, y, wide, h].map((v) => v.toFixed(0)).join(" ");
 };
-const example = (title, o, a, d) => {
-  const follow = (w, was) => read(o.refs9, plus(less(o.four, o.nine), link(o.refs4, ...w)), was);
-  const b = follow(a, o.was9), a2 = [a[0] + d[2], a[1] + d[0], a[2] + d[1]], b2 = follow(a2, b), box = around(o, [[a, b], [a2, b2]]);
-  return `<p class="lede"><b>${title}</b> 4 → 5 changes by ${change(a, a2)}. So 9 → 5 changes by ${change(b, b2)}.</p>
+const sides = (far, p4, p9) => [p9, p4].map((p) => far * Math.sin(p * TICK) / Math.sin((p9 - p4) * TICK));
+const example = (title, tilt, p4, p9) => {
+  const refs = [tilt, 0], o = { four: [0, 0, 0], nine: turned(refs, [0, 3, 0]), refs4: refs, refs9: refs };
+  const pair = (a, b, t) => sides(3, a, b).map((r, i) => [r, [a, b][i], t]);
+  const [a, b] = pair(p4, p9, 6), [a2, b2] = pair(p4 - 1, p9 + 1, 8), box = around(o, [[a, b], [a2, b2]]);
+  return `<p class="lede"><b>${title}</b> 4 → 5: ${change(a, a2)}. 9 → 5: ${change(b, b2)}.</p>
     <div class="cones">${[["Before the play", a, b], ["After: 5 is on both arrows", a2, b2]].map(([c, x, y]) => `<div><div class="cap">${c}</div>${picture(o, x, y, box)}</div>`).join("")}</div>`;
 };
-const FIT = 1.5 / Math.cos(TICK);
 
 document.getElementById("cones").innerHTML = [
-  example("Your example: the same refs, along the line from 4 to 9.", { four: [0, 0, 0], nine: [3, 0, 0], refs4: [3, 0], refs9: [3, 0], was9: [3, 4, 6] }, [3, 2, 6], [-1, 2, FIT - 3]),
-  example("The same refs, pointing up, as in your step 1.", { four: [0, 0, 0], nine: [3, 0, 0], refs4: [0, 0], refs9: [0, 0], was9: [3, -1, 0] }, [3, 1, 0], [1, 0, 0]),
-  example("Different refs, with 9 higher than 4.", { four: [0, 0, 0], nine: [3, 1.5, 0.5], refs4: [1, 0], refs9: [-2, 1], was9: [3, 1, 0] }, [3, 1, 2], [1, 1, 0]),
+  example("9 beside 4.", 3, 2, 4),
+  example("9 below and to the side of 4.", 4.2, 2, 4),
+  example("9 above 4.", 0, 2, 4),
+  example("Sides that are not equal.", 2.5, 2, 4.5),
 ].join("");

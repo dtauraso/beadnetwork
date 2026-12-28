@@ -76,17 +76,19 @@ same step.</p>
 <p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
 order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
 <div id="dependent"></div>
-<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. This works for any refs on 4 and 9, any
-angle between them, any distance and any lengths. 4 and 9 themselves do not move in the step. The rule:</p>
-<ol>
-<li>4 → 5's next is its now + its delta. 5 goes to its tip.</li>
-<li>9 → 5's next is the arrow from 9 to that same place. It is the line from 9 to 4, then along 4 → 5's next.</li>
-<li>Read that arrow in 9's own refs. That gives 9 → 5's φ, θ and r.</li>
-</ol>
-<p class="lede">5 is then always on both arrows. φ reversed with θ and r the same is what the rule gives when both refs point along the line from 4 to 9 and the sides stay
-equal. With other refs or angles the three changes are different, as the last two examples show. If 5 lands exactly on 9, 9 → 5 has no length, so it
-keeps its φ and θ.</p>
+<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. The refs make this easy. Point 4's and 9's refs
+along the line from 4 to 9, whatever angle that line has. The two cones then share one curve with 5 on it, and the rule is the same at every angle:</p>
+<table class="grid">
+<tr><th></th><th>4 → 5</th><th>9 → 5</th><th>What 5 does</th></tr>
+<tr><td><b>θ</b></td><td>+ any amount</td><td>the same</td><td>goes round the curve</td></tr>
+<tr><td><b>φ</b></td><td>+ any amount, up to the limit below</td><td>the reverse</td><td>the curve gets smaller or larger</td></tr>
+<tr><td><b>r</b></td><td colspan="2">long enough to reach where the arrows meet; when the sides are equal, the r change is the same on both</td><td>stays on both arrows</td></tr>
+</table>
+<p class="lede">Turning the refs does not move any node: each arrow stays where it is, and its φ and θ are read again from the new refs. 4 and 9 do not move in the step. 9 → 5's
+φ has to stay larger than 4 → 5's, because at the same φ the arrows are parallel and never meet.</p>
 <div id="cones"></div>
+<p class="lede"><b>What the app has to change:</b> a ref has a φ and a θ, but only its φ moves the axis. So refs can point any way in the flat picture, and not toward or away from
+you. If the ref's θ swings the axis after its φ tips it, refs can point along any line.</p>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
@@ -202,7 +204,7 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=10"></script>
-<script src="cones.js?v=9"></script>
+<script src="questions.js?v=11"></script>
+<script src="cones.js?v=11"></script>
 </body>
 </html>
