@@ -141,26 +141,28 @@ come from the scene's file, and a pair's task gives itself to 5 when it starts. 
 </section>
 
 <section data-tab="test" hidden>
-<h2 data-name="Math: where arrows end">The test for 4 → 5 and 9 → 5: where the arrows end</h2>
-<p class="lede">It is only for play and reset. It runs before 5 moves, and only on the pairs that end at 5. A reset takes the deltas off instead of adding them. For each pair it reads the start node's φ, θ, r, ref.φ and ref.θ, and the pair's φ + Δφ, θ + Δθ and r + Δr. If an earlier step moves
-4 or 9, it uses where that step leaves them. The arrow, from the pair's next φ, θ, r:</p>
-<p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
-y = r (cos φ cos ref.φ − sin φ cos(θ + ref.θ) sin ref.φ)<br>
-z = r sin φ sin(θ + ref.θ)</p>
-<p class="lede">The start node's place, from the node's own φ, θ, r:</p>
-<p class="math">X = r sin φ cos θ<br>
-Y = r cos φ<br>
-Z = r sin φ sin θ</p>
+<h2 data-name="Math: one arrow on its cone">The test for 4 → 5 and 9 → 5: one arrow on its cone</h2>
+<p class="lede">The test is only for play and reset, before 5 moves, on the pairs that end at 5. All of it is in polar. For each pair:</p>
+<ul>
+<li>φ, θ are the pair's now, and φ′ = φ + Δφ, θ′ = θ + Δθ are its next. A reset takes the deltas off instead.</li>
+<li>α, β are the φ and θ of the line from 4 to 9, read from the start node's ref, the same way the pair's φ and θ are.</li>
+</ul>
+<p class="lede"><b>The cone:</b> the angle between the arrow and the line, c. It must not change.</p>
+<p class="math">cos c = cos φ cos α + sin φ sin α cos(θ − β)</p>
+<p class="lede"><b>The turn:</b> how far around the line the arrow is, w.</p>
+<p class="math">tan w = sin φ sin(θ − β) / (cos φ sin α − sin φ cos α cos(θ − β))</p>
+<p class="lede">c′ and w′ are the same two, from φ′ and θ′.</p>
 <h2 data-name="Math: what must be true">The test for 4 → 5 and 9 → 5: what has to be true</h2>
 <p class="lede">4 → 5 and 9 → 5 are played only if all of these are true. If not, those two are not played and a message says why; the other pairs are not affected.</p>
-<p class="math">X₄ + x₄ = X₉ + x₉<br>
-AND &nbsp; Y₄ + y₄ = Y₉ + y₉<br>
-AND &nbsp; Z₄ + z₄ = Z₉ + z₉<br>
+<p class="math">c₄′ = c₄<br>
+AND &nbsp; c₉′ = c₉<br>
+AND &nbsp; w₄′ − w₄ = w₉′ − w₉<br>
 AND &nbsp; Δr₄ = 0<br>
 AND &nbsp; Δr₉ = 0</p>
-<p class="lede">The first three put both arrows on 5. The last two keep 5 on one curve. Two details from the code: a node's r and a pair's r are in different units, so each is
-multiplied by its own length first (constantR and rho); and when a pair's φ is over half a turn and its θ is equal to it, the app uses −θ for θ.
-<span class="file">Node/Link/Frame.swift, at and cart</span></p>
+<p class="lede">Both arrows point to 5 before the change. The first two keep each arrow on its cone, the third turns both by the same amount around the line, and the last two keep their lengths. So both still
+point to 5. It is the same for every ref and every angle.</p>
+<p class="lede">When a ref is along the line, α is 0 or half a turn. Then the cone says Δφ = 0, and the turn is only Δθ.</p>
+<p class="lede">One detail from the code: when a pair's φ is over half a turn and its θ is equal to it, the app uses −θ for θ. <span class="file">Node/Link/Frame.swift, cart</span></p>
 <h2 data-name="Cones: played or not">The test in pictures</h2>
 <p class="lede">Solid is now, dotted is next, yellow is a ref, and grey is the one curve 5 can be on. Each picture runs the test on its φ, θ, r, refs and changes, and draws where the
 arrows end.</p>
