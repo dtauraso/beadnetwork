@@ -74,8 +74,8 @@ AND &nbsp; Δr₄ = 0<br>
 AND &nbsp; Δr₉ = 0</p>
 <p class="lede">The first three keep both arrows on 5. The last two keep each arrow on its cone, so 5 stays on the one curve the two cones share. If any is false, it is not
 played, and a message says so. 4 and 9 do not move in the step.</p>
-<p class="lede">The test is the same for any refs and any angle between 4 and 9. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5 goes, and the
-small yellow arrows are the refs. The test is true in all four.</p>
+<p class="lede">The test is the same for any refs and any angle between 4 and 9. Each picture starts from φ, θ, r, the refs and the changes, runs the test, and
+draws where each arrow ends. Solid arrows are now, dotted arrows are next, and the small yellow arrows are the refs. The last picture fails the test.</p>
 <div id="cone-pictures"></div>
 </div>
 
@@ -184,7 +184,7 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=14"></script>
-<script src="cones.js?v=18"></script>
+<script src="cones.js?v=19"></script>
 <script>
 const openTab = () => {
   const name = location.hash === "#cones" ? "cones" : "plan";
