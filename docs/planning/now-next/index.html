@@ -76,18 +76,11 @@ same step.</p>
 <p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
 order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
 <div id="dependent"></div>
-<p class="lede"><b>Dependent pairs that end at the same node,</b> like 4 → 5 and 9 → 5, are allowed to run in the same step only when every one of these is true at the same time. If even one is false, they go in different steps.</p>
-<ul>
-<li>Their start nodes have the same refs: 4's refs = 9's refs, <b>and</b></li>
-<li>their φ changes are reversed: +φ on 4 → 5 with the same −φ on 9 → 5, <b>and</b></li>
-<li>their θ changes are the same, <b>and</b></li>
-<li>their r changes are the same, <b>and</b></li>
-<li>both arrows still end at 5 after the change.</li>
-</ul>
-<p class="lede">Full turns do not count. In your step 1 / step 1, 4 → 5 has φ +25, which is two full turns of 12 and then +1. That is the reverse of 9 → 5's
-φ −1. The refs and θ match too. But 4 → 5 has r 0 and 9 → 5 has r +1, so they are not all true, and the two pairs go in different steps. With φ +1 and φ −1, both arrows end at 5 only when r changes by −1.27 on both, and r changes
-in the app are whole numbers.</p>
+<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. 4 and 9 have the same refs, so
+the two cones share one curve, and 5 is on it. Both pairs make one move: φ reversed, θ the same and r the same. 5 stays on both arrows, so it does not matter
+which pair goes first. Pairs that do not move their end node together go in different steps.</p>
 <div id="cones"></div>
+<p class="lede">Your step 1 / step 1 is not set up this way yet: 4's and 9's refs point up, not along the line between them, and the r changes are 0 and +1.</p>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
@@ -204,6 +197,6 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=8"></script>
-<script src="cones.js?v=6"></script>
+<script src="cones.js?v=7"></script>
 </body>
 </html>

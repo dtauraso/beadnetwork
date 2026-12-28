@@ -38,25 +38,9 @@ const pairOf = (along, a, b) => {
     ${cone(FOUR, along, a, COL[1])}${cone(NINE, along, b, COL[2])}${arm(FOUR, along, a, COL[1])}${arm(NINE, along, b, COL[2])}
     ${ball(flat(FOUR), "4")}${ball(flat(NINE), "9")}${ball(flat(p), "5")}</svg>`;
 };
-const parts = () => {
-  const v = [3, 2, 5.5], arc = (list) => `<polyline points="${path(list.map(flat))}" fill="none" stroke="#1c1c1e" stroke-width="3"/>`;
-  const side = steps(0, 2, 16).map((p) => link(false, 1.1, p, 5.5)), round = steps(0, 5.5, 24).map((t) => link(false, 3, 2, t));
-  const spot = (w, dx, dy) => [flat(w)[0] + dx, flat(w)[1] + dy];
-  return `<svg class="stage" viewBox="-150 -165 300 200" role="img" aria-label="phi, theta and r on one cone">${cone(FOUR, false, v, COL[1])}${arc(side)}${arc(round)}${arm(FOUR, false, v, COL[1])}
-    <polyline points="${path([link(false, 1.5, 0, 0), link(false, 3, 2, 0)].map(flat))}" fill="none" stroke="#1c1c1e" stroke-width="1.5" stroke-dasharray="4 4"/>${label(spot(link(false, 3, 2, 0), 0, -8), "θ 0", "#6b6b70", 13)}
-    ${ball([0, 0], "4")}${label(spot(side[8], -6, -8), "φ", "#1c1c1e", 17)}${label(spot(round[10], 10, 20), "θ", "#1c1c1e", 17)}${label(spot(link(false, 2.1, 2, 5.5), -8, 20), "r", "#1c1c1e", 17)}
-    ${label([0, -148], "the refs' axis", "#6b6b70", 13)}</svg>`;
-};
 const cards = (pics) => `<div class="cones">${pics.map(([c, x]) => `<div><div class="cap">${c}</div>${x}</div>`).join("")}</div>`;
 
-document.getElementById("cones").innerHTML = `
-  <p class="lede"><b>The cone of one pair.</b> Its point is the start node and its axis is the start node's refs. φ is how wide it opens, θ is how far round the rim
-  the arrow points, and r is how long the arrow is.</p>
-  ${cards([["One pair's cone", parts()]])}
-  <p class="lede">In every picture below, everything on the list is true at the same time. The first change is the one on 4 → 5.</p>
-  <p class="lede"><b>Refs pointing along the line from 4 to 9.</b> The two cones face each other and share one rim, and 5 is on it. The same θ on both moves 5
-  round that rim. Reversed φ, with the same r change on both, makes the shared rim smaller or larger. All three can change together.</p>
-  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["φ 0 and 0, θ +2 on both, r 0 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 and +1, θ +2 on both, r −1.27 on both", pairOf(true, [FIT, 1, 8], [FIT, 5, 8])]])}
-  <p class="lede"><b>Refs pointing up, as in your step 1.</b> The two cones stand side by side, and their rims touch at 5. Reversed φ, with the same r change on
-  both, moves 5 up or down between them.</p>
-  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["φ +1 and −1, θ 0 on both, r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])], ["φ +4 and −4, θ 0 on both, r 0 on both", pairOf(false, [3, 5, 0], [3, -5, 0])]])}`;
+document.getElementById("cones").innerHTML = cards([
+  ["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])],
+  ["After: φ reversed, θ the same, r the same", pairOf(true, [FIT, 1, 8], [FIT, 5, 8])],
+]);
