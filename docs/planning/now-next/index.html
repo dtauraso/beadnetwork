@@ -9,13 +9,20 @@
 * { box-sizing: border-box; }
 body { margin: 20px; max-width: 920px; overflow-wrap: anywhere; }
 .tabs { flex-wrap: wrap; width: auto; max-width: fit-content; }
-.math { margin: 12px 0 16px 20px; font: 18px/1.7 "STIX Two Text", "Times New Roman", serif; }
+h1 { margin: 0; }
+.tabs { margin-top: 14px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.picks a { padding: 5px 12px; border-radius: 14px; background: #ececf1; color: var(--blue); text-decoration: none; font-size: 14px; }
+.picks a.on { background: var(--blue); color: #fff; }
+section h2, section h3 { margin: 18px 0 0; font-size: 19px; }
+.math { margin: 8px 0 10px 20px; font: 17px/1.5 "STIX Two Text", "Times New Roman", serif; }
 .file { display: block; margin-top: 6px; font-size: 12px; color: #6b6b70; }
 li { margin: 8px 0; line-height: 1.45; }
 ul { padding-left: 22px; }
-h3 { margin: 26px 0 0; font-size: 17px; text-transform: none; letter-spacing: 0; color: #1c1c1e; }
+h3 { text-transform: none; letter-spacing: 0; color: #1c1c1e; }
 .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 18px; margin: 16px 0 22px; }
 .pics.wide { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.pics.small { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
 .pics > div { display: flex; flex-direction: column; max-width: 430px; }
 .pics > .long { grid-column: 1 / -1; max-width: 645px; }
 .pics .cap { flex: 1; margin: 0 4px 8px; font-size: 13px; color: #6b6b70; }
@@ -37,16 +44,14 @@ h3 { margin: 26px 0 0; font-size: 17px; text-transform: none; letter-spacing: 0;
 </head>
 <body>
 <h1>Now and next vectors: the play and reset buttons</h1>
-<p class="lede">This plan is about two buttons on the top step's row.<br>
-<b>▶ play</b> visits the steps from 1 to n and moves each pair from its now to its next.<br>
-<b>↺ reset</b> is new. It visits the steps from n to 1 and undoes every play.</p>
-<p class="lede">The rest is what those two buttons need: − and + set the delta they use, the dotted arrows show what the next play will do, and the test decides whether pairs that end at the
-same node are played or reset. The test is only for play and reset. A new button, <b>apply</b>, turns the solid arrows by their deltas without a play and without the test.</p>
+<p class="lede"><b>▶ play</b> visits the steps from 1 to n and moves each pair from its now to its next.<br>
+<b>↺ reset</b> is new. It visits the steps from n to 1 and undoes every play.<br>
+The rest of this plan is what those two buttons need.</p>
 <nav class="tabs"><a href="#plan">Plan</a><a href="#buttons">Buttons</a><a href="#try">Try it</a><a href="#shared">Shared node</a><a href="#test">The test</a></nav>
 
 <section data-tab="plan">
 <h2>What the app holds</h2>
-<div class="pics wide" id="d-holds"></div>
+<div class="pics small" id="d-holds"></div>
 <p class="lede">Everything in this plan starts from these values.</p>
 
 <h2>What changes</h2>
@@ -56,14 +61,14 @@ same node are played or reset. The test is only for play and reset. A new button
 <div class="pics wide" id="d-next"></div>
 <h3>▶ Play</h3>
 <div class="pics wide" id="d-play"></div>
-<h3>Count and ↺ reset, which main does not have</h3>
+<h3 data-name="↺ Reset">Count and ↺ reset, which main does not have</h3>
 <div class="pics wide" id="d-reset"></div>
 <h3>Colours</h3>
 <div class="pics wide" id="d-colours"></div>
 <h3>How a pair turns</h3>
 <div class="pics wide" id="d-turn"></div>
 <h3>Two pairs into one node</h3>
-<div class="pics wide" id="d-pairs"></div>
+<div class="pics small" id="d-pairs"></div>
 <h3>Tasks</h3>
 <div class="pics wide" id="d-tasks"></div>
 
@@ -78,7 +83,7 @@ The dotted arrows show the same deltas added once more.</p>
 they are and says why, and apply turns them anyway.</p>
 <div class="demo" id="ui"><div id="ui-stage"></div><div><div id="ui-steps"></div><div id="ui-open"></div><p id="ui-message" role="status"></p></div></div>
 
-<h2>What the plan changes for each button</h2>
+<h2 data-name="What changes">What the plan changes for each button</h2>
 <div class="pics wide" id="ui-changes"></div>
 
 </section>
@@ -93,15 +98,15 @@ nothing, and says why, when a pair would stop pointing to its end node or an r w
 <p class="lede">The same triangle, step by step.</p>
 <div class="pics" id="rounds"></div>
 
-<h2>4 does 1 rotation, 5 does 2</h2>
+<h2 data-name="1 and 2 rotations">4 does 1 rotation, 5 does 2</h2>
 <p class="lede">4 → 5 turns by φ +1 on each play, and 5 → 9 and 9 → 4 by φ +2.</p>
 <div class="demo" id="version"><div id="version-stage"></div><div id="version-steps"></div></div>
 
-<h2>The same, rotated by the refs</h2>
+<h2 data-name="By the refs">4 does 1 rotation, 5 does 2, rotated by the refs</h2>
 <p class="lede">The deltas are applied to the refs. On each play 4's ref turns by φ +1, 5's and 9's by φ +2, then 4's by φ +1 again. The pairs' φ, θ, r do not change.</p>
 <div class="demo" id="refs"><div id="refs-stage"></div><div id="refs-steps"></div></div>
 
-<h2>Each rotates to the other node</h2>
+<h2 data-name="To the other node">Each rotates to the other node</h2>
 <p class="lede">On each play every ref turns by φ +2, all from where the nodes are now: 4 → 5 turns to where 9 is, 5 → 9 to where 4 is, and 9 → 4 to where 5 is. That moves 5, 9 and 4 there.
 Every ref then turns by φ +2 again, so each pair points to its end node. The pairs' φ, θ, r do not change.</p>
 <div class="demo" id="other"><div id="other-stage"></div><div id="other-steps"></div></div>
@@ -114,17 +119,14 @@ Every ref then turns by φ +2 again, so each pair points to its end node. The pa
 </section>
 
 <section data-tab="shared" hidden>
-<h2>How 5 brings 4 → 5 and 9 → 5 together</h2>
-<p class="lede"><b>On main:</b> the pair 4 → 5 has a task that holds a (node 4) and b (node 5). It asks a where it is, and sends b its new place. It does not ask b anything, and
-node 5's task holds only its own φ, θ, r and refs. So 4 → 5 and 9 → 5 never know about each other.
-<span class="file">Node/Pairs/Pair.swift, apply; Node/Places/Place.swift</span></p>
-<p class="lede"><b>Proposed:</b> node 5 also holds a link for each pair that ends at it: the start node (4 or 9) and that pair's task. 5 has its own task. In a play or a reset, each pair's task that reaches 5 and
-sees that 5 has two or more incoming pairs tells 5 that it touched it, and does not move 5. The touch carries the pair's φ, θ, r and delta. 5's task waits until both incoming tasks have touched it, then picks one of the two to
-remove and gives the removed pair's φ, θ, r and delta to the one that is left. That one does the work for both pairs: it asks 4 and 9 where they are, runs <a href="#test">the test</a>, and sends 5 one new place. 5 holds only its own incoming
-pairs, so nothing is searched or filtered. If b has no other incoming pair, nothing changes. Apply does not touch and wait: it turns one pair and sends 5 that pair's end, as on main.</p>
-<div class="pics wide" id="d-touch"></div>
-<p class="lede">The scene's file already lists the pairs that end at each node, so node 5 can start with its links from there, and is told when a pair is added or
-deleted. Tasks are not in the file, so a pair's task gives itself to 5 when it starts. <span class="file">Scene/Records/Line.swift, into; Builder/LinksBoard/PairTasks.swift, liveNode</span></p>
+<h2 data-name="Touching 5">How 5 brings 4 → 5 and 9 → 5 together</h2>
+<p class="lede"><b>On main:</b> each pair's task sends 5 its own end, and 4 → 5 and 9 → 5 never know about each other.<br>
+<b>Proposed:</b> in a play or a reset, a pair's task that sees 5 has two or more incoming pairs touches 5 and does not move it. 5's own task waits for both. If b has no other incoming
+pair, the pair just plays. Apply works as on main. <span class="file">Node/Pairs/Pair.swift, apply; Node/Places/Place.swift</span></p>
+<div class="pics small" id="d-touch"></div>
+<h2>5's links</h2>
+<p class="lede">Node 5 holds a link for each pair that ends at it: the start node (4 or 9) and that pair's task. It holds only its own, so nothing is searched or filtered. The start nodes
+come from the scene's file, and a pair's task gives itself to 5 when it starts. 5 is told when a pair is added or deleted. <span class="file">Scene/Records/Line.swift, into; Builder/LinksBoard/PairTasks.swift, liveNode</span></p>
 <div class="pics wide" id="asks"></div>
 <h2>What sharing one task changes in the code</h2>
 <h3>Finding a pair's task</h3>
@@ -133,13 +135,13 @@ deleted. Tasks are not in the file, so a pair's task gives itself to 5 when it s
 <div class="pics wide" id="d-messages"></div>
 <h3>Removing a task</h3>
 <div class="pics wide" id="d-cancel"></div>
-<h3>Adding or deleting a pair into 5</h3>
-<div class="pics wide" id="d-add"></div>
+<h3 data-name="Adding, deleting">Adding or deleting a pair into 5</h3>
+<div class="pics small" id="d-add"></div>
 
 </section>
 
 <section data-tab="test" hidden>
-<h2>The test for 4 → 5 and 9 → 5</h2>
+<h2 data-name="The arrows">The test for 4 → 5 and 9 → 5: where the arrows end</h2>
 <p class="lede">It is only for play and reset. It runs before 5 moves, and only on the pairs that end at 5. A reset takes the deltas off instead of adding them. For each pair it reads the start node's φ, θ, r, ref.φ and ref.θ, and the pair's φ + Δφ, θ + Δθ and r + Δr. If an earlier step moves
 4 or 9, it uses where that step leaves them. The arrow, from the pair's next φ, θ, r:</p>
 <p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
@@ -149,6 +151,7 @@ z = r sin φ sin(θ + ref.θ)</p>
 <p class="math">X = r sin φ cos θ<br>
 Y = r cos φ<br>
 Z = r sin φ sin θ</p>
+<h2 data-name="The test">The test for 4 → 5 and 9 → 5: what has to be true</h2>
 <p class="lede">4 → 5 and 9 → 5 are played only if all of these are true. If not, those two are not played and a message says why; the other pairs are not affected.</p>
 <p class="math">X₄ + x₄ = X₉ + x₉<br>
 AND &nbsp; Y₄ + y₄ = Y₉ + y₉<br>
@@ -158,9 +161,10 @@ AND &nbsp; Δr₉ = 0</p>
 <p class="lede">The first three put both arrows on 5. The last two keep 5 on one curve. Two details from the code: a node's r and a pair's r are in different units, so each is
 multiplied by its own length first (constantR and rho); and when a pair's φ is over half a turn and its θ is equal to it, the app uses −θ for θ.
 <span class="file">Node/Link/Frame.swift, at and cart</span></p>
+<h2 data-name="Pictures">The test in pictures</h2>
 <p class="lede">Solid is now, dotted is next, yellow is a ref, and grey is the one curve 5 can be on. Each picture runs the test on its φ, θ, r, refs and changes, and draws where the
 arrows end.</p>
-<div class="pics wide" id="tests"></div>
+<div class="pics small" id="tests"></div>
 
 </section>
 
