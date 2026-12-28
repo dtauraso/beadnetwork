@@ -32,13 +32,13 @@ const QUESTIONS = [
     `Yes. A step's pairs run at the same time, so the step does not say which goes first. 11 → 12 may read 11's place before or after 8 → 11 moves it.`,
     `No. They go in different steps, and the order of the steps says which goes first. Those five steps would have to be split.`,
     `Yes. The step does its pairs in the order it lists them. Order then matters inside a step when its pairs are dependent.`],
-  ["2. Where does the r change come from when two pairs move their end node together?",
-    `<b>Independent pairs:</b> settled. It comes from each pair's own r delta.<br><b>Dependent pairs that move their end node together:</b> open. φ sets the r they
-    need, and it is not the same every play. With 4 and 9 3 apart and φ −1 each play, both sides go from 3 to 1.73, then to 1.5. That is −1.27, then −0.23. An r delta
-    is a whole number and stays the same every play. θ needs no r change.`, [],
-    `From each pair's own r delta.`,
-    `Play works it out from φ, the same on both pairs. Reset works it out the same way after taking φ back.`,
-    `From each pair's own r delta. Then nearly every φ change would pull the arrows off 5, so these pairs could change θ but not φ.`],
+  ["2. When two pairs move their end node together, which one uses its own delta?",
+    `<b>Independent pairs:</b> settled. Each one uses its own.<br><b>Dependent pairs that move their end node together:</b> open. By the rule above, once one
+    pair's delta says where 5 goes, the other pair's φ, θ and r are already decided.`, [],
+    `Both do. Their tips can end in different places, and 5 goes to the one whose last press arrives last.`,
+    `The one the step lists first. Play works out the others from where the end node lands. Reset takes the first one's delta away and works out the others again.
+    Their own deltas are not used in this step.`,
+    `Both do, and the step may run only if both arrows end at the same place. Deltas are whole numbers, so for most refs and angles they would not.`],
   ["3. Where does the dotted vector of a dependent pair start?",
     `<b>Independent pairs:</b> settled. The dotted vector starts at the pair's start node, and the end node lands on its tip.<br><b>Dependent pairs:</b> open. In
     the triangle, 4 → 5 is in step 1 and 5 → 9 is in step 2. Step 1 moves 5, and then step 2 places 9 from 5's new place. So 5 → 9's dotted vector cannot both
