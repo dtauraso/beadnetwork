@@ -5,15 +5,16 @@ const times = (a, k) => a.map((x) => x * k);
 const long = (a) => Math.hypot(...a);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const arrowOf = ([phi, theta, r], [refPhi, refTheta]) => {
-  const p = phi * TICK, t = (theta + refTheta) * TICK, f = refPhi * TICK;
+  const turn = (x) => ((x % 12) + 12) % 12, flips = turn(phi) > 6 && Math.abs(turn(phi) - turn(theta)) < 1e-9;
+  const p = phi * TICK, t = ((flips ? -theta : theta) + refTheta) * TICK, f = refPhi * TICK;
   return [
     r * (Math.sin(p) * Math.cos(t) * Math.cos(f) + Math.cos(p) * Math.sin(f)),
     r * (Math.cos(p) * Math.cos(f) - Math.sin(p) * Math.cos(t) * Math.sin(f)),
     r * Math.sin(p) * Math.sin(t),
   ];
 };
-const moved = ({ now, change, ref }) => less(arrowOf(plus(now, change), ref), arrowOf(now, ref));
-const staysTogether = (a, b) => moved(a).every((x, i) => Math.abs(x - moved(b)[i]) < 1e-9) && a.change[2] === 0 && b.change[2] === 0;
+const endOf = (place, { now, change, ref }) => plus(place, arrowOf(plus(now, change), ref));
+const staysTogether = ([e4, e9], a, b) => e4.every((x, i) => Math.abs(x - e9[i]) < 1e-9) && a.change[2] === 0 && b.change[2] === 0;
 
 const YAW = 0.42, PITCH = 0.36, K = 62, LEVEL = Math.atan(Math.tan(YAW) * Math.sin(PITCH));
 const camera = (four, nine) => {
@@ -35,8 +36,8 @@ const dot = (p, t, next) => `<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="${ne
   <text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#1c1c1e">${t}</text>`;
 
 const picture = (title, math, a, b) => {
-  const four = [0, 0, 0], five = arrowOf(a.now, a.ref), nine = less(five, arrowOf(b.now, b.ref)), together = staysTogether(a, b);
-  const ends = [plus(five, moved(a)), plus(five, moved(b))], { flat, depth } = camera(four, nine);
+  const four = [0, 0, 0], five = arrowOf(a.now, a.ref), nine = less(five, arrowOf(b.now, b.ref));
+  const ends = [endOf(four, a), endOf(nine, b)], together = staysTogether(ends, a, b), { flat, depth } = camera(four, nine);
   const u = times(nine, 1 / long(nine)), m = times(u, five.reduce((s, x, i) => s + x * u[i], 0)), h = less(five, m), w = cross(u, h);
   const rim = Array.from({ length: 73 }, (_, i) => plus(m, plus(times(h, Math.cos(i * TICK / 6)), times(w, Math.sin(i * TICK / 6)))));
   const side = (p) => (depth(p) >= depth(m) ? `stroke-width="2.5"` : `stroke-width="1.5" stroke-dasharray="4 4"`);

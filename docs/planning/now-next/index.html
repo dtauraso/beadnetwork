@@ -28,7 +28,7 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 <table class="grid">
 <tr><th>Part</th><th>On main</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector; the solid vector and the nodes stay still until play; a delta can always be changed</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; not played, with a message, when two pairs would stop ending at the same node; question 3 is about r below 0</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps at the open step's level, 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; not played, with a message, when two pairs would stop ending at the same node; question 3 is about r below 0</td></tr>
 <tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 2 is about dependent pairs</td></tr>
 <tr><td><b>colours</b></td><td>the open step's vectors and the outlines of their nodes are orange; the other vectors are purple</td><td>each vector's solid line, dotted line and start node's outline are its step's colour</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene; the only count</td></tr>
@@ -61,19 +61,23 @@ back to that start, not to before those old presses.</p>
 </div>
 <div data-tab="cones" hidden>
 <h2>Two pairs that move their end node together</h2>
-<p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. Before each play, this test says whether the
-changes would separate them. It reads each pair's φ, θ, r and changes, and its start node's ref.φ and ref.θ. Each pair's arrow is:</p>
+<p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. On main nothing checks this: each pair sends 5
+to its own end, and the last one to arrive places it. Proposed: before each play, this test says whether the changes would separate them.</p>
+<p class="lede">Nodes 4 and 9 each hold φ, θ and r from the scene's centre, and ref.φ and ref.θ. A node's place is:</p>
+<p class="math">X = r sin φ cos θ, &nbsp; Y = r cos φ, &nbsp; Z = r sin φ sin θ</p>
+<p class="lede">Each pair holds φ, θ and r from its start node, and its step holds the changes. The next arrow uses φ + Δφ, θ + Δθ and r + Δr, with its start node's refs:</p>
 <p class="math">x = r (sin φ cos(θ + ref.θ) cos ref.φ + cos φ sin ref.φ)<br>
 y = r (cos φ cos ref.φ − sin φ cos(θ + ref.θ) sin ref.φ)<br>
 z = r sin φ sin(θ + ref.θ)</p>
-<p class="lede">Now uses φ, θ and r. Next uses φ + Δφ, θ + Δθ and r + Δr. All of these have to be true:</p>
-<p class="math">x₄(next) − x₄(now) = x₉(next) − x₉(now)<br>
-AND &nbsp; y₄(next) − y₄(now) = y₉(next) − y₉(now)<br>
-AND &nbsp; z₄(next) − z₄(now) = z₉(next) − z₉(now)<br>
+<p class="lede">When a pair's φ is over half a turn and its θ is equal to it, the app uses −θ in place of θ here, so the test does too. A node's r and a pair's r are
+in different units, so each is first multiplied by its own unit's length (constantR for a node, rho for a pair). All of these have to be true:</p>
+<p class="math">X₄ + x₄(next) = X₉ + x₉(next)<br>
+AND &nbsp; Y₄ + y₄(next) = Y₉ + y₉(next)<br>
+AND &nbsp; Z₄ + z₄(next) = Z₉ + z₉(next)<br>
 AND &nbsp; Δr₄ = 0<br>
 AND &nbsp; Δr₉ = 0</p>
-<p class="lede">The first three keep both arrows on 5. The last two keep each arrow on its cone, so 5 stays on the one curve the two cones share. If any is false, it is not
-played, and a message says so. 4 and 9 do not move in the step.</p>
+<p class="lede">The first three put both arrows on 5, and 5 goes there. The last two keep each arrow on its cone, so 5 stays on the one curve the two cones share. If any is
+false, it is not played, and a message says so. 4 and 9 do not move in the step; they are read where the earlier steps leave them.</p>
 <p class="lede">The test is the same for any refs and any angle between 4 and 9. Each picture starts from φ, θ, r, the refs and the changes, runs the test, and
 draws where each arrow ends. Solid arrows are now, dotted arrows are next, and the small yellow arrows are the refs. The last picture fails the test.</p>
 <div id="cone-pictures"></div>
@@ -183,8 +187,8 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=14"></script>
-<script src="cones.js?v=19"></script>
+<script src="questions.js?v=15"></script>
+<script src="cones.js?v=20"></script>
 <script>
 const openTab = () => {
   const name = location.hash === "#cones" ? "cones" : "plan";

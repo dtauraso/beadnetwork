@@ -58,7 +58,8 @@ const QUESTIONS = [
     `<b>Independent and dependent pairs:</b> the same question. It is about the code only, and nothing on the screen changes either way.`, [],
     `Yes. − and +, and play, send the pair's task a delta. The task adds it, reads the start node's place, and tells the end node where to go. The tasks run at the
     same time, which is why main does not say which dependent pair in a step goes first.`,
-    `No. − and + change only the delta, and play goes through the pairs in one loop, so nothing sends to the tasks.`,
+    `No. − and + change only the delta, and play goes through the pairs in one loop, so nothing sends to the pairs' tasks. Each node keeps its own task, which holds
+    its place, and play sends it its new place.`,
     `Yes. They stay in the code, unused.`],
 ];
 
