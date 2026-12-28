@@ -137,10 +137,10 @@ show("tests", [
 show("tests-across", [
   test("4's ref up, 9's ref down", "Δφ₉ = −Δφ₄, Δθ₉ = Δθ₄", pair([1, 0, 3], [2, 2, 0], [0, 0]), pair([5, 0, 3], [-2, 2, 0], [6, 0])),
   test("Both refs and the line tilted", "Δφ₉ = −Δφ₄, Δθ₉ = −Δθ₄", pair([1, 0, 3], [2, 2, 0], [2, 0]), pair([-1, 0, 3], [-2, -2, 0], [2, 0])),
-  test("Refs up, 4's also turned in θ", "Δφ₉ = −Δφ₄, Δθ₉ = −Δθ₄<br>ref.θ₄ adds to θ₄, so the changes are the same", pair([1, -3, 3], [2, 2, 0], [0, 3]), pair([-1, 0, 3], [-2, -2, 0], [0, 0])),
+  test("Refs up, 4's also turned in θ", "Δφ₉ = −Δφ₄, Δθ₉ = −Δθ₄<br>4.ref.θ adds to θ₄, so the changes are the same", pair([1, -3, 3], [2, 2, 0], [0, 3]), pair([-1, 0, 3], [-2, -2, 0], [0, 0])),
 ]);
 show("tests-along", [
   test("Both along the line, different r", "Δφ₄ = Δφ₉ = 0, Δθ₉ = Δθ₄", pair([3, 6, 2], [0, -4, 0], [3, 0]), pair([5, 6, 4], [0, -4, 0], [3, 0])),
-  test("4's ref up, 9's along the line", "Δφ₉ = 0<br>sin φ₄′ cos Δθ₄ = sin φ₄<br>cos φ₄′ = cos φ₄ cos Δθ₉<br>sin φ₄′ sin Δθ₄ = −cos φ₄ sin Δθ₉", pair([1, 0, 3], [2, 2, 0], [0, 0]), pair([4, 6, 3], [0, -3, 0], [3, 0])),
-  test("4's ref tilted, 9's along the line", "Δφ₉ = 0, and with f = ref.φ₄:<br>sin f cos φ₄′ + cos f sin φ₄′ cos θ₄′ = a<br>cos f cos φ₄′ − sin f sin φ₄′ cos θ₄′ = h cos Δθ₉<br>sin φ₄′ sin θ₄′ = −h sin Δθ₉", pair([1, 6, 2], [2, -3, 0], [1, 0]), pair([5, 6, 4], [0, -3, 0], [3, 0])),
+  test("4's ref up, 9's along the line", "Δφ₉ = 0<br>sin(φ₄ + Δφ₄) cos Δθ₄ = sin φ₄<br>cos(φ₄ + Δφ₄) = cos φ₄ cos Δθ₉<br>sin(φ₄ + Δφ₄) sin Δθ₄ = −cos φ₄ sin Δθ₉", pair([1, 0, 3], [2, 2, 0], [0, 0]), pair([4, 6, 3], [0, -3, 0], [3, 0])),
+  test("4's ref tilted, 9's along the line", "Δφ₉ = 0<br>sin 4.ref.φ cos(φ₄ + Δφ₄) + cos 4.ref.φ sin(φ₄ + Δφ₄) cos(θ₄ + Δθ₄) = sin 4.ref.φ cos φ₄ + cos 4.ref.φ sin φ₄ cos θ₄<br>cos 4.ref.φ cos(φ₄ + Δφ₄) − sin 4.ref.φ sin(φ₄ + Δφ₄) cos(θ₄ + Δθ₄) = (cos 4.ref.φ cos φ₄ − sin 4.ref.φ sin φ₄ cos θ₄) cos Δθ₉<br>sin(φ₄ + Δφ₄) sin(θ₄ + Δθ₄) = −(cos 4.ref.φ cos φ₄ − sin 4.ref.φ sin φ₄ cos θ₄) sin Δθ₉", pair([1, 6, 2], [2, -3, 0], [1, 0]), pair([5, 6, 4], [0, -3, 0], [3, 0])),
 ]);

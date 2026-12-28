@@ -141,27 +141,33 @@ come from the scene's file, and a pair's task gives itself to 5 when it starts. 
 </section>
 
 <section data-tab="test" hidden>
-<h2 data-name="Math: one arrow on its cone">The test for 4 → 5 and 9 → 5: one arrow on its cone</h2>
-<p class="lede">The test is only for play and reset, before 5 moves, on the pairs that end at 5. All of it is in polar. For each pair:</p>
-<ul>
-<li>φ, θ are the pair's now, and φ′ = φ + Δφ, θ′ = θ + Δθ are its next. A reset takes the deltas off instead.</li>
-<li>α, β are the φ and θ of the line from 4 to 9, read from the start node's ref, the same way the pair's φ and θ are.</li>
-</ul>
-<p class="lede"><b>The cone:</b> the angle between the arrow and the line, c. It must not change.</p>
-<p class="math">cos c = cos φ cos α + sin φ sin α cos(θ − β)</p>
-<p class="lede"><b>The turn:</b> how far around the line the arrow is, w.</p>
-<p class="math">tan w = sin φ sin(θ − β) / (cos φ sin α − sin φ cos α cos(θ − β))</p>
-<p class="lede">c′ and w′ are the same two, from φ′ and θ′.</p>
-<h2 data-name="Math: what must be true">The test for 4 → 5 and 9 → 5: what has to be true</h2>
-<p class="lede">4 → 5 and 9 → 5 are played only if all of these are true. If not, those two are not played and a message says why; the other pairs are not affected.</p>
-<p class="math">c₄′ = c₄<br>
-AND &nbsp; c₉′ = c₉<br>
-AND &nbsp; w₄′ − w₄ = w₉′ − w₉<br>
-AND &nbsp; Δr₄ = 0<br>
-AND &nbsp; Δr₉ = 0</p>
-<p class="lede">Both arrows point to 5 before the change. The first two keep each arrow on its cone, the third turns both by the same amount around the line, and the last two keep their lengths. So both still
-point to 5. It is the same for every ref and every angle.</p>
-<p class="lede">When a ref is along the line, α is 0 or half a turn. Then the cone says Δφ = 0, and the turn is only Δθ.</p>
+<h2 data-name="Math: the five rules">The test for 4 → 5 and 9 → 5</h2>
+<p class="lede">Only for play and reset, before 5 moves. Both arrows point to 5 before the change. They are played only if all five are true; if not, those two are not played and a message says why.
+φ₄, θ₄, r₄ are the pair 4 → 5's, and φ₉, θ₉, r₉ are 9 → 5's. line.φ and line.θ are the direction from 4 to 9, read from that start node's ref. A reset takes the deltas off instead.</p>
+<p class="lede"><b>1. 4 → 5 keeps its angle to the line, so it stays on its cone.</b></p>
+<p class="math">cos(φ₄ + Δφ₄) cos line.φ₄ + sin(φ₄ + Δφ₄) sin line.φ₄ cos(θ₄ + Δθ₄ − line.θ₄)<br>
+= cos φ₄ cos line.φ₄ + sin φ₄ sin line.φ₄ cos(θ₄ − line.θ₄)</p>
+<p class="lede"><b>2. 9 → 5 keeps its angle to the line, so it stays on its cone.</b></p>
+<p class="math">cos(φ₉ + Δφ₉) cos line.φ₉ + sin(φ₉ + Δφ₉) sin line.φ₉ cos(θ₉ + Δθ₉ − line.θ₉)<br>
+= cos φ₉ cos line.φ₉ + sin φ₉ sin line.φ₉ cos(θ₉ − line.θ₉)</p>
+<p class="lede"><b>3. Both turn around the line by the same amount.</b> Each side is next minus now. Each arctan is over the whole turn.</p>
+<p class="math">arctan( sin(φ₄ + Δφ₄) sin(θ₄ + Δθ₄ − line.θ₄) / (cos(φ₄ + Δφ₄) sin line.φ₄ − sin(φ₄ + Δφ₄) cos line.φ₄ cos(θ₄ + Δθ₄ − line.θ₄)) )<br>
+− arctan( sin φ₄ sin(θ₄ − line.θ₄) / (cos φ₄ sin line.φ₄ − sin φ₄ cos line.φ₄ cos(θ₄ − line.θ₄)) )<br>
+= arctan( sin(φ₉ + Δφ₉) sin(θ₉ + Δθ₉ − line.θ₉) / (cos(φ₉ + Δφ₉) sin line.φ₉ − sin(φ₉ + Δφ₉) cos line.φ₉ cos(θ₉ + Δθ₉ − line.θ₉)) )<br>
+− arctan( sin φ₉ sin(θ₉ − line.θ₉) / (cos φ₉ sin line.φ₉ − sin φ₉ cos line.φ₉ cos(θ₉ − line.θ₉)) )</p>
+<p class="lede"><b>4. 4 → 5 keeps its length.</b> &nbsp; Δr₄ = 0</p>
+<p class="lede"><b>5. 9 → 5 keeps its length.</b> &nbsp; Δr₉ = 0</p>
+<h2 data-name="Math: the line from 4 to 9">Where line.φ and line.θ come from</h2>
+<p class="lede">From the two nodes' own values. 4.φ, 4.θ, 4.r and 9.φ, 9.θ, 9.r are the nodes' places from the scene's centre, and 4.ref and 9.ref are their refs.</p>
+<p class="lede"><b>How far 4 is from 9:</b></p>
+<p class="math">line.r = √( 4.r² + 9.r² − 2 · 4.r · 9.r (cos 4.φ cos 9.φ + sin 4.φ sin 9.φ cos(4.θ − 9.θ)) )</p>
+<p class="lede"><b>The line from 4's ref:</b></p>
+<p class="math">cos line.φ₄ = ( 9.r (cos 9.φ cos 4.ref.φ + sin 9.φ sin 4.ref.φ cos 9.θ) − 4.r (cos 4.φ cos 4.ref.φ + sin 4.φ sin 4.ref.φ cos 4.θ) ) / line.r<br>
+line.θ₄ = arctan( (9.r sin 9.φ sin 9.θ − 4.r sin 4.φ sin 4.θ) / (9.r (sin 9.φ cos 9.θ cos 4.ref.φ − cos 9.φ sin 4.ref.φ) − 4.r (sin 4.φ cos 4.θ cos 4.ref.φ − cos 4.φ sin 4.ref.φ)) ) − 4.ref.θ</p>
+<p class="lede"><b>The same line from 9's ref:</b></p>
+<p class="math">cos line.φ₉ = ( 9.r (cos 9.φ cos 9.ref.φ + sin 9.φ sin 9.ref.φ cos 9.θ) − 4.r (cos 4.φ cos 9.ref.φ + sin 4.φ sin 9.ref.φ cos 4.θ) ) / line.r<br>
+line.θ₉ = arctan( (9.r sin 9.φ sin 9.θ − 4.r sin 4.φ sin 4.θ) / (9.r (sin 9.φ cos 9.θ cos 9.ref.φ − cos 9.φ sin 9.ref.φ) − 4.r (sin 4.φ cos 4.θ cos 9.ref.φ − cos 4.φ sin 9.ref.φ)) ) − 9.ref.θ</p>
+<p class="lede">When a ref is along the line, line.φ is 0 or half a turn. Then its cone rule says Δφ = 0, and its turn is only Δθ.</p>
 <p class="lede">One detail from the code: when a pair's φ is over half a turn and its θ is equal to it, the app uses −θ for θ. <span class="file">Node/Link/Frame.swift, cart</span></p>
 <h2 data-name="Cones: played or not">The test in pictures</h2>
 <p class="lede">Solid is now, dotted is next, yellow is a ref, and grey is the one curve 5 can be on. Each picture runs the test on its φ, θ, r, refs and changes, and draws where the
@@ -172,10 +178,7 @@ arrows end.</p>
 <p class="math">sin(φ₄ + Δφ₄) cos Δθ₄ = sin φ₄</p>
 <div class="pics small" id="tests-across"></div>
 <h2 data-name="Cones: refs along the line">More orientations: a ref along the line from 4 to 9</h2>
-<p class="lede">A pair whose ref is along the line only turns in θ. In all three, Δr = 0, the line is level, and 5 starts straight above it. φ′ is φ + Δφ and θ′ is θ + Δθ. In the last one, a is how far 5 is along the line from 4 and h is how
-far it is from the line, both divided by r₄, and both from before the play:</p>
-<p class="math">a = sin f cos φ₄ + cos f sin φ₄ cos θ₄<br>
-h = cos f cos φ₄ − sin f sin φ₄ cos θ₄</p>
+<p class="lede">A pair whose ref is along the line only turns in θ. In all three, Δr = 0, the line is level, and 5 starts straight above it.</p>
 <div class="pics small" id="tests-along"></div>
 
 </section>
