@@ -53,10 +53,10 @@ document.getElementById("cones").innerHTML = `
   <p class="lede"><b>The cone of one pair.</b> Its point is the start node and its axis is the start node's refs. φ is how wide it opens, θ is how far round the rim
   the arrow points, and r is how long the arrow is.</p>
   ${cards([["One pair's cone", parts()]])}
-  <p class="lede">In every picture below, everything on the list is true.</p>
+  <p class="lede">In every picture below, everything on the list is true at the same time. The first change is the one on 4 → 5.</p>
   <p class="lede"><b>Refs pointing along the line from 4 to 9.</b> The two cones face each other and share one rim, and 5 is on it. The same θ on both moves 5
-  round that rim. Reversed φ, with the same r change on both, makes the shared rim smaller or larger.</p>
-  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["θ +2 and r 0 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 and φ +1, r −1.27 on both", pairOf(true, [FIT, 1, 6], [FIT, 5, 6])]])}
+  round that rim. Reversed φ, with the same r change on both, makes the shared rim smaller or larger. All three can change together.</p>
+  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["φ 0 and 0, θ +2 on both, r 0 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 and +1, θ +2 on both, r −1.27 on both", pairOf(true, [FIT, 1, 8], [FIT, 5, 8])]])}
   <p class="lede"><b>Refs pointing up, as in your step 1.</b> The two cones stand side by side, and their rims touch at 5. Reversed φ, with the same r change on
   both, moves 5 up or down between them.</p>
-  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["φ +1 and φ −1, r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])], ["φ +4 and φ −4, r 0 on both", pairOf(false, [3, 5, 0], [3, -5, 0])]])}`;
+  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["φ +1 and −1, θ 0 on both, r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])], ["φ +4 and −4, θ 0 on both, r 0 on both", pairOf(false, [3, 5, 0], [3, -5, 0])]])}`;

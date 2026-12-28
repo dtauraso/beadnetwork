@@ -76,13 +76,13 @@ same step.</p>
 <p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
 order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
 <div id="dependent"></div>
-<p class="lede"><b>Dependent pairs that end at the same node,</b> like 4 → 5 and 9 → 5, are allowed to run in the same step when all of these are true. If not, they go in different steps.</p>
+<p class="lede"><b>Dependent pairs that end at the same node,</b> like 4 → 5 and 9 → 5, are allowed to run in the same step only when every one of these is true at the same time. If even one is false, they go in different steps.</p>
 <ul>
-<li>Their start nodes have the same refs: 4's refs = 9's refs.</li>
-<li>Their φ changes are reversed: +φ on 4 → 5 with the same −φ on 9 → 5.</li>
-<li>Their θ changes are the same.</li>
-<li>Their r changes are the same.</li>
-<li>Both arrows still end at 5 after the change.</li>
+<li>Their start nodes have the same refs: 4's refs = 9's refs, <b>and</b></li>
+<li>their φ changes are reversed: +φ on 4 → 5 with the same −φ on 9 → 5, <b>and</b></li>
+<li>their θ changes are the same, <b>and</b></li>
+<li>their r changes are the same, <b>and</b></li>
+<li>both arrows still end at 5 after the change.</li>
 </ul>
 <p class="lede">Full turns do not count. In your step 1 / step 1, 4 → 5 has φ +25, which is two full turns of 12 and then +1. That is the reverse of 9 → 5's
 φ −1. The refs and θ match too. But 4 → 5 has r 0 and 9 → 5 has r +1, so they are not all true, and the two pairs go in different steps. With φ +1 and φ −1, both arrows end at 5 only when r changes by −1.27 on both, and r changes
@@ -204,6 +204,6 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=8"></script>
-<script src="cones.js?v=5"></script>
+<script src="cones.js?v=6"></script>
 </body>
 </html>
