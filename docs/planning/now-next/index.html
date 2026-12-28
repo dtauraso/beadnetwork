@@ -63,16 +63,19 @@ back to that start, not to before those old presses.</p>
 <h2>Two pairs that move their end node together</h2>
 <p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. If the changes would not do this, they are not played, and a message says so.</p>
 <table class="grid">
-<tr><th></th><th>Math</th><th>Your step 1 with φ +2, θ +2 on 4 → 5 and φ −2, θ −2 on 9 → 5</th></tr>
-<tr><td><b>next</b></td><td>φ, θ, r = now + change, for each pair</td><td>4 → 5: φ 3, θ 2, r 3<br>9 → 5: φ −3, θ −2, r 3</td></tr>
-<tr><td><b>arrow</b></td><td>r · (sin φ cos θ, cos φ, sin φ sin θ), turned by its start node's refs</td><td>4 → 5: (1.5, 0, 2.6)<br>9 → 5: (−1.5, 0, 2.6)</td></tr>
-<tr><td><b>end</b></td><td>E₄ = 4's place + 4 → 5's arrow<br>E₉ = 9's place + 9 → 5's arrow</td><td>E₄ = (0, 0, 0) + (1.5, 0, 2.6) = (1.5, 0, 2.6)<br>E₉ = (3, 0, 0) + (−1.5, 0, 2.6) = (1.5, 0, 2.6)</td></tr>
-<tr><td><b>E₄ = E₉</b></td><td>both still point to 5: play it, and 5 goes there</td><td>the same place, so it plays</td></tr>
-<tr><td><b>E₄ ≠ E₉</b></td><td>not played: no node moves, the count stays the same, and there is a message</td><td>with your saved changes, φ +25 and φ −1, r +1: “step 1 / step 1 not played: 4 → 5 and 9 → 5 would end 3.1 apart, not both at 5”</td></tr>
+<tr><td><b>line from 4 to 9</b></td><td>u = (P₉ − P₄) ÷ |P₉ − P₄|</td></tr>
+<tr><td><b>middle of the curve</b></td><td>M = P₄ + ((P₅ − P₄) · u) u</td></tr>
+<tr><td><b>5 after turning by t</b></td><td>P₅(t) = M + cos t (P₅ − M) + sin t (u × (P₅ − M))</td></tr>
+<tr><td><b>arrow to 5</b></td><td>(x, y, z) = P₅(t) − P</td></tr>
+<tr><td><b>r</b></td><td>r = √(x² + y² + z²), the same for every t</td></tr>
+<tr><td><b>φ</b></td><td>φ(t) = acos((x sin α + y cos α) ÷ r)</td></tr>
+<tr><td><b>θ</b></td><td>θ(t) = atan2(z, x cos α − y sin α) − β</td></tr>
+<tr><td><b>changes</b></td><td>Δφ = φ(t) − φ(0), Δθ = θ(t) − θ(0), Δr = 0</td></tr>
 </table>
-<p class="lede">With both sides keeping their lengths, the places that pass are one curve round the line from 4 to 9, so φ and θ change together to keep 5 on it. The same
-math works for any refs, any angle between 4 and 9, and any side lengths. Solid arrows are now, dotted arrows are next, black is the way 5 goes, and the
-small yellow arrows are the refs.</p>
+<p class="lede">P₄, P₉ and P₅ are the places of the nodes now. The last five rows are the same for both pairs: for 4 → 5, P is P₄ and α, β are 4's ref φ and ref θ; for 9 → 5, P
+is P₉ and α, β are 9's. Both use the same t, so both point to the same 5. A pair with a negative φ is the same arrow as −φ with θ + half a turn, and its Δφ is reversed.</p>
+<p class="lede">These hold for any refs, any angle between 4 and 9, and any side lengths. In the pictures, solid arrows are now, dotted arrows are next, black is the way 5
+goes, and the small yellow arrows are the refs.</p>
 <div id="cone-pictures"></div>
 </div>
 
