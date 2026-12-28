@@ -18,6 +18,8 @@ ul, ol { padding-left: 24px; }
 h3, .q h3 { margin: 0 0 8px; font-size: 18px; color: inherit; text-transform: none; letter-spacing: 0; }
 @media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
 .frames .cap { min-height: 52px; }
+.cones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; margin: 0 0 22px; }
+.cones .cap { font-size: 13px; color: #6b6b70; margin: 0 4px 8px; }
 button { font: inherit; border: 0; cursor: pointer; }
 button:disabled { opacity: .4; cursor: default; }
 .bar { gap: 8px; }
@@ -81,6 +83,7 @@ order of the steps sets it: the later step starts from where the earlier one lef
 </ul>
 <p class="lede">Full turns do not count. In your step 1 / step 1, 4 → 5 has φ +25, which is two full turns of 12 and then +1. That is the reverse of 9 → 5's
 φ −1, and both have the same refs, so your rule allows it.</p>
+<div id="cones"></div>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
@@ -197,5 +200,6 @@ document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class
 show();
 </script>
 <script src="questions.js?v=6"></script>
+<script src="cones.js?v=3"></script>
 </body>
 </html>
