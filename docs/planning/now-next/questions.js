@@ -32,16 +32,7 @@ const QUESTIONS = [
     `Yes. A step's pairs run at the same time, so the step does not say which goes first. 11 → 12 may read 11's place before or after 8 → 11 moves it.`,
     `No. They go in different steps, and the order of the steps says which goes first. Those five steps would have to be split.`,
     `Yes. The step does its pairs in the order it lists them. Order then matters inside a step when its pairs are dependent.`],
-  ["2. When two pairs move their end node together, who points the refs and sets r?",
-    `<b>Independent pairs:</b> settled. You set the refs, and r comes from each pair's own r delta.<br><b>Dependent pairs that move their end node together:</b> open. The
-    refs have to point along the line from 4 to 9, and that line turns when another step moves 4 or 9. The r change is set by φ, and it is usually not a whole
-    number.`, [],
-    `You do. Refs stay as you set them, and r comes from the r deltas.`,
-    `Play does. When it reaches the step, it points both refs along the line, and reads every arrow that starts at 4 or 9 again so none of them moves. φ and θ
-    come from the first pair's deltas, reversed and the same on the other, and r reaches where the arrows meet. Reset does the same going back.`,
-    `You do. The step may run only if the refs are along the line and both arrows end at the same place. r deltas are whole numbers, so φ could almost never
-    change.`],
-  ["3. Where does the dotted vector of a dependent pair start?",
+  ["2. Where does the dotted vector of a dependent pair start?",
     `<b>Independent pairs:</b> settled. The dotted vector starts at the pair's start node, and the end node lands on its tip.<br><b>Dependent pairs:</b> open. In
     the triangle, 4 → 5 is in step 1 and 5 → 9 is in step 2. Step 1 moves 5, and then step 2 places 9 from 5's new place. So 5 → 9's dotted vector cannot both
     start at 5 now and end where 9 lands.`,
@@ -50,20 +41,20 @@ const QUESTIONS = [
     `Where its start node is now, as in the first picture. This is the same rule as for independent pairs, and what you asked for with 4 → 5. It shows the pair's
     own now + delta, but not always where the end node lands.`,
     `Where its start node will be when its step runs, as in the second picture. It shows where 9 lands, but it is not attached to 5.`],
-  ["4. What does play do when a delta would take a pair's r below 0?",
+  ["3. What does play do when a delta would take a pair's r below 0?",
     `<b>Independent and dependent pairs:</b> the same question, because each pair has its own r. In your step 1, 6 → 7 has r 0.6 and a delta of r −5.`, [],
     `It refuses each press that would do that, says why, and plays the rest.`,
     `It does not run. No node moves, the count stays the same, and it says which pair is the reason. Reset does the same if taking a delta away would put r below 0.
     Every play that is counted then ran every pair, so reset can undo it.`,
     `It leaves that pair out and plays the rest. Reset would then need to know which pairs were left out of which play, or it would take away a delta that was
     never added.`],
-  ["5. Do Repeat and Δt stay?",
+  ["4. Do Repeat and Δt stay?",
     `<b>Independent and dependent pairs:</b> the same question, because these are about the speed of play, not about any pair. Repeat is in Open step, and Δt is in
     Frame.`, [],
     `Yes. Repeat is how many ticks each press lasts, and Δt is how long a tick is.`,
     `No. This play has no ticks, so they would change a number and nothing else.`,
     `Yes. They do nothing for now, and are there if a timed play comes back.`],
-  ["6. Does each pair keep its own task in the code?",
+  ["5. Does each pair keep its own task in the code?",
     `<b>Independent and dependent pairs:</b> the same question. It is about the code only, and nothing on the screen changes either way.`, [],
     `Yes. − and +, and play, send the pair's task a delta. The task adds it, reads the start node's place, and tells the end node where to go. The tasks run at the
     same time, which is why main does not say which dependent pair in a step goes first.`,

@@ -28,13 +28,13 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 <table class="grid">
 <tr><th>Part</th><th>On main</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector; the solid vector and the nodes stay still until play; a delta can always be changed</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; question 4 is when it cannot run</td></tr>
-<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 3 is about dependent pairs</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; not played, with a message, when two pairs would stop ending at the same node; question 3 is about r below 0</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 2 is about dependent pairs</td></tr>
 <tr><td><b>colours</b></td><td>the open step's vectors and the outlines of their nodes are orange; the other vectors are purple</td><td>each vector's solid line, dotted line and start node's outline are its step's colour</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene; the only count</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, n to 1, and does now = now − delta, whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
-<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; questions 1 and 2 are about dependent pairs in the same step</td></tr>
-<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 5 is whether they stay</td></tr>
+<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; question 1 is about dependent pairs in the same step</td></tr>
+<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 4 is whether they stay</td></tr>
 </table>
 
 <h2>Open questions</h2>
@@ -45,12 +45,12 @@ same step.</p>
 <p class="lede"><b>Dependent pairs:</b> one moves a node the other uses, like 8 → 11 and 11 → 12, which share 11. Order matters. In different steps, the
 order of the steps sets it: the later step starts from where the earlier one left the nodes.</p>
 <div id="dependent"></div>
-<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. With 4's and 9's refs along the line from 4 to
-9, θ changes the same, φ is reversed, and r reaches where the arrows meet. The whole rule, with pictures, is in <a href="#cones">Cones</a>.</p>
+<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. Both point to 5, and they stay pointing to 5. If their
+changes would not do that, they are not played, and a message says why. The math and pictures are in <a href="#cones">Cones</a>.</p>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
-<p class="lede">Six questions. Each one says which pairs it is about, what main does, what I propose, and the other choice.</p>
+<p class="lede">Five questions. Each one says which pairs it is about, what main does, what I propose, and the other choice.</p>
 <div id="questions"></div>
 
 <h2>Your saved scene</h2>
@@ -61,24 +61,19 @@ back to that start, not to before those old presses.</p>
 </div>
 <div data-tab="cones" hidden>
 <h2>Two pairs that move their end node together</h2>
-<p class="lede"><b>Dependent pairs that move their shared end node together,</b> like 4 → 5 and 9 → 5, can be in the same step. The refs make this easy. Point 4's and 9's refs
-along the line from 4 to 9, whatever angle that line has. The two cones then share one curve with 5 on it, and the rule is the same at every angle:</p>
+<p class="lede">4 → 5 and 9 → 5 both point to 5, and they stay pointing to 5. If the changes would not do this, they are not played, and a message says so.</p>
 <table class="grid">
-<tr><th></th><th>4 → 5</th><th>9 → 5</th><th>What 5 does</th></tr>
-<tr><td><b>θ</b></td><td>+ any amount</td><td>the same</td><td>goes round the curve</td></tr>
-<tr><td><b>φ</b></td><td>+ any amount, up to the limit below</td><td>the reverse</td><td>the curve gets smaller or larger</td></tr>
-<tr><td><b>r</b></td><td colspan="2">long enough to reach where the arrows meet; when the sides are equal, the r change is the same on both</td><td>stays on both arrows</td></tr>
+<tr><th></th><th>Math</th><th>Your step 1 with φ +2, θ +2 on 4 → 5 and φ −2, θ −2 on 9 → 5</th></tr>
+<tr><td><b>next</b></td><td>φ, θ, r = now + change, for each pair</td><td>4 → 5: φ 3, θ 2, r 3<br>9 → 5: φ −3, θ −2, r 3</td></tr>
+<tr><td><b>arrow</b></td><td>r · (sin φ cos θ, cos φ, sin φ sin θ), turned by its start node's refs</td><td>4 → 5: (1.5, 0, 2.6)<br>9 → 5: (−1.5, 0, 2.6)</td></tr>
+<tr><td><b>end</b></td><td>E₄ = 4's place + 4 → 5's arrow<br>E₉ = 9's place + 9 → 5's arrow</td><td>E₄ = (0, 0, 0) + (1.5, 0, 2.6) = (1.5, 0, 2.6)<br>E₉ = (3, 0, 0) + (−1.5, 0, 2.6) = (1.5, 0, 2.6)</td></tr>
+<tr><td><b>E₄ = E₉</b></td><td>both still point to 5: play it, and 5 goes there</td><td>the same place, so it plays</td></tr>
+<tr><td><b>E₄ ≠ E₉</b></td><td>not played: no node moves, the count stays the same, and there is a message</td><td>with your saved changes, φ +25 and φ −1, r +1: “step 1 / step 1 not played: 4 → 5 and 9 → 5 would end 3.1 apart, not both at 5”</td></tr>
 </table>
-<p class="lede">Turning the refs does not move any node: each arrow stays where it is, and its φ and θ are read again from the new refs. 4 and 9 do not move in the step. 9 → 5's
-φ has to stay larger than 4 → 5's, because at the same φ the arrows are parallel and never meet.</p>
-<h2>The same rule at different angles</h2>
-<p class="lede">Solid arrows are now and dotted arrows are next. The black line is the way from 5's place now to its place next, the dashed 5. Each grey curve is
-where 5 would go if only θ changed. It goes round the dashed line between 4 and 9, and its far side is dashed.</p>
+<p class="lede">With both sides keeping their lengths, the places that pass are one curve round the line from 4 to 9, so φ and θ change together to keep 5 on it. The same
+math works for any refs, any angle between 4 and 9, and any side lengths. Solid arrows are now, dotted arrows are next, black is the way 5 goes, and the
+small yellow arrows are the refs.</p>
 <div id="cone-pictures"></div>
-<h2>What the app has to change</h2>
-<p class="lede">A ref has a φ and a θ, but only its φ moves the axis. So refs can point any way in the flat picture, and not toward or away from
-you. If the ref's θ swings the axis after its φ tips it, refs can point along any line. Question 2 in the plan is who points the refs
-and sets r.</p>
 </div>
 
 <script>
@@ -185,8 +180,8 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=12"></script>
-<script src="cones.js?v=13"></script>
+<script src="questions.js?v=14"></script>
+<script src="cones.js?v=15"></script>
 <script>
 const openTab = () => {
   const name = location.hash === "#cones" ? "cones" : "plan";
