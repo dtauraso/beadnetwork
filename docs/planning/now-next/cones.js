@@ -33,11 +33,10 @@ const arm = (at, along, [r, phi, theta], colour) => {
 const FOUR = [0, 0, 0], NINE = [3, 0, 0], FIT = 1.5 / Math.sin(2 * TICK);
 const pairOf = (along, a, b) => {
   const p = plus(FOUR, link(along, ...a)), q = plus(NINE, link(along, ...b)), gap = Math.hypot(...p.map((x, i) => x - q[i]));
-  const five = gap < 0.01 ? ball(flat(p), "5") : `${label([flat(p)[0], flat(p)[1] - 9], "4 → 5", COL[1], 13)}${label([flat(q)[0], flat(q)[1] - 9], "9 → 5", COL[2], 13)}`;
-  return `<svg class="stage" viewBox="${along ? "-134 -160 394 320" : "-134 -188 394 256"}" role="img" aria-label="cones of 4 → 5 and 9 → 5, tips ${gap.toFixed(1)} apart">
+  if (gap > 0.01) throw new Error(`cones.js pairOf: the arrows end ${gap.toFixed(2)} apart, so this picture breaks the list`);
+  return `<svg class="stage" viewBox="-134 -170 394 330" role="img" aria-label="cones of 4 → 5 and 9 → 5, both ending at 5">
     ${cone(FOUR, along, a, COL[1])}${cone(NINE, along, b, COL[2])}${arm(FOUR, along, a, COL[1])}${arm(NINE, along, b, COL[2])}
-    ${ball(flat(FOUR), "4")}${ball(flat(NINE), "9")}${five}
-    ${label([63, along ? 146 : 54], gap < 0.01 ? "the arrows meet at 5" : `the tips are ${gap.toFixed(1)} apart`, gap < 0.01 ? "#248a3d" : "#c4302b", 18)}</svg>`;
+    ${ball(flat(FOUR), "4")}${ball(flat(NINE), "9")}${ball(flat(p), "5")}</svg>`;
 };
 const parts = () => {
   const v = [3, 2, 5.5], arc = (list) => `<polyline points="${path(list.map(flat))}" fill="none" stroke="#1c1c1e" stroke-width="3"/>`;
@@ -54,11 +53,10 @@ document.getElementById("cones").innerHTML = `
   <p class="lede"><b>The cone of one pair.</b> Its point is the start node and its axis is the start node's refs. φ is how wide it opens, θ is how far round the rim
   the arrow points, and r is how long the arrow is.</p>
   ${cards([["One pair's cone", parts()]])}
-  <p class="lede"><b>Same refs, pointing along the line from 4 to 9.</b> The two cones face each other and share one rim, and 5 is on it. The same θ on both moves
-  5 round that rim, so the arrows still meet and both sides stay 3. Reversed φ closes or opens both cones by the same amount. With no r change the
-  rims move apart. With the same r change on both, the cones stay the same size, and at one amount their rims meet again.</p>
-  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["θ +2 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 on 4 → 5, φ +1 on 9 → 5", pairOf(true, [3, 1, 6], [3, 5, 6])], ["The same, and r −1.27 on both", pairOf(true, [FIT, 1, 6], [FIT, 5, 6])]])}
-  <p class="lede"><b>Same refs, pointing up, as in your step 1.</b> The two cones stand side by side, and their rims touch only at 5. The same θ on both moves the two
-  tips round different rims, so they come apart. Reversed φ opens both cones by the same amount, and with no r change the tips cross
-  over. The same r change on both brings the tips together at one amount.</p>
-  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["θ +2 on both", pairOf(false, [3, 1, 2], [3, -1, 2])], ["φ +1 on 4 → 5, φ −1 on 9 → 5", pairOf(false, [3, 2, 0], [3, -2, 0])], ["The same, and r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])]])}`;
+  <p class="lede">In every picture below, everything on the list is true.</p>
+  <p class="lede"><b>Refs pointing along the line from 4 to 9.</b> The two cones face each other and share one rim, and 5 is on it. The same θ on both moves 5
+  round that rim. Reversed φ, with the same r change on both, makes the shared rim smaller or larger.</p>
+  ${cards([["Before the play", pairOf(true, [3, 2, 6], [3, 4, 6])], ["θ +2 and r 0 on both", pairOf(true, [3, 2, 8], [3, 4, 8])], ["φ −1 and φ +1, r −1.27 on both", pairOf(true, [FIT, 1, 6], [FIT, 5, 6])]])}
+  <p class="lede"><b>Refs pointing up, as in your step 1.</b> The two cones stand side by side, and their rims touch at 5. Reversed φ, with the same r change on
+  both, moves 5 up or down between them.</p>
+  ${cards([["Before the play", pairOf(false, [3, 1, 0], [3, -1, 0])], ["φ +1 and φ −1, r −1.27 on both", pairOf(false, [FIT, 2, 0], [FIT, -2, 0])], ["φ +4 and φ −4, r 0 on both", pairOf(false, [3, 5, 0], [3, -5, 0])]])}`;

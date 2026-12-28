@@ -18,7 +18,7 @@ ul, ol { padding-left: 24px; }
 h3, .q h3 { margin: 0 0 8px; font-size: 18px; color: inherit; text-transform: none; letter-spacing: 0; }
 @media (max-width: 480px) { .grid td, .grid th { padding: 6px; font-size: 13px; } }
 .frames .cap { min-height: 52px; }
-.cones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 16px; margin: 0 0 22px; }
+.cones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; margin: 0 0 22px; }
 .cones .cap { font-size: 13px; color: #6b6b70; margin: 0 4px 8px; }
 button { font: inherit; border: 0; cursor: pointer; }
 button:disabled { opacity: .4; cursor: default; }
@@ -59,13 +59,13 @@ from your step 1, with small deltas so the turns are easy to see.</p>
 <table class="grid">
 <tr><th>Part</th><th>On main</th><th>Proposed</th></tr>
 <tr><td><b>− and + on a delta</b></td><td>moves the vector and its end node at once</td><td>moves only its dotted next vector; the solid vector and the nodes stay still until play; a delta can always be changed</td></tr>
-<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; question 4 is when it cannot run</td></tr>
-<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 3 is about dependent pairs</td></tr>
+<tr><td><b>▶ play</b></td><td>at the top of the Steps card; goes through the steps 1 to n, sending each pair's delta one press at a time, and the screen shows each press</td><td>on the top-level step's row; visits every step, 1 to n, and does now = now + delta, waiting for nothing in between; then the screen is updated once; question 3 is when it cannot run</td></tr>
+<tr><td><b>dotted next vectors</b></td><td>none</td><td>one for each vector, from its own pair's start node: 4 → 5's starts at 4; after every play it shows the new now + delta, for the next round; question 2 is about dependent pairs</td></tr>
 <tr><td><b>colours</b></td><td>the open step's vectors and the outlines of their nodes are orange; the other vectors are purple</td><td>each vector's solid line, dotted line and start node's outline are its step's colour</td></tr>
 <tr><td><b>×n</b></td><td>none</td><td>how many times play was pressed, saved with the scene; the only count</td></tr>
 <tr><td><b>↺ reset</b></td><td>none</td><td>visits each step, n to 1, and does now = now − delta, whatever its delta is; does that as many times as it was played, sets the count to ×0, then updates the screen once</td></tr>
-<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; questions 1 and 2 are about dependent pairs in the same step</td></tr>
-<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 5 is whether they stay</td></tr>
+<tr><td><b>how the nodes rotate</b></td><td>a pair turns its end node around its start node; in the 4, 5, 9 triangle, with no r in the deltas, every side stays 3</td><td>the same; question 1 is about dependent pairs in the same step</td></tr>
+<tr><td><b>Repeat and Δt</b></td><td>set the speed of play</td><td>this play has no speed; question 4 is whether they stay</td></tr>
 </table>
 
 <h2>Open questions</h2>
@@ -82,14 +82,16 @@ order of the steps sets it: the later step starts from where the earlier one lef
 <li>Their φ changes are reversed: +φ on 4 → 5 with the same −φ on 9 → 5.</li>
 <li>Their θ changes are the same.</li>
 <li>Their r changes are the same.</li>
+<li>Both arrows still end at 5 after the change.</li>
 </ul>
 <p class="lede">Full turns do not count. In your step 1 / step 1, 4 → 5 has φ +25, which is two full turns of 12 and then +1. That is the reverse of 9 → 5's
-φ −1. The refs and θ match too. But 4 → 5 has r 0 and 9 → 5 has r +1, so your rule does not allow it until the r changes are the same.</p>
+φ −1. The refs and θ match too. But 4 → 5 has r 0 and 9 → 5 has r +1, so they are not all true, and the two pairs go in different steps. With φ +1 and φ −1, both arrows end at 5 only when r changes by −1.27 on both, and r changes
+in the app are whole numbers.</p>
 <div id="cones"></div>
 <p class="lede">Main keeps the steps in order only because its timer leaves a gap between them. This play has no timer: each step finishes before the next
 one begins, so there is nothing to wait for.</p>
 <h3>Still open</h3>
-<p class="lede">Six questions. Each one says which pairs it is about, what main does, what I propose, and the other choice.</p>
+<p class="lede">Five questions. Each one says which pairs it is about, what main does, what I propose, and the other choice.</p>
 <div id="questions"></div>
 
 <h2>Your saved scene</h2>
@@ -201,7 +203,7 @@ frames.push(["After reset. ×0, and everything is back where it began", copy(f)]
 document.getElementById("frames").innerHTML = frames.map(([c, x]) => `<div class="state"><div class="cap">${c}</div>${draw(x, 215)}</div>`).join("");
 show();
 </script>
-<script src="questions.js?v=7"></script>
-<script src="cones.js?v=4"></script>
+<script src="questions.js?v=8"></script>
+<script src="cones.js?v=5"></script>
 </body>
 </html>
